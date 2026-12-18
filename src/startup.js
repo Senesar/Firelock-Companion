@@ -1,4 +1,9 @@
 // Bind controls after the catalog, templates and export functions are ready.
+initializeMissions();
+initializeCombat();
+control('profile-search').addEventListener('input',renderReference);
+control('lookup').addEventListener('input',renderRules);
+control('rule-filter').addEventListener('change',renderRules);
 readState();
 initializeArmy();
 initializeLists();
@@ -75,14 +80,17 @@ if (state.loadedPreset) {
 control('preset').addEventListener('change', updatePresetDetails);
 control('preset-side').addEventListener('change', updatePresetDetails);
 updatePresetDetails();
-control('load-preset').addEventListener('click', async () => {
+control('load-preset').addEventListener('click',()=>loadScenario('#builder'));
+control('print-mission').addEventListener('click',()=>loadScenario('#print'));
+control('start-mission').addEventListener('click',()=>loadScenario('#assistant'));
+async function loadScenario(destination) {
   const choice = selectedPreset();
   if (!choice) return;
   const { preset, side, forces } = choice;
   if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`)) return;
   state.roster = new Map();
   state.exceptions = true;
-  state.caps = validCaps({blue:preset.blue.points, gray:preset.gray.points});
+  state.caps = validCaps({blue:preset.blue.cap ?? preset.blue.points, gray:preset.gray.cap ?? preset.gray.points});
   state.loadedPreset = preset.id;
   state.loadedSide = side;
   state.catalogSide = forces[0].side;
@@ -95,9 +103,10 @@ control('load-preset').addEventListener('click', async () => {
   renderRoster();
   renderCatalog();
   saveState();
-  location.hash = '#builder';
+  if(destination==='#print') control('instructions').checked=true;
+  location.hash = destination;
   message(`Loaded ${preset.title}.`);
-});
+}
 control('clear-roster').addEventListener('click', async () => {
   if (!await confirmAction('Clear the current army list?')) return;
   state.roster.clear();

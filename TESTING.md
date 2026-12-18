@@ -11,3 +11,5 @@ The workflow runs on main and develop pushes, pull requests, version tags and ma
 9.1 checks include cap rounding, free and paid command allocations, paired rifles, transport, combined tags, list validation, force identity, revision history and duplication. On devices, also exercise the clipboard fallback, JSON download, storage quotas and private browsing restrictions.
 
 9.2 fixtures check all faction blind sizes, side isolation, existing blind credit, marker counts, natural ordering, label sheet rollover, private keys, one-page A4 calibration, shared SVG edges, circles and all nine briefing records. Manually check cut and fold alignment, printer offsets, grayscale and toner conversion, and the cutter application's import scale.
+
+9.3 checks compare all 1,024 kill cells with a digest of the supplied chart, verify common modifiers, exercise both pin ceilings, check public and private scenario serialization and convert each preset into an editable package. Check physical dice entry, chart taps, private note disclosure, print wrapping and reload persistence in a browser before release.

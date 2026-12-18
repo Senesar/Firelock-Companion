@@ -1,5 +1,9 @@
 # Change history
 
+## 9.3 Rules and scenarios (in progress)
+
+Added searchable references, linked army cards, a combat calculator with physical and digital dice, nine playable briefings, and local scenario drafts with separate force limits and optional private orders.
+
 ## 9.2 Print Workshop
 
 Added standee tab captions, natural token ordering, automatic blinds and editable marker suggestions, force-specific keys, reference packets, scenario summaries, partial ID sheets, reprints, calibration and cutting templates.

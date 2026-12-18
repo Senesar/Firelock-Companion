@@ -231,6 +231,45 @@ async function runTests() {
     assert(pdf.getPageCount() >= 6);
     assert(pdf.getTitle().includes(game.version));
   }
+  // Digest of all 1,024 target numbers sampled from the supplied color chart.
+  const matrix=grades.map(s=>grades.map(t=>killNumber(s,t)).join('')).join('');
+  assert.equal(require('node:crypto').createHash('sha256').update(matrix).digest('hex'),'2fd4ee416004dbbcd27927184dc49547e9f36091f705ef2eb447ab79ba5cba54');
+  const shot={strength:'4',toughness:'2',accuracy:4,pins:0,cover:0,ignore:0};
+  assert.equal(combatTargets({...shot,half:true}).hit,3);
+  assert.equal(combatTargets({...shot,blind:true,half:true,pins:2}).hit,7);
+  assert.equal(combatTargets({...shot,scoped:true,blind:true}).hit,4);
+  assert.equal(combatTargets({...shot,shaped:true,toughness:'1'}).double,true);
+  assert.equal(combatTargets({...shot,cover:6}).kill,6);
+  const airShot=combatTargets({...shot,air:true});
+  assert.equal(resolveAttack(airShot,1,0,[5,1]).added,3);
+  assert.throws(()=>resolveAttack(airShot,1,0,[5]),/confirmation/);
+  const impossible=combatTargets({...shot,toughness:'16'});
+  assert.equal(resolveAttack(impossible,1,1,[6]).added,1);
+  assert.equal(resolveAttack(impossible,1,4,[6]).added,0);
+  renderReference();
+  control('lookup').value='MCLOS';
+  renderRules();
+  assert.equal(control('results').children.length,1);
+  const draft={title:'Training',blue:'1 '+infantry.id,gray:'2 '+infantry.id,blueNotes:'Hidden orders',objectives:'Hold'};
+  const share=scenarioText(draft);
+  assert(!share.includes('Hidden orders'));
+  const mission=customMission(JSON.parse(scenarioText(draft,true)));
+  assert.equal(mission.gray.units[infantry.id],2);
+  assert.equal(mission.custom.blueNotes,draft.blueNotes);
+  assert(!missionLines(mission).join(' ').includes('Hidden orders'));
+  assert.throws(()=>customMission({...JSON.parse(share),version:'future'}));
+  assert.throws(()=>customMission(JSON.parse(scenarioText({...draft,blue:'1 unknown-id'}))));
+  control('mission-json').value=share;
+  control('import-mission').click();
+  control('save-mission').click();
+  assert.equal(selectedPreset()?.preset.title,'Training');
+  for(const preset of presets) {
+    assert(missionLines(preset).length>=5);
+    control('preset').value=preset.id;
+    control('edit-mission').click();
+    control('export-mission').click();
+    assert(control('mission-json').value, preset.title+' '+control('mission-status').textContent);
+  }
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });

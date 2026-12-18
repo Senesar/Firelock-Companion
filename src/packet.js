@@ -123,6 +123,11 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
         ...report.notes.map(n => [n,9])]);
     }
     if (options.references) {
+      const abilities=new Set([...groups.values()].flatMap(([tile])=>linkedRules(tile)));
+      if(abilities.size) section('Field notes · '+label,[...abilities].map(name=>{
+        const [page,body]=details.rules[name];
+        return [name+' (FM 1-8X p. '+page+') - '+body];
+      }));
       page = undefined;
       for (const [tile] of groups.values()) {
         const p = tile.profile;
@@ -132,10 +137,9 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
       }
     }
   }
-  const brief = briefings[options.instructions];
-  if (brief) section(byPreset.get(options.instructions).title,[
-    ['Deployment',13],[brief[1]],['Objectives',13],[brief[2]],['Full rules and exceptions',13],
-    [(options.instructions==='bauza'?'FM 1-8X-1':'FM 1-8X-2')+' · PDF pages '+brief[0]+' · Summary only. Use the scenario map for exact positions.']]);
+  const mission=byPreset.get(options.instructions);
+  if(mission) section(mission.title,missionLines(mission).map(line=>[line]));
+
 }
 
 function finishPages(pdf, options) {

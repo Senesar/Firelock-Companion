@@ -279,3 +279,16 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
   pointer-events:none; writing-mode:vertical-rl; transform:rotate(180deg); font:3px/1 sans-serif;
   display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; }
 .preview-tab.horizontal { inset:auto 0 0; height:var(--strip); width:100%; writing-mode:horizontal-tb; }
+
+#attack, #mission-fields {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:.75rem;
+  margin:1rem 0;
+}
+#attack label {display:flex; align-items:center; justify-content:space-between}
+#mission-fields textarea, #mission-json {display:block; width:100%; resize:vertical; font:inherit}
+#mission-summary, #session {white-space:pre-line; overflow-wrap:anywhere}
+#kill-image {cursor:crosshair}
+#results {max-height:22rem; overflow:auto}
+#results summary, #scenarios summary {cursor:pointer; padding:.65rem}
