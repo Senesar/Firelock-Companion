@@ -2,6 +2,7 @@
 readState();
 initializeArmy();
 initializeLists();
+initializeWorkshop();
 control('total-catalog').textContent = `${groups.length} unit types`;
 control('paper').value = state.paper;
 control('orientation').value = state.orientation;
@@ -10,6 +11,7 @@ control('show-scenario').checked = state.showScenario;
 control('include-kill').checked = state.includeKill;
 control('include-key').addEventListener('change', event => {
   state.includeKey = event.target.checked;
+  updateEstimate();
   saveState();
 });
 control('show-scenario').addEventListener('change', event => {

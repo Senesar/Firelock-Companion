@@ -1,5 +1,5 @@
 # Development handoff
 
-9.1 Army Builder on feature/v9-armies, based on merged 9.0. Run python verify.py. Use ROADMAP.md for approved scope and exclusions. No release deployment.
+9.2 Print Workshop on feature/v9-print, based on merged 9.1. Run python verify.py. No production deployment. Marker counts are editable suggestions, not mandatory scenario requirements. Neutral pieces without faction blinds remain unpaired. Briefings summarize the supplied scenario manuals with page citations, without reproducing the original sheets. Check physical registration, blade paths, print color conversion and tablet interactions before release.
 
-314 faction/name profiles have manual references. UNI.28-AC Reunión has no separate verified profile. Do not substitute Don without evidence. Hama and New Constitution source editions are 0.9.7. Roles are editorial indexes. Detailed faction exceptions, custom team names, clickable manual navigation, QR exchange and native tablet/print verification remain open. Composition notes are advisory. Next milestone covers standees, automatic components and printing.
+Next milestone is 9.3 rules and scenario management. See ROADMAP.md for scope. Keep 9.1 profile limitations and edition labels. Reunión has no verified separate profile.

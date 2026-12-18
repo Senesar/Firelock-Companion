@@ -1,6 +1,6 @@
 # Firelock Companion
 
-Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.1 for rules 0.9.8.
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.2 for rules 0.9.8.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
 
@@ -10,7 +10,7 @@ The source ZIP ships with artwork expanded and needs only build.py. Repository m
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
 
-# Firelock Builder 9.1
+# Firelock Builder 9.2
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
 
@@ -27,10 +27,10 @@ Open Save, load or share armies to save a named revision. For duplication or ren
 From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
 
     python build.py
-    python -m zipfile -e dist/Firelock_Builder_v9_1_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v9_1_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_2_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_2_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v9_1_Offline.html
+    node test.cjs check/Firelock_Builder_v9_2_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
@@ -49,3 +49,11 @@ The build writes Web, Offline and Source ZIPs. Output names follow the builder v
 - layout.js is independent of browser controls. It uses points from the upper left. Straight rows prioritize aligned cuts. Condensed mode also tries free rectangles and ranks by page count, cut edges and faction runs. preview.js handles navigation, snapping and displacement.
 - assets.js resolves artwork. pdf.js handles PDF coordinates, keys and labels. token-picker.js manages selections and imports. token-print.js defines label stock and draws token pages. download.js snapshots active pages and handles browser downloads.
 - Add view code before startup in MODULES. Keep new tools separate from standee packing and reuse the existing view switch. The Maps view remains a placeholder.
+
+## Print Workshop
+
+Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
+
+Use one pin per unit and one spent-ammo marker per eligible unit as starting estimates. Check special rules for additional markers. A manual adjustment of a suggested token overrides the suggestion until reset. The printer dialog should use actual size. Label position counts from 1 at top left, across rows. Avery 5160 ID sheets always use Letter. Keep private keys and army-specific pages separate from opposing players.
+
+Print the calibration square first. Adjust printer offsets in millimeters, then save the named profile. Select a reprint scope for one sheet or cutout only. SVG contains blade paths for the displayed standee sheet or a numbered plain-paper token sheet. Preserve document size and positioning in cutter software. This is a cut template, not an optical registration file. Registration crosses are manual alignment aids. Offsets can clip edge artwork on preformatted stock.

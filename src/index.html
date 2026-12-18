@@ -106,6 +106,52 @@
         <h2 id="sheet-title">Print sheets</h2>
         <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
       </div>
+      <div class="toggles">
+        <label class="export-option"><input type="checkbox" id="equal-blinds">Add Equal Blinds</label>
+        <button class="button" id="complete">Prepare complete packet</button>
+      </div>
+      <p id="component-note" class="sheet-helper"></p>
+      <details class="print-tools"><summary>Packet contents</summary>
+        <div class="toggles">
+          <label class="export-option"><input type="checkbox" id="print-roster">Army roster</label>
+          <label class="export-option"><input type="checkbox" id="unit-reference">Unit references</label>
+          <label class="export-option"><input type="checkbox" id="blind-key">Private blind key</label>
+          <label class="export-option"><input type="checkbox" id="instructions">Scenario summary</label>
+        </div>
+        <p class="sheet-helper">Keep force lists and private keys away from opponents.</p>
+        <h3>Suggested tokens</h3>
+        <div class="toggles">
+          <label class="export-option"><input type="checkbox" id="auto-casualties">Infantry casualties</label>
+          <label class="export-option"><input type="checkbox" id="auto-wrecks">Vehicle and aircraft wrecks</label>
+          <label class="export-option"><input type="checkbox" id="auto-pins">One pin per unit</label>
+          <label class="export-option"><input type="checkbox" id="auto-ammo">Spent ammo</label>
+          <label class="export-option"><input type="checkbox" id="auto-special">Ability markers</label>
+          <label class="export-option"><input type="checkbox" id="auto-emplacements">One of each faction emplacement</label>
+        </div>
+        <p class="sheet-helper">Edit the suggested quantities under Tokens. Use plain paper for full-size wrecks and emplacements.</p>
+        <button id="reset-markers" class="button">Reset suggestion overrides</button>
+      </details>
+      <details class="print-tools"><summary>Printer and cutting options</summary>
+        <div class="army-fields">
+          <label>Profile<select id="printer"></select></label>
+          <label>Profile name<input id="printer-name" maxlength="50"></label>
+          <label>Artwork<select id="ink"><option value="color">Color</option><option value="gray">Grayscale</option><option value="draft">Toner saver</option></select></label>
+          <label>Right (mm)<input type="number" id="offset-x" min="-5" max="5" step=".1" value="0"></label>
+          <label>Down (mm)<input type="number" id="offset-y" min="-5" max="5" step=".1" value="0"></label>
+          <label>First 5160 label<input type="number" min="1" max="30" id="id-first" value="1"></label>
+        </div>
+        <div class="toggles">
+          <label class="export-option"><input type="checkbox" id="cut-guides">Cut and fold guides</label>
+          <label class="export-option"><input type="checkbox" id="registration">Registration marks</label>
+          <button class="button" id="save-printer">Save profile</button>
+          <button class="button" id="calibrate">Calibration PDF</button>
+        </div>
+        <div class="army-fields"><label>SVG template<select id="cut-kind"><option value="standee">Current standee sheet</option><option value="tokens">Plain-paper tokens</option></select></label>
+        <label>Token page<input type="number" min="1" value="1" id="cut-page"></label>
+        <button class="button" id="svg">Cut SVG</button></div>
+      </details>
+      <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
+      <p class="sheet-helper" id="sheet-estimate" role="status"></p>
       <div class="sheet-options">
         <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
         <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
