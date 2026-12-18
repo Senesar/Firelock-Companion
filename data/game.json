@@ -1,6 +1,6 @@
 {
   "version": "0.9.8",
-  "builder": "9.0",
+  "builder": "9.1",
   "rulesets": {
     "0.9.8": {
       "prefix": "",
@@ -46,6 +46,7 @@
           "filter": true
         }
       },
+      "profiles": "army-098",
       "supplement": "0.9.8-details"
     }
   }

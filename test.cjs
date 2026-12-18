@@ -92,6 +92,49 @@ async function runTests() {
     assert.equal(localStorage.getItem(storageKey), newer);
     state.readOnlySave = false;
   }
+  // Verify printed exceptions against the supplied manuals, independent of layout.
+  const named = name => catalog.find(t => t.name === name);
+  const nodes = named('Node Team');
+  const captain = named('DISTRICT CAPTAIN');
+  const rifles = named('CONSTITUTION RIFLES');
+  assert.equal(analyzeForce([[nodes,3]],150).total,20);
+  assert.equal(analyzeForce([[nodes,2],[named('G1 “Ganglion”'),1]],200).total,40);
+  assert.equal(analyzeForce([[captain,3]],100).total,20);
+  assert.equal(analyzeForce([[rifles,3]],100).total,10);
+  assert.equal(analyzeForce([[named('Type 71C “Tusker-KC”'),1]],100).total,40);
+  const transport = analyzeForce([[named('Type 60 “Grumble”'),1],[named('States-Grenadiers'),1],[named('ATGM Team'),1]],100);
+  assert(transport.notes.some(note => note.includes('0 infantry units without seats')));
+  assert(transport.warnings.some(note => note.includes('TACOM')));
+  activeTags.add('Anti-air');
+  assert(matchesArmyFilter(named('MANPADS Team')));
+  assert(!matchesArmyFilter(named('ATGM Team')));
+  activeTags.clear();
+
+  const sample = {...armySnapshot(),side:'gray',roster:{'blue:FED_INF_PLT-1':2,'gray:FED_INF_PLT-1':3}};
+  for (const encoded of [armyText(sample),JSON.stringify(sample)]) {
+    const decoded = parseArmy(encoded);
+    assert.deepEqual(Object.fromEntries(decoded.roster),sample.roster);
+    assert.equal(decoded.side,'gray');
+  }
+  assert.equal(parseArmy('1 FED_INF_PLT-1\n2 FED_INF_PLT-1').roster.get('FED_INF_PLT-1'),3);
+  for (const bad of ['1 FAKE','0 FED_INF_PLT-1','1000 FED_INF_PLT-1','2 gray:FED_INF_PLT-1:extra',
+     JSON.stringify({...sample,version:'invalid'})]) assert.throws(() => parseArmy(bad));
+  assert.equal(state.roster.size,0);
+  control('army-name').value = 'First army';
+  await control('save-army').onclick();
+  await control('save-army').onclick();
+  assert.equal(control('revisions').children.length,2);
+  control('army-name').value = 'Second army';
+  await control('duplicate-army').onclick();
+  assert.equal(control('saved-armies').children.length,2);
+  control('army-name').value = 'Third army';
+  await control('rename-army').onclick();
+  assert.equal(control('army-name').value,'Third army');
+  control('army-side').value = 'blue';
+  control('army-side').onchange();
+  assert.equal(state.catalogSide,'blue');
+  control('army-side').value = '';
+  control('army-side').onchange();
   control('factions').children[1].click();
   assert.equal(state.faction, factions[0]);
   control('factions').children[0].click();

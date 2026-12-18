@@ -1,5 +1,7 @@
 // Bind controls after the catalog, templates and export functions are ready.
 readState();
+initializeArmy();
+initializeLists();
 control('total-catalog').textContent = `${groups.length} unit types`;
 control('paper').value = state.paper;
 control('orientation').value = state.orientation;
@@ -77,6 +79,8 @@ control('load-preset').addEventListener('click', async () => {
   const { preset, side, forces } = choice;
   if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`)) return;
   state.roster = new Map();
+  state.exceptions = true;
+  state.caps = validCaps({blue:preset.blue.points, gray:preset.gray.points});
   state.loadedPreset = preset.id;
   state.loadedSide = side;
   state.catalogSide = forces[0].side;
@@ -95,6 +99,7 @@ control('load-preset').addEventListener('click', async () => {
 control('clear-roster').addEventListener('click', async () => {
   if (!await confirmAction('Clear the current army list?')) return;
   state.roster.clear();
+  state.exceptions = false;
   state.loadedPreset = state.loadedSide = state.catalogSide = '';
   renderForceControl();
   repackRoster();

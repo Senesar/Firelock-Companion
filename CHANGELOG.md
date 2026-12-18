@@ -1,5 +1,9 @@
 # Change history
 
+## 9.1 Army Builder
+
+Added version-specific profiles, role filters, roster budgets, command and paired pricing, nonblocking checks, collection controls, comparisons, named revisions and text and JSON exchange.
+
 ## 9.0 foundation
 
 Added the ruleset registry and isolated local saves with 8.7 fallback, workspace navigation, responsive field theme, settings, embedded confirmations, separate expansion filters and an onscreen kill table. Only 0.9.8 ships.

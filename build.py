@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'catalog',
+MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'army', 'lists', 'catalog',
            'preview', 'token-picker', 'download', 'scenarios', 'interface', 'startup')
 
 
@@ -35,6 +35,14 @@ def catalog(version, spec):
     factions = spec['factions']
     game = dict(version=version, factions=factions)
     details = read_data(spec['supplement'])
+    profiles = read_data(spec['profiles'])
+    for faction, units in profiles.items():
+        if faction not in factions:
+            raise ValueError(f'Unknown faction {faction}')
+        for name, profile in units.items():
+            if not all(profile.get(k) for k in ('stats', 'category', 'source', 'role')):
+                raise ValueError(f'Incomplete profile {name}')
+    details['profiles'] = profiles
     for field in ('weapons', 'abilities', 'rules', 'terrain', 'provenance'):
         if not isinstance(details[field], dict):
             raise ValueError(f'Invalid {field} for {version}')
