@@ -1,16 +1,16 @@
 # Firelock Companion
 
-Offline-capable tabletop companion for Firelock 198X. The current application is Builder 8.7 for rules 0.9.8.
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.0 for rules 0.9.8.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
 
-The original source ZIP ships with artwork expanded and needs only build.py. Repository maintenance tools stay in Git.
+The source ZIP ships with artwork expanded and needs only build.py. Repository maintenance tools stay in Git.
 
 [Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
 
-# Firelock Builder 8.7
+# Firelock Builder 9.0
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
 
@@ -19,17 +19,17 @@ The builder release and game rules version are independent. Both packages use th
 From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
 
     python build.py
-    python -m zipfile -e dist/Firelock_Builder_v8_7_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v8_7_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_0_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_0_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v8_7_Offline.html
+    node test.cjs check/Firelock_Builder_v9_0_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
 ## Updating the game
 
-1. Change version in data/game.json for rules updates. Increment builder for application releases. Historical sheet names describe the actual source book.
-2. Register each army in game.json with a unique prefix, filter visibility and expansion flag. Reserve B for blinds and BL and GR for scenario sides. Copy an existing army file under data using the lowercase faction name with spaces replaced by hyphens. Set the exact faction name on every entry. Preserve IDs across releases and avoid colons because saved lists use side:id keys.
+1. Register a ruleset in data/game.json before changing the default version. See GAME_DATA.md. Increment builder for application releases. Historical sheet names describe the actual source book.
+2. Register each army under the applicable ruleset in game.json with a unique prefix, filter visibility and expansion flag. Reserve B for blinds and BL and GR for scenario sides. Copy an existing army file under data using the lowercase faction name with spaces replaced by hyphens. Set the exact faction name on every entry. Preserve IDs across releases and avoid colons because saved lists use side:id keys.
 3. Use 40 or 60 mm bases. Face height is 40 mm. Supply artUrl and thumbUrl or paired booklet and alternate objects with both URLs. Store JPEGs under assets with the first 24 lowercase hex digits of their SHA-256 digest as the filename plus .jpg. Use the Python expression hashlib.sha256(path.read_bytes()).hexdigest()[:24] with a pathlib.Path. Only referenced assets ship.
 4. Update blue and gray unit quantities, notes and points in data/presets.json. Update faction tokens and common print resources in data/resources.json. Rebuild and test. If retiring an ID, add its migration in readState before looking up saved entries.
 5. Check that any new mechanics have corresponding logic and tests. A version change alone does not implement rules changes.

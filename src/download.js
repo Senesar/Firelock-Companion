@@ -1,11 +1,11 @@
 async function downloadPdf(mode = 'standees') {
   if (exporting) return;
   const standees = mode === 'standees';
-  const withKill = mode === 'kill' || (standees && state.includeKill);
+  const withKill = mode === 'reference' || mode === 'kill' || (standees && state.includeKill);
   const withTokens = mode === 'tokens' || (standees && state.includeTokens && tokenCounts.size);
   exporting = true;
   refreshExportButtons();
-  const status = standees ? control('status') : control('token-status');
+  const status = mode === 'reference' ? control('reference-status') : standees ? control('status') : control('token-status');
   status.textContent = 'Building PDF…';
   try {
     // Freeze geometry and artwork before asynchronous image loading begins.
@@ -21,7 +21,7 @@ async function downloadPdf(mode = 'standees') {
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const link = element('a');
     link.href = url;
-    const title = { tokens: 'Tokens', kill: 'Kill_Table', labels: 'Label_Sheets', standees: 'Standees' }[mode];
+    const title = { reference: 'Kill_Table', tokens: 'Tokens', kill: 'Kill_Table', labels: 'Label_Sheets', standees: 'Standees' }[mode];
     link.download = `Firelock_${title}_${generated.toISOString().replace('T', '_').replace(/[.:]/g, '-')}.pdf`;
     document.body.append(link);
     link.click();

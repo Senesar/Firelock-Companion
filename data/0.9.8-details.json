@@ -1,0 +1,16 @@
+{
+  "weapons": {},
+  "abilities": {},
+  "rules": {},
+  "terrain": {},
+  "provenance": {
+    "catalog": "Firelock Builder 8.7",
+    "tokens": "Walesgrey",
+    "killTable": "Optimore"
+  },
+  "classifications": [
+    "official",
+    "unofficial",
+    "homebrew"
+  ]
+}

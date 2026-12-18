@@ -28,7 +28,14 @@ global.location = { hash: '' };
 global.addEventListener = () => {};
 const nodes = new Map();
 for (const [, id] of html.matchAll(/ id="([^"]+)"/g)) nodes.set(id, new ElementStub());
+const preferences = new Map();
+global.localStorage = {
+  getItem: key => preferences.get(key) ?? null,
+  setItem: (key, value) => preferences.set(key, String(value))
+};
 global.document = {
+  documentElement: new ElementStub(),
+  addEventListener() {},
   getElementById(id) {
     if (!nodes.has(id) && !id.startsWith('assets/')) throw Error('Missing control ' + id);
     return nodes.get(id);
@@ -46,6 +53,45 @@ for (const [, attributes, script] of html.matchAll(/<script([^>]*)>([^]*?)<\/scr
 }
 
 async function runTests() {
+  assert(versions.includes('0.9.8'));
+  assert.equal(game.version, library.defaultVersion);
+  assert.equal(control('expansion').checked, false);
+  assert.equal(control('show-scenario').checked, false);
+  assert(control('extra-factions').hidden);
+  assert.equal(document.documentElement.dataset.theme, 'dark');
+  for (const theme of ['light', 'contrast', 'dark']) {
+    control('theme').value = theme;
+    control('theme').onchange();
+    assert.equal(document.documentElement.dataset.theme, theme);
+    assert.equal(readPreference('theme'), theme);
+  }
+  for (const route of routes) {
+    location.hash = '#' + route;
+    showView();
+    assert.equal(control(route === 'print' ? 'builder' : route).hidden, false);
+    assert.equal(control('tokens').hidden, route !== 'print');
+  }
+  if (game.version === '0.9.8') {
+    const original = JSON.stringify({ roster: { 'FED_INF_PLT-1': 3, 'BLIND-40': 1, unknown: 10 } });
+    localStorage.setItem(legacyKey, original);
+    readState();
+    assert.equal(state.roster.get('FED_INF_PLT-1'), 3);
+    assert.equal(state.roster.get('BLIND-GRAY-40'), 1);
+    assert.equal(state.roster.size, 2);
+    saveState();
+    assert.equal(localStorage.getItem(legacyKey), original);
+    assert.equal(JSON.parse(localStorage.getItem(storageKey)).version, game.version);
+    state.roster.clear();
+    localStorage.setItem(storageKey, JSON.stringify({version:'0.9.9',roster:{'FED_INF_PLT-1':1}}));
+    readState();
+    assert.equal(state.roster.size, 0);
+    const newer = JSON.stringify({ schema: 99, version: game.version });
+    localStorage.setItem(storageKey, newer);
+    readState();
+    saveState();
+    assert.equal(localStorage.getItem(storageKey), newer);
+    state.readOnlySave = false;
+  }
   control('factions').children[1].click();
   assert.equal(state.faction, factions[0]);
   control('factions').children[0].click();
@@ -73,7 +119,7 @@ async function runTests() {
     const forces = selectedPreset().forces;
     assert.equal(forces.length, 2);
     state.roster.clear();
-    control('load-preset').click();
+    await control('load-preset').click();
     const total = forces.flatMap(force => Object.values(force.units)).reduce((a, b) => a + b, 0);
     checkPages(state.pages, total);
     assert.equal(makeKeyRows(state.pages).length, total);
@@ -81,6 +127,7 @@ async function runTests() {
   state.roster.clear();
   control('expansion').checked = true;
   updateExpansion();
+  assert.equal(control('extra-factions').children.length, expansion.length);
   for (const tile of catalog.filter(t => t.antipodes)) state.roster.set(tile.id, 1);
   repackRoster();
   const [first, second] = state.pages;

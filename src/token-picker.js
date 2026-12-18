@@ -22,6 +22,7 @@ function refreshExportButtons() {
   control('include-tokens').disabled = !hasTokens;
   control('export-pdf').disabled = exporting || !(state.pages.length || state.includeKill || (state.includeTokens && hasTokens));
   control('export-kill').disabled = exporting;
+  control('reference-download').disabled = exporting;
   control('export-tokens').disabled = exporting || !hasTokens;
   control('export-ready-labels').disabled = exporting;
 }

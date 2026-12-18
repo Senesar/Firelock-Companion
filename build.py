@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'catalog',
-           'preview', 'token-picker', 'download', 'scenarios', 'startup')
+           'preview', 'token-picker', 'download', 'scenarios', 'interface', 'startup')
 
 
 def read_data(name):
@@ -26,13 +26,22 @@ def unique(values, description):
     return seen
 
 
-def catalog():
-    game = read_data('game')
-    factions = game['factions']
+def catalog(version, spec):
+    # Dataset prefixes keep historical files stable when another release ships.
+    if not re.fullmatch(r'\d+\.\d+\.\d+', version) or tuple(map(int, version.split('.'))) < (0, 9, 8):
+        raise ValueError(f'Unsupported release {version}')
+    def dataset(name):
+        return read_data(spec['prefix'] + name)
+    factions = spec['factions']
+    game = dict(version=version, factions=factions)
+    details = read_data(spec['supplement'])
+    for field in ('weapons', 'abilities', 'rules', 'terrain', 'provenance'):
+        if not isinstance(details[field], dict):
+            raise ValueError(f'Invalid {field} for {version}')
     unique((f['prefix'] for f in factions.values()), 'faction prefix')
     tiles = []
     for name in factions:
-        for tile in read_data(name.lower().replace(' ', '-')):
+        for tile in dataset(name.lower().replace(' ', '-')):
             if tile['faction'] != name or tile['base'] not in (40, 60) or not tile['name']:
                 raise ValueError(f'Invalid unit in {name}: {tile["id"]}')
             variants = [tile['booklet'], tile['alternate']] if 'alternate' in tile else [tile]
@@ -41,21 +50,21 @@ def catalog():
                     raise ValueError(f'Missing artwork: {tile["id"]}')
             tiles.append(tile)
     ids = unique((tile['id'] for tile in tiles), 'unit ID')
-    presets = read_data('presets')
+    presets = dataset('presets')
     unique((preset['id'] for preset in presets), 'scenario ID')
     for preset in presets:
         for side in ('blue', 'gray'):
             for key, count in preset[side]['units'].items():
                 if key not in ids or type(count) is not int or count < 1:
                     raise ValueError(f'Invalid selection in {preset["id"]}: {key} x {count}')
-    resources = read_data('resources')
+    resources = dataset('resources')
     tokens = [item for group in ('pins', 'status', 'command', 'corpses', 'husks', 'emplacements')
               for item in resources[group]]
     unique((item['id'] for item in tokens), 'token ID')
     for token in tokens:
         if 'faction' in token and token['faction'] not in factions:
             raise ValueError(f'Unknown token faction: {token["id"]}')
-    return dict(game=game, tiles=tiles, presets=presets, resources=resources)
+    return dict(game=game, details=details, tiles=tiles, presets=presets, resources=resources)
 
 
 def asset_paths(value):
@@ -80,8 +89,11 @@ def write_entry(archive, name, content):
 
 
 def build(out):
-    data = catalog()
-    game = data['game']
+    game = read_data('game')
+    editions = {key: catalog(key, spec) for key, spec in game['rulesets'].items()}
+    if game['version'] not in editions:
+        raise ValueError('Default ruleset missing')
+    data = dict(defaultVersion=game['version'], editions=editions)
     paths = sorted(set(asset_paths(data)))
     for path in paths:
         if not re.fullmatch(r'assets/[a-f0-9]{24}\.jpg', path):
@@ -120,7 +132,7 @@ def build(out):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
         for path in paths + ['build.py', 'README.md', 'test.cjs']:
             write_entry(archive, path, (ROOT / path).read_bytes())
-    print(base, len(data['tiles']), 'units,', len(paths), 'unique assets')
+    print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')
 
 
 if __name__ == '__main__':
