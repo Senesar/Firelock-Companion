@@ -1,5 +1,15 @@
 // Bind controls after the catalog, templates and export functions are ready.
+initializeMissions();
+initializeDashboard();
+initializeMaps();
+initializeCombat();
+control('profile-search').addEventListener('input',renderArmyCards);
+control('lookup').addEventListener('input',renderRules);
+control('rule-filter').addEventListener('change',renderRules);
 readState();
+initializeArmy();
+initializeLists();
+initializeWorkshop();
 control('total-catalog').textContent = `${groups.length} unit types`;
 control('paper').value = state.paper;
 control('orientation').value = state.orientation;
@@ -8,6 +18,7 @@ control('show-scenario').checked = state.showScenario;
 control('include-kill').checked = state.includeKill;
 control('include-key').addEventListener('change', event => {
   state.includeKey = event.target.checked;
+  updateEstimate();
   saveState();
 });
 control('show-scenario').addEventListener('change', event => {
@@ -71,12 +82,18 @@ if (state.loadedPreset) {
 control('preset').addEventListener('change', updatePresetDetails);
 control('preset-side').addEventListener('change', updatePresetDetails);
 updatePresetDetails();
-control('load-preset').addEventListener('click', () => {
+control('load-preset').addEventListener('click',()=>loadScenario('#builder'));
+control('print-mission').addEventListener('click',()=>loadScenario('#print'));
+control('start-mission').addEventListener('click',()=>loadScenario('#assistant'));
+async function loadScenario(destination) {
   const choice = selectedPreset();
   if (!choice) return;
   const { preset, side, forces } = choice;
-  if (state.roster.size && !window.confirm(`Replace the current army list with ${preset.title}?`)) return;
+  if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`)) return;
+  if(destination==='#assistant' && battle && !await confirmAction('Replace the current game?')) return;
   state.roster = new Map();
+  state.exceptions = true;
+  state.caps = validCaps({blue:preset.blue.cap ?? preset.blue.points, gray:preset.gray.cap ?? preset.gray.points});
   state.loadedPreset = preset.id;
   state.loadedSide = side;
   state.catalogSide = forces[0].side;
@@ -89,11 +106,15 @@ control('load-preset').addEventListener('click', () => {
   renderRoster();
   renderCatalog();
   saveState();
+  if(destination==='#print') control('instructions').checked=true;
+  if(destination==='#assistant') installBattle(newBattle(preset,state.pages));
+  location.hash = destination;
   message(`Loaded ${preset.title}.`);
-});
-control('clear-roster').addEventListener('click', () => {
-  if (!window.confirm('Clear the current army list?')) return;
+}
+control('clear-roster').addEventListener('click', async () => {
+  if (!await confirmAction('Clear the current army list?')) return;
   state.roster.clear();
+  state.exceptions = false;
   state.loadedPreset = state.loadedSide = state.catalogSide = '';
   renderForceControl();
   repackRoster();
@@ -107,15 +128,7 @@ control('expansion').checked=false;
 control('condensed').checked=false;
 control('expansion').onchange=updateExpansion;
 control('condensed').onchange=repackRoster;
-function showView(){
-  const maps=location.hash==='#maps';
-  control('builder').hidden=maps;
-  control('maps').hidden=!maps;
-  control('view-link').href=maps?'#builder':'#maps';
-  control('view-link').textContent=maps?'Standee builder':'Maps';
-}
-window.addEventListener('hashchange',showView);
-showView();
+initializeInterface();
 updateExpansion();
 
 const officialArt=control('official-art');
@@ -136,3 +149,5 @@ function selectArtwork(){
   renderSheet();
 }
 officialArt.onchange=selectArtwork;
+initializeBackups();
+initializeOffline();

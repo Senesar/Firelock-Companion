@@ -1,5 +1,43 @@
 # Change history
 
+## Navigation and accessibility
+
+Added compact workspace navigation, current game and map links on Home, and responsive layout checks. Fixed duplicate profile search controls and kept filters behind the in-game roster reveal.
+
+## Backup and recovery
+
+Added private edition backups with checksum and record validation, review before restore, a reversible storage switch and stale-tab write protection.
+
+## Hosted offline access
+
+Added explicit verified downloads, resume after interruption, offline navigation, installation support, update notices and cache removal.
+
+## 10.0 Map Workshop (in progress)
+
+Added editable vector terrain imports, scenario entry checks and optional headless browser tests.
+Added scenario-sized blank tables, group alignment and movement, repeat stamping, a preview grid and a terrain crossing ruler.
+Added local PDF and image tracing, path or raster SVG conversion, editable polygon terrain and printable legends.
+Added a physical-scale editor with terrain, side-specific layers, print guides, project revisions, editable Workshop SVG and PDF output, tiled sheets and PNG export.
+
+## 9.4 Game Assistant (in progress)
+
+Added two-side tabletop sessions, guided phases, clocks, scoring, private piece tracking, checkpoints and portable game saves.
+
+## 9.3 Rules and scenarios (in progress)
+
+Added searchable references, linked army cards, a combat calculator with physical and digital dice, nine playable briefings, and local scenario drafts with separate force limits and optional private orders.
+
+## 9.2 Print Workshop
+
+Added standee tab captions, natural token ordering, automatic blinds and editable marker suggestions, force-specific keys, reference packets, scenario summaries, partial ID sheets, reprints, calibration and cutting templates.
+
+## 9.1 Army Builder
+
+Added version-specific profiles, role filters, roster budgets, command and paired pricing, nonblocking checks, collection controls, comparisons, named revisions and text and JSON exchange.
+
+## 9.0 foundation
+
+Added the ruleset registry and isolated local saves with 8.7 fallback, workspace navigation, responsive field theme, settings, embedded confirmations, separate expansion filters and an onscreen kill table. Only 0.9.8 ships.
 ## Netlify setup
 
 Configured Netlify to restore the artwork, run the shared Python build and publish only the extracted web package. No application code changed.

@@ -9,7 +9,7 @@ function positionOnSheet(button, page, x, y, width, height) {
 function makePlacedStandee(item, page, preview) {
   const button = element('button', 'placed');
   button.type = 'button';
-  button.title = item.tile.name;
+  button.title = item.tile.blind ? item.tile.name : tabCaption(item.tile);
   button.setAttribute('aria-label', `Move ${item.tile.name}`);
   const art = item.tile.proxy ? element('div', 'proxy-art', item.tile.proxy) : element('img');
   if (!item.tile.proxy) {
@@ -23,6 +23,12 @@ function makePlacedStandee(item, page, preview) {
     art.style.height = `${item.tile.h / item.tile.w * 100}%`;
   }
   button.append(art);
+  if (!item.tile.blind) {
+    const strip = element('span','preview-tab',tabCaption(item.tile));
+    strip.style.setProperty('--strip', (4.7/(80+item.tile.base)*100)+'%');
+    if (item.rotated) strip.classList.add('horizontal');
+    button.append(strip);
+  }
   positionOnSheet(button, page, item.x, item.y, item.w, item.h);
 
   function move(x, y, commit) {
@@ -154,7 +160,8 @@ function repackRoster() {
     const force = side ? { side, label: sideLabel(side), name: sideTitles[side] } : undefined;
     return Array.from({ length: count }, () => ({ ...tile, ordinal: ordinal++, force }));
   });
-  state.pages = PaperLayouts.arrange(tiles, state.paper, state.orientation, control('condensed').checked);
+  state.pages = PaperLayouts.arrange(rebuildComponents(tiles), state.paper, state.orientation, control('condensed').checked);
+  refreshReprints();
   state.sheetPage = Math.min(state.sheetPage, Math.max(0, state.pages.length - 1));
   renderSheet();
 }
@@ -190,5 +197,6 @@ function moveStandee(item,source,dest,pos) {
   }
   state.pages=state.pages.filter(p=>p.slots.length);
   state.sheetPage=state.pages.indexOf(dest);
+  refreshReprints();
   message(displaced.length ? 'Repositioned '+displaced.length+' standee(s).':'');
 }

@@ -1,13 +1,19 @@
 // Preview coordinates start at the top left. PDF coordinates start at the bottom left.
-async function makeStandeePdf(pages, { includeKey = false, generated = new Date(), tokens, killTable, labelSheets, paper = 'letter' } = {}) {
+async function makeStandeePdf(pages, { options = {}, calibration = false, includeKey = false, generated = new Date(), tokens, killTable, labelSheets, paper = 'letter' } = {}) {
   const pdf = await PDFLib.PDFDocument.create();
-  const title = pages.length ? 'Standees' : tokens?.tiles.length ? 'Tokens' : labelSheets?.length ? 'Label sheets' : 'Kill table';
+  printJobs.set(pdf,options);
+  const title = calibration ? 'Calibration' : pages.length ? 'Standees' : tokens?.tiles.length ? 'Tokens' : labelSheets?.length ? 'Label sheets' : 'Kill table';
   pdf.setTitle(`Firelock 198X ${game.version} · ${title}`);
   pdf.setCreator('Firelock Standee Sheet Builder');
   pdf.setCreationDate(generated);
   pdf.setModificationDate(generated);
   const font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
   const stamp = `Generated ${generated.toISOString().slice(0, 19).replace('T', ' ')} UTC`;
+  if (calibration) {
+    addCalibration(pdf,paper,font,stamp);
+    finishPages(pdf,options);
+    return pdf.save();
+  }
   const images = new Map();
   for (const [pageIndex, source] of pages.entries()) {
     const page = pdf.addPage([source.width, source.height]);
@@ -30,6 +36,7 @@ async function makeStandeePdf(pages, { includeKey = false, generated = new Date(
           y: y + (item.rotated ? textX : textY),
           size, font, rotate: PDFLib.degrees(item.rotated ? 90 : 0),
         });
+        drawFinishing(page,item,source.height,font,options);
         continue;
       }
       page.drawImage(await images.get(item.tile.id), {
@@ -39,12 +46,16 @@ async function makeStandeePdf(pages, { includeKey = false, generated = new Date(
         height: item.tile.h,
         rotate: PDFLib.degrees(item.rotated ? 90 : 0),
       });
+      drawFinishing(page,item,source.height,font,options);
     }
   }
+  if (options.privateKey || options.roster || options.references || options.instructions)
+    appendPaperwork(pdf,pages,paper,font,stamp,options);
   if (includeKey) await appendUnitKeyAndLabels(pdf, pages, font, stamp);
   if (tokens?.tiles.length) await appendTokenPages(pdf, tokens, font, stamp);
   if (labelSheets?.length) await appendReadyLabelPages(pdf, labelSheets);
   if (killTable) await appendKillTable(pdf, killTable, paper, font, stamp);
+  finishPages(pdf,options);
   return pdf.save();
 }
 
@@ -60,23 +71,23 @@ function makeKeyRows(pages) {
     .sort((a, b) => Math.abs(a.y - b.y) < .01 ? a.x - b.x : a.y - b.y)
     .map(({ tile }, index) => ({ tile, position: `${sheet + 1} / ${index + 1}` })));
   pieces.sort((a, b) => (a.tile.ordinal ?? 0) - (b.tile.ordinal ?? 0));
-  const units = pieces.filter(({ tile }) => !tile.blind);
-  const pairedUnits = new Set();
+  // Consume each matching unit once, in roster order, without rescanning all
+  // earlier pieces for every blind on a large job.
+  const buckets = new Map();
   const pairedBlinds = new Set();
-  const isFactionBlind = ({ tile }) => tile.blind === 'faction';
-  const blindOrder = [
-    ...pieces.filter(piece => isFactionBlind(piece) && piece.tile.force),
-    ...pieces.filter(piece => isFactionBlind(piece) && !piece.tile.force),
-  ];
-  for (const blind of blindOrder) {
-    const { tile } = blind;
-    const unit = units.find(piece => !pairedUnits.has(piece) && piece.tile.base === tile.base
-      && piece.tile.faction === tile.faction
-      && (!tile.force || piece.tile.force?.side === tile.force.side));
-    if (unit) {
-      pairedUnits.add(unit);
-      pairedBlinds.add(blind);
-    }
+  const key = tile => [tile.force?.side || 'main',tile.faction,tile.base].join('/');
+  for (const piece of pieces) {
+    if (piece.tile.blind) continue;
+    const id = key(piece.tile);
+    if (!buckets.has(id)) buckets.set(id,{units:[],next:0});
+    buckets.get(id).units.push(piece);
+  }
+  for (const blind of pieces) {
+    if (blind.tile.blind !== 'faction') continue;
+    const bucket = buckets.get(key(blind.tile));
+    if (!bucket || bucket.next >= bucket.units.length) continue;
+    bucket.units[bucket.next++].blindPosition = blind.position;
+    pairedBlinds.add(blind);
   }
   const forcePrefixes = { blue: 'BL', gray: 'GR' };
   const nextId = new Map();
@@ -93,6 +104,7 @@ function makeKeyRows(pages) {
 }
 
 function drawFittedText(page, text, { x, y, width, font, size, centered = false, color }) {
+  text = printable(text);
   const measured = font.widthOfTextAtSize(text, size);
   const fitted = measured > width ? size * width / measured : size;
   const offset = centered ? (width - font.widthOfTextAtSize(text, fitted)) / 2 : 0;
@@ -157,10 +169,13 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
     drawFittedText(page, detail, { x: x + 2, y: y + 3.2, width: w - 4, font, size: 6.1, centered: true });
   }
 
-  for (let start = 0; start < rows.length; start += pairsPerPage) {
+  const skipped = ((printJobs.get(pdf)?.start || 1)-1)*3;
+  for (let start = 0; start < rows.length+skipped && rows.length; start += pairsPerPage) {
     const page = pdf.addPage([width, height]);
     drawPdfStamp(page, font, `Avery 5160 ID labels ${start / pairsPerPage + 1}`, stamp, height - 24);
-    rows.slice(start, start + pairsPerPage).forEach(({ id, tile }, index) => {
+    const first = Math.max(0,start-skipped);
+    rows.slice(first, start + pairsPerPage-skipped).forEach(({ id, tile }, i) => {
+      const index = first+i+skipped-start;
       const stock = Math.floor(index / 3);
       const stockX = 13.5 + (stock % 3) * 198;
       const stockY = height - 36 - (Math.floor(stock / 3) + 1) * stockHeight;

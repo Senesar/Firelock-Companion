@@ -1,5 +1,11 @@
 function renderFactionFilters() {
-  control('factions').replaceChildren(...['', ...activeFactions()].map(faction => {
+  renderFactionRow('factions', ['', ...factions]);
+  control('extra-factions').hidden = !state.expanded;
+  renderFactionRow('extra-factions', state.expanded ? expansion : []);
+}
+
+function renderFactionRow(id, names) {
+  control(id).replaceChildren(...names.map(faction => {
     const button = element('button', 'button filter', faction || 'All factions');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(faction === state.faction));
@@ -10,7 +16,7 @@ function renderFactionFilters() {
       renderFactionFilters();
       renderSourceOptions();
       renderCatalog();
-      [...control('factions').children].find(control => control.textContent === button.textContent)?.focus();
+      [...control(id).children].find(control => control.textContent === button.textContent)?.focus();
     });
     return button;
   }));
@@ -24,8 +30,11 @@ function renderSourceOptions() {
 }
 
 function renderForceControl() {
+  control('army-side').value = state.catalogSide;
+  control('cap').value = state.caps[state.catalogSide || 'main'];
+  control('exceptions').checked = state.exceptions;
   const sides = sidesFor(state.loadedSide);
-  control('force-filter').hidden = sides.length === 0;
+  control('force-filter').hidden = true;
   const select = control('catalog-force');
   select.replaceChildren(...sides.map(side => new Option(sideLabel(side), side)), new Option('Unassigned', ''));
   select.value = state.catalogSide;
@@ -54,6 +63,7 @@ function setQuantity(tile, side, input) {
       toRemove -= remove;
     }
   }
+  if (count > oldCount) noteRecent(tile);
   repackRoster();
   renderRoster();
   saveState();
@@ -87,7 +97,7 @@ function quantityControl(tile, side, inRoster = false) {
     input.value = count;
     if (!inRoster) return;
     const next = [...control('roster-items').children].find(row => row.dataset.group === tile.groupId && row.dataset.side === side);
-    if (!next) control('preset').focus();
+    if (!next) control('search').focus();
     else next.querySelector(focusTarget).focus();
   }
   input.addEventListener('change', () => update(input.value, '.quantity-input'));
@@ -106,12 +116,12 @@ function renderCard(tile) {
     thumb.src = assetSource(tile.thumbUrl);
   }
   const desc = element('div', 'unit-description');
-  desc.append(element('h3', '', tile.name), element('div', 'unit-faction', `${tile.faction} · ${tile.points} pts`));
+  desc.append(element('h3', '', tile.name), element('div', 'unit-faction', `${tile.faction} · ${priceLabel(tile)}`));
   if (!tile.blind) desc.append(element('div', 'unit-source', tile.sheet));
   if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
   const controls = element('div', 'unit-actions');
   controls.append(quantityControl(tile, state.catalogSide));
-  card.append(thumb, desc, controls);
+  card.append(thumb, desc, controls, unitDetails(tile));
   return card;
 }
 
@@ -124,17 +134,24 @@ function renderCatalog() {
   const matches = [];
   for (const [, options] of groups) {
     const visible = options.filter(tile => {
-      if (!visibleInCatalog(tile)) return false;
+      if (!matchesArmyFilter(tile) || !visibleInCatalog(tile)) return false;
       if (state.source && tile.sheet !== state.source) return false;
       const text = tile.searchText;
       return tokens.every(token => text.includes(token));
     });
     if (visible.length) matches.push(visible[0]);
   }
+  matches.sort(compareCategory);
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   state.catalogPage = Math.min(state.catalogPage, pages - 1);
   const start = state.catalogPage * pageSize;
-  const cards = matches.slice(start, start + pageSize).map(renderCard);
+  const cards = [];
+  let previous;
+  for (const tile of matches.slice(start, start + pageSize)) {
+    if (tile.category !== previous) cards.push(element('h3', 'group-label', tile.category));
+    previous = tile.category;
+    cards.push(renderCard(tile));
+  }
   if (!cards.length) cards.push(element('p', 'empty catalog-empty', 'No standees match these filters.'));
   control('catalog').replaceChildren(...cards);
   control('catalog-page').textContent = matches.length ? `${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length}` : '0 results';
@@ -144,12 +161,15 @@ function renderCatalog() {
 
 function renderRoster() {
   let count = 0;
-  let points = 0;
+  const points = renderAnalysis();
   for (const [key, quantity] of state.roster) {
     count += quantity;
-    points += rosterEntry(key).tile.points * quantity;
+
   }
   control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
+  control('selection-summary').textContent = control('roster-count').textContent;
+  const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
+  control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
   control('clear-roster').disabled = count === 0;
   const representatives = new Map();
   for (const key of state.roster.keys()) {
@@ -157,12 +177,12 @@ function renderRoster() {
     const groupKey = `${side}:${tile.groupId}`;
     if (!representatives.has(groupKey)) representatives.set(groupKey, { tile, side });
   }
-  const rows = [...representatives.values()].map(({ tile, side }) => {
+  const rows = [...representatives.values()].sort((a,b) => compareCategory(a.tile,b.tile)).map(({ tile, side }) => {
     const row = element('div', 'roster-row');
     row.dataset.group = tile.groupId;
     row.dataset.side = side;
     const desc = element('div', 'roster-description');
-    const points = `${tile.points} pts each`;
+    const points = `${tile.category} · ${priceLabel(tile)}`;
     desc.append(element('strong', '', tile.name), element('small', '', `${tile.faction} · ${points}`));
     if (side) desc.append(element('small', '', sideLabel(side)));
     if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));

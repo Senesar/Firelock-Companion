@@ -1,0 +1,204 @@
+"""Exercise temporary copies in installed browsers, using disposable profiles."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from subprocess import DEVNULL, Popen, TimeoutExpired, run
+from tempfile import TemporaryDirectory
+from threading import Event, Thread
+from urllib.parse import unquote
+import secrets
+
+# The completion navigation also works for file: pages without relaxing CORS.
+PROBE = """
+<script>
+(async () => {
+  const assert = (test, label) => { if (!test) throw Error(label); };
+  const result = value => location.replace('RESULT_URL' + encodeURIComponent(value));
+  try {
+    // Exercise real storage and startup twice, before the connectivity test.
+    const phase=sessionStorage.getItem('backup-probe');
+    if(!phase) {
+      savePreference('theme','dark');
+      const copy=captureBackup();
+      copy.records.theme='contrast';
+      copy.records.map={...blankMap(),title:'Recovery test'};
+      copy.records.game=newBattle(null,[]);
+      copy.records.game.orders[0]='Private test';
+      const data=await decodeBackup(await encodeBackup(copy));
+      stageBackup(data);
+      assert(!canWriteHere(),'stale tab still writable');
+      sessionStorage.setItem('backup-probe','restored');
+      location.reload();
+      return;
+    }
+    if(phase==='restored') {
+      assert(document.documentElement.dataset.theme==='contrast','restored theme');
+      assert(JSON.parse(readPreference(mapStorage)).title==='Recovery test','restored map');
+      assert(battle?.orders[0]==='Private test','restored game');
+      assert(!control('backup-undo').hidden,'missing recovery action');
+      swapBackup();
+      sessionStorage.setItem('backup-probe','recovered');
+      location.reload();
+      return;
+    }
+    assert(document.documentElement.dataset.theme==='dark'&&!battle,'recovery after reload');
+    location.hash = '#maps';
+    showView();
+    assert(!document.getElementById('maps').hidden,'routing');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<g transform="translate(10 5)" fill="#66945b"><rect width="10" height="10"/>' +
+      '<path d="M10 10 Q20 0 30 10 L30 25 Z"/></g></svg>';
+    const source = vectorSource(svg);
+    assert(source.shapes.length === 2,'SVG paths');
+    assert(source.shapes[0].points[0][0] === 10,'SVG transform');
+    const file = new File([svg], 'woods.svg', {type:'image/svg+xml'});
+    const input = document.getElementById('trace-file');
+    const files = new DataTransfer();
+    files.items.add(file);
+    input.files = files.files;
+    input.dispatchEvent(new Event('change'));
+    for(let i=0;i<100 && document.getElementById('vector-tools').hidden;i++)
+      await new Promise(done=>setTimeout(done,50));
+    assert(!document.getElementById('vector-tools').hidden,'reference decoding');
+    document.getElementById('map-convert').click();
+    assert(JSON.parse(readPreference(mapStorage)).items.length===2,'vector import');
+    document.getElementById('map-undo').click();
+    assert(JSON.parse(readPreference(mapStorage)).items.length===0,'batch undo');
+    if(location.protocol==='http:') {
+      const waitFor=async(test,seconds,label)=>{
+        for(let n=0;n<seconds*10;n++) {
+          if(test()) return;
+          await new Promise(done=>setTimeout(done,100));
+        }
+        throw Error(label+' '+control('pack-status').textContent);
+      };
+      await waitFor(()=>!control('pack-save').hidden&&navigator.serviceWorker.controller,30,'worker registration');
+      control('pack-save').click();
+      await waitFor(()=>!control('pack-save').disabled,180,'offline save');
+      assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
+      const paths=JSON.parse(control('pack-files').textContent);
+      const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
+      assert((await cache.keys()).length>=paths.length+4,'incomplete cache');
+      await fetch('/disconnect-test');
+      const picture=await fetch(paths.at(-1),{cache:'no-store'});
+      assert(picture.ok&&picture.status===200,'cached artwork');
+      const frame=document.createElement('iframe');
+      const loaded=new Promise(resolve=>frame.onload=resolve);
+      frame.src='./index.html#settings';
+      document.body.append(frame);
+      await loaded;
+      assert(frame.contentDocument.getElementById('pack-build')?.content===control('pack-build').content,
+        'offline navigation '+frame.contentDocument.URL+' '+frame.contentDocument.title+' '+frame.contentDocument.body.innerText.slice(0,80));
+      await waitFor(()=>frame.contentDocument.getElementById('pack-badge')?.textContent==='Offline ready',20,'offline startup');
+      // The real cached page runs at phone, tablet and desktop widths. Report
+      // the element extending furthest right rather than hiding overflow.
+      const view=frame.contentWindow, doc=frame.contentDocument;
+      const byId=id=>doc.getElementById(id);
+      const go=route=>{view.location.hash='#'+route;view.showView();};
+      const failures=[];
+      for(const [width,height,scale] of [[390,844,100],[768,1024,130],[1024,768,100],[1440,900,100]]) {
+        frame.style.width=width+'px';
+        frame.style.height=height+'px';
+        doc.documentElement.style.fontSize=scale+'%';
+        for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
+          go(route);
+          const root=doc.documentElement;
+          if(root.scrollWidth>root.clientWidth+2) {
+            const offender=[...doc.querySelectorAll('main:not([hidden]) *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+2)
+              .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];
+            failures.push(width+' '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
+          }
+          assert(byId('route-picker').value===route,'workspace selection');
+          if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');
+        }
+      }
+      assert(!failures.length,'layout overflow '+failures.join(', '));
+      go('maps');
+      byId('map-brush').click();
+      const preview=byId('map-preview');
+      await preview.decode();
+      const bounds=preview.getBoundingClientRect();
+      preview.dispatchEvent(new view.PointerEvent('pointerdown',{pointerType:'touch',
+        clientX:bounds.left+bounds.width/2,clientY:bounds.top+bounds.height/2,bubbles:true}));
+      assert(JSON.parse(readPreference(mapStorage)).items.length===1,'touch stamp');
+      byId('map-undo').click();
+      frame.remove();
+    }
+    result('passed');
+  } catch(error) {result('failed '+String(error).slice(0,250));}
+})();
+</script>
+"""
+
+
+def installed_browsers():
+    for family, names in [('Chrome', ('google-chrome', 'chromium', 'chromium-browser')),
+                          ('Firefox', ('firefox', 'firefox-esr'))]:
+        for name in names:
+            path = which(name)
+            if not path:
+                continue
+            try:
+                if run([path, '--version'], stdout=DEVNULL, stderr=DEVNULL, timeout=10).returncode == 0:
+                    yield family, path
+                    break
+            except (OSError, TimeoutExpired):
+                continue
+        else:
+            print(f'Skipped {family} checks: no working executable on PATH.')
+
+
+def check_browser(entry, hosted, family, executable):
+    entry = Path(entry)
+    token = '/' + secrets.token_hex(16) + '/'
+    done = Event()
+    responses = []
+    disconnected = Event()
+
+    class Handler(SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if self.path.startswith(token):
+                responses.append(unquote(self.path[len(token):]))
+                self.send_response(204)
+                self.end_headers()
+                done.set()
+                return
+            if self.path == '/disconnect-test':
+                disconnected.set()
+                self.send_response(204)
+                self.end_headers()
+                return
+            if disconnected.is_set():
+                self.send_error(503)
+                return
+            super().do_GET()
+
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(entry.parent))) as server, \
+            TemporaryDirectory() as profile:
+        origin = f'http://127.0.0.1:{server.server_port}'
+        probe = entry.with_name('probe.html')
+        probe.write_text(entry.read_text('utf8').replace('</body>', PROBE.replace('RESULT_URL', origin+token) + '</body>'), 'utf8')
+        url = origin + '/probe.html' if hosted else probe.as_uri()
+        args = (['--headless', '--no-first-run', '--disable-dev-shm-usage', '--user-data-dir='+profile]
+                if family == 'Chrome' else ['--headless', '--no-remote', '--profile', profile])
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with Popen([executable, *args, url], stdout=DEVNULL, stderr=DEVNULL) as browser:
+                try:
+                    if not done.wait(320 if hosted else 120):
+                        raise RuntimeError(f'{family} timed out on {entry.name}')
+                    if responses[0] != 'passed':
+                        raise RuntimeError(f'{family} {entry.name}: {responses[0]}')
+                    print('Passed', family, entry.name)
+                finally:
+                    browser.terminate()
+                    try:
+                        browser.wait(timeout=5)
+                    except TimeoutExpired:
+                        browser.kill()
+        finally:
+            server.shutdown()

@@ -1,0 +1,274 @@
+// Keep list accounting independent of the number of sheets and their layout.
+const categories = ['Infantry','Special infantry','Vehicles','Special vehicles','Command',
+  'Aircraft','Artillery','Support','Scenario','Other','Blinds'];
+const compareCategory = (a,b) => categories.indexOf(a.category) - categories.indexOf(b.category);
+const activeTags = new Set();
+const comparing = new Map();
+const collectionKey = 'collection.' + game.version;
+let collection = { favorite: [], recent: [], owned: {} };
+
+function validCaps(values) {
+  const caps = {};
+  for (const key of ['main','blue','gray']) {
+    const value = values?.[key];
+    caps[key] = Number.isInteger(value) && value > 0 && value <= 99999 ? value : 100;
+  }
+  return caps;
+}
+
+function priceLabel(tile) {
+  if (tile.profile?.extraPrice) return tile.profile.extraPrice + ' pts extra · free in TACOM slot';
+  if (tile.profile?.pairPrice) return tile.profile.pairPrice + ' pts per pair';
+  return tile.points + ' pts';
+}
+
+// FM 1-8X 4-1 specifies command slots by agreed cap, not points spent.
+// Paid commanders occupy slots before allocating free Node Teams or Captains.
+function analyzeForce(entries, cap, exceptions = false) {
+  const slots = Math.ceil(cap / 100);
+  const groups = new Map();
+  for (const [tile, count] of entries) {
+    if (tile.blind) continue;
+    const group = groups.get(tile.groupId) || {tile, count:0};
+    group.count += count;
+    groups.set(tile.groupId, group);
+  }
+  let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0;
+  const costs = new Map(), factions = new Set(), tags = new Set(), warnings = [], notes = [];
+  const towRatings = [], loads = [];
+  for (const {tile,count} of groups.values()) {
+    if (tile.profile?.tags.includes('Command') && !tile.profile.extraPrice) command += count;
+  }
+  for (const {tile,count} of groups.values()) {
+    const p = tile.profile;
+    factions.add(tile.faction);
+    let cost = count * tile.points;
+    if (p?.extraPrice) {
+      const free = Math.min(count, Math.max(0, slots - command));
+      command += free;
+      cost = (count - free) * p.extraPrice;
+      notes.push(tile.name + ' · ' + free + ' free, ' + (count-free) + ' paid');
+    }
+    if (p?.pairPrice) {
+      cost = Math.ceil(count / 2) * p.pairPrice;
+      if (count % 2) notes.push('One additional Constitution Rifles team is available at no cost.');
+    }
+    costs.set(tile.category, (costs.get(tile.category) || 0) + cost);
+    total += cost;
+    if (!p) {
+      notes.push(tile.name + ' has no verified profile.');
+      continue;
+    }
+    for (const tag of p.tags) tags.add(tag);
+    // Appendix A, PC and Tow. Count only rated interior seats and direct tows.
+    const traits = p.lines.join(' ').split('This unit uses')[0];
+    const pc = Number(traits.match(/\bPC\s*\((\d+)/)?.[1] || 0);
+    seats += pc * count;
+    squadSeats += Math.floor(pc / 2) * count;
+    if (/^Inf\s*\(S\)/.test(p.stats)) squads += count;
+    else if (p.stats.startsWith('Inf')) teams += count;
+    const tow = Number(traits.match(/\bTow\s*\((\d+)/)?.[1]);
+    if (tow) towRatings.push(...Array(count).fill(tow));
+    const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
+    if (toughness && /TOWED/.test(p.role)) {
+      // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
+      const highest = Math.max(...toughness.split('/').map(v =>
+        parseInt(v,10) + (v.endsWith('+') ? 0.25 : v.endsWith('-') ? -0.25 : 0)));
+      loads.push(...Array(count).fill(highest));
+    }
+  }
+  if (total > cap) warnings.push('Limit exceeded by ' + (total-cap) + ' pts.');
+  if (groups.size && exceptions) notes.push('Scenario mode · faction and TACOM checks are off.');
+  if (!exceptions && groups.size) {
+    if (factions.size > 1) warnings.push('Standard lists use one faction.');
+    if (command !== slots) warnings.push('TACOMs selected ' + command + ' of ' + slots + ' required.');
+    if (costs.has('Scenario')) warnings.push('Check permission for scenario units.');
+  }
+  if (groups.size) {
+    const missing = ['Anti-air','Anti-tank','Reconnaissance'].filter(tag => !tags.has(tag));
+    if (missing.length) notes.push('No matching role tags · ' + missing.join(', '));
+    if (!teams && !squads) notes.push('No identified infantry. Check objective requirements.');
+    if (teams || squads) {
+      const fit = Math.min(squadSeats,squads);
+      const short = squads-fit + Math.max(0,teams-(seats-fit*2));
+      notes.push(seats + ' internal transport spaces · ' + short + ' infantry units without seats if all embark.');
+    }
+    towRatings.sort((a,b) => a-b);
+    let unmatched = 0;
+    for (const load of loads.sort((a,b) => b-a)) {
+      const index = towRatings.findIndex(rating => rating >= load);
+      if (index === -1) unmatched++;
+      else towRatings.splice(index,1);
+    }
+    if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
+  }
+  return { total, command, slots, costs, warnings, notes };
+}
+
+function renderAnalysis() {
+  const totals = [], messages = [];
+  let sum = 0;
+  for (const side of ['', 'blue', 'gray']) {
+    const entries = [];
+    for (const [key,count] of state.roster) {
+      const entry = rosterEntry(key);
+      if (entry.side === side) entries.push([entry.tile,count]);
+    }
+    if (!entries.length && side !== state.catalogSide) continue;
+    const cap = state.caps[side || 'main'];
+    const report = analyzeForce(entries,cap,state.exceptions);
+    sum += report.total;
+    const label = sideLabel(side);
+    const balance = cap-report.total;
+    totals.push(element('strong','',label + ' · ' + report.total + '/' + cap + ' pts · ' +
+      Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
+    totals.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
+    if (entries.length) {
+      messages.push(element('strong','',label + ' · ' + report.command + ' TACOMs' + (state.exceptions ? '' : ' / ' + report.slots)));
+      for (const warning of report.warnings) messages.push(element('p','warning','Check · ' + warning));
+      for (const note of report.notes) messages.push(element('p','',note));
+    }
+  }
+  control('breakdown').replaceChildren(...totals);
+  control('warnings').replaceChildren(...messages);
+  control('advice').hidden = !messages.length;
+  return sum;
+}
+
+function matchesArmyFilter(tile) {
+  const category = control('category').value;
+  if (category && category !== tile.category) return false;
+  const filter = control('collection').value;
+  if (filter === 'owned' && !collection.owned[tile.groupId]) return false;
+  if (['favorite','recent'].includes(filter) && !collection[filter].includes(tile.groupId)) return false;
+  for (const tag of activeTags) if (!tile.profile?.tags.includes(tag)) return false;
+  return true;
+}
+
+function storeCollection() {
+  savePreference(collectionKey, JSON.stringify(collection));
+}
+
+function noteRecent(tile) {
+  collection.recent = [tile.groupId,...collection.recent.filter(id => id !== tile.groupId)].slice(0,16);
+  storeCollection();
+}
+
+function profilePanel(tile) {
+  const panel = element('section','profile');
+  const p = tile.profile;
+  panel.append(element('strong','',tile.name + ' · ' + priceLabel(tile)));
+  if (!p) {
+    panel.append(element('p','',tile.blind ? 'Concealment marker' : 'No verified manual profile.'));
+    return panel;
+  }
+  panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
+    element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
+  for(const name of linkedRules(tile)) {
+    const link=element('button','button small',name);
+    link.addEventListener('click',()=>{
+      control('lookup').value=name;
+      control('rule-filter').value='All';
+      renderRules();
+      location.hash='#reference';
+      control('lookup').focus();
+    });
+    panel.append(link);
+  }
+  return panel;
+}
+
+function unitDetails(tile) {
+  const box = element('details','unit-details');
+  box.append(element('summary','','Profile & collection'));
+  box.addEventListener('toggle', () => {
+    if (!box.open || box.children.length > 1) return;
+    const id = tile.groupId;
+    const favorite = element('button','button',collection.favorite.includes(id) ? 'Unfavorite' : 'Favorite');
+    favorite.onclick = () => {
+      const add = !collection.favorite.includes(id);
+      collection.favorite = add ? [...collection.favorite,id] : collection.favorite.filter(v => v !== id);
+      favorite.textContent = add ? 'Unfavorite' : 'Favorite';
+      storeCollection();
+      if (control('collection').value === 'favorite') renderCatalog();
+    };
+    const owned = element('label','','Owned ');
+    const input = element('input');
+    input.type = 'number';
+    input.min = 0;
+    input.max = maxQuantity;
+    input.value = collection.owned[id] || 0;
+    input.onchange = () => {
+      input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
+      storeCollection();
+      if (control('collection').value === 'owned') renderCatalog();
+    };
+    owned.append(input);
+    const compare = element('button','button','Compare');
+    compare.onclick = () => {
+      if (comparing.size === 2 && !comparing.has(id)) comparing.delete(comparing.keys().next().value);
+      comparing.set(id,tile);
+      const panel = control('compare-panel');
+      panel.hidden = false;
+      panel.open = true;
+      control('comparison').replaceChildren(...Array.from(comparing.values(),profilePanel));
+      panel.scrollIntoView({block:'center'});
+    };
+    box.append(profilePanel(tile),favorite,compare,owned);
+  });
+  return box;
+}
+
+function initializeArmy() {
+  try {
+    const saved = JSON.parse(readPreference(collectionKey));
+    if (Array.isArray(saved?.favorite) && Array.isArray(saved.recent) && saved.owned) collection = saved;
+  } catch { /* Ignore damaged display preferences without affecting rosters. */ }
+  const refresh = () => {
+    state.catalogPage = 0;
+    control('tag-count').textContent = activeTags.size || '';
+    renderCatalog();
+  };
+  for (const name of categories) control('category').add(new Option(name,name));
+  control('category').onchange = control('collection').onchange = refresh;
+  const boxes = [];
+  for (const tag of [...new Set(catalog.flatMap(t => t.profile?.tags || []))].sort()) {
+    const label = element('label','export-option');
+    const input = element('input');
+    input.type = 'checkbox';
+    input.onchange = () => {
+      if (input.checked) activeTags.add(tag);
+      else activeTags.delete(tag);
+      refresh();
+    };
+    boxes.push(input);
+    label.append(input,tag);
+    control('abilities').append(label);
+  }
+  control('reset-tags').onclick = () => {
+    activeTags.clear();
+    for (const box of boxes) box.checked = false;
+    refresh();
+  };
+  control('army-side').onchange = () => {
+    state.catalogSide = control('army-side').value;
+    state.loadedSide = 'both';
+    renderForceControl();
+    renderAnalysis();
+    renderCatalog();
+    saveState();
+  };
+  control('cap').onchange = () => {
+    const key = state.catalogSide || 'main';
+    const amount = Number(control('cap').value);
+    if (Number.isInteger(amount) && amount > 0 && amount <= 99999) state.caps[key] = amount;
+    control('cap').value = state.caps[key];
+    renderRoster();
+    saveState();
+  };
+  control('exceptions').onchange = () => {
+    state.exceptions = control('exceptions').checked;
+    renderAnalysis();
+    saveState();
+  };
+}

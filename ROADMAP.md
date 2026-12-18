@@ -8,7 +8,7 @@ Baseline 8.7 supports Firelock 0.9.8. Milestones below describe planned work. Ke
 - [ ] Home with recent projects, saved games and quick actions. Persistent navigation to Army Builder, Print Workshop, Map Workshop, Scenarios, Game Assistant, Rules Reference and Settings. Use collapsible panels, desktop density and portrait and landscape mobile arrangements.
 - [ ] Review usability. Use visible checkboxes, minimum 44 by 44 pixel touch targets, accessible quantity inputs, keyboard access, no hover-only actions, clear feedback, in-page dialogs, fullscreen, adjustable text and UI scale, reduced motion and colorblind-friendly indicators.
 - [ ] Drekford field-manual theme with faction colors and insignia, restrained textures, readable text, light, dark and high-contrast options. Test contrast. Dark palette candidates are #171B19 background, #222925 panels, #2D3630 raised, #E8E5D6 and #B5BBAE text, #C8A66A brass, #76987A active, #E2AD58 warning and #DF7970 critical.
-- [ ] Place (Unofficial) Antipodes Expansion beside Show Scenario Units. Both default off. Expansion faction buttons occupy their own row.
+- [x] Place (Unofficial) Antipodes Expansion beside Show Scenario Units. Both default off. Expansion faction buttons occupy their own row.
 
 ## 9.1 — Army Builder
 

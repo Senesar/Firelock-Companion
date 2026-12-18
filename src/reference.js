@@ -1,0 +1,80 @@
+// Retain only keys from this edition, even after an index revision.
+function ruleHistory(key) {
+  try {
+    const saved=JSON.parse(readPreference(game.version+'.'+key));
+    return saved.filter(name=>Object.hasOwn(details.rules,name));
+  } catch { return []; }
+}
+
+function linkedRules(tile) {
+  const text=[tile.name,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
+  return Object.keys(details.rules).filter(name=>name.split(' · ').some(term=>
+    new RegExp('\\b'+term.toLowerCase()+'\\b').test(text)));
+}
+
+function renderRules() {
+  const output=control('results'), search=control('lookup').value.trim().toLowerCase();
+  const favorites=ruleHistory('favorites');
+  const filter=control('rule-filter').value;
+  const names=filter==='Recent' ? ruleHistory('recent') : filter==='Favorites' ? favorites : Object.keys(details.rules);
+  output.replaceChildren();
+  for(const name of names) {
+    const [page,body]=details.rules[name];
+    if(![name,page,body].join(' ').toLowerCase().includes(search)) continue;
+    const item=element('details','unit-details');
+    const star=element('button','button small',favorites.includes(name)?'Remove favorite':'Save favorite');
+    star.addEventListener('click',()=>{
+      const next=favorites.includes(name)?favorites.filter(n=>n!==name):[name,...favorites];
+      savePreference(game.version+'.favorites',JSON.stringify(next));
+      renderRules();
+    });
+    item.append(element('summary','',name+' · FM 1-8X p. '+page),element('p','',body),star);
+    item.addEventListener('toggle',()=>{
+      if(item.open) savePreference(game.version+'.recent',JSON.stringify([name,...ruleHistory('recent').filter(n=>n!==name)].slice(0,10)));
+    });
+    output.append(item);
+    item.open=search===name.toLowerCase();
+  }
+  if(!output.children.length) output.append(element('p','','No matching entries.'));
+}
+
+let builderProfilesVisible=false;
+function renderReference() {
+  renderRules();
+  builderProfilesVisible=!battle;
+  control('profile-filter').hidden=!builderProfilesVisible;
+  if(battle) control('profile-search').value='';
+  const cards=control('army-cards');
+  cards.replaceChildren();
+  if(battle) {
+    cards.append(element('p','','Army profiles are hidden during a game. Use each side’s private view or reveal the builder list here.'));
+    const reveal=element('button','button','Show builder list');
+    reveal.addEventListener('click',()=>{
+      builderProfilesVisible=true;
+      control('profile-filter').hidden=false;
+      renderArmyCards();
+      control('profile-search').focus();
+    });
+    cards.append(reveal);
+    return;
+  }
+  renderArmyCards();
+}
+
+function renderArmyCards() {
+  if(battle&&!builderProfilesVisible) return;
+  const cards=control('army-cards');
+  cards.replaceChildren();
+  const seen=new Set();
+  const query=control('profile-search').value.trim().toLowerCase();
+  for(const key of state.roster.keys()) {
+    const {tile}=rosterEntry(key);
+    const text=[tile.searchText,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
+    if(!text.includes(query)) continue;
+    if(!tile.blind && !seen.has(tile.groupId)) {
+      cards.append(element('strong','',tile.faction),profilePanel(tile));
+      seen.add(tile.groupId);
+    }
+  }
+  if(!seen.size) cards.append(element('p','',state.roster.size?'No matching profiles.':'Add units in Army Builder to see their profiles.'));
+}

@@ -1,4 +1,12 @@
-const { game, tiles: catalog, presets, resources } = JSON.parse(document.getElementById('standee-data').textContent);
+const library = JSON.parse(document.getElementById('standee-data').textContent);
+const versions = Object.keys(library.editions);
+function readPreference(key) {
+  try { return readStored('firelock.' + key); } catch { return null; }
+}
+const preferredVersion = readRaw('firelock.version');
+const activeVersion = versions.includes(preferredVersion) ? preferredVersion : library.defaultVersion;
+const saveLocation=storagePointer(activeVersion);
+const { game, tiles: catalog, presets, resources, details } = library.editions[activeVersion];
 document.getElementById('standee-data').remove();
 const byId = new Map(catalog.map(tile => [tile.id, tile]));
 // Faction order, visibility and key prefixes all come from the selected ruleset.
@@ -9,17 +17,19 @@ const activeFactions = () => state.expanded ? factionNames : factions;
 
 // Both faces are 40 mm high. The two tabs together form the base.
 for (const tile of catalog) {
+  tile.profile = details.profiles[tile.faction]?.[tile.name];
+  tile.category = tile.blind ? 'Blinds' : tile.scenario ? 'Scenario' : tile.profile?.category || 'Other';
   tile.antipodes = game.factions[tile.faction].expansion;
   tile.w = (80 + tile.base) * pointsPerMm;
   tile.h = 40 * pointsPerMm;
   if (tile.alternate) Object.assign(tile, tile.alternate);
-  tile.searchText = [tile.name, tile.alias, tile.faction, tile.sheet, tile.id].join(' ').toLowerCase();
+  tile.searchText = [tile.name, tile.alias, tile.faction, tile.sheet, tile.id, tile.profile?.role, ...(tile.profile?.tags || [])].join(' ').toLowerCase();
 }
 const variantsByGroup = new Map();
 // Several printed sheets may contain the same unit. Keep the original IDs
 // for presets and saved rosters, but expose one quantity control per group.
 for (const tile of catalog) {
-  const groupId = `${tile.faction}/${tile.name}/${tile.base}/${tile.points}/${Boolean(tile.scenario)}`;
+  const groupId = `${tile.faction}/${tile.name}/${tile.base}/${tile.profile?.pairPrice || tile.profile?.extraPrice || tile.points}/${Boolean(tile.scenario)}`;
   tile.groupId = groupId;
   if (!variantsByGroup.has(groupId)) variantsByGroup.set(groupId, []);
   variantsByGroup.get(groupId).push(tile);
@@ -31,10 +41,13 @@ const byPreset = new Map(presets.map(preset => [preset.id, preset]));
 const sideTitles = { blue: 'BLUFOR', gray: 'GRAYFOR' };
 const sidesFor = side => side === 'both' ? ['blue', 'gray'] : side ? [side] : [];
 const pageSize = 12;
-// Preserve the storage key across releases so existing lists still load.
-const storageKey = 'firelock-sheet-builder.v1';
+// The legacy key is read only when a versioned save is absent.
+// Never overwrite the original 8.7 list. Only 0.9.8 may import it.
+const legacyKey = 'firelock-sheet-builder.v1';
+const storageKey = 'firelock.roster.' + game.version;
 const maxQuantity = 999;
 const state = {
+  caps: { main: 100, blue: 100, gray: 100 }, exceptions: false,
   faction: '', source: '', search: '', catalogPage: 0, sheetPage: 0,
   paper: 'letter', orientation: 'auto', includeKey: false, roster: new Map(), pages: [],
   loadedPreset: '', loadedSide: '', catalogSide: '',
@@ -49,7 +62,7 @@ function rosterEntry(key) {
 
 function sideLabel(side) {
   const name = byPreset.get(state.loadedPreset)?.[side]?.name;
-  return name ? `${sideTitles[side]} · ${name}` : '';
+  return name ? `${sideTitles[side]} · ${name}` : sideTitles[side] || 'Main force';
 }
 
 
@@ -66,13 +79,23 @@ function message(text = '') {
 
 function readState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
+    const saved = JSON.parse(readStored(storageKey) ??
+      (!saveLocation.current && game.version === '0.9.8' ? localStorage.getItem(legacyKey) : null));
+    if (saved?.version && saved.version !== game.version) return;
+    if (saved?.schema && saved.schema !== 1) {
+      state.readOnlySave = true;
+      control('storage-note').textContent = 'A newer roster was found. Changes here will not overwrite it.';
+      control('storage-note').hidden = false;
+      return;
+    }
     if (!saved) return;
     state.paper = Object.hasOwn(PaperLayouts.sizes, saved.paper) ? saved.paper : 'letter';
     if (['auto', 'portrait', 'landscape'].includes(saved.orientation)) state.orientation = saved.orientation;
     state.includeKey = saved.includeKey === true;
     state.includeKill = saved.includeKill === true;
-    if (byPreset.has(saved.loadedPreset) && ['blue', 'gray', 'both'].includes(saved.loadedSide)) {
+    state.caps = validCaps(saved.caps);
+    state.exceptions = saved.exceptions === true;
+    if ((byPreset.has(saved.loadedPreset) || !saved.loadedPreset) && ['blue', 'gray', 'both'].includes(saved.loadedSide)) {
       state.loadedPreset = saved.loadedPreset;
       state.loadedSide = saved.loadedSide;
       const sides = sidesFor(state.loadedSide);
@@ -90,14 +113,20 @@ function readState() {
   }
 }
 
+function rosterSnapshot() {
+  return {
+    caps:state.caps,exceptions:state.exceptions,version:game.version,schema:1,
+    paper:state.paper,orientation:state.orientation,includeKey:state.includeKey,includeKill:state.includeKill,
+    roster:Object.fromEntries(state.roster),loadedPreset:state.loadedPreset,
+    loadedSide:state.loadedSide,catalogSide:state.catalogSide
+  };
+}
+
 function saveState() {
+  if (state.readOnlySave) return;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({
-      paper: state.paper, orientation: state.orientation, includeKey: state.includeKey, roster: Object.fromEntries(state.roster),
-      loadedPreset: state.loadedPreset, loadedSide: state.loadedSide, catalogSide: state.catalogSide,
-      includeKill: state.includeKill,
-    }));
+    writeStored(storageKey,JSON.stringify(rosterSnapshot()));
   } catch {
-    // The current list remains available for this session.
+    control('storage-note').hidden = false;
   }
 }

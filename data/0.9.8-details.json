@@ -1,0 +1,291 @@
+{
+  "weapons": {},
+  "abilities": {},
+  "rules": {
+    "TACOM · command": [
+      "23",
+      "Allow one tactical command per 100 points of agreed army limit, rounding up."
+    ],
+    "Brigade": [
+      "72",
+      "Spend one command token to move the brigadier and up to X others. Keep them within Y at both ends of the move. No second move."
+    ],
+    "Sense": [
+      "74",
+      "Spot within X inches edge to edge, even through blocked line of sight (LOS). Embarked units cannot spot or be spotted this way."
+    ],
+    "PC · passenger capacity": [
+      "74",
+      "Count a team as one interior space and a squad as two. Check desant capacity separately."
+    ],
+    "Tow": [
+      "75",
+      "Add the highest toughness of each towed unit when checking the chain against X."
+    ],
+    "Accuracy · LOS": [
+      "36",
+      "Check target class, line of sight, firing arc, edge distance and ammunition. Use moving or stationary accuracy. Stationary fire prevents later maneuver. XX cannot fire. ++ hits automatically. Roll one D6 per die. Spotted targets at half range normally lower the hit number by one."
+    ],
+    "Blind fire · Scoped": [
+      "36, 88",
+      "Unspotted shots use the worse of accuracy and 6+. Scoped without obstructing smoke and Radar AA against Air use 4+ instead. Apply penalties last and omit bonuses. Scoped ignores one cover against infantry."
+    ],
+    "Thermal Sights · Homing": [
+      "81, 88",
+      "Thermal sights let this weapon see through smoke without sharing that benefit. Spotted shots through smoke take a one-step penalty unless thermal and homing combine. An unpinned attacker still hits on six."
+    ],
+    "MCLOS · pins": [
+      "37, 78",
+      "Raise the hit number once per two attacker pins, or once per pin for MCLOS. At six pins spotting cannot be shared. Infantry lose an inch of movement per pin."
+    ],
+    "Strength · toughness · Ignore Cover": [
+      "36–37, 49, 88",
+      "Compare weapon strength (S) to target toughness (T). Use the second strength at half range when listed. Subtract Ignore Cover from cover before raising the kill number. A six kills unless the base is 7+. ++ inflicts two kills even if cover applies."
+    ],
+    "Shaped Charge": [
+      "80",
+      "Against vehicles use first strength at all ranges. When S exceeds T, improve the kill roll by one step, including 1+ to ++. Against infantry ignore one cover and use second strength except against desanting infantry, who use the first."
+    ],
+    "Anti-Air · AA": [
+      "39–40, 79",
+      "Ground targeting excludes airborne targets. Ground fire against airborne targets must confirm each hit at the same threshold unless exempt. Radar AA and Tracking AA within 12 inches bypass confirmation. Planes are spotted and normally require planes, guided missiles or AA. No plane half-range bonus."
+    ],
+    "Guided Missile · TTT": [
+      "37, 77",
+      "Air-capable guided missiles can engage planes without confirmation. At half range reduce delay by one instead of improving accuracy. Remove a time-to-target token each subsequent player turn during this Fire Phase. Losing the firer loses the shot."
+    ],
+    "Indirect · Rear Attack": [
+      "77",
+      "No half-range benefit. Resolve spotted natural sixes against rear toughness separately."
+    ],
+    "Pins · depletion": [
+      "37, 39",
+      "Weapons with strength cause one pin per miss and three per failed confirmation or failed kill. Cap at six. Apply 7+ attacks last, adding pins only up to two. A squad taking its first kill becomes a team and receives three pins. A double kill removes it."
+    ],
+    "Clarification · 1 grades": [
+      "49, 88",
+      "Compare 1-, 1 and 1+ in order against each other. All three count as one against larger numbers."
+    ]
+  },
+  "terrain": {
+    "Plains": {
+      "color": "#bbca94",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 84
+    },
+    "Fields": {
+      "color": "#d1cf73",
+      "heights": [
+        1
+      ],
+      "cover": "0/0",
+      "page": 84
+    },
+    "Road": {
+      "color": "#b9b5a3",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 84
+    },
+    "Dead ground": {
+      "color": "#91876c",
+      "heights": [
+        0
+      ],
+      "cover": "-1/-1",
+      "page": 84
+    },
+    "Dunes": {
+      "color": "#e3c386",
+      "heights": [
+        0
+      ],
+      "cover": "-1/0",
+      "page": 84
+    },
+    "Rocky ground": {
+      "color": "#a39b89",
+      "heights": [
+        0
+      ],
+      "cover": "-2/0",
+      "page": 84
+    },
+    "Forest": {
+      "color": "#66945b",
+      "heights": [
+        2
+      ],
+      "cover": "-1/-1",
+      "page": 85
+    },
+    "Dense forest": {
+      "color": "#345e45",
+      "heights": [
+        3
+      ],
+      "cover": "-2/-2",
+      "page": 85
+    },
+    "Flattened forest": {
+      "color": "#8c8956",
+      "heights": [
+        0
+      ],
+      "cover": "-1/0",
+      "page": 85
+    },
+    "Walls": {
+      "color": "#aa5845",
+      "heights": [
+        1,
+        2,
+        3
+      ],
+      "cover": "N/A",
+      "page": 85
+    },
+    "Wooden building": {
+      "color": "#c18a57",
+      "heights": [
+        1,
+        2,
+        3
+      ],
+      "cover": "-1",
+      "page": 85
+    },
+    "Sturdy building": {
+      "color": "#737888",
+      "heights": [
+        1,
+        2,
+        3
+      ],
+      "cover": "-2",
+      "page": 85
+    },
+    "Tower": {
+      "color": "#b2a49b",
+      "heights": [
+        4
+      ],
+      "cover": "-1",
+      "page": 85
+    },
+    "Wooden ruins": {
+      "color": "#bc9b84",
+      "heights": [
+        1
+      ],
+      "cover": "-1",
+      "page": 85
+    },
+    "Sturdy ruins": {
+      "color": "#95857d",
+      "heights": [
+        1
+      ],
+      "cover": "-2",
+      "page": 85
+    },
+    "Entrenchment": {
+      "color": "#77523c",
+      "heights": [
+        0
+      ],
+      "cover": "-2/-2",
+      "page": 85
+    },
+    "Shallow water": {
+      "color": "#77c5cd",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Deep water": {
+      "color": "#397da9",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Swamp": {
+      "color": "#598982",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Bridge": {
+      "color": "#dbb481",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Footbridge": {
+      "color": "#b38c66",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Void": {
+      "color": "#36343e",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Objective": {
+      "color": "#f4c44d",
+      "heights": [
+        0
+      ],
+      "cover": "-",
+      "page": 0
+    },
+    "Hill": {
+      "color": "#aba773",
+      "heights": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cover": "-",
+      "page": 0
+    },
+    "Annotation": {
+      "color": "#fff5cc",
+      "heights": [
+        0
+      ],
+      "cover": "-",
+      "page": 0
+    }
+  },
+  "provenance": {
+    "catalog": "Firelock Builder 8.7",
+    "tokens": "Walesgrey",
+    "killTable": "Optimore"
+  },
+  "classifications": [
+    "official",
+    "unofficial",
+    "homebrew"
+  ]
+}

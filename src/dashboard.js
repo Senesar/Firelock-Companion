@@ -1,0 +1,241 @@
+// The public dashboard never renders a concealed roster or the private order fields.
+function battleButton(parent,label,action,primary=false) {
+  const button=element('button',primary?'button primary':'button',label);
+  button.type='button';
+  button.addEventListener('click',action);
+  parent.append(button);
+  return button;
+}
+function battleField(parent,title,value,update,options) {
+  const label=element('label','',title+' ');
+  const field=element(options?'select':'input');
+  if(options) for(const name of options) field.add(new Option(name,name));
+  field.maxLength=1000;
+  field.value=value;
+  field.addEventListener('change',()=>update(field.value));
+  label.append(field);
+  parent.append(label);
+  return field;
+}
+function clockText(ms) {
+  const seconds=Math.floor(ms/1000);
+  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function tickBattle() {
+  if(!battle) return;
+  const times=[...battle.elapsed];
+  if(runningSince!==null) times[battle.board.active]+=Math.max(0,Date.now()-runningSince);
+  control('elapsed').textContent=clockText(times[0]+times[1])+(battle.clocks?' · '+times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · '):'');
+}
+function hideOrders() {
+  const dialog=control('orders');
+  if(dialog.open) dialog.close();
+  dialog.replaceChildren();
+}
+function passDevice(team) {
+  const dialog=control('orders');
+  dialog.replaceChildren(element('h2','','Pass to '+battle.names[team]));
+  battleButton(dialog,'Hide and return',hideOrders);
+  const reveal=battleButton(dialog,'Show my orders',()=>{
+    reveal.remove();
+    dialog.append(element('p','',battle.orders[team]||'No private orders.'));
+    for(const u of battle.units) {
+      if(u.team!==team) continue;
+      const tile=byId.get(u.id);
+      const card=element('details','unit-details');
+      card.append(element('summary','',u.key+' · '+tile.name+(u.blind?' · blind '+u.blind:'')),
+        element('p','',[tile.faction,tile.profile?.stats,...(tile.profile?.lines||[])].filter(Boolean).join(' · ')));
+      const disclose=battleButton(card,u.revealed?'Conceal':'Reveal on dashboard',()=>{
+        u.revealed=!u.revealed;
+        disclose.textContent=u.revealed?'Conceal':'Reveal on dashboard';
+        persistBattle();
+        showSession();
+      });
+      if(battle.mode==='Advanced') {
+        const phase=battle.board.round+'/'+battle.board.step;
+        for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
+          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();},key==='pins'?[0,1,2,3,4,5,6]:null);
+        }
+        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();},['In play','Casualty']);
+        battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
+      }
+      dialog.append(card);
+    }
+  },true);
+  dialog.showModal();
+}
+
+function showSession() {
+  const panel=control('session');
+  panel.replaceChildren();
+  for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
+  control('battle-live').hidden=!battle;
+  if(!battle) {
+    panel.append(element('p','','Start with the current Army Builder list or choose a scenario. An unassigned army goes to BLUFOR.'));
+    return;
+  }
+  const b=battle.board;
+  const [phase,page,guide]=battleSteps[b.step];
+  const next=advanceBoard(b);
+  function act(event,patch) {changeBoard(event,patch); showSession();}
+  const banner=element('div','battle-banner');
+  banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
+    element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
+    element('strong','',b.result||battle.names[b.active]+' active'),
+    element('p','','Initiative · '+battle.names[b.first]+'   /   Next · '+battleSteps[next.step][0]));
+  if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
+  panel.append(banner);
+  if(b.step>=2 && b.step<8 && battle.brief.length) {
+    const briefing=element('details','unit-details');
+    briefing.append(element('summary','','Scenario briefing'));
+    for(const line of battle.brief) briefing.append(element('p','',line));
+    panel.append(briefing);
+  }
+  if(b.step===8||b.step<2) {
+    for(const line of battle.brief) panel.append(element('p','',line));
+    if(b.step===8) panel.append(element('strong','',(battle.limit&&b.round>=battle.limit?'Round limit reached. ':'')+'Check victory and record the result or continue.'));
+  }
+  const reminders=element('div');
+  function updateReminders() {
+    reminders.replaceChildren();
+    if(battle.board.objectives) reminders.append(element('p','','Control · '+battle.board.objectives));
+    if(battle.board.reserves) reminders.append(element('p','','Reinforcements · '+battle.board.reserves));
+  }
+  updateReminders();
+  panel.append(reminders);
+  const actions=element('div','battle-row');
+  battleButton(actions,runningSince===null?'Resume clock':'Pause',()=>{
+    settleClock();
+    runningSince=runningSince===null?Date.now():null;
+    persistBattle(); showSession();
+  }).disabled=Boolean(b.result);
+  battleButton(actions,'Pass turn',()=>act('Pass turn',{active:1-b.active})).disabled=Boolean(b.result);
+  battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
+    act(battleSteps[next.step][0],next);
+    if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
+  },true).disabled=Boolean(b.result);
+  for(const redo of [false,true]) battleButton(actions,redo?'Redo':'Undo',()=>{
+    rewindBoard(redo); showSession();
+  }).disabled=!(redo?battle.future:battle.past).length;
+  panel.append(actions);
+  const sides=element('div','battle-sides');
+  battle.names.forEach((name,i)=>{
+    const side=element('section',i===b.active?'acting':'');
+    side.append(element('h3','',name+' · '+b.scores[i]+' VP'));
+    for(const n of [-1,1]) battleButton(side,n>0?'+1 VP':'−1 VP',()=>{
+      const scores=b.scores.slice();
+      scores[i]+=n;
+      act(name+' score '+scores[i],{scores});
+    });
+    battleButton(side,'Set initiative',()=>act(name+' initiative',{first:i,active:i}));
+    battleButton(side,'Private view',()=>passDevice(i));
+    for(const u of battle.units) if(u.team===i&&u.revealed) side.append(element('p','',u.key+' · '+byId.get(u.id).name));
+    sides.append(side);
+  });
+  panel.append(sides);
+  const statusLine=control('battle-status');
+  const fields=element('div','battle-row');
+  for(const [key,title] of Object.entries({objectives:'Objective ownership',reserves:'Reinforcements',result:'Result'})) {
+    battleField(fields,title,b[key],v=>{
+      changeBoard(title,{[key]:v});
+      if(key==='result') showSession();
+      else {updateReminders(); statusLine.textContent=title+' saved.';}
+    });
+  }
+  panel.append(fields);
+  const setup=element('details','unit-details');
+  setup.open=b.step===0;
+  setup.append(element('summary','','Table and players'));
+  battleField(setup,'Mode',battle.mode,v=>{battle.mode=v; persistBattle(); showSession();},['Standard','Guided','Advanced']);
+  battle.names.forEach((name,i)=>battleField(setup,i?'GRAYFOR':'BLUFOR',name,v=>{
+    battle.names[i]=v.trim()||name; persistBattle(); showSession();
+  }));
+  battleField(setup,'Map / table',battle.table,v=>{battle.table=v; persistBattle(); showSession();});
+  battleField(setup,'Round limit (0 = none)',battle.limit,v=>{
+    if(Number.isInteger(+v)&&+v>=0&&+v<=999) battle.limit=+v;
+    persistBattle(); showSession();
+  });
+  battleField(setup,'Player clocks',battle.clocks?'On':'Off',v=>{battle.clocks=v==='On'; persistBattle(); tickBattle();},['Off','On']);
+  panel.append(setup);
+  const history=element('details','unit-details');
+  history.append(element('summary','','Recent table actions'));
+  for(const entry of [...battle.past,b].reverse()) history.append(element('p','','R'+entry.round+' · '+battleSteps[entry.step][0]+' · '+entry.event));
+  panel.append(history);
+  tickBattle();
+}
+
+function installBattle(next) {
+  hideOrders();
+  runningSince=null;
+  battle=next;
+  persistBattle();
+  showSession();
+  control('battle-status').textContent='Table loaded. Clock paused.';
+}
+function initializeDashboard() {
+  const status=control('battle-status');
+  const saved=readPreference(battleKey);
+  if(saved) {
+    try {battle=parseBattle(saved);}
+    catch {status.textContent='Saved table could not be restored.';}
+  }
+  control('new-table').addEventListener('click',async()=>{
+    if(battle&&!await confirmAction('Replace this table with the current builder list?')) return;
+    installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));
+  });
+  control('checkpoint').addEventListener('click',()=>{
+    persistBattle();
+    status.textContent=savePreference(checkpointKey,JSON.stringify(battle))?'Checkpoint saved.':'Checkpoint unavailable.';
+  });
+  async function restore(raw) {
+    try {
+      const next=parseBattle(raw);
+      if(!battle||await confirmAction('Replace the current game with this save?')) installBattle(next);
+    } catch {status.textContent='Cannot load this save. Check the file and game edition.';}
+  }
+  control('restore-table').addEventListener('click',()=>restore(readPreference(checkpointKey)));
+  control('load-table').addEventListener('change',async event=>{
+    const file=event.target.files[0];
+    event.target.value='';
+    if(!file) return;
+    if(file.size>12000000) {status.textContent='File exceeds 12 MB.'; return;}
+    try {await restore(await file.text());} catch {status.textContent='Cannot read this file.';}
+  });
+  control('export-table').addEventListener('click',()=>{
+    persistBattle();
+    const link=element('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(battle)],{type:'application/json'}));
+    link.download='Firelock-game-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  });
+  control('orders').addEventListener('close',()=>{if(!control('orders').open) control('orders').replaceChildren();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) {hideOrders(); if(battle) persistBattle();}
+  });
+  window.addEventListener('pagehide',()=>{if(battle) persistBattle();});
+  // Save running clocks periodically without writing the roster on every tick.
+  const timer=setInterval(tickBattle,1000);
+  timer.unref?.();
+  const autosave=setInterval(()=>{if(runningSince!==null) persistBattle();},30000);
+  autosave.unref?.();
+  const full=control('table-full');
+  full.hidden=!document.fullscreenEnabled;
+  full.addEventListener('click',async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else await control('assistant').requestFullscreen();
+    } catch {status.textContent='Fullscreen unavailable.';}
+  });
+  const awake=control('keep-awake');
+  awake.hidden=!window.navigator?.wakeLock;
+  let lock;
+  awake.addEventListener('click',async()=>{
+    try {
+      if(lock) return await lock.release();
+      lock=await navigator.wakeLock.request('screen');
+      awake.textContent='Allow sleep';
+      lock.addEventListener('release',()=>{lock=null; awake.textContent='Keep awake';});
+    } catch {status.textContent='Screen wake lock unavailable.';}
+  });
+}

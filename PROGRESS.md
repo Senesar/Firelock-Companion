@@ -1,7 +1,22 @@
-# Project handoff
+# Development handoff
 
-Current application is 8.7, rules 0.9.8. The baseline branch preserves the original editable project with a separate artwork restoration step. Use python verify.py on develop. The original source ZIP rebuilt byte for byte during import. Both simulated browser suites passed. Native browser, mobile and physical printer checks remain open.
+Tablet review on feature/tablet-review from merged PR 11. Run python verify.py. The hosted cache probe now exercises phone, tablet and desktop widths and synthetic touch. Verify on physical tablets before release. No deployment.
 
+Backup and recovery on feature/backups from merged PR 10. Run python verify.py. Storage tests cover validation, revisions, checkpoints, interrupted restores and stale writes. Browser checks restore and switch back across reloads. No deployment. Keep physical tablet tests and cross-edition migrations open.
+
+Hosted offline access on feature/offline-web from merged PR 9. Run python verify.py. The browser probe exercises full downloads and navigation with the server returning 503. Verify installation on actual tablets and hosting without HTML rewriting. No deployment.
+
+10.0 vector follow-up on feature/v10-vector after PR 8. Includes shape conversion and entry point checks for linked templates. Run python verify.py. Check browser results for skips. Chrome and Firefox were unavailable locally. Confirm actual published maps and physical scale before release. No deployment.
+
+10.0 table tools on feature/v10-table-tools after PR 7. Includes scenario-sized templates and references, group operations, stamp placement, grid and geometric sight ruler. Run python verify.py. No deployment.
+
+10.0 tracing follow-up on feature/v10-tracing from merged PR 6. External PDF and image overlays, compatible path conversion, polygon tracing and a separate legend are implemented. Verify real-browser module loading and touch input. The renderer is pinned in pdf_assets.py. Run python verify.py. No deployment.
+
+10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data.
+
+9.4 on feature/v9-assistant based on merged PR 4. Run python verify.py. No deployment. The assistant supports two sides with manual scenario adjudication. Individual multiplayer initiative, automated scenario triggers and separate opponent list imports remain open. Verify fullscreen, privacy, clock persistence and speech in a real browser.
+
+Both builds share combat, reference and mission modules. The index covers selected core rules and links to existing army profiles. Remaining work includes faction-specific exceptions, additional special abilities, any supplied errata and scenario-specific private instructions. Reunión still lacks a verified separate profile. Maps are manual references only. Confirm with real browsers and printers. Keep the 9.2 physical calibration and tablet checks open.
 Netlify is configured to use the existing Python build and serve only the extracted web package from `dist/netlify`. The offline and source ZIPs stay outside the publish directory.
 
 Next milestone is 9.0. Start with version-aware data access and compatibility fixtures, then responsive navigation and theme controls. Keep 8.7 selections readable. No new game features have shipped. Use ROADMAP.md for the agreed scope. Rules and faction booklets must be verified before implementing costs or mechanics.

@@ -7,3 +7,25 @@ For v8.7 verify 625 catalog rows, nine scenarios, both paper sizes, all orientat
 Before release test Chrome and Firefox with mouse, keyboard and tablet touch. Exercise offline reload, hosted network loss, interrupted saves, browser restart, full-size downloads and old lists. Check a physical 100% scale sheet and calibration offsets. Record versions, failures and untested cases. For future releases add golden rules cases, migration fixtures, large roster and map timing, hidden-information checks and screen-reader and contrast checks.
 
 The workflow runs on main and develop pushes, pull requests, version tags and manual dispatch. Only manual and tag runs retain private ZIP artifacts for seven days. Do not deploy automatically.
+
+9.1 checks include cap rounding, free and paid command allocations, paired rifles, transport, combined tags, list validation, force identity, revision history and duplication. On devices, also exercise the clipboard fallback, JSON download, storage quotas and private browsing restrictions.
+
+9.2 fixtures check all faction blind sizes, side isolation, existing blind credit, marker counts, natural ordering, label sheet rollover, private keys, one-page A4 calibration, shared SVG edges, circles and all nine briefing records. Manually check cut and fold alignment, printer offsets, grayscale and toner conversion, and the cutter application's import scale.
+
+9.3 checks compare all 1,024 kill cells with a digest of the supplied chart, verify common modifiers, exercise both pin ceilings, check public and private scenario serialization and convert each preset into an editable package. Check physical dice entry, chart taps, private note disclosure, print wrapping and reload persistence in a browser before release.
+
+9.4 tests exercise all phase transitions, initiative order, undo and redo across a round boundary, clock accounting, save validation, checkpoint restoration and private view separation. Check real tablet handoff, speech, fullscreen, wake lock and suspend/resume before release.
+
+10.0 fixtures cover terrain bounds and heights, private layers, physical page sizes, editable vector round trips and tile coverage. Render the plotter file and tiles separately to check embedded fonts and overlapping seams. On a printer verify the scale bar at 100% and check the assembled table. Exercise touch movement, PNG export and local recovery in both browsers.
+
+For tracing, load the scenario compendium page 11 and verify JPEG 2000 imagery, rotate it and trace a forest. Switch sides, check exported map privacy and test the separate legend. Verify an uncomplicated vector path PDF exports paths and a scan exports an embedded image. Test fresh local files with networking disabled. PDF.js must be able to load blob modules and workers.
+
+Table tools fixtures cover all nine template sizes, the scenario draft reference, alignment by bounds, duplicate groups, lock handling, visibility isolation, crossing order and exclusion of editor guides from export. Manually check touch stamping, fine grid settings and rotation on a tablet.
+
+Vector checks cover straight outlines, scale, rotation, color assignment, hidden layers and invalid boundaries. Deployment fixtures exercise the nine published templates and exact distances. When Chrome or Firefox is installed on PATH, verify.py uses a temporary profile and local server to test hosted and local-file variants. The browser probe loads synthetic SVG geometry and verifies conversion and undo. A skip means that browser was not tested.
+
+Hosted checks use a disposable profile, cache the full artwork set, then make the server reject all application requests. The test must load an artwork file and open the app in a new frame from the saved cache. Node checks corrupt a download, verify that the previous page survives and resume the transfer. Manually check install prompts, storage eviction and updating during play.
+
+Backup fixtures exercise hidden orders, checkpoints, army revisions referencing incoming custom scenarios, invalid settings, schema and checksum errors, quota rollback, stale pointers and preservation of unrelated data. Browser probes reload after restore and again after switching back. Check real quota limits, file picker cancellation, download handling and a second open tab on target tablets.
+
+The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% text), 1024 × 768 and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.

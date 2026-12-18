@@ -1,35 +1,43 @@
 # Firelock Companion
 
-Offline-capable tabletop companion for Firelock 198X. The current application is Builder 8.7 for rules 0.9.8.
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 10.0 for rules 0.9.8.
 
-**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
+**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
 
-The original source ZIP ships with artwork expanded and needs only build.py. Repository maintenance tools stay in Git.
+The source ZIP ships with artwork expanded and needs only build.py. Repository maintenance tools stay in Git.
 
 [Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
 
-# Firelock Builder 8.7
+# Firelock Builder 10.0
 
-The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
+The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, deploy the entire extracted web ZIP atomically to an HTTPS directory. Keep the supplied file names and disable HTML rewriting or script injection because the download verifies the page checksum.
+
+## Building an army
+
+Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Scenario exceptions suppress standard faction and TACOM warnings.
+
+Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
+
+Open Save, load or share armies to save a named revision. For duplication or renaming, select the saved army, enter a new name and choose the action. Text export includes stable IDs, quantities, version and force settings. Simple lines such as `2 FED_INF_PLT-1` are also accepted. Use JSON to transfer a snapshot between devices. Local saves depend on browser storage and origin.
 
 ## Build and verify
 
 From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
 
     python build.py
-    python -m zipfile -e dist/Firelock_Builder_v8_7_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v8_7_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v10_0_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v10_0_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v8_7_Offline.html
+    node test.cjs check/Firelock_Builder_v10_0_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
 ## Updating the game
 
-1. Change version in data/game.json for rules updates. Increment builder for application releases. Historical sheet names describe the actual source book.
-2. Register each army in game.json with a unique prefix, filter visibility and expansion flag. Reserve B for blinds and BL and GR for scenario sides. Copy an existing army file under data using the lowercase faction name with spaces replaced by hyphens. Set the exact faction name on every entry. Preserve IDs across releases and avoid colons because saved lists use side:id keys.
+1. Register a ruleset in data/game.json before changing the default version. See GAME_DATA.md. Increment builder for application releases. Historical sheet names describe the actual source book.
+2. Register each army under the applicable ruleset in game.json with a unique prefix, filter visibility and expansion flag. Reserve B for blinds and BL and GR for scenario sides. Copy an existing army file under data using the lowercase faction name with spaces replaced by hyphens. Set the exact faction name on every entry. Preserve IDs across releases and avoid colons because saved lists use side:id keys.
 3. Use 40 or 60 mm bases. Face height is 40 mm. Supply artUrl and thumbUrl or paired booklet and alternate objects with both URLs. Store JPEGs under assets with the first 24 lowercase hex digits of their SHA-256 digest as the filename plus .jpg. Use the Python expression hashlib.sha256(path.read_bytes()).hexdigest()[:24] with a pathlib.Path. Only referenced assets ship.
 4. Update blue and gray unit quantities, notes and points in data/presets.json. Update faction tokens and common print resources in data/resources.json. Rebuild and test. If retiring an ID, add its migration in readState before looking up saved entries.
 5. Check that any new mechanics have corresponding logic and tests. A version change alone does not implement rules changes.
@@ -40,4 +48,78 @@ The build writes Web, Offline and Source ZIPs. Output names follow the builder v
 - src/roster.js owns catalog normalization, IDs, saved selections and state. catalog.js and scenarios.js handle selection. startup.js binds controls and view navigation. index.html and style.css define the interface.
 - layout.js is independent of browser controls. It uses points from the upper left. Straight rows prioritize aligned cuts. Condensed mode also tries free rectangles and ranks by page count, cut edges and faction runs. preview.js handles navigation, snapping and displacement.
 - assets.js resolves artwork. pdf.js handles PDF coordinates, keys and labels. token-picker.js manages selections and imports. token-print.js defines label stock and draws token pages. download.js snapshots active pages and handles browser downloads.
-- Add view code before startup in MODULES. Keep new tools separate from standee packing and reuse the existing view switch. The Maps view remains a placeholder.
+- Add view code before startup in MODULES. Keep new tools separate from standee packing and reuse the existing view switch.
+
+## Print Workshop
+
+Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
+
+Use one pin per unit and one spent-ammo marker per eligible unit as starting estimates. Check special rules for additional markers. A manual adjustment of a suggested token overrides the suggestion until reset. The printer dialog should use actual size. Label position counts from 1 at top left, across rows. Avery 5160 ID sheets always use Letter. Keep private keys and army-specific pages separate from opposing players.
+
+Print the calibration square first. Adjust printer offsets in millimeters, then save the named profile. Select a reprint scope for one sheet or cutout only. SVG contains blade paths for the displayed standee sheet or a numbered plain-paper token sheet. Preserve document size and positioning in cutter software. This is a cut template, not an optical registration file. Registration crosses are manual alignment aids. Offsets can clip edge artwork on preformatted stock.
+
+## Rules and scenarios
+
+In Rules Reference, select a chart cell or enter S and T. Use physical dice in hit, confirmation and kill order. Resolve different weapons and rear hits separately. The assistant covers common modifiers. Check the cited manual for special cases.
+
+In Scenarios, copy a preset into the editor or enter two army lists. Save creates a new local entry. Export to text creates a portable package for the same edition. Private notes are omitted unless selected. Local storage is shared by users of the same browser profile and is not encrypted. Maps are references to separate files. Start scenario loads the selected forces and opens the briefing.
+
+## Game Assistant
+
+Start a scenario or open New game and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn changes the active side, while Next advances the phase. Victory checks and point awards are manual.
+
+Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
+
+Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
+
+## Map Workshop
+
+Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.
+
+Print plotter PDFs at 100%. The default 72 × 48 inch play area requires 74 × 50 inches of paper including margins. Extra deployment depth extends both ends. Letter and A4 choose the orientation with fewer tiles. Trim at registration marks and match the quarter-inch overlap. Verify the one-inch bar before assembling.
+
+Save Project JSON to preserve both sides. SVG and PDF embed the visible map data for reimport. Opening one reconstructs the embedded project, so outside graphical edits are ignored. PNG exports just the playable field, capped at 8192 pixels per side and 32 megapixels. Keep a project file for editing. The browser retains one working map and one revision checkpoint per edition.
+
+### Tracing and conversion
+
+Under Map Workshop, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
+
+Save vector SVG preserves supported PDF paths at the page’s physical size. For pages using unsupported operators such as text or images, Save raster SVG embeds a rendered PNG. Inspect the result before printing, especially for unusual fonts and large scans. Imported references do not become editable terrain automatically.
+
+### Scenario tables and editing tools
+
+In Scenarios, choose a published preset and create a blank table to load its playable dimensions and page reference. Load the indicated map separately as a tracing reference. The custom scenario editor can copy the saved table name, revision and size into a draft. Share the actual map separately.
+
+Stamp terrain repeats the current settings at each tap. The grid shows snap intervals, skipping lines when very dense. Give pieces the same group name and visibility to move them together. Select a member as the alignment anchor. A locked member or out-of-bounds destination prevents the entire move. Red highlights the selection and blue outlines other group members. Neither appears in exports.
+
+Drag the sight ruler to list visible terrain crossed, height and entry distance from the starting point. Use the rules to resolve visibility. The ruler uses drawn boundaries, including polygon approximations for ovals.
+
+### Editable vector terrain
+
+Load an SVG or a supported vector PDF page in the tracing panel. Set rotation, zoom and offsets first. Automatic matching uses the Workshop palette. For other maps, select a source fill and a terrain class. Each import adds a single undoable batch to the currently selected visibility layer. Assign building heights after import. Check the result against the source, especially when it uses CSS, clipping, masks or nonstandard aspect ratios.
+
+Conversion handles filled rectangles, polygons, circles, ellipses and simple closed paths. Curves become sampled polygons. Open paths, compound paths, rounded rectangles, unsupported shapes and pieces extending outside the board require manual tracing. The reference overlay remains separate.
+
+### Checking scenario entry points
+
+Create a blank table from Scenarios and open Check deployment entry. Enter the group's initial point in inches from the top left. Published edges and distance limits are checked before movement. Diagram-only placements, unit footprints, reserves and special exceptions remain manual. The scenario association survives renaming, saving and reopening the project. Existing unlinked maps remain unlinked.
+
+### Hosted offline access
+
+Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
+
+The service worker handles only this directory’s app page, icons, manifest and artwork. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
+
+The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Every deployment must include pack.json and the web manifest. The standalone HTML does not register a service worker.
+
+### Backup and recovery
+
+Under Settings, choose **Download private backup** to move saved data for the selected rules edition to another browser or device. This JSON includes both sides’ private orders, blind assignments and hidden terrain. Keep it with the game runner. The checksum detects accidental changes and provides no encryption or proof of origin.
+
+Save drafts before exporting. Temporary print arrangements, token selections, reference images and cached application files are excluded. Keep the standalone HTML separately. The backup includes saved army revisions and collection counts, the current roster, scenarios, map and game with their checkpoints, rule bookmarks and recent entries, printer settings and appearance preferences.
+
+Choose **Check backup** to validate a file and preview its contents. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.
+
+### Shared screens
+
+Use the workspace selector on narrow screens. Home links back to the current game and saved map. In Rules Reference during a game, select Show builder list before searching profiles. Returning to Rules Reference hides the list again. Keep the device with the game runner when viewing private information.

@@ -1,5 +1,7 @@
 """Build both Firelock distributions from one validated catalog. Python 3.10+."""
 import argparse
+from web_bundle import web_files
+from pdf_assets import renderer_files
 import base64
 import hashlib
 import json
@@ -9,8 +11,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'catalog',
-           'preview', 'token-picker', 'download', 'scenarios', 'startup')
+MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'army', 'lists', 'catalog',
+           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
 
 
 def read_data(name):
@@ -26,13 +28,30 @@ def unique(values, description):
     return seen
 
 
-def catalog():
-    game = read_data('game')
-    factions = game['factions']
+def catalog(version, spec):
+    # Dataset prefixes keep historical files stable when another release ships.
+    if not re.fullmatch(r'\d+\.\d+\.\d+', version) or tuple(map(int, version.split('.'))) < (0, 9, 8):
+        raise ValueError(f'Unsupported release {version}')
+    def dataset(name):
+        return read_data(spec['prefix'] + name)
+    factions = spec['factions']
+    game = dict(version=version, factions=factions)
+    details = read_data(spec['supplement'])
+    profiles = read_data(spec['profiles'])
+    for faction, units in profiles.items():
+        if faction not in factions:
+            raise ValueError(f'Unknown faction {faction}')
+        for name, profile in units.items():
+            if not all(profile.get(k) for k in ('stats', 'category', 'source', 'role')):
+                raise ValueError(f'Incomplete profile {name}')
+    details['profiles'] = profiles
+    for field in ('weapons', 'abilities', 'rules', 'terrain', 'provenance'):
+        if not isinstance(details[field], dict):
+            raise ValueError(f'Invalid {field} for {version}')
     unique((f['prefix'] for f in factions.values()), 'faction prefix')
     tiles = []
     for name in factions:
-        for tile in read_data(name.lower().replace(' ', '-')):
+        for tile in dataset(name.lower().replace(' ', '-')):
             if tile['faction'] != name or tile['base'] not in (40, 60) or not tile['name']:
                 raise ValueError(f'Invalid unit in {name}: {tile["id"]}')
             variants = [tile['booklet'], tile['alternate']] if 'alternate' in tile else [tile]
@@ -41,21 +60,21 @@ def catalog():
                     raise ValueError(f'Missing artwork: {tile["id"]}')
             tiles.append(tile)
     ids = unique((tile['id'] for tile in tiles), 'unit ID')
-    presets = read_data('presets')
+    presets = dataset('presets')
     unique((preset['id'] for preset in presets), 'scenario ID')
     for preset in presets:
         for side in ('blue', 'gray'):
             for key, count in preset[side]['units'].items():
                 if key not in ids or type(count) is not int or count < 1:
                     raise ValueError(f'Invalid selection in {preset["id"]}: {key} x {count}')
-    resources = read_data('resources')
+    resources = dataset('resources')
     tokens = [item for group in ('pins', 'status', 'command', 'corpses', 'husks', 'emplacements')
               for item in resources[group]]
     unique((item['id'] for item in tokens), 'token ID')
     for token in tokens:
         if 'faction' in token and token['faction'] not in factions:
             raise ValueError(f'Unknown token faction: {token["id"]}')
-    return dict(game=game, tiles=tiles, presets=presets, resources=resources)
+    return dict(game=game, details=details, tiles=tiles, presets=presets, resources=resources)
 
 
 def asset_paths(value):
@@ -80,8 +99,11 @@ def write_entry(archive, name, content):
 
 
 def build(out):
-    data = catalog()
-    game = data['game']
+    game = read_data('game')
+    editions = {key: catalog(key, spec) for key, spec in game['rulesets'].items()}
+    if game['version'] not in editions:
+        raise ValueError('Default ruleset missing')
+    data = dict(defaultVersion=game['version'], editions=editions)
     paths = sorted(set(asset_paths(data)))
     for path in paths:
         if not re.fullmatch(r'assets/[a-f0-9]{24}\.jpg', path):
@@ -91,21 +113,33 @@ def build(out):
             raise ValueError(f'Artwork checksum mismatch: {path}')
     out.mkdir(parents=True, exist_ok=True)
     base = 'Firelock_Builder_v' + game['builder'].replace('.', '_')
+    renderer = dict(renderer_files())
+    modules = ''.join(f'<script type="application/octet-stream" id="renderer-{name}">'
+                      + base64.b64encode(content).decode('ascii') + '</script>'
+                      for name, content in renderer.items())
     vendor = (ROOT / 'vendor/pdf-lib.js').read_text('utf8')
     scripts = [vendor] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('<', r'\u003c')
     fields = dict(version=game['version'], builder=game['builder'],
                   styles=(SRC / 'style.css').read_text('utf8'),
                   data=f'<script type="application/json" id="standee-data">{payload}</script>',
-                  scripts='\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
+                  scripts=modules+'\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
     template = (SRC / 'index.html').read_text('utf8')
 
-    def render(assets):
+    def render(assets, hosted=False):
+        fields['revision'] = 'OFFLINE_BUILD_ID' if hosted else ''
+        fields['download'] = str(1 + sum((ROOT / path).stat().st_size for path in paths) // 1000000)
+        fields['install'] = ('<link rel="manifest" href="manifest.webmanifest">'
+                             '<link rel="apple-touch-icon" href="field-192.png">'
+                             '<meta name="theme-color" content="#17231e">'
+                             '<script type="application/json" id="pack-files">' + json.dumps(paths) + '</script>') if hosted else ''
+
         fields['assets'] = assets
         return re.sub(r'{{(\w+)}}', lambda match: fields[match[1]], template)
 
     with ZipFile(out / (base + '_Web.zip'), 'w') as archive:
-        write_entry(archive, 'index.html', render(''))
+        for name, data_file in web_files(render('', True), (SRC / 'sw.js').read_bytes(), paths, ROOT).items():
+            write_entry(archive, name, data_file)
         for path in paths:
             write_entry(archive, path, (ROOT / path).read_bytes())
     embedded = '\n'.join(
@@ -115,12 +149,14 @@ def build(out):
     with ZipFile(out / (base + '_Offline.zip'), 'w') as archive:
         write_entry(archive, base + '_Offline.html', render(embedded))
     with ZipFile(out / (base + '_Source.zip'), 'w') as archive:
+        for name, data_file in renderer.items():
+            write_entry(archive, '.pdfjs/' + name, data_file)
         for folder in ('src', 'vendor', 'data'):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
-        for path in paths + ['build.py', 'README.md', 'test.cjs']:
+        for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'README.md', 'test.cjs']:
             write_entry(archive, path, (ROOT / path).read_bytes())
-    print(base, len(data['tiles']), 'units,', len(paths), 'unique assets')
+    print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')
 
 
 if __name__ == '__main__':

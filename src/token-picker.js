@@ -3,6 +3,8 @@ let exporting = false;
 const importedTokens = [];
 const tokenCounts = new Map();
 const spottingIds = new Set(['spotting', 'counterbattery', 'designator']);
+const numericOrder = new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+const terrainMarkers = new Set([...resources.husks,...resources.emplacements]);
 const factionTokens = [...resources.command, ...resources.corpses, ...resources.husks, ...resources.emplacements];
 const factionTokenGroups = [...factions,...expansion].map(faction => [faction, factionTokens.filter(tile => tile.faction === faction)]);
 const tokenGroups = [
@@ -10,18 +12,24 @@ const tokenGroups = [
   ['Spotting', resources.status.filter(tile => spottingIds.has(tile.id))], ...factionTokenGroups,
   ['Imported artwork', importedTokens],
 ];
+for (const [,tiles] of tokenGroups) {
+  tiles.sort((a,b) => Number(terrainMarkers.has(a))-Number(terrainMarkers.has(b)) ||
+    numericOrder.compare(a.name,b.name));
+}
 let nextImportId = 0;
 
 function selectedTokens() {
   const builtIn = tokenGroups.flatMap(([, tiles]) => tiles);
-  return builtIn.flatMap(tile => Array(tokenCounts.get(tile.id) || 0).fill(tile));
+  return builtIn.flatMap(tile => Array(tokenQuantity(tile.id)).fill(tile));
 }
 
 function refreshExportButtons() {
-  const hasTokens = tokenCounts.size > 0;
+  const hasTokens = tokenGroups.some(([,items]) => items.some(t => tokenQuantity(t.id)));
+  updateEstimate();
   control('include-tokens').disabled = !hasTokens;
   control('export-pdf').disabled = exporting || !(state.pages.length || state.includeKill || (state.includeTokens && hasTokens));
   control('export-kill').disabled = exporting;
+  control('reference-download').disabled = exporting;
   control('export-tokens').disabled = exporting || !hasTokens;
   control('export-ready-labels').disabled = exporting;
 }
@@ -61,7 +69,12 @@ function renderTokenCatalog() {
   container.replaceChildren(...visible.filter(([, items]) => items.length).map(([name, items, fromSheet]) => {
     const group = element('section', 'token-group');
     const grid = element('div', 'token-grid');
+    let divided = false;
     for (const tile of items) {
+      if (!divided && terrainMarkers.has(tile)) {
+        grid.append(element('h4','marker-divider','Husks and emplacements'));
+        divided = true;
+      }
       const card = element('label', 'token-card');
       const icon = element('img');
       icon.src = artworkSource(tile);
@@ -73,10 +86,15 @@ function renderTokenCatalog() {
       input.type = 'number';
       input.min = 0;
       input.max = maxQuantity;
-      input.value = tokenCounts.get(tile.id) || 0;
+      input.value = tokenQuantity(tile.id);
+      if (suggestions.has(tile.id)) {
+        input.max = Math.max(maxQuantity,suggestions.get(tile.id));
+        name.append(element('small','token-location','Suggested · ' + suggestions.get(tile.id)));
+      }
       input.setAttribute('aria-label', `Quantity for ${[tile.faction, tile.name, tile.location].filter(Boolean).join(' · ')}`);
       input.addEventListener('change', () => {
-        const count = Math.min(maxQuantity, Math.max(0, Math.floor(Number(input.value) || 0)));
+        if (suggestions.has(tile.id)) adjustedTokens.add(tile.id);
+        const count = Math.min(Number(input.max), Math.max(0, Math.floor(Number(input.value) || 0)));
         input.value = count;
         if (count) tokenCounts.set(tile.id, count);
         else tokenCounts.delete(tile.id);
