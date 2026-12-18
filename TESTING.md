@@ -19,3 +19,5 @@ The workflow runs on main and develop pushes, pull requests, version tags and ma
 10.0 fixtures cover terrain bounds and heights, private layers, physical page sizes, editable vector round trips and tile coverage. Render the plotter file and tiles separately to check embedded fonts and overlapping seams. On a printer verify the scale bar at 100% and check the assembled table. Exercise touch movement, PNG export and local recovery in both browsers.
 
 For tracing, load the scenario compendium page 11 and verify JPEG 2000 imagery, rotate it and trace a forest. Switch sides, check exported map privacy and test the separate legend. Verify an uncomplicated vector path PDF exports paths and a scan exports an embedded image. Test fresh local files with networking disabled. PDF.js must be able to load blob modules and workers.
+
+Table tools fixtures cover all nine template sizes, the scenario draft reference, alignment by bounds, duplicate groups, lock handling, visibility isolation, crossing order and exclusion of editor guides from export. Manually check touch stamping, fine grid settings and rotation on a tablet.

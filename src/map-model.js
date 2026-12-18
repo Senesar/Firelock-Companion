@@ -20,7 +20,7 @@ function validateMap(m) {
       polygonArea(o.vertices)===0)) throw Error('Invalid polygon.');
     if(!o||!Object.hasOwn(terrainTypes,o.type)||typeof o.type!=='string'||!terrainTypes[o.type].heights.includes(o.h)||
       !range(o.w,.05,m.width)||!range(o.d,.05,m.height)||!range(o.angle,-360,360)||!range(o.opacity,.1,1)||
-      !name(o.label)||!mapSides.includes(o.side)||typeof o.locked!=='boolean'||typeof o.oval!=='boolean'||
+      !name(o.label)||(o.group!==undefined&&!name(o.group))||!mapSides.includes(o.side)||typeof o.locked!=='boolean'||typeof o.oval!=='boolean'||
       !range(o.x,0,m.width)||!range(o.y,0,m.height)||mapVertices(o).some(([x,y])=>!range(x,-1e-6,m.width+1e-6)||!range(y,-1e-6,m.height+1e-6)))
       throw Error('Check terrain dimensions, height and placement inside the playable boundary.');
   }
@@ -40,8 +40,8 @@ function mapSize(m) {
 function mapVariant(m,side) {
   const clean=blankMap();
   for(const k of Object.keys(clean)) if(k!=='items') clean[k]=m[k];
-  clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices})=>
-    ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{})}));
+  clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices,group})=>
+    ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{}),...(group?{group}:{})}));
   return clean;
 }
 function mapScene(m) {

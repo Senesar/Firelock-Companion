@@ -11,6 +11,7 @@ function updatePresetDetails() {
   control('load-preset').disabled = !choice;
   control('preset-side').disabled = !choice;
   const details = control('preset-details');
+  control('map-scenario').disabled=!choice||!missionGuides[choice.preset.id];
   showMission(control('mission-summary'),choice);
   for(const id of ['print-mission','start-mission','edit-mission']) control(id).disabled=!choice;
   if (!choice) {

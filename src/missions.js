@@ -116,6 +116,14 @@ function initializeMissions() {
     control('share-orders').checked=false;
     status.textContent='Draft loaded. Save to add it to the selector.';
   }
+  control('link-table').addEventListener('click',()=>{
+    try {
+      const m=validateMap(JSON.parse(readPreference(mapStorage)));
+      fields.map.value=m.title+' / r'+m.revision;
+      fields.board.value=m.width+' × '+m.height+' inches';
+      status.textContent='Map reference copied. Share the map separately.';
+    } catch {status.textContent='Save a map in Map Workshop first.';}
+  });
   control('edit-mission').addEventListener('click',()=>{
     const preset=selectedPreset()?.preset;
     if(!preset) return;

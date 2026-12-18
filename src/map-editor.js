@@ -1,6 +1,6 @@
 function initializeMaps() {
   let m=blankMap(), selected=-1, past=[], future=[], drag=null;
-  let tracing=null;
+  let tracing=null, ruler=null;
   const panel=control('map-controls'), tools=control('terrain-tools'), picture=control('map-preview');
   const status=control('map-message'), fields={};
   const say=s=>{status.textContent=s;};
@@ -29,7 +29,7 @@ function initializeMaps() {
     render();
   });
   for(const [key,title] of Object.entries(dimensions)) field(panel,key,title,m[key]);
-  field(panel,'view','Visible layers','Public',mapSides).addEventListener('change',()=>{tracing=null;selected=-1;render();});
+  field(panel,'view','Visible layers','Public',mapSides).addEventListener('change',()=>{tracing=null;ruler=null;drag=null;selected=-1;say('');render();});
   field(tools,'type','Terrain','Forest',Object.keys(terrainTypes)).addEventListener('change',()=>{
     fields.h.value=terrainTypes[fields.type.value].heights[0];
     terrainHelp();
@@ -40,6 +40,7 @@ function initializeMaps() {
   field(tools,'angle','Rotation °',0);
   field(tools,'opacity','Opacity (0.1–1)',1);
   field(tools,'label','Caption','');
+  field(tools,'group','Group name','');
   field(tools,'shape','Shape','Oval',['Oval','Rectangle','Polygon']);
   field(tools,'side','Visibility','Public',mapSides);
   field(tools,'locked','Position','Free',['Free','Locked']);
@@ -54,22 +55,27 @@ function initializeMaps() {
     if(o) {
       for(const k in geometry) fields[k].value=rounded(o[k]*metric());
       for(const k of ['type','angle','opacity','label','side','h']) fields[k].value=o[k];
+      fields.group.value=o.group||'';
       fields.shape.value=o.vertices?'Polygon':o.oval?'Oval':'Rectangle';
       fields.locked.value=o.locked?'Locked':'Free';
     }
     if(!o) {
       fields.label.value='';
+      fields.group.value='';
       fields.side.value=side();
       fields.locked.value='Free';
     }
     const projection=mapVariant(m,side());
-    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(projection));
+    const guides=previewGuides(m,selected,control('map-grid').checked,ruler);
+    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(projection).replace('</svg>',guides+'</svg>'));
+    const preset=presets.find(p=>p.title===m.title&&missionGuides[p.id]);
+    control('map-guide').textContent=preset?missionLines(preset).at(-1):'';
     alignTrace();
     const menu=control('map-layers');
     menu.replaceChildren();
     menu.add(new Option('New terrain','-1'));
     m.items.forEach((item,i)=>{
-      if(item.side==='Public'||item.side===side()) menu.add(new Option((i+1)+' · '+item.type+' '+item.label+(item.locked?' (locked)':''),i));
+      if(item.side==='Public'||item.side===side()) menu.add(new Option((i+1)+' · '+item.type+' '+item.label+(item.group?' ['+item.group+']':'')+(item.locked?' (locked)':''),i));
     });
     menu.value=String(selected);
     const size=mapSize(m);
@@ -90,7 +96,7 @@ function initializeMaps() {
     past.push(m);
     if(past.length>50) past.shift();
     future=[];
-    tracing=null;
+    tracing=null; ruler=null;
     m=next;
     selected=index;
     save();
@@ -104,6 +110,30 @@ function initializeMaps() {
     if(String(fields[key].value).trim()==='') throw Error('Enter a value for '+key+'.');
     return Number(fields[key].value);
   }
+  on('scenario',async()=>{
+    const preset=selectedPreset()?.preset;
+    if(!preset) return;
+    if(m.items.length&&!await confirmAction('Start a blank scenario table? Undo recovers the current map.')) return;
+    fields.view.value='Public';
+    control('trace-clear').click();
+    commit(scenarioTable(preset));
+    fields.x.value=rounded(m.width*metric()/2);
+    fields.y.value=rounded(m.height*metric()/2);
+    location.hash='#maps';
+  });
+  on('group',()=>{
+    const action=control('group-action').value;
+    if(!m.items[selected]?.group) throw Error('Select a named group.');
+    const next=transformGroup(m,selected,action,m.snap||.5,m.snap||.5);
+    commit(next,action==='Duplicate'?m.items.length:selected);
+  });
+  control('map-grid').addEventListener('change',render);
+  for(const key of ['measure','brush']) control('map-'+key).addEventListener('change',()=>{
+    control(key==='measure'?'map-brush':'map-measure').checked=false;
+    tracing=null;ruler=null;drag=null;
+    if(key==='measure') render();
+    say(control('map-brush').checked?'Tap to stamp the current terrain settings.':'Drag to measure or move terrain.');
+  });
   on('apply',()=>{
     const next={...m,title:fields.title.value};
     for(const k in dimensions) next[k]=rounded(number(k)/metric());
@@ -119,7 +149,7 @@ function initializeMaps() {
       return commit({...m,items},selected);
     }
     if(key==='delete') {items.splice(selected,1);return commit({...m,items});}
-    const o={type:fields.type.value,h:number('h'),label:fields.label.value,side:fields.side.value,
+    const o={type:fields.type.value,h:number('h'),label:fields.label.value,group:fields.group.value.trim(),side:fields.side.value,
       opacity:number('opacity'),angle:number('angle'),oval:fields.shape.value==='Oval',locked:fields.locked.value==='Locked'};
     for(const k in geometry) o[k]=rounded(number(k)/metric());
     if(fields.shape.value==='Polygon') {
@@ -137,7 +167,7 @@ function initializeMaps() {
     const from=redo?future:past;
     if(!from.length) return;
     (redo?past:future).push(m);
-    tracing=null;
+    tracing=null; ruler=null;
     m=from.pop(); selected=-1; save();
   });
   on('new',()=>commit(blankMap()));
@@ -159,12 +189,12 @@ function initializeMaps() {
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     say(tracing.length+' points · Tap around the boundary, then finish.');
   }
-  on('trace',()=>{selected=-1;tracing=[];previewTrace();});
+  on('trace',()=>{control('map-brush').checked=false;control('map-measure').checked=false;selected=-1;tracing=[];previewTrace();});
   on('back',()=>{if(tracing){tracing.pop();previewTrace();}});
   on('cancel',()=>{tracing=null;render();say('Trace cleared.');});
   on('finish',()=>{
     if(!tracing) throw Error('Start a trace first.');
-    const o={...tracedShape(tracing),type:fields.type.value,h:number('h'),label:fields.label.value,
+    const o={...tracedShape(tracing),type:fields.type.value,h:number('h'),label:fields.label.value,group:fields.group.value.trim(),
       side:fields.side.value,opacity:number('opacity'),locked:fields.locked.value==='Locked'};
     const next=validateMap({...m,items:[...m.items,o]});
     if(o.side!=='Public') fields.view.value=o.side;
@@ -178,7 +208,14 @@ function initializeMaps() {
       if(String(tracing.at(-1))!==String(p)) tracing.push(p);
       return previewTrace();
     }
+    if(control('map-brush').checked) {
+      fields.x.value=rounded(snap(x)*metric());
+      fields.y.value=rounded(snap(y)*metric());
+      control('map-add').click();
+      return;
+    }
     picture.setPointerCapture(event.pointerId);
+    if(control('map-measure').checked) {drag={x,y};return;}
     selected=m.items.findLastIndex(o=>{
       if(o.side!=='Public'&&o.side!==side()) return false;
       if(o.vertices) return polygonContains(mapVertices(o),x,y);
@@ -191,18 +228,39 @@ function initializeMaps() {
     render();
     if(selected<0) {fields.x.value=rounded(snap(x)*metric());fields.y.value=rounded(snap(y)*metric());}
   });
-  picture.addEventListener('pointercancel',()=>{drag=null;});
+  // Use a lightweight overlay while dragging. Intersect terrain on release
+  // to avoid rebuilding the map SVG at touch-event frequency.
+  const liveLine=control('map-live-line');
+  picture.addEventListener('pointermove',event=>{
+    if(!drag||!control('map-measure').checked) return;
+    const [x,y]=point(event), size=mapSize(m);
+    const dx=x-drag.x,dy=y-drag.y;
+    const length=Math.hypot(dx,dy);
+    Object.assign(liveLine.style,{
+      left:100*(size.left+drag.x)/size.w+'%',top:100*(size.top+drag.y)/size.h+'%',
+      width:100*length/size.w+'%',transform:'rotate('+Math.atan2(dy,dx)+'rad)'
+    });
+    liveLine.hidden=false;
+    say(rounded(length*metric())+' '+fields.units.value);
+  });
+  picture.addEventListener('pointercancel',()=>{drag=null;liveLine.hidden=true;});
   picture.addEventListener('pointerup',event=>{
+    liveLine.hidden=true;
     if(!drag) return;
     const [x,y]=point(event), dx=x-drag.x,dy=y-drag.y;
     drag=null;
     const distance=Math.hypot(dx,dy);
+    if(control('map-measure').checked) {
+      ruler={start:{x:x-dx,y:y-dy},end:{x,y}};
+      const hits=sightCrossings(mapVariant(m,side()),ruler.start,ruler.end);
+      const fmt=d=>rounded(d*metric())+' '+fields.units.value;
+      render();
+      return say([fmt(distance),...hits.map(({item,distance})=>item.type+' H'+item.h+' at '+fmt(distance))].join(' · '));
+    }
     if(distance<.1) return;
     const o=m.items[selected];
-    if(!o||o.locked||control('map-measure').checked) return say('Distance '+rounded(distance*metric())+' '+fields.units.value);
-    const items=m.items.slice();
-    items[selected]={...o,x:snap(o.x+dx),y:snap(o.y+dy)};
-    try {commit({...m,items},selected);} catch(error) {say(error.message);}
+    if(!o||o.locked) return say('Distance '+rounded(distance*metric())+' '+fields.units.value);
+    try {commit(transformGroup(m,selected,'Move',snap(o.x+dx)-o.x,snap(o.y+dy)-o.y),selected);} catch(error) {say(error.message);}
   });
   control('map-file').addEventListener('change',async event=>{
     const file=event.target.files[0];

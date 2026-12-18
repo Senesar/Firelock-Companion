@@ -85,3 +85,11 @@ Save Project JSON to preserve both sides. SVG and PDF embed the visible map data
 Under Map Workshop, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
 
 Save vector SVG preserves supported PDF paths at the page’s physical size. For pages using unsupported operators such as text or images, Save raster SVG embeds a rendered PNG. Inspect the result before printing, especially for unusual fonts and large scans. Imported references do not become editable terrain automatically.
+
+### Scenario tables and editing tools
+
+In Scenarios, choose a published preset and create a blank table to load its playable dimensions and page reference. Load the indicated map separately as a tracing reference. The custom scenario editor can copy the saved table name, revision and size into a draft. Share the actual map separately.
+
+Stamp terrain repeats the current settings at each tap. The grid shows snap intervals, skipping lines when very dense. Give pieces the same group name and visibility to move them together. Select a member as the alignment anchor. A locked member or out-of-bounds destination prevents the entire move. Red highlights the selection and blue outlines other group members. Neither appears in exports.
+
+Drag the sight ruler to list visible terrain crossed, height and entry distance from the starting point. Use the rules to resolve visibility. The ruler uses drawn boundaries, including polygon approximations for ovals.
