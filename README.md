@@ -119,3 +119,7 @@ Under Settings, choose **Download private backup** to move saved data for the se
 Save drafts before exporting. Temporary print arrangements, token selections, reference images and cached application files are excluded. Keep the standalone HTML separately. The backup includes saved army revisions and collection counts, the current roster, scenarios, map and game with their checkpoints, rule bookmarks and recent entries, printer settings and appearance preferences.
 
 Choose **Check backup** to validate a file and preview its contents. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.
+
+### Shared screens
+
+Use the workspace selector on narrow screens. Home links back to the current game and saved map. In Rules Reference during a game, select Show builder list before searching profiles. Returning to Rules Reference hides the list again. Keep the device with the game runner when viewing private information.

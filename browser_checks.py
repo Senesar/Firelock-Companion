@@ -91,6 +91,38 @@ PROBE = """
       assert(frame.contentDocument.getElementById('pack-build')?.content===control('pack-build').content,
         'offline navigation '+frame.contentDocument.URL+' '+frame.contentDocument.title+' '+frame.contentDocument.body.innerText.slice(0,80));
       await waitFor(()=>frame.contentDocument.getElementById('pack-badge')?.textContent==='Offline ready',20,'offline startup');
+      // The real cached page runs at phone, tablet and desktop widths. Report
+      // the element extending furthest right rather than hiding overflow.
+      const view=frame.contentWindow, doc=frame.contentDocument;
+      const byId=id=>doc.getElementById(id);
+      const go=route=>{view.location.hash='#'+route;view.showView();};
+      const failures=[];
+      for(const [width,height,scale] of [[390,844,100],[768,1024,130],[1024,768,100],[1440,900,100]]) {
+        frame.style.width=width+'px';
+        frame.style.height=height+'px';
+        doc.documentElement.style.fontSize=scale+'%';
+        for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
+          go(route);
+          const root=doc.documentElement;
+          if(root.scrollWidth>root.clientWidth+2) {
+            const offender=[...doc.querySelectorAll('main:not([hidden]) *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+2)
+              .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];
+            failures.push(width+' '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
+          }
+          assert(byId('route-picker').value===route,'workspace selection');
+          if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');
+        }
+      }
+      assert(!failures.length,'layout overflow '+failures.join(', '));
+      go('maps');
+      byId('map-brush').click();
+      const preview=byId('map-preview');
+      await preview.decode();
+      const bounds=preview.getBoundingClientRect();
+      preview.dispatchEvent(new view.PointerEvent('pointerdown',{pointerType:'touch',
+        clientX:bounds.left+bounds.width/2,clientY:bounds.top+bounds.height/2,bubbles:true}));
+      assert(JSON.parse(readPreference(mapStorage)).items.length===1,'touch stamp');
+      byId('map-undo').click();
       frame.remove();
     }
     result('passed');

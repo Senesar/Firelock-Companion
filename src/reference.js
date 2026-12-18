@@ -38,14 +38,23 @@ function renderRules() {
   if(!output.children.length) output.append(element('p','','No matching entries.'));
 }
 
+let builderProfilesVisible=false;
 function renderReference() {
   renderRules();
+  builderProfilesVisible=!battle;
+  control('profile-filter').hidden=!builderProfilesVisible;
+  if(battle) control('profile-search').value='';
   const cards=control('army-cards');
   cards.replaceChildren();
   if(battle) {
     cards.append(element('p','','Army profiles are hidden during a game. Use each side’s private view or reveal the builder list here.'));
     const reveal=element('button','button','Show builder list');
-    reveal.addEventListener('click',renderArmyCards);
+    reveal.addEventListener('click',()=>{
+      builderProfilesVisible=true;
+      control('profile-filter').hidden=false;
+      renderArmyCards();
+      control('profile-search').focus();
+    });
     cards.append(reveal);
     return;
   }
@@ -53,12 +62,13 @@ function renderReference() {
 }
 
 function renderArmyCards() {
+  if(battle&&!builderProfilesVisible) return;
   const cards=control('army-cards');
   cards.replaceChildren();
   const seen=new Set();
+  const query=control('profile-search').value.trim().toLowerCase();
   for(const key of state.roster.keys()) {
     const {tile}=rosterEntry(key);
-    const query=control('profile-search').value.trim().toLowerCase();
     const text=[tile.searchText,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
     if(!text.includes(query)) continue;
     if(!tile.blind && !seen.has(tile.groupId)) {

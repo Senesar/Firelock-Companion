@@ -3,7 +3,7 @@ initializeMissions();
 initializeDashboard();
 initializeMaps();
 initializeCombat();
-control('profile-search').addEventListener('input',renderReference);
+control('profile-search').addEventListener('input',renderArmyCards);
 control('lookup').addEventListener('input',renderRules);
 control('rule-filter').addEventListener('change',renderRules);
 readState();

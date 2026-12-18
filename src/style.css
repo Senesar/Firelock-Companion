@@ -322,3 +322,40 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 #trace-image {position:absolute;object-fit:contain;max-width:none;max-height:none;pointer-events:none;user-select:none}
 #map-live-line {position:absolute;height:3px;transform-origin:left center;background:#b51d48;pointer-events:none}
 .topbar .pack-link {display:inline-flex;align-items:center;min-height:44px;color:#efcf8b;font-size:.9rem;font-weight:650;padding:0 .4rem}
+
+/* Keep all workspaces reachable without horizontal scrolling on small screens. */
+.routes .compact-routes { display:none }
+#home .desk section, .panel, .battle-banner, .battle-sides section { overflow-wrap:anywhere }
+#home .desk a, .panel .button, .panel input, .panel select, .panel label { max-width:100% }
+#recent-armies .button { overflow-wrap:anywhere }
+#profile-filter { display:grid; gap:.5rem; margin:1rem 0; max-width:32rem }
+#profile-filter input { width:100% }
+#results summary, #scenarios summary, summary { min-height:44px; line-height:1.5 }
+#maps .map-fields, .battle-row, .army-fields, .map-work, .desk { min-width:0 }
+#maps .map-fields > *, #attack > *, .battle-sides > * { min-width:0 }
+#maps .map-fields select, #maps .map-fields input:not([type=checkbox]) { width:100% }
+#maps .map-fields .export-option { display:flex }
+:where(a,button,summary,select,input,textarea):focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+:where(a,button,input,summary,select,textarea) { scroll-margin-block:5rem 1rem }
+@media(max-width:64rem) {
+  .routes .route-links { display:none }
+  .routes .compact-routes { display:flex; align-items:center; gap:.75rem; font-weight:650; padding-block:5px }
+  #route-picker { flex:1; min-width:0; font-size:1rem }
+  .pagination { top:max(56px,calc(2.75rem + 12px)) }
+  .intro { flex-wrap:wrap }
+  .panel input[type=file] { display:block; width:100% }
+  .sheet-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)) }
+  .sheet-options > * { min-width:0 }
+}
+@media(max-width:32rem) {
+  .compact-routes { font-size:.85rem }
+  .panel h2, .page h2 { font-size:1.18rem }
+  .page h1, .intro h1 { font-size:1.65rem; overflow-wrap:anywhere }
+  .page { padding-block:1.2rem }
+  .topbar label { display:flex; align-items:center; justify-content:space-between; width:100% }
+  #assistant label { max-width:calc(100% - .8rem) }
+  .battle-sides .button, #maps .button { max-width:calc(100% - .5rem) }
+  #attack .export-option { min-height:44px }
+  .unit-actions { justify-content:space-between }
+  .pagination { gap:.25rem }
+}

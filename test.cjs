@@ -29,7 +29,10 @@ global.window = global;
 global.location = { hash: '' };
 global.addEventListener = () => {};
 const nodes = new Map();
-for (const [, id] of html.matchAll(/ id="([^"]+)"/g)) nodes.set(id, new ElementStub());
+for (const [, id] of html.matchAll(/ id="([^"]+)"/g)) {
+  assert(!nodes.has(id),'Duplicate HTML id '+id);
+  nodes.set(id,new ElementStub());
+}
 const preferences = new Map();
 global.localStorage = {
   getItem: key => preferences.get(key) ?? null,
@@ -290,6 +293,20 @@ async function runTests() {
   hideOrders();
   renderReference();
   assert(!visible(control('army-cards')).includes(infantry.name));
+  assert(control('profile-filter').hidden);
+  control('profile-search').input();
+  assert(control('profile-filter').hidden);
+  assert.equal(control('army-cards').children[1].textContent,'Show builder list');
+  control('army-cards').children[1].click();
+  assert(!control('profile-filter').hidden);
+  control('profile-search').value='UNMATCHED-98765';
+  control('profile-search').input();
+  assert.match(visible(control('army-cards')),/No matching/);
+  renderReference();
+  assert(control('profile-filter').hidden);
+  renderHome();
+  assert.match(control('home-game').textContent,/Round 1/);
+  assert(!visible(control('home-game')).includes('Hidden orders'));
   assert.equal(parseBattle(JSON.stringify(battle)).orders[0],'Hidden orders');
   assert.throws(()=>parseBattle(JSON.stringify({...battle,version:'0.0.1'})));
   assert.throws(()=>parseBattle(JSON.stringify({...battle,past:[{step:88}]})));
