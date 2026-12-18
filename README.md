@@ -1,6 +1,6 @@
 # Firelock Companion
 
-Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.4 for rules 0.9.8.
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 10.0 for rules 0.9.8.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
 
@@ -10,7 +10,7 @@ The source ZIP ships with artwork expanded and needs only build.py. Repository m
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
 
-# Firelock Builder 9.4
+# Firelock Builder 10.0
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
 
@@ -27,10 +27,10 @@ Open Save, load or share armies to save a named revision. For duplication or ren
 From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
 
     python build.py
-    python -m zipfile -e dist/Firelock_Builder_v9_4_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v9_4_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v10_0_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v10_0_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v9_4_Offline.html
+    node test.cjs check/Firelock_Builder_v10_0_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
@@ -48,7 +48,7 @@ The build writes Web, Offline and Source ZIPs. Output names follow the builder v
 - src/roster.js owns catalog normalization, IDs, saved selections and state. catalog.js and scenarios.js handle selection. startup.js binds controls and view navigation. index.html and style.css define the interface.
 - layout.js is independent of browser controls. It uses points from the upper left. Straight rows prioritize aligned cuts. Condensed mode also tries free rectangles and ranks by page count, cut edges and faction runs. preview.js handles navigation, snapping and displacement.
 - assets.js resolves artwork. pdf.js handles PDF coordinates, keys and labels. token-picker.js manages selections and imports. token-print.js defines label stock and draws token pages. download.js snapshots active pages and handles browser downloads.
-- Add view code before startup in MODULES. Keep new tools separate from standee packing and reuse the existing view switch. The Maps view remains a placeholder.
+- Add view code before startup in MODULES. Keep new tools separate from standee packing and reuse the existing view switch.
 
 ## Print Workshop
 
@@ -71,3 +71,11 @@ Start a scenario or open New game and saves to copy the current builder list. Ch
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
+
+## Map Workshop
+
+Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.
+
+Print plotter PDFs at 100%. The default 72 × 48 inch play area requires 74 × 50 inches of paper including margins. Extra deployment depth extends both ends. Letter and A4 choose the orientation with fewer tiles. Trim at registration marks and match the quarter-inch overlap. Verify the one-inch bar before assembling.
+
+Save Project JSON to preserve both sides. SVG and PDF embed the visible map data for reimport. Opening one reconstructs the embedded project, so outside graphical edits are ignored. PNG exports just the playable field, capped at 8192 pixels per side and 32 megapixels. Keep a project file for editing. The browser retains one working map and one revision checkpoint per edition.

@@ -1,0 +1,81 @@
+// Physical coordinates are inches from the playable northwest corner.
+// Margins and deployment reserves never change terrain coordinates.
+const terrainTypes=details.terrain;
+const mapSides=['Public','Blue','Gray'];
+const mapStorage='maps.'+game.version;
+function blankMap() {
+  return {format:'Firelock map 1',version:game.version,title:'New battlefield',revision:1,
+    width:72,height:48,margin:1,zone:0,mark:0,snap:1,items:[]};
+}
+function validateMap(m) {
+  const range=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
+  const name=s=>typeof s==='string'&&s.length<=100;
+  if(m?.format!=='Firelock map 1'||m.version!==game.version||!name(m.title)||!Number.isSafeInteger(m.revision)||
+    m.revision<1||!range(m.width,4,144)||!range(m.height,4,144)||!range(m.margin,.5,4)||
+    !range(m.zone,0,20)||!range(m.mark,0,m.height/2)||!range(m.snap,0,12)||
+    !Array.isArray(m.items)||m.items.length>500) throw Error('Check dimensions, map format and game edition.');
+  for(const o of m.items) {
+    if(!o||!Object.hasOwn(terrainTypes,o.type)||typeof o.type!=='string'||!terrainTypes[o.type].heights.includes(o.h)||
+      !range(o.w,.05,m.width)||!range(o.d,.05,m.height)||!range(o.angle,-360,360)||!range(o.opacity,.1,1)||
+      !name(o.label)||!mapSides.includes(o.side)||typeof o.locked!=='boolean'||typeof o.oval!=='boolean'||
+      !range(o.x,0,m.width)||!range(o.y,0,m.height)||mapVertices(o).some(([x,y])=>!range(x,-1e-6,m.width+1e-6)||!range(y,-1e-6,m.height+1e-6)))
+      throw Error('Check terrain dimensions, height and placement inside the playable boundary.');
+  }
+  return m;
+}
+function mapVertices(o) {
+  const a=o.angle*Math.PI/180;
+  const corners=o.oval?Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]):
+    [[-1,-1],[1,-1],[1,1],[-1,1]];
+  return corners.map(([u,v])=>[o.x+(u*o.w*Math.cos(a)-v*o.d*Math.sin(a))/2,
+    o.y+(u*o.w*Math.sin(a)+v*o.d*Math.cos(a))/2]);
+}
+function mapSize(m) {
+  return {w:m.width+2*m.margin,h:m.height+2*(m.margin+m.zone),left:m.margin,top:m.margin+m.zone};
+}
+// Whitelist projected data. A public SVG or PDF must never embed private layers in metadata.
+function mapVariant(m,side) {
+  const clean=blankMap();
+  for(const k of Object.keys(clean)) if(k!=='items') clean[k]=m[k];
+  clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side})=>
+    ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side}));
+  return clean;
+}
+function mapScene(m) {
+  const {w,h,left,top}=mapSize(m), shapes=[];
+  function rect(x,y,width,height,color) {
+    shapes.push({points:[[x,y],[x+width,y],[x+width,y+height],[x,y+height]],color,opacity:1});
+  }
+  function text(x,y,s,size=.18) {shapes.push({x,y,s,size});}
+  const ink='#28342c';
+  rect(0,0,w,h,'#ffffff');
+  if(m.zone) {
+    rect(left,m.margin,m.width,m.zone,'#d0d5dc');
+    rect(left,top+m.height,m.width,m.zone,'#c4ddef');
+    text(left+.2,m.margin+m.zone/2,'GRAY');
+    text(left+.2,top+m.height+m.zone/2,'BLUE');
+  }
+  rect(left,top,m.width,m.height,terrainTypes.Plains.color);
+  for(const o of m.items) {
+    shapes.push({points:mapVertices(o).map(([x,y])=>[left+x,top+y]),color:terrainTypes[o.type].color,opacity:o.opacity});
+    const title=o.label||o.type+(o.h?' H'+o.h:'');
+    const size=Math.min(.24,o.w/(title.length+2),o.d/3);
+    if(size>.035) {
+      const span=size*(title.length+1);
+      rect(left+o.x-span/2,top+o.y-size*.8,span,size*1.5,'#fffcea');
+      text(left+o.x-span/2+size*.4,top+o.y+size*.3,title,size);
+    }
+  }
+  for(let i=0;i<=m.width;i+=6) {
+    rect(left+i,m.margin-.14,.012,.14,ink);
+    text(left+i-.1,m.margin-.2,String(i));
+  }
+  for(let i=0;i<=m.height;i+=6) text(.08,top+i,String(i),.14);
+  if(m.mark) for(const y of [top+m.mark,top+m.height-m.mark]) {
+    for(const x of [left-.4,left+m.width]) rect(x,y,.4,.04,'#bb3828');
+  }
+  rect(left,h-.32,1,.06,ink);
+  text(left+1.15,h-.18,'1 in');
+  text(left+3,h-.18,m.title+' / r'+m.revision+' / '+m.width+' x '+m.height+' in',Math.min(.18,(m.width-3)/(m.title.length+38)));
+  return shapes;
+}

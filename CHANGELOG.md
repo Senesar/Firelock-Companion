@@ -1,5 +1,9 @@
 # Change history
 
+## 10.0 Map Workshop (in progress)
+
+Added a physical-scale editor with terrain, side-specific layers, print guides, project revisions, editable Workshop SVG and PDF output, tiled sheets and PNG export.
+
 ## 9.4 Game Assistant (in progress)
 
 Added two-side tabletop sessions, guided phases, clocks, scoring, private piece tracking, checkpoints and portable game saves.
