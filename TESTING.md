@@ -17,3 +17,5 @@ The workflow runs on main and develop pushes, pull requests, version tags and ma
 9.4 tests exercise all phase transitions, initiative order, undo and redo across a round boundary, clock accounting, save validation, checkpoint restoration and private view separation. Check real tablet handoff, speech, fullscreen, wake lock and suspend/resume before release.
 
 10.0 fixtures cover terrain bounds and heights, private layers, physical page sizes, editable vector round trips and tile coverage. Render the plotter file and tiles separately to check embedded fonts and overlapping seams. On a printer verify the scale bar at 100% and check the assembled table. Exercise touch movement, PNG export and local recovery in both browsers.
+
+For tracing, load the scenario compendium page 11 and verify JPEG 2000 imagery, rotate it and trace a forest. Switch sides, check exported map privacy and test the separate legend. Verify an uncomplicated vector path PDF exports paths and a scan exports an embedded image. Test fresh local files with networking disabled. PDF.js must be able to load blob modules and workers.

@@ -1,6 +1,8 @@
 # Development handoff
 
-10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data. Remaining work includes external vector import, tracing, brushes, grouping, sight tools, printed legends, scenario integration and real tablet and print checks.
+10.0 tracing follow-up on feature/v10-tracing from merged PR 6. External PDF and image overlays, compatible path conversion, polygon tracing and a separate legend are implemented. Verify real-browser module loading and touch input. The renderer is pinned in pdf_assets.py. Run python verify.py. No deployment.
+
+10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data. Remaining work includes automatic vector-to-terrain import, brushes, grouping, sight tools, scenario integration and real tablet and print checks.
 
 9.4 on feature/v9-assistant based on merged PR 4. Run python verify.py. No deployment. The assistant supports two sides with manual scenario adjudication. Individual multiplayer initiative, automated scenario triggers and separate opponent list imports remain open. Verify fullscreen, privacy, clock persistence and speech in a real browser.
 

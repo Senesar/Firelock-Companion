@@ -77,12 +77,35 @@
 <button class="button primary" id="map-apply">Apply dimensions</button>
 <button class="button" id="map-new">New 6 × 4 ft table</button>
 </details>
+<details class="panel"><summary>Trace a reference or convert a PDF</summary>
+<p>Load a local image or PDF page, then place terrain over it. The reference keeps its aspect ratio and stays out of saved projects and map exports. Save the source page separately as SVG below.</p>
+<label>Reference file <input id="trace-file" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf"></label>
+<div class="map-fields">
+<label>PDF page <input id="trace-page" type="number" min="1" value="1"></label>
+<label>Rotate reference <select id="trace-angle"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+<label>Zoom % <input id="trace-zoom" type="number" value="100" min="1" max="1000"></label>
+<label>Offset X % <input id="trace-x" type="number" value="0" step="0.1"></label>
+<label>Offset Y % <input id="trace-y" type="number" value="0" step="0.1"></label>
+<label>Opacity <input id="trace-alpha" type="range" min="0" max="100" value="45"></label>
+<label class="export-option"><input id="trace-visible" type="checkbox" checked>Show reference</label>
+</div>
+<button class="button" id="trace-save" disabled>Save page SVG</button>
+<button class="button" id="trace-clear">Remove reference</button>
+<button class="button" id="pdf-license">PDF.js license</button>
+<p id="trace-status" role="status"></p>
+</details>
 <div class="map-work">
 <section class="panel">
 <div class="battle-row"><button class="button" id="map-undo">Undo</button><button class="button" id="map-redo">Redo</button>
 <label class="export-option"><input id="map-measure" type="checkbox">Measure drag</label></div>
+<div class="battle-row">
+<button class="button" id="map-trace">Trace polygon</button>
+<button class="button" id="map-back">Remove point</button>
+<button class="button" id="map-finish">Finish polygon</button>
+<button class="button" id="map-cancel">Cancel trace</button></div>
 <p id="map-size"></p>
-<img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
+<div class="trace-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
+<img alt="" id="trace-image" hidden></div>
 <p id="map-message" role="status"></p>
 <p>Tap empty ground to set a center. Drag a piece to move it. Use the layer list for overlapping pieces.</p>
 </section>
@@ -97,7 +120,7 @@
 </section></div>
 <section class="panel"><h2>Files and printing</h2>
 <p>Print at actual size. Check the one-inch bar before assembly. Tiles overlap by ¼ inch. PNG crops to the battlefield for Tabletop Simulator.</p>
-<label>Output <select id="map-format"><option>Plotter</option><option>Letter</option><option>A4</option><option>SVG</option><option>PNG</option><option>Project</option></select></label>
+<label>Output <select id="map-format"><option>Plotter</option><option>Legend</option><option>Letter</option><option>A4</option><option>SVG</option><option>PNG</option><option>Project</option></select></label>
 <button class="button primary" id="map-export">Export map</button>
 <button class="button" id="map-revision">Save checkpoint and increment revision</button>
 <button class="button" id="map-restore">Restore checkpoint</button>

@@ -1,5 +1,6 @@
 """Build both Firelock distributions from one validated catalog. Python 3.10+."""
 import argparse
+from pdf_assets import renderer_files
 import base64
 import hashlib
 import json
@@ -10,7 +11,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'army', 'lists', 'catalog',
-           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'dashboard', 'map-model', 'map-output', 'map-editor', 'startup')
+           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-editor', 'startup')
 
 
 def read_data(name):
@@ -111,13 +112,17 @@ def build(out):
             raise ValueError(f'Artwork checksum mismatch: {path}')
     out.mkdir(parents=True, exist_ok=True)
     base = 'Firelock_Builder_v' + game['builder'].replace('.', '_')
+    renderer = dict(renderer_files())
+    modules = ''.join(f'<script type="application/octet-stream" id="renderer-{name}">'
+                      + base64.b64encode(content).decode('ascii') + '</script>'
+                      for name, content in renderer.items())
     vendor = (ROOT / 'vendor/pdf-lib.js').read_text('utf8')
     scripts = [vendor] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('<', r'\u003c')
     fields = dict(version=game['version'], builder=game['builder'],
                   styles=(SRC / 'style.css').read_text('utf8'),
                   data=f'<script type="application/json" id="standee-data">{payload}</script>',
-                  scripts='\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
+                  scripts=modules+'\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
     template = (SRC / 'index.html').read_text('utf8')
 
     def render(assets):
@@ -135,10 +140,12 @@ def build(out):
     with ZipFile(out / (base + '_Offline.zip'), 'w') as archive:
         write_entry(archive, base + '_Offline.html', render(embedded))
     with ZipFile(out / (base + '_Source.zip'), 'w') as archive:
+        for name, data_file in renderer.items():
+            write_entry(archive, '.pdfjs/' + name, data_file)
         for folder in ('src', 'vendor', 'data'):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
-        for path in paths + ['build.py', 'README.md', 'test.cjs']:
+        for path in paths + ['build.py', 'pdf_assets.py', 'README.md', 'test.cjs']:
             write_entry(archive, path, (ROOT / path).read_bytes())
     print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')
 

@@ -2,6 +2,7 @@
 
 ## 10.0 Map Workshop (in progress)
 
+Added local PDF and image tracing, path or raster SVG conversion, editable polygon terrain and printable legends.
 Added a physical-scale editor with terrain, side-specific layers, print guides, project revisions, editable Workshop SVG and PDF output, tiled sheets and PNG export.
 
 ## 9.4 Game Assistant (in progress)
