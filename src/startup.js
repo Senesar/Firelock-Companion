@@ -71,11 +71,11 @@ if (state.loadedPreset) {
 control('preset').addEventListener('change', updatePresetDetails);
 control('preset-side').addEventListener('change', updatePresetDetails);
 updatePresetDetails();
-control('load-preset').addEventListener('click', () => {
+control('load-preset').addEventListener('click', async () => {
   const choice = selectedPreset();
   if (!choice) return;
   const { preset, side, forces } = choice;
-  if (state.roster.size && !window.confirm(`Replace the current army list with ${preset.title}?`)) return;
+  if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`)) return;
   state.roster = new Map();
   state.loadedPreset = preset.id;
   state.loadedSide = side;
@@ -89,10 +89,11 @@ control('load-preset').addEventListener('click', () => {
   renderRoster();
   renderCatalog();
   saveState();
+  location.hash = '#builder';
   message(`Loaded ${preset.title}.`);
 });
-control('clear-roster').addEventListener('click', () => {
-  if (!window.confirm('Clear the current army list?')) return;
+control('clear-roster').addEventListener('click', async () => {
+  if (!await confirmAction('Clear the current army list?')) return;
   state.roster.clear();
   state.loadedPreset = state.loadedSide = state.catalogSide = '';
   renderForceControl();
@@ -107,15 +108,7 @@ control('expansion').checked=false;
 control('condensed').checked=false;
 control('expansion').onchange=updateExpansion;
 control('condensed').onchange=repackRoster;
-function showView(){
-  const maps=location.hash==='#maps';
-  control('builder').hidden=maps;
-  control('maps').hidden=!maps;
-  control('view-link').href=maps?'#builder':'#maps';
-  control('view-link').textContent=maps?'Standee builder':'Maps';
-}
-window.addEventListener('hashchange',showView);
-showView();
+initializeInterface();
 updateExpansion();
 
 const officialArt=control('official-art');

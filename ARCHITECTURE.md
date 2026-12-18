@@ -12,3 +12,7 @@ The editable v8.7 project lives at the repository root. prepare.py restores base
 ## Planned boundaries
 
 Use versioned data and pure rules functions shared by builder, printing, reference and game screens. Keep user saves separate from immutable datasets. Resolve version before validating a save. Use explicit migrations and retain the original on failure. Maintain a public presentation model that omits concealed information. Store map geometry in physical coordinates independently of zoom or export resolution. Share navigation and persistence, keeping the map editor independent of standee packing.
+
+## 9.0 shell
+
+interface.js handles hash navigation, display preferences, confirmation dialogs and version changes. Army and print routes reuse the same mounted preview. The catalog registry loads before the roster. Each edition owns its metadata and shares content-addressed artwork. Switching versions reloads the chosen dataset after confirmation.

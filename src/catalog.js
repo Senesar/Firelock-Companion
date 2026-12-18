@@ -1,5 +1,11 @@
 function renderFactionFilters() {
-  control('factions').replaceChildren(...['', ...activeFactions()].map(faction => {
+  renderFactionRow('factions', ['', ...factions]);
+  control('extra-factions').hidden = !state.expanded;
+  renderFactionRow('extra-factions', state.expanded ? expansion : []);
+}
+
+function renderFactionRow(id, names) {
+  control(id).replaceChildren(...names.map(faction => {
     const button = element('button', 'button filter', faction || 'All factions');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(faction === state.faction));
@@ -10,7 +16,7 @@ function renderFactionFilters() {
       renderFactionFilters();
       renderSourceOptions();
       renderCatalog();
-      [...control('factions').children].find(control => control.textContent === button.textContent)?.focus();
+      [...control(id).children].find(control => control.textContent === button.textContent)?.focus();
     });
     return button;
   }));
@@ -150,6 +156,9 @@ function renderRoster() {
     points += rosterEntry(key).tile.points * quantity;
   }
   control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
+  control('selection-summary').textContent = control('roster-count').textContent;
+  const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
+  control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
   control('clear-roster').disabled = count === 0;
   const representatives = new Map();
   for (const key of state.roster.keys()) {

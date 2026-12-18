@@ -1,4 +1,11 @@
-const { game, tiles: catalog, presets, resources } = JSON.parse(document.getElementById('standee-data').textContent);
+const library = JSON.parse(document.getElementById('standee-data').textContent);
+const versions = Object.keys(library.editions);
+function readPreference(key) {
+  try { return localStorage.getItem('firelock.' + key); } catch { return null; }
+}
+const preferredVersion = readPreference('version');
+const activeVersion = versions.includes(preferredVersion) ? preferredVersion : library.defaultVersion;
+const { game, tiles: catalog, presets, resources, details } = library.editions[activeVersion];
 document.getElementById('standee-data').remove();
 const byId = new Map(catalog.map(tile => [tile.id, tile]));
 // Faction order, visibility and key prefixes all come from the selected ruleset.
@@ -31,8 +38,10 @@ const byPreset = new Map(presets.map(preset => [preset.id, preset]));
 const sideTitles = { blue: 'BLUFOR', gray: 'GRAYFOR' };
 const sidesFor = side => side === 'both' ? ['blue', 'gray'] : side ? [side] : [];
 const pageSize = 12;
-// Preserve the storage key across releases so existing lists still load.
-const storageKey = 'firelock-sheet-builder.v1';
+// The legacy key is read only when a versioned save is absent.
+// Never overwrite the original 8.7 list. Only 0.9.8 may import it.
+const legacyKey = 'firelock-sheet-builder.v1';
+const storageKey = 'firelock.roster.' + game.version;
 const maxQuantity = 999;
 const state = {
   faction: '', source: '', search: '', catalogPage: 0, sheetPage: 0,
@@ -66,7 +75,15 @@ function message(text = '') {
 
 function readState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
+    const saved = JSON.parse(localStorage.getItem(storageKey) ??
+      (game.version === '0.9.8' ? localStorage.getItem(legacyKey) : null));
+    if (saved?.version && saved.version !== game.version) return;
+    if (saved?.schema && saved.schema !== 1) {
+      state.readOnlySave = true;
+      control('storage-note').textContent = 'A newer roster was found. Changes here will not overwrite it.';
+      control('storage-note').hidden = false;
+      return;
+    }
     if (!saved) return;
     state.paper = Object.hasOwn(PaperLayouts.sizes, saved.paper) ? saved.paper : 'letter';
     if (['auto', 'portrait', 'landscape'].includes(saved.orientation)) state.orientation = saved.orientation;
@@ -91,13 +108,14 @@ function readState() {
 }
 
 function saveState() {
+  if (state.readOnlySave) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      paper: state.paper, orientation: state.orientation, includeKey: state.includeKey, roster: Object.fromEntries(state.roster),
+      version: game.version, schema: 1, paper: state.paper, orientation: state.orientation, includeKey: state.includeKey, roster: Object.fromEntries(state.roster),
       loadedPreset: state.loadedPreset, loadedSide: state.loadedSide, catalogSide: state.catalogSide,
       includeKill: state.includeKill,
     }));
   } catch {
-    // The current list remains available for this session.
+    control('storage-note').hidden = false;
   }
 }
