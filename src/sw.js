@@ -7,7 +7,8 @@ self.addEventListener('activate', event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', event=>{
   const request=event.request;
   if(request.method!=='GET'||!request.url.startsWith(base)) return;
-  const path=request.url.slice(base.length).split('?')[0];
+  // Route fragments and query strings refer to the same cached document.
+  const path=new URL(request.url).pathname.slice(new URL(base).pathname.length);
   // Refresh manifest and icons from the host during an explicit save.
   if(request.cache==='no-store'&&['manifest.webmanifest','field-192.png','field-512.png'].includes(path)) return;
   const home=request.mode==='navigate'&&(path===''||path==='index.html');

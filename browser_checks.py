@@ -61,7 +61,8 @@ PROBE = """
       frame.src='./index.html#settings';
       document.body.append(frame);
       await loaded;
-      assert(frame.contentDocument.getElementById('pack-build')?.content===control('pack-build').content,'offline navigation');
+      assert(frame.contentDocument.getElementById('pack-build')?.content===control('pack-build').content,
+        'offline navigation '+frame.contentDocument.URL+' '+frame.contentDocument.title+' '+frame.contentDocument.body.innerText.slice(0,80));
       await waitFor(()=>frame.contentDocument.getElementById('pack-badge')?.textContent==='Offline ready',20,'offline startup');
       frame.remove();
     }
