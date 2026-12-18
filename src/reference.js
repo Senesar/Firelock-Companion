@@ -42,6 +42,19 @@ function renderReference() {
   renderRules();
   const cards=control('army-cards');
   cards.replaceChildren();
+  if(battle) {
+    cards.append(element('p','','Army profiles are hidden during a game. Use each side’s private view or reveal the builder list here.'));
+    const reveal=element('button','button','Show builder list');
+    reveal.addEventListener('click',renderArmyCards);
+    cards.append(reveal);
+    return;
+  }
+  renderArmyCards();
+}
+
+function renderArmyCards() {
+  const cards=control('army-cards');
+  cards.replaceChildren();
   const seen=new Set();
   for(const key of state.roster.keys()) {
     const {tile}=rosterEntry(key);

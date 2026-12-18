@@ -16,6 +16,8 @@ class ElementStub {
   append(...items) { this.children.push(...items); }
   add(item) { this.append(item); }
   replaceChildren(...items) { this.children = items; }
+  showModal() { this.open=true; }
+  close() { this.open=false; }
   remove() {}
   setAttribute() {}
   addEventListener(type, callback) { this[type] = callback; }
@@ -270,6 +272,47 @@ async function runTests() {
     control('export-mission').click();
     assert(control('mission-json').value, preset.title+' '+control('mission-status').textContent);
   }
+  const gameSave=newBattle(mission,four);
+  assert.equal(gameSave.units.length,4);
+  installBattle(gameSave);
+  const visible=node=>[node.textContent,...(node.children||[]).map(visible)].join(' ');
+  assert(!visible(control('session')).includes('Hidden orders'));
+  assert(!visible(control('session')).includes(infantry.name));
+  passDevice(0);
+  assert(!visible(control('orders')).includes('Hidden orders'));
+  control('orders').children[2].click();
+  assert(visible(control('orders')).includes('Hidden orders'));
+  hideOrders();
+  assert.equal(control('orders').children.length,0);
+  passDevice(1);
+  control('orders').children[2].click();
+  assert(!visible(control('orders')).includes('Hidden orders'));
+  hideOrders();
+  renderReference();
+  assert(!visible(control('army-cards')).includes(infantry.name));
+  assert.equal(parseBattle(JSON.stringify(battle)).orders[0],'Hidden orders');
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,version:'0.0.1'})));
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,past:[{step:88}]})));
+  runningSince=100;
+  settleClock(2100);
+  runningSince=null;
+  changeBoard('Gray starts',{first:1,active:1});
+  for(let step=1;step<=8;step++) {
+    changeBoard('Next',advanceBoard(battle.board));
+    assert.equal(battle.board.step,step);
+    assert.equal(battle.board.active,1);
+  }
+  changeBoard('Next',advanceBoard(battle.board));
+  assert.equal(battle.board.round,2);
+  assert.equal(battle.board.step,2);
+  rewindBoard();
+  assert.equal(battle.board.round,1);
+  rewindBoard(true);
+  assert.deepEqual(battle.elapsed,[2000,0]);
+  assert.equal(battle.board.round,2);
+  control('checkpoint').click();
+  assert.deepEqual(parseBattle(readPreference(checkpointKey)),battle);
+  assert.equal(clockText(3723000),'01:02:03');
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });

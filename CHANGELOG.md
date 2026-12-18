@@ -1,5 +1,9 @@
 # Change history
 
+## 9.4 Game Assistant (in progress)
+
+Added two-side tabletop sessions, guided phases, clocks, scoring, private piece tracking, checkpoints and portable game saves.
+
 ## 9.3 Rules and scenarios (in progress)
 
 Added searchable references, linked army cards, a combat calculator with physical and digital dice, nine playable briefings, and local scenario drafts with separate force limits and optional private orders.

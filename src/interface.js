@@ -5,6 +5,7 @@ function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
   if(view==='assistant') showSession();
+  else hideOrders();
   if(view==='reference') renderReference();
   for (const route of routes) {
     const active = route === view;

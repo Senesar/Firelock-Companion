@@ -28,7 +28,7 @@ function missionLines(preset) {
     'Map and full instructions · '+(preset.id==='bauza'?'FM 1-8X-1':'FM 1-8X-2')+' PDF pp. '+pages];
 }
 
-function showMission(node,choice,playing=false) {
+function showMission(node,choice) {
   node.replaceChildren();
   if(!choice) return;
   const {preset,forces}=choice;
@@ -36,21 +36,10 @@ function showMission(node,choice,playing=false) {
   for(const line of missionLines(preset)) node.append(element('p','',line));
   for(const force of forces) {
     node.append(element('strong','',sideTitles[force.side]+' · '+force.name));
-    const units=playing ? [...state.roster].filter(([key])=>rosterEntry(key).side===force.side)
-      .map(([key,n])=>[rosterEntry(key).tile.id,n]) : Object.entries(force.units);
+    const units=Object.entries(force.units);
     node.append(element('p','',units.map(([id,n])=>n+' × '+byId.get(id).name).join(' · ')));
-    const note=preset.custom?.[force.side+'Notes'];
-    if(playing && note) {
-      const box=element('details','unit-details');
-      box.append(element('summary','','Reveal private orders · '+force.name),element('p','',note));
-      node.append(box);
-    }
-  }
-}
 
-function showSession() {
-  const preset=byPreset.get(state.loadedPreset);
-  showMission(control('session'),preset && {preset,forces:sidesFor(state.loadedSide).map(side=>({side,...preset[side]}))},true);
+  }
 }
 
 // Normalize imported packages before storing anything. Never accept executable map content.
