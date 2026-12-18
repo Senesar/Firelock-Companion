@@ -1,0 +1,8 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+command = 'archive_dir=$(mktemp -d) && python prepare.py && python build.py --out "$archive_dir" && python -m zipfile -e "$archive_dir"/*_Web.zip dist/netlify'
+publish = "dist/netlify"
+
+[build.environment]
+PYTHON_VERSION = "3.12"

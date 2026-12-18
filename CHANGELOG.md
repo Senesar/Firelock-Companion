@@ -38,6 +38,9 @@ Added version-specific profiles, role filters, roster budgets, command and paire
 ## 9.0 foundation
 
 Added the ruleset registry and isolated local saves with 8.7 fallback, workspace navigation, responsive field theme, settings, embedded confirmations, separate expansion filters and an onscreen kill table. Only 0.9.8 ships.
+## Netlify setup
+
+Configured Netlify to restore the artwork, run the shared Python build and publish only the extracted web package. No application code changed.
 
 ## Repository setup
 
