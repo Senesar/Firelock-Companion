@@ -1,5 +1,7 @@
 # Development handoff
 
+Backup and recovery on feature/backups from merged PR 10. Run python verify.py. Storage tests cover validation, revisions, checkpoints, interrupted restores and stale writes. Browser checks restore and switch back across reloads. No deployment. Keep physical tablet tests and cross-edition migrations open.
+
 Hosted offline access on feature/offline-web from merged PR 9. Run python verify.py. The browser probe exercises full downloads and navigation with the server returning 503. Verify installation on actual tablets and hosting without HTML rewriting. No deployment.
 
 10.0 vector follow-up on feature/v10-vector after PR 8. Includes shape conversion and entry point checks for linked templates. Run python verify.py. Check browser results for skips. Chrome and Firefox were unavailable locally. Confirm actual published maps and physical scale before release. No deployment.

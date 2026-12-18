@@ -24,3 +24,7 @@ army.js groups stable selections for pricing and exposes category, ability, comp
 ## Print Workshop
 
 workshop.js builds the derived print selection without changing saved units. Each side/faction/base tuple receives only its missing blinds. Token overrides and manual picks remain separate from suggestions. packet.js handles local tab coordinates, private paperwork, scenario summaries, calibration and page finishing. cutting.js merges coincident edges in PDF points and outputs physical SVG dimensions. All print preferences used by an export are captured before image loading. Color artwork uses the original encoded bytes. Other modes use a transient canvas.
+
+## Edition storage
+
+The first generation uses the historical localStorage keys. The edition pointer records the active and previous prefixes. Restores validate the complete package, write only whitelisted keys to a fresh prefix and commit by changing the pointer last. Readers capture the prefix at startup. Writers reject a changed pointer so a stale pagehide event cannot change the recovery set. Only the edition selector and restore pointers bypass this routing. Add new persistent records to backupKeys and checkBackup together.

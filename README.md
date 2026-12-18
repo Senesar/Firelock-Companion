@@ -111,3 +111,11 @@ Open Settings and choose **Save for offline use** while connected. Keep the tab 
 The service worker handles only this directory’s app page, icons, manifest and artwork. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
 
 The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Every deployment must include pack.json and the web manifest. The standalone HTML does not register a service worker.
+
+### Backup and recovery
+
+Under Settings, choose **Download private backup** to move saved data for the selected rules edition to another browser or device. This JSON includes both sides’ private orders, blind assignments and hidden terrain. Keep it with the game runner. The checksum detects accidental changes and provides no encryption or proof of origin.
+
+Save drafts before exporting. Temporary print arrangements, token selections, reference images and cached application files are excluded. Keep the standalone HTML separately. The backup includes saved army revisions and collection counts, the current roster, scenarios, map and game with their checkpoints, rule bookmarks and recent entries, printer settings and appearance preferences.
+
+Choose **Check backup** to validate a file and preview its contents. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.

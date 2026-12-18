@@ -1,10 +1,11 @@
 const library = JSON.parse(document.getElementById('standee-data').textContent);
 const versions = Object.keys(library.editions);
 function readPreference(key) {
-  try { return localStorage.getItem('firelock.' + key); } catch { return null; }
+  try { return readStored('firelock.' + key); } catch { return null; }
 }
-const preferredVersion = readPreference('version');
+const preferredVersion = readRaw('firelock.version');
 const activeVersion = versions.includes(preferredVersion) ? preferredVersion : library.defaultVersion;
+const saveLocation=storagePointer(activeVersion);
 const { game, tiles: catalog, presets, resources, details } = library.editions[activeVersion];
 document.getElementById('standee-data').remove();
 const byId = new Map(catalog.map(tile => [tile.id, tile]));
@@ -78,8 +79,8 @@ function message(text = '') {
 
 function readState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ??
-      (game.version === '0.9.8' ? localStorage.getItem(legacyKey) : null));
+    const saved = JSON.parse(readStored(storageKey) ??
+      (!saveLocation.current && game.version === '0.9.8' ? localStorage.getItem(legacyKey) : null));
     if (saved?.version && saved.version !== game.version) return;
     if (saved?.schema && saved.schema !== 1) {
       state.readOnlySave = true;
@@ -112,14 +113,19 @@ function readState() {
   }
 }
 
+function rosterSnapshot() {
+  return {
+    caps:state.caps,exceptions:state.exceptions,version:game.version,schema:1,
+    paper:state.paper,orientation:state.orientation,includeKey:state.includeKey,includeKill:state.includeKill,
+    roster:Object.fromEntries(state.roster),loadedPreset:state.loadedPreset,
+    loadedSide:state.loadedSide,catalogSide:state.catalogSide
+  };
+}
+
 function saveState() {
   if (state.readOnlySave) return;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({
-      caps: state.caps, exceptions: state.exceptions, version: game.version, schema: 1, paper: state.paper, orientation: state.orientation, includeKey: state.includeKey, roster: Object.fromEntries(state.roster),
-      loadedPreset: state.loadedPreset, loadedSide: state.loadedSide, catalogSide: state.catalogSide,
-      includeKill: state.includeKill,
-    }));
+    writeStored(storageKey,JSON.stringify(rosterSnapshot()));
   } catch {
     control('storage-note').hidden = false;
   }

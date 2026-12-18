@@ -41,7 +41,8 @@ function confirmAction(question) {
 
 function savePreference(key, value) {
   try {
-    localStorage.setItem('firelock.' + key, value);
+    if(key==='version') localStorage.setItem('firelock.version',value);
+    else writeStored('firelock.'+key,value);
     return true;
   } catch {
     control('storage-note').hidden = false;

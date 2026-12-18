@@ -10,11 +10,11 @@ function armyText(snapshot) {
     count + ' ' + key + ' # ' + rosterEntry(key).tile.name)].join('\n');
 }
 
-function validateArmy(record) {
+function validateArmy(record,available=byPreset) {
   if (record?.schema !== 1 || record.version !== game.version) throw Error('Select the matching game version and file format.');
   if (!record.roster || typeof record.roster !== 'object' || Array.isArray(record.roster) ||
       !['','blue','gray'].includes(record.side) || typeof record.exceptions !== 'boolean' ||
-      (record.preset !== '' && !byPreset.has(record.preset))) throw Error('Invalid army settings.');
+      (record.preset !== '' && !available.has(record.preset))) throw Error('Invalid army settings.');
   const caps = validCaps(record.caps);
   for (const key of Object.keys(caps)) if (caps[key] !== record.caps?.[key]) throw Error('Invalid force limit.');
   const roster = new Map(), quantities = new Map();
@@ -77,7 +77,7 @@ function initializeLists() {
   const feedback = control('list-feedback'), text = control('army-text');
   let lists = [], writable = true;
   try {
-    lists = JSON.parse(localStorage.getItem(key) || '[]');
+    lists = JSON.parse(readStored(key) || '[]');
     if (!Array.isArray(lists) || lists.some(item => typeof item?.name !== 'string' ||
         !Array.isArray(item.history) || !item.history.length)) throw Error();
   } catch {
@@ -106,7 +106,7 @@ function initializeLists() {
   // Commit storage before changing the visible index, including on quota errors.
   function persist(next,index) {
     if (!writable) throw Error('Saved army storage unavailable.');
-    localStorage.setItem(key,JSON.stringify(next));
+    writeStored(key,JSON.stringify(next));
     lists = next;
     refresh(index);
     feedback.textContent = 'Saved armies updated.';

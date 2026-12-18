@@ -1,5 +1,9 @@
 # Change history
 
+## Backup and recovery
+
+Added private edition backups with checksum and record validation, review before restore, a reversible storage switch and stale-tab write protection.
+
 ## Hosted offline access
 
 Added explicit verified downloads, resume after interruption, offline navigation, installation support, update notices and cache removal.

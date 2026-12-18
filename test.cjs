@@ -445,6 +445,45 @@ async function runTests() {
       assert.equal(entries.size,7);
     } finally {global.fetch=oldFetch;}
   } else assert(!html.includes('rel="manifest"'));
+  global.crypto ||= require('node:crypto').webcrypto;
+  const example=captureBackup();
+  example.records.theme='contrast';
+  example.records.armies=[{name:'Recovery army',history:[{date:Date.now(),army:{...armySnapshot(),preset:'custom-0'}}]}];
+  assert(example.records.scenarios.length);
+  assert(example.records.game.orders[0]);
+  assert(example.records.gameCheckpoint);
+  assert(example.records.map);
+  const encoded=await encodeBackup(example);
+  const restored=await decodeBackup(encoded);
+  assert.equal(restored.records.game.orders[0],'Hidden orders');
+  assert.equal(restored.records.armies[0].history[0].army.preset,'custom-0');
+  await assert.rejects(decodeBackup(encoded.replace('Recovery army','Edited army')),/Checksum/);
+  assert.throws(()=>checkBackup({...restored,version:'future'}));
+  assert.throws(()=>checkBackup({...restored,records:{...restored.records,scenarios:[]}}));
+  assert.throws(()=>checkBackup({...restored,records:{...restored.records,unknown:'value'}}));
+  assert.throws(()=>checkBackup({...restored,records:{...restored.records,printers:[{name:'x',dx:10,dy:0,ink:'draft'}]}}));
+  const stagedData=new Map([['unrelated','untouched'],[storageKey,'original']]);
+  const store={
+    getItem:key=>stagedData.get(key)??null,
+    setItem:(key,value)=>stagedData.set(key,value),
+    removeItem:key=>stagedData.delete(key)
+  };
+  const failingStore={...store,setItem(key,value){
+    if(stagedData.size===4) throw Error('quota exceeded');
+    store.setItem(key,value);
+  }};
+  assert.throws(()=>stageBackup(restored,saveLocation,failingStore),/quota/);
+  assert.equal(stagedData.size,2);
+  assert.equal(stagedData.get(storageKey),'original');
+  stageBackup(restored,saveLocation,store);
+  const raw=store.getItem(saveLocation.key);
+  const slot={key:saveLocation.key,raw,...JSON.parse(raw)};
+  assert.equal(store.getItem(physicalKey(slot.current,'firelock.theme')),'contrast');
+  assert.equal(store.getItem('unrelated'),'untouched');
+  assert.throws(()=>stageBackup(restored,saveLocation,store),/Another tab/);
+  swapBackup(slot,store);
+  assert.equal(JSON.parse(store.getItem(slot.key)).current,'');
+  assert.equal(store.getItem(storageKey),'original');
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });
