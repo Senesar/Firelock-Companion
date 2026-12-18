@@ -321,3 +321,4 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 .trace-stack {position:relative;overflow:hidden}
 #trace-image {position:absolute;object-fit:contain;max-width:none;max-height:none;pointer-events:none;user-select:none}
 #map-live-line {position:absolute;height:3px;transform-origin:left center;background:#b51d48;pointer-events:none}
+.topbar .pack-link {display:inline-flex;align-items:center;min-height:44px;color:#efcf8b;font-size:.9rem;font-weight:650;padding:0 .4rem}
