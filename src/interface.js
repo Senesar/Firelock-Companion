@@ -1,9 +1,26 @@
 // Keep one mounted roster and preview so navigation preserves hand-placed pieces.
 const routes = ['home', 'builder', 'print', 'scenarios', 'reference', 'maps', 'assistant', 'settings'];
 
+// Show only public session information on the shared home screen.
+function renderHome() {
+  const board=battle?.board;
+  control('home-game').textContent=board?
+    [battle.title,'Round '+board.round,battleSteps[board.step][0],board.result?'Finished':runningSince===null?'Paused':'In play'].join(' · '):
+    'Choose a scenario or start with your current roster.';
+  control('home-game-link').textContent=board?'Return to table':'Set up a game';
+  let map;
+  try {map=validateMap(JSON.parse(readPreference(mapStorage)));} catch { /* No readable saved table. */ }
+  control('home-map').textContent=map?
+    map.title+' · Revision '+map.revision+' · '+map.width+' × '+map.height+' in':
+    'Create a battlefield or open a map file.';
+  control('home-map-link').textContent=map?'Resume map':'Open editor';
+}
+
 function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
+  control('route-picker').value=view;
+  if(view==='home') renderHome();
   if(view==='assistant') showSession();
   else hideOrders();
   if(view==='reference') renderReference();
@@ -58,6 +75,9 @@ function applyAppearance() {
 }
 
 function initializeInterface() {
+  const picker=control('route-picker');
+  for(const route of routes) picker.add(new Option(control('nav-'+route).textContent,route));
+  picker.addEventListener('change',()=>{location.hash='#'+picker.value;});
   const selector = control('version');
   for (const version of versions) selector.add(new Option(version, version));
   selector.value = game.version;

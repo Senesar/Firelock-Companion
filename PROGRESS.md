@@ -1,5 +1,7 @@
 # Development handoff
 
+Tablet review on feature/tablet-review from merged PR 11. Run python verify.py. The hosted cache probe now exercises phone, tablet and desktop widths and synthetic touch. Verify on physical tablets before release. No deployment.
+
 Backup and recovery on feature/backups from merged PR 10. Run python verify.py. Storage tests cover validation, revisions, checkpoints, interrupted restores and stale writes. Browser checks restore and switch back across reloads. No deployment. Keep physical tablet tests and cross-edition migrations open.
 
 Hosted offline access on feature/offline-web from merged PR 9. Run python verify.py. The browser probe exercises full downloads and navigation with the server returning 503. Verify installation on actual tablets and hosting without HTML rewriting. No deployment.

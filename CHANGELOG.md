@@ -1,5 +1,9 @@
 # Change history
 
+## Navigation and accessibility
+
+Added compact workspace navigation, current game and map links on Home, and responsive layout checks. Fixed duplicate profile search controls and kept filters behind the in-game roster reveal.
+
 ## Backup and recovery
 
 Added private edition backups with checksum and record validation, review before restore, a reversible storage switch and stale-tab write protection.
