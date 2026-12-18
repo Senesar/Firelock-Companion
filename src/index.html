@@ -33,7 +33,27 @@
 <label class="export-option"><input type="checkbox" id="motion">Reduce motion</label>
 <button class="button" id="fullscreen">Enter fullscreen</button><p role="status" id="settings-status"></p>
 </section></main>
-<main class="shell page" id="assistant" hidden><h1>Game Assistant</h1><section id="session" class="panel"></section><a href="#reference" class="button">Combat and rules</a><p>Guided turns, timers and saved games are planned for 9.4.</p><a href="#scenarios" class="button">Open scenario presets</a></main>
+<main class="shell page" id="assistant" hidden>
+<h1>Game Assistant</h1>
+<div id="battle-live" hidden>
+<div class="battle-row"><strong id="elapsed"></strong>
+<button class="button" id="table-full">Toggle fullscreen</button>
+<button class="button" id="keep-awake">Keep awake</button>
+<label class="export-option"><input type="checkbox" id="announce">Announce phases</label></div>
+</div>
+<section id="session" class="panel"></section>
+<dialog id="orders"></dialog>
+<p role="status" id="battle-status"></p>
+<a href="#reference" class="button">Combat and rules</a>
+<a href="#scenarios" class="button">Scenarios</a>
+<details class="panel"><summary>New game and saves</summary>
+<p>Starting a table copies the current list and printed blind assignments. Saves include both sides’ private information. Only share them with the game runner.</p>
+<button class="button" id="new-table">Start from builder</button>
+<button class="button" id="checkpoint">Save checkpoint</button>
+<button class="button" id="restore-table">Restore checkpoint</button>
+<button class="button" id="export-table">Export private save</button>
+<label>Import save <input type="file" accept=".json" id="load-table"></label>
+</details></main>
 <main class="shell page" id="reference" hidden><h1>Rules Reference</h1>
 <section class="panel"><h2>Field manual</h2>
 <label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>

@@ -1,0 +1,85 @@
+// FM 1-8X chapter 5. Initiative is decided at the table, never by a timer.
+const battleSteps = [
+  ['Table setup',29,'Set out terrain, objectives and markers. Agree on victory conditions and assign sides.'],
+  ['Deployment',32,'Check special deployment instructions. Roll initiative, rerolling ties unless the scenario overrides the order.'],
+  ['Initiative',31,'Set the order for this round. Highest D6 acts first in each phase. Reroll matching results only.'],
+  ['Support',33,'Alternate support calls in initiative order. Resolve scheduled missions and check reserves.'],
+  ['Fire',36,'Check spotting, range, ammunition and pins. Resolve pending time-to-target attacks before leaving Fire.'],
+  ['Maneuver',42,'Check command tokens, movement restrictions, transports and charges.'],
+  ['Identification',45,'Check which blinds are identified. Reveal only the corresponding pieces.'],
+  ['Close combat',46,'Resolve engagements in contact and check reforms, overruns and dogfights.'],
+  ['Objective',48,'Check control, casualties, reinforcements and victory before continuing.']
+];
+const battleKey='battle.'+game.version;
+const checkpointKey=battleKey+'.checkpoint';
+const battleLimits={hackensack:6,hill9:8,beast:8,zaroj:9,manoel:5};
+let battle=null, runningSince=null;
+function newBattle(preset,pages) {
+  const custom=preset?.custom;
+  const units=makeKeyRows(pages).filter(r=>!r.tile.blind).map(r=>({
+    key:r.id,id:r.tile.id,team:r.tile.force?.side==='gray'?1:0,blind:r.blindPosition||'',revealed:false,
+    pins:0,ammo:'',condition:'',transport:'',notes:'',lost:false,spent:''
+  }));
+  const limit=Number(custom?.rounds || battleLimits[preset?.id] || 0);
+  return {schema:1,version:game.version,title:preset?.title||'Open play',brief:preset?missionLines(preset):[],
+    orders:[custom?.blueNotes||'',custom?.grayNotes||''],units,mode:'Standard',clocks:false,
+    names:['BLUFOR','GRAYFOR'],table:'',limit:Number.isInteger(limit)&&limit>0&&limit<=999?limit:0,
+    elapsed:[0,0],past:[],future:[],board:{round:1,step:0,first:0,active:0,scores:[0,0],
+      objectives:'',reserves:custom?.reserves||'',result:'',event:'Table setup'}};
+}
+
+function advanceBoard(board) {
+  const next={...board,step:board.step+1,active:board.first};
+  if(next.step===battleSteps.length) {next.round++; next.step=2;}
+  return next;
+}
+
+// Clocks measure actual time. Correcting a score or phase must never rewind a clock.
+function settleClock(now=Date.now()) {
+  if(runningSince===null) return;
+  battle.elapsed[battle.board.active]+=Math.max(0,now-runningSince);
+  runningSince=now;
+}
+function persistBattle() {
+  settleClock();
+  savePreference(battleKey,JSON.stringify(battle));
+}
+function changeBoard(event,changes) {
+  settleClock();
+  battle.past.push(battle.board);
+  if(battle.past.length>100) battle.past.shift();
+  battle.future=[];
+  battle.board={...battle.board,...changes,event};
+  if(battle.board.result) runningSince=null;
+  persistBattle();
+}
+function rewindBoard(redo=false) {
+  const from=redo?battle.future:battle.past;
+  if(!from.length) return;
+  settleClock();
+  (redo?battle.past:battle.future).push(battle.board);
+  battle.board=from.pop();
+  if(battle.board.result) runningSince=null;
+  persistBattle();
+}
+
+// Validate the entire timeline before replacing the live table, including redo records.
+function parseBattle(raw) {
+  const invalid=()=>{throw Error('Invalid game save or incompatible Firelock edition.');};
+  if(typeof raw!=='string'||raw.length>12000000) invalid();
+  const b=JSON.parse(raw);
+  const str=v=>typeof v==='string'&&v.length<=30000;
+  const list=(a,test,max=2)=>Array.isArray(a)&&a.length<=max&&a.every(test);
+  const pair=(a,test)=>list(a,test)&&a.length===2;
+  const side=v=>v===0||v===1;
+  const board=x=>x&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
+    Number.isSafeInteger(x.round)&&x.round>0&&side(x.active)&&side(x.first)&&pair(x.scores,Number.isSafeInteger)&&
+    [x.objectives,x.reserves,x.event,x.result].every(str);
+  const unit=u=>u&&byId.has(u.id)&&side(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
+    Number.isInteger(u.pins)&&u.pins>=0&&u.pins<=6&&typeof u.lost==='boolean'&&typeof u.revealed==='boolean';
+  if(b?.schema!==1||b.version!==game.version||!str(b.title)||!str(b.table)||!pair(b.names,str)||!pair(b.orders,str)||
+    !list(b.brief,str,40)||!pair(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
+    !['Standard','Guided','Advanced'].includes(b.mode)||typeof b.clocks!=='boolean'||
+    !Number.isInteger(b.limit)||b.limit<0||b.limit>999||!board(b.board)||!list(b.past,board,100)||!list(b.future,board,100)) invalid();
+  return b;
+}

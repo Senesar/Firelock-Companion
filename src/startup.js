@@ -1,5 +1,6 @@
 // Bind controls after the catalog, templates and export functions are ready.
 initializeMissions();
+initializeDashboard();
 initializeCombat();
 control('profile-search').addEventListener('input',renderReference);
 control('lookup').addEventListener('input',renderRules);
@@ -88,6 +89,7 @@ async function loadScenario(destination) {
   if (!choice) return;
   const { preset, side, forces } = choice;
   if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`)) return;
+  if(destination==='#assistant' && battle && !await confirmAction('Replace the current game?')) return;
   state.roster = new Map();
   state.exceptions = true;
   state.caps = validCaps({blue:preset.blue.cap ?? preset.blue.points, gray:preset.gray.cap ?? preset.gray.points});
@@ -104,6 +106,7 @@ async function loadScenario(destination) {
   renderCatalog();
   saveState();
   if(destination==='#print') control('instructions').checked=true;
+  if(destination==='#assistant') installBattle(newBattle(preset,state.pages));
   location.hash = destination;
   message(`Loaded ${preset.title}.`);
 }

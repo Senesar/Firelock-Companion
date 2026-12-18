@@ -1,6 +1,6 @@
 # Firelock Companion
 
-Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.3 for rules 0.9.8.
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.4 for rules 0.9.8.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
 
@@ -10,7 +10,7 @@ The source ZIP ships with artwork expanded and needs only build.py. Repository m
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
 
-# Firelock Builder 9.3
+# Firelock Builder 9.4
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
 
@@ -27,10 +27,10 @@ Open Save, load or share armies to save a named revision. For duplication or ren
 From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
 
     python build.py
-    python -m zipfile -e dist/Firelock_Builder_v9_3_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v9_3_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_4_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_4_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v9_3_Offline.html
+    node test.cjs check/Firelock_Builder_v9_4_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
@@ -63,3 +63,11 @@ Print the calibration square first. Adjust printer offsets in millimeters, then 
 In Rules Reference, select a chart cell or enter S and T. Use physical dice in hit, confirmation and kill order. Resolve different weapons and rear hits separately. The assistant covers common modifiers. Check the cited manual for special cases.
 
 In Scenarios, copy a preset into the editor or enter two army lists. Save creates a new local entry. Export to text creates a portable package for the same edition. Private notes are omitted unless selected. Local storage is shared by users of the same browser profile and is not encrypted. Maps are references to separate files. Start scenario loads the selected forces and opens the briefing.
+
+## Game Assistant
+
+Start a scenario or open New game and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn changes the active side, while Next advances the phase. Victory checks and point awards are manual.
+
+Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
+
+Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.

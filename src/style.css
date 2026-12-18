@@ -292,3 +292,17 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 #kill-image {cursor:crosshair}
 #results {max-height:22rem; overflow:auto}
 #results summary, #scenarios summary {cursor:pointer; padding:.65rem}
+
+#assistant:fullscreen {background:var(--paper);color:var(--ink);overflow:auto;padding:2vw;max-width:none}
+#assistant .button, #assistant summary {margin:.25rem; min-height:44px; cursor:pointer}
+#assistant label {display:inline-flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.4rem}
+#assistant input {max-width:100%}
+#orders {background:var(--paper);color:var(--ink);width:min(48rem,95vw);max-height:90vh;overflow:auto}
+#orders::backdrop {background:#101514}
+.battle-row {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+#elapsed {font-size:1.35rem;font-variant-numeric:tabular-nums}
+.battle-banner h2 {font-size:clamp(1.65rem,4vw,4rem);margin:.4rem 0}
+.battle-banner strong,.battle-sides h3 {font-size:clamp(1.25rem,2.4vw,2rem)}
+.battle-sides {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:1rem 0}
+.battle-sides section {border:2px solid var(--line);padding:.6rem;border-radius:.6rem}
+.battle-sides .acting {border-color:var(--action)}
