@@ -1,2 +1,31 @@
-# Firelock-Companion
-Offline-capable tabletop companion for Firelock 198X
+# Firelock Builder 8.7
+
+The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
+
+## Build and verify
+
+From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
+
+    python build.py
+    python -m zipfile -e dist/Firelock_Builder_v8_7_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v8_7_Offline.zip check
+    node test.cjs check/index.html
+    node test.cjs check/Firelock_Builder_v8_7_Offline.html
+
+The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
+
+## Updating the game
+
+1. Change version in data/game.json for rules updates. Increment builder for application releases. Historical sheet names describe the actual source book.
+2. Register each army in game.json with a unique prefix, filter visibility and expansion flag. Reserve B for blinds and BL and GR for scenario sides. Copy an existing army file under data using the lowercase faction name with spaces replaced by hyphens. Set the exact faction name on every entry. Preserve IDs across releases and avoid colons because saved lists use side:id keys.
+3. Use 40 or 60 mm bases. Face height is 40 mm. Supply artUrl and thumbUrl or paired booklet and alternate objects with both URLs. Store JPEGs under assets with the first 24 lowercase hex digits of their SHA-256 digest as the filename plus .jpg. Use the Python expression hashlib.sha256(path.read_bytes()).hexdigest()[:24] with a pathlib.Path. Only referenced assets ship.
+4. Update blue and gray unit quantities, notes and points in data/presets.json. Update faction tokens and common print resources in data/resources.json. Rebuild and test. If retiring an ID, add its migration in readState before looking up saved entries.
+5. Check that any new mechanics have corresponding logic and tests. A version change alone does not implement rules changes.
+
+## Code guide
+
+- build.py validates references and checksums, orders scripts and packages the two asset strategies. vendor/pdf-lib.js is the bundled PDF dependency.
+- src/roster.js owns catalog normalization, IDs, saved selections and state. catalog.js and scenarios.js handle selection. startup.js binds controls and view navigation. index.html and style.css define the interface.
+- layout.js is independent of browser controls. It uses points from the upper left. Straight rows prioritize aligned cuts. Condensed mode also tries free rectangles and ranks by page count, cut edges and faction runs. preview.js handles navigation, snapping and displacement.
+- assets.js resolves artwork. pdf.js handles PDF coordinates, keys and labels. token-picker.js manages selections and imports. token-print.js defines label stock and draws token pages. download.js snapshots active pages and handles browser downloads.
+- Add view code before startup in MODULES. Keep new tools separate from standee packing and reuse the existing view switch. The Maps view remains a placeholder.

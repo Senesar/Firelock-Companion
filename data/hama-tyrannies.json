@@ -1,0 +1,800 @@
+[
+  {
+    "id": "AP-H-8-0",
+    "name": "“BULGASARI”",
+    "faction": "Hama Tyrannies",
+    "points": 0,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/3b86793dfdaf2e890e5c5742.jpg",
+      "thumbUrl": "assets/a5ffe9494a3aa54cd041764c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/2c9dcf858fb7c368aa579702.jpg",
+      "thumbUrl": "assets/3e1217abff692eeff76e36a2.jpg"
+    }
+  },
+  {
+    "id": "AP-H-9-0",
+    "name": "“DEMIURGE”",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/93dadf345879371d7dc00f93.jpg",
+      "thumbUrl": "assets/3763e095643427ae6cec602a.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/489d639fa302acd3f475ae13.jpg",
+      "thumbUrl": "assets/054adcf3fb4de8b15b054797.jpg"
+    }
+  },
+  {
+    "id": "AP-H-10-0",
+    "name": "MATROCHOI",
+    "faction": "Hama Tyrannies",
+    "points": 20,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ae9585b6bd3f8b959534367e.jpg",
+      "thumbUrl": "assets/738a9694626024c3aa3ea228.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/eeb48ba75afe6d88010112c4.jpg",
+      "thumbUrl": "assets/b91336aa3add9d9e6ca80f42.jpg"
+    }
+  },
+  {
+    "id": "AP-H-13-0",
+    "name": "FREEBOOTERS",
+    "faction": "Hama Tyrannies",
+    "points": 5,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a30d04a62829f15b1c5c15b5.jpg",
+      "thumbUrl": "assets/51adbca9359604b7c5ecc678.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c1e1900ba0daf88f906ec7d0.jpg",
+      "thumbUrl": "assets/489fc3d7b71fcbea822415df.jpg"
+    }
+  },
+  {
+    "id": "AP-H-14-0",
+    "name": "HOUSE-CORSAIRS",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a41bc77fbc7e8a30dc2750fc.jpg",
+      "thumbUrl": "assets/96ba95dfc1307a3b7438affa.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/196fd1623a5ccb50119b19cb.jpg",
+      "thumbUrl": "assets/d6c4b5ea367dd8b5183b0362.jpg"
+    }
+  },
+  {
+    "id": "AP-H-15-0",
+    "name": "PRIZEHOUNDS",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/69e35315a160ea58a25d6a12.jpg",
+      "thumbUrl": "assets/c238c0c0daab32fd91cbf718.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/687cc312134dee5b002bec68.jpg",
+      "thumbUrl": "assets/64253ba546f45c7cd590a8f4.jpg"
+    }
+  },
+  {
+    "id": "AP-H-16-0",
+    "name": "REEVES",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/2764d5d3f25d05901b577646.jpg",
+      "thumbUrl": "assets/900277fcae3f069b49d6154b.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/19ae5f471b84cc6b749874a2.jpg",
+      "thumbUrl": "assets/0a35c61a0b8d52d5387f655d.jpg"
+    }
+  },
+  {
+    "id": "AP-H-17-0",
+    "name": "GOODFELLOWS",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/87f749ba5da83c38a9602a35.jpg",
+      "thumbUrl": "assets/30e754348bbbba728eb2ac67.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/638e03d7d8fea521fe32d97e.jpg",
+      "thumbUrl": "assets/91ba02f6251dd35c7f780a5a.jpg"
+    }
+  },
+  {
+    "id": "AP-H-19-0",
+    "name": "POWDER MONKEYS",
+    "faction": "Hama Tyrannies",
+    "points": 5,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/aa753fb3ec0d38fc4c0339e3.jpg",
+      "thumbUrl": "assets/cfd3d3cfafb63da518c1acdf.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/4fafab496811126fbfc35c9d.jpg",
+      "thumbUrl": "assets/71706156ae415d6f334d8a62.jpg"
+    }
+  },
+  {
+    "id": "AP-H-20-0",
+    "name": "PACK MULES",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/41d1cc93b7eae3d9e8504c7a.jpg",
+      "thumbUrl": "assets/00ae43c0d8c7187eb7413ba2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/68062b6229509bb4bd8e1f8d.jpg",
+      "thumbUrl": "assets/ffdebfe12f4deb0223dfff74.jpg"
+    }
+  },
+  {
+    "id": "AP-H-21-0",
+    "name": "MAROON SCOUTS",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/41d115a87b718c490c797601.jpg",
+      "thumbUrl": "assets/e326e9bfbe2d62de9a29c504.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/cc583f487a2884f3439d352a.jpg",
+      "thumbUrl": "assets/c79f0061c5e2b5c92cd69d50.jpg"
+    }
+  },
+  {
+    "id": "AP-H-22-0",
+    "name": "BALLOON TEAM",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/093321932c2fec57dcc88223.jpg",
+      "thumbUrl": "assets/2df5c890ab8c0574c2102d4f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/30df30899d5aa8004e782e49.jpg",
+      "thumbUrl": "assets/935e9961c2bbf88eca102490.jpg"
+    }
+  },
+  {
+    "id": "AP-H-23-0",
+    "name": "BOSWAIN",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ff845df17180c9bbe5cd1edc.jpg",
+      "thumbUrl": "assets/8bb54e56e06bf78c2a00242f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/1c9d930ff3e9d2407bcaa798.jpg",
+      "thumbUrl": "assets/eabcc436f1c7a7a734aac800.jpg"
+    }
+  },
+  {
+    "id": "AP-H-24-0",
+    "name": "TRAP TEAM",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/90cb1982bbb78946fae3c7db.jpg",
+      "thumbUrl": "assets/6aecc8f94fa85e74f61d6943.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/cef1237cb8c561ff3656b5b8.jpg",
+      "thumbUrl": "assets/51a63a4164a832c12bcce231.jpg"
+    }
+  },
+  {
+    "id": "AP-H-27-0",
+    "name": "T.K-3 “OGOGORO”",
+    "faction": "Hama Tyrannies",
+    "points": 5,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/c1093a931e52621f985b4feb.jpg",
+      "thumbUrl": "assets/77ab64924486c19f7cd118f2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6f3521cf432d83cd9018a2d7.jpg",
+      "thumbUrl": "assets/0a0a09338ef220d255b980de.jpg"
+    }
+  },
+  {
+    "id": "AP-H-28-0",
+    "name": "T.K-1 “GENERAL YIN”",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/fa47dffdec5e5a8f8418aa49.jpg",
+      "thumbUrl": "assets/b709b80ae7f4075415f28560.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0125727810c538bf8ba9850e.jpg",
+      "thumbUrl": "assets/33b8b18fa4e22aaf60ef6a8b.jpg"
+    }
+  },
+  {
+    "id": "AP-H-29-0",
+    "name": "TYPE 60AV “GRUMBLE-D”",
+    "faction": "Hama Tyrannies",
+    "points": 25,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/4e5c7020af9d42c6b001c3ed.jpg",
+      "thumbUrl": "assets/9b631ba637ae8a6729ddf293.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0807a4f518467602a99fc18a.jpg",
+      "thumbUrl": "assets/194c2a286ad224c6b3a9d0f0.jpg"
+    }
+  },
+  {
+    "id": "AP-H-30-0",
+    "name": "M.K-2 “VILLAEN”",
+    "faction": "Hama Tyrannies",
+    "points": 20,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/33c19b2f01d8db24f307a15d.jpg",
+      "thumbUrl": "assets/635afe2c41698d045b636f32.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d9d7ad173eddf436a7dd56b9.jpg",
+      "thumbUrl": "assets/06804649c49eff4e3ed90c4f.jpg"
+    }
+  },
+  {
+    "id": "AP-H-31-0",
+    "name": "M.K-7 “GALINGALE”",
+    "faction": "Hama Tyrannies",
+    "points": 30,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/f25073793c2227f4ce91daf8.jpg",
+      "thumbUrl": "assets/e9b779a85f0f2616dda79838.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/298d10fc2b21c80c8739fb76.jpg",
+      "thumbUrl": "assets/ec4c9eeee264b0a1d1c071b7.jpg"
+    }
+  },
+  {
+    "id": "AP-H-32-0",
+    "name": "M.K-1 “BEAKHEAD”",
+    "faction": "Hama Tyrannies",
+    "points": 50,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/07a7725b3e882a16652dfe4a.jpg",
+      "thumbUrl": "assets/1475d310420f15d745574283.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/208f2af32d515193695e1ddb.jpg",
+      "thumbUrl": "assets/ca2cc4a1fc45ff65ddbc3b27.jpg"
+    }
+  },
+  {
+    "id": "AP-H-35-0",
+    "name": "3/4 TONNE “CUTTLE”",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/819ad83b5e27a250b44cb439.jpg",
+      "thumbUrl": "assets/2a7228e72aa8e45a34302636.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0f3bd1ebfc1e42ca80bec3d5.jpg",
+      "thumbUrl": "assets/7ffa87247a42c0217a9545a4.jpg"
+    }
+  },
+  {
+    "id": "AP-H-36-0",
+    "name": "PACK 2520 “ZIPHID”",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/1b859c440b62ab210c3f4a60.jpg",
+      "thumbUrl": "assets/f3d6049dcd3e96126075db17.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/ffbf8493a920f24944b4c350.jpg",
+      "thumbUrl": "assets/fb0a114aacd2b6252f013a9d.jpg"
+    }
+  },
+  {
+    "id": "AP-H-37-0",
+    "name": "PACK 410 “HELOT”",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/77f119514dd5816063c5d724.jpg",
+      "thumbUrl": "assets/5fd1f242345544c5f18c4d09.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/04fa3f03b118113d097885b2.jpg",
+      "thumbUrl": "assets/ac1d8440cc4d68e4994c1ae6.jpg"
+    }
+  },
+  {
+    "id": "AP-H-38-0",
+    "name": "“DOWAGER EMPRESS”",
+    "faction": "Hama Tyrannies",
+    "points": 30,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/d3ea5853c4d37108e29a5991.jpg",
+      "thumbUrl": "assets/4a4ee2914104043acbc5ffca.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a5b9ae324bc47b2d4bb2576f.jpg",
+      "thumbUrl": "assets/f5e71ef577df73e4e5693cbb.jpg"
+    }
+  },
+  {
+    "id": "AP-H-40-0",
+    "name": "T.K-3A “LAMBANOG”",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/61026f7042517cb21a2f9342.jpg",
+      "thumbUrl": "assets/83f09f8a4a31a39488d89680.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/54920f8f395b2ac80f4424be.jpg",
+      "thumbUrl": "assets/7b5d61333c5e2d154e22a064.jpg"
+    }
+  },
+  {
+    "id": "AP-H-41-0",
+    "name": "T.K-2 “BULL DEMON KING”",
+    "faction": "Hama Tyrannies",
+    "points": 20,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/45bbb117f61da51aa6f3022c.jpg",
+      "thumbUrl": "assets/ea115cb684a1f91613a0dec0.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0e36209e5cf729719531b96f.jpg",
+      "thumbUrl": "assets/43287c518e25dfb421f4672b.jpg"
+    }
+  },
+  {
+    "id": "AP-H-42-0",
+    "name": "TYPE 561 “EDDY”",
+    "faction": "Hama Tyrannies",
+    "points": 25,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/16ff2116e23162746d345fc5.jpg",
+      "thumbUrl": "assets/3651f3fb84f2bf8af25fd5b7.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/7f54320bd669a2b0b23b7c90.jpg",
+      "thumbUrl": "assets/b41c97dddf7bebc9efb256cb.jpg"
+    }
+  },
+  {
+    "id": "AP-H-43-0",
+    "name": "M.K-4 “LIGHTHOUSE”",
+    "faction": "Hama Tyrannies",
+    "points": 25,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/e382c7b5516259b3cb2dea22.jpg",
+      "thumbUrl": "assets/80d417f95819cd9b909c3ad1.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/64dcb65e89a2a9b1bf3f18d1.jpg",
+      "thumbUrl": "assets/cc125a19d97314e2c03d8e63.jpg"
+    }
+  },
+  {
+    "id": "AP-H-44-0",
+    "name": "TYPE 40H “POPE CARSON”",
+    "faction": "Hama Tyrannies",
+    "points": 30,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/0e817ea3bb76845aa9e9b209.jpg",
+      "thumbUrl": "assets/0d36fdd487a4c4987d6052e2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/046c2fce4ddc6d85bbf5fd6b.jpg",
+      "thumbUrl": "assets/8bd01c4eba23f72a15833a23.jpg"
+    }
+  },
+  {
+    "id": "AP-H-45-0",
+    "name": "T.K-5 “RED BOY”",
+    "faction": "Hama Tyrannies",
+    "points": 40,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/3e916281bc2f600cc11a416f.jpg",
+      "thumbUrl": "assets/f892a4567a6ac4cd2cabeb54.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/06d890e739d2444dbd3ae8b2.jpg",
+      "thumbUrl": "assets/21f5cc09fa47237b78097d61.jpg"
+    }
+  },
+  {
+    "id": "AP-H-47-0",
+    "name": "BXR-10 “FISHBOAT”",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ee9a392eb5d55c99e7fbfb49.jpg",
+      "thumbUrl": "assets/a075ea65286e20086659a899.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/ec195b0e1b00d77c1e2b28f6.jpg",
+      "thumbUrl": "assets/1c40876a29009b771f6f273c.jpg"
+    }
+  },
+  {
+    "id": "AP-H-48-0",
+    "name": "DHOW",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/d2924c2eb07085f5752c3f62.jpg",
+      "thumbUrl": "assets/c359d040c63225fad50366f3.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a41ff59f557e8795d168e009.jpg",
+      "thumbUrl": "assets/8a34bb3673774bfe54b3503c.jpg"
+    }
+  },
+  {
+    "id": "AP-H-50-0",
+    "name": "V-80M “ZIZIT”",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ef4d486bc8df2039f679ec9b.jpg",
+      "thumbUrl": "assets/964b4a56ad4da7a4e0039ca8.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/99d38e3a9dec33fe51e9d14a.jpg",
+      "thumbUrl": "assets/adaf93727f0810f99c3f716e.jpg"
+    }
+  },
+  {
+    "id": "AP-H-51-0",
+    "name": "SZ-40 “NANETO”",
+    "faction": "Hama Tyrannies",
+    "points": 20,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/47293a4411ceb0ec5d013515.jpg",
+      "thumbUrl": "assets/c15a0035c7c1b5e8474fd60c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/8e7c1081106255b07ccbb434.jpg",
+      "thumbUrl": "assets/06bd5ac61f37d523e417ee91.jpg"
+    }
+  },
+  {
+    "id": "AP-H-52-0",
+    "name": "AES805 III “TORNADO-X”",
+    "faction": "Hama Tyrannies",
+    "points": 30,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/aca207e2adbeb457667dfb26.jpg",
+      "thumbUrl": "assets/d10c715d60ac71be2e89a1c3.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/8d8d067174606878dcf074cb.jpg",
+      "thumbUrl": "assets/510774d7f442284838c834ec.jpg"
+    }
+  },
+  {
+    "id": "AP-H-54-0",
+    "name": "UU-7 “METTUGI”",
+    "faction": "Hama Tyrannies",
+    "points": 10,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/1693987467abcf8c51d19c4c.jpg",
+      "thumbUrl": "assets/24bb045043a5cdb6203bfe10.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/2a379bcb989a791e8d6fd3be.jpg",
+      "thumbUrl": "assets/988449bc676395ddb310ed96.jpg"
+    }
+  },
+  {
+    "id": "AP-H-55-0",
+    "name": "2MZL “FAUST”",
+    "faction": "Hama Tyrannies",
+    "points": 20,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/06823d6d608a8bc522ae7510.jpg",
+      "thumbUrl": "assets/0138bfeb5ce9ff7a2c8dcf4c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/1599ab70e189f98dfddb7ef8.jpg",
+      "thumbUrl": "assets/2f389ded878430c689e26421.jpg"
+    }
+  },
+  {
+    "id": "AP-H-56-0",
+    "name": "“KING KHOR”",
+    "faction": "Hama Tyrannies",
+    "points": 25,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/d63b67e81d57c07c4797ed83.jpg",
+      "thumbUrl": "assets/1e2fff42e8d98dcff7046505.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/b5be2550be329b615a118842.jpg",
+      "thumbUrl": "assets/d3a61f06a8d676e0a614618a.jpg"
+    }
+  },
+  {
+    "id": "AP-H-61-0",
+    "name": "SKINSTEALER",
+    "faction": "Hama Tyrannies",
+    "points": 30,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/c7c23701fe7ae88507cd0505.jpg",
+      "thumbUrl": "assets/2fbea67872c67c2ceb2260e2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a0ac9d9f9dc581fa8f5f3860.jpg",
+      "thumbUrl": "assets/95cb202c481d2890338d82cb.jpg"
+    }
+  },
+  {
+    "id": "AP-H-62-0",
+    "name": "ZHAR ZOUAVES",
+    "faction": "Hama Tyrannies",
+    "points": 15,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/290e79397cfe03f9a185046b.jpg",
+      "thumbUrl": "assets/430d331eb0a4c0fb1c4feae5.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/b09426a90b5d62bbb0198eff.jpg",
+      "thumbUrl": "assets/559b95aa7a4f899c6dc64495.jpg"
+    }
+  },
+  {
+    "id": "AP-H-63-0",
+    "name": "KRYPTAI",
+    "faction": "Hama Tyrannies",
+    "points": 20,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/6a21febe8642d4c1ccaa72e2.jpg",
+      "thumbUrl": "assets/4c344b661f0e5e3be620b421.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/44945bc033416b8b88997b18.jpg",
+      "thumbUrl": "assets/8c3248febb7ef7d373f0b66b.jpg"
+    }
+  },
+  {
+    "id": "AP-H-64-0",
+    "name": "T.K-8 “NINE-HEADED BEAST”",
+    "faction": "Hama Tyrannies",
+    "points": 50,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": true,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/bd1783d13db5ba53c4edad29.jpg",
+      "thumbUrl": "assets/b014e9b13a59a91d3673de6f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/dba5a79c813327112e1b9b01.jpg",
+      "thumbUrl": "assets/b48029a1aea141e18e12e0b3.jpg"
+    }
+  },
+  {
+    "id": "AP-H-65-0",
+    "name": "VEHICLE CREW",
+    "faction": "Hama Tyrannies",
+    "points": 0,
+    "sheet": "Hama Tyrannies · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5048870f75d23c766ab94ade.jpg",
+      "thumbUrl": "assets/2eca8fc31efa59013e2d2443.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/5d56f7bf4a8be4844f7d8920.jpg",
+      "thumbUrl": "assets/5a74748c4e93f88f06b250df.jpg"
+    }
+  },
+  {
+    "id": "BLIND-AP-H-40",
+    "name": "HAMA blind (40 × 40 mm)",
+    "sheet": "Antipodes blinds",
+    "faction": "Hama Tyrannies",
+    "points": 0,
+    "blind": "faction",
+    "base": 40,
+    "folding": true,
+    "artUrl": "assets/e55558bbc04af4529ff8017f.jpg",
+    "thumbUrl": "assets/b8ea0edef1fe309def29c6bd.jpg"
+  },
+  {
+    "id": "BLIND-AP-H-60",
+    "name": "HAMA blind (40 × 60 mm)",
+    "sheet": "Antipodes blinds",
+    "faction": "Hama Tyrannies",
+    "points": 0,
+    "blind": "faction",
+    "base": 60,
+    "folding": true,
+    "artUrl": "assets/c9c02ea64fe4d53f95182363.jpg",
+    "thumbUrl": "assets/4c834c88937372a2f534688a.jpg"
+  }
+]

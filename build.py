@@ -1,0 +1,129 @@
+"""Build both Firelock distributions from one validated catalog. Python 3.10+."""
+import argparse
+import base64
+import hashlib
+import json
+import re
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'catalog',
+           'preview', 'token-picker', 'download', 'scenarios', 'startup')
+
+
+def read_data(name):
+    return json.loads((ROOT / 'data' / (name + '.json')).read_text('utf8'))
+
+
+def unique(values, description):
+    seen = set()
+    for value in values:
+        if not value or value in seen:
+            raise ValueError(f'Invalid or duplicate {description}: {value!r}')
+        seen.add(value)
+    return seen
+
+
+def catalog():
+    game = read_data('game')
+    factions = game['factions']
+    unique((f['prefix'] for f in factions.values()), 'faction prefix')
+    tiles = []
+    for name in factions:
+        for tile in read_data(name.lower().replace(' ', '-')):
+            if tile['faction'] != name or tile['base'] not in (40, 60) or not tile['name']:
+                raise ValueError(f'Invalid unit in {name}: {tile["id"]}')
+            variants = [tile['booklet'], tile['alternate']] if 'alternate' in tile else [tile]
+            for variant in variants:
+                if not tile.get('proxy') and not (variant.get('artUrl') and variant.get('thumbUrl')):
+                    raise ValueError(f'Missing artwork: {tile["id"]}')
+            tiles.append(tile)
+    ids = unique((tile['id'] for tile in tiles), 'unit ID')
+    presets = read_data('presets')
+    unique((preset['id'] for preset in presets), 'scenario ID')
+    for preset in presets:
+        for side in ('blue', 'gray'):
+            for key, count in preset[side]['units'].items():
+                if key not in ids or type(count) is not int or count < 1:
+                    raise ValueError(f'Invalid selection in {preset["id"]}: {key} x {count}')
+    resources = read_data('resources')
+    tokens = [item for group in ('pins', 'status', 'command', 'corpses', 'husks', 'emplacements')
+              for item in resources[group]]
+    unique((item['id'] for item in tokens), 'token ID')
+    for token in tokens:
+        if 'faction' in token and token['faction'] not in factions:
+            raise ValueError(f'Unknown token faction: {token["id"]}')
+    return dict(game=game, tiles=tiles, presets=presets, resources=resources)
+
+
+def asset_paths(value):
+    """Follow nested alternates, booklet art and label pages as well as units."""
+    if isinstance(value, list):
+        for item in value:
+            yield from asset_paths(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if key in ('artUrl', 'thumbUrl'):
+                yield item
+            else:
+                yield from asset_paths(item)
+
+
+def write_entry(archive, name, content):
+    # Fixed timestamps and sorted inputs keep repeated builds comparable.
+    info = ZipInfo(name)
+    if not name.endswith('.jpg'):
+        info.compress_type = ZIP_DEFLATED
+    archive.writestr(info, content)
+
+
+def build(out):
+    data = catalog()
+    game = data['game']
+    paths = sorted(set(asset_paths(data)))
+    for path in paths:
+        if not re.fullmatch(r'assets/[a-f0-9]{24}\.jpg', path):
+            raise ValueError(path)
+        content = (ROOT / path).read_bytes()
+        if hashlib.sha256(content).hexdigest()[:24] != Path(path).stem:
+            raise ValueError(f'Artwork checksum mismatch: {path}')
+    out.mkdir(parents=True, exist_ok=True)
+    base = 'Firelock_Builder_v' + game['builder'].replace('.', '_')
+    vendor = (ROOT / 'vendor/pdf-lib.js').read_text('utf8')
+    scripts = [vendor] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
+    payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('<', r'\u003c')
+    fields = dict(version=game['version'], builder=game['builder'],
+                  styles=(SRC / 'style.css').read_text('utf8'),
+                  data=f'<script type="application/json" id="standee-data">{payload}</script>',
+                  scripts='\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
+    template = (SRC / 'index.html').read_text('utf8')
+
+    def render(assets):
+        fields['assets'] = assets
+        return re.sub(r'{{(\w+)}}', lambda match: fields[match[1]], template)
+
+    with ZipFile(out / (base + '_Web.zip'), 'w') as archive:
+        write_entry(archive, 'index.html', render(''))
+        for path in paths:
+            write_entry(archive, path, (ROOT / path).read_bytes())
+    embedded = '\n'.join(
+        f'<script type="application/octet-stream" id="{path}">'
+        + base64.b64encode((ROOT / path).read_bytes()).decode('ascii') + '</script>'
+        for path in paths)
+    with ZipFile(out / (base + '_Offline.zip'), 'w') as archive:
+        write_entry(archive, base + '_Offline.html', render(embedded))
+    with ZipFile(out / (base + '_Source.zip'), 'w') as archive:
+        for folder in ('src', 'vendor', 'data'):
+            for file in sorted((ROOT / folder).iterdir()):
+                write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
+        for path in paths + ['build.py', 'README.md', 'test.cjs']:
+            write_entry(archive, path, (ROOT / path).read_bytes())
+    print(base, len(data['tiles']), 'units,', len(paths), 'unique assets')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, default=ROOT / 'dist')
+    build(parser.parse_args().out)

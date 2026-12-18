@@ -1,0 +1,189 @@
+function renderFactionFilters() {
+  control('factions').replaceChildren(...['', ...activeFactions()].map(faction => {
+    const button = element('button', 'button filter', faction || 'All factions');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(faction === state.faction));
+    button.addEventListener('click', () => {
+      state.faction = faction;
+      state.source = '';
+      state.catalogPage = 0;
+      renderFactionFilters();
+      renderSourceOptions();
+      renderCatalog();
+      [...control('factions').children].find(control => control.textContent === button.textContent)?.focus();
+    });
+    return button;
+  }));
+}
+
+function renderSourceOptions() {
+  const sources = new Set(catalog.filter(tile => visibleInCatalog(tile)).map(tile => tile.sheet));
+  if (state.source && !sources.has(state.source)) state.source = '';
+  control('source').replaceChildren(new Option('All source sheets', ''), ...[...sources].sort().map(name => new Option(name, name)));
+  control('source').value = state.source;
+}
+
+function renderForceControl() {
+  const sides = sidesFor(state.loadedSide);
+  control('force-filter').hidden = sides.length === 0;
+  const select = control('catalog-force');
+  select.replaceChildren(...sides.map(side => new Option(sideLabel(side), side)), new Option('Unassigned', ''));
+  select.value = state.catalogSide;
+}
+
+function groupQuantity(tile, side) {
+  return variantsByGroup.get(tile.groupId).reduce((sum, copy) => sum + (state.roster.get(rosterKey(copy.id, side)) || 0), 0);
+}
+
+function setQuantity(tile, side, input) {
+  const count = Math.min(maxQuantity, Math.max(0, Math.floor(Number(input) || 0)));
+  const oldCount = groupQuantity(tile, side);
+  if (oldCount === count) return count;
+  if (count > oldCount) {
+    const key = rosterKey(tile.id, side);
+    state.roster.set(key, (state.roster.get(key) || 0) + count - oldCount);
+  } else {
+    let toRemove = oldCount - count;
+    for (const copy of [...variantsByGroup.get(tile.groupId)].reverse()) {
+      const key = rosterKey(copy.id, side);
+      const previous = state.roster.get(key) || 0;
+      if (!previous || !toRemove) continue;
+      const remove = Math.min(previous, toRemove);
+      if (remove === previous) state.roster.delete(key);
+      else state.roster.set(key, previous - remove);
+      toRemove -= remove;
+    }
+  }
+  repackRoster();
+  renderRoster();
+  saveState();
+  message();
+  for (const card of control('catalog').children) {
+    const quantityInput = card.querySelector('.quantity-input');
+    if (quantityInput?.dataset.group === tile.groupId && quantityInput.dataset.side === side) quantityInput.value = count;
+  }
+  return count;
+}
+
+function quantityControl(tile, side, inRoster = false) {
+  const wrap = element('div', 'quantity');
+  const minus = element('button', 'stepper', '−');
+  const plus = element('button', 'stepper', '+');
+  const input = element('input', 'quantity-input');
+  minus.type = plus.type = 'button';
+  minus.setAttribute('aria-label', `Remove one ${tile.name}`);
+  plus.setAttribute('aria-label', `Add one ${tile.name}`);
+  input.type = 'number';
+  input.min = 0;
+  input.max = maxQuantity;
+  input.step = 1;
+  input.setAttribute('inputmode', 'numeric');
+  input.setAttribute('aria-label', `Quantity of ${tile.name}`);
+  input.value = groupQuantity(tile, side);
+  input.dataset.group = tile.groupId;
+  input.dataset.side = side;
+  function update(value, focusTarget) {
+    const count = setQuantity(tile, side, value);
+    input.value = count;
+    if (!inRoster) return;
+    const next = [...control('roster-items').children].find(row => row.dataset.group === tile.groupId && row.dataset.side === side);
+    if (!next) control('preset').focus();
+    else next.querySelector(focusTarget).focus();
+  }
+  input.addEventListener('change', () => update(input.value, '.quantity-input'));
+  input.addEventListener('keydown', event => { if (event.key === 'Enter') input.blur(); });
+  minus.addEventListener('click', () => update(groupQuantity(tile, side) - 1, '.stepper:first-child'));
+  plus.addEventListener('click', () => update(groupQuantity(tile, side) + 1, '.stepper:last-child'));
+  wrap.append(minus, input, plus);
+  return wrap;
+}
+
+function renderCard(tile) {
+  const card = element('article', 'unit-card');
+  const thumb = tile.proxy ? element('div', 'thumbnail proxy-thumb', tile.blind ? 'Blind' : 'Proxy') : element('img', 'thumbnail');
+  if (!tile.proxy) {
+    thumb.alt = '';
+    thumb.src = assetSource(tile.thumbUrl);
+  }
+  const desc = element('div', 'unit-description');
+  desc.append(element('h3', '', tile.name), element('div', 'unit-faction', `${tile.faction} · ${tile.points} pts`));
+  if (!tile.blind) desc.append(element('div', 'unit-source', tile.sheet));
+  if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
+  const controls = element('div', 'unit-actions');
+  controls.append(quantityControl(tile, state.catalogSide));
+  card.append(thumb, desc, controls);
+  return card;
+}
+
+function visibleInCatalog(tile) {
+  return (!tile.antipodes || state.expanded) && (state.showScenario || !tile.scenario) && (!state.faction || tile.faction === state.faction);
+}
+
+function renderCatalog() {
+  const tokens = state.search.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = [];
+  for (const [, options] of groups) {
+    const visible = options.filter(tile => {
+      if (!visibleInCatalog(tile)) return false;
+      if (state.source && tile.sheet !== state.source) return false;
+      const text = tile.searchText;
+      return tokens.every(token => text.includes(token));
+    });
+    if (visible.length) matches.push(visible[0]);
+  }
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  state.catalogPage = Math.min(state.catalogPage, pages - 1);
+  const start = state.catalogPage * pageSize;
+  const cards = matches.slice(start, start + pageSize).map(renderCard);
+  if (!cards.length) cards.push(element('p', 'empty catalog-empty', 'No standees match these filters.'));
+  control('catalog').replaceChildren(...cards);
+  control('catalog-page').textContent = matches.length ? `${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length}` : '0 results';
+  control('catalog-prev').disabled = state.catalogPage === 0;
+  control('catalog-next').disabled = state.catalogPage >= pages - 1;
+}
+
+function renderRoster() {
+  let count = 0;
+  let points = 0;
+  for (const [key, quantity] of state.roster) {
+    count += quantity;
+    points += rosterEntry(key).tile.points * quantity;
+  }
+  control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
+  control('clear-roster').disabled = count === 0;
+  const representatives = new Map();
+  for (const key of state.roster.keys()) {
+    const { tile, side } = rosterEntry(key);
+    const groupKey = `${side}:${tile.groupId}`;
+    if (!representatives.has(groupKey)) representatives.set(groupKey, { tile, side });
+  }
+  const rows = [...representatives.values()].map(({ tile, side }) => {
+    const row = element('div', 'roster-row');
+    row.dataset.group = tile.groupId;
+    row.dataset.side = side;
+    const desc = element('div', 'roster-description');
+    const points = `${tile.points} pts each`;
+    desc.append(element('strong', '', tile.name), element('small', '', `${tile.faction} · ${points}`));
+    if (side) desc.append(element('small', '', sideLabel(side)));
+    if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
+    row.append(desc, quantityControl(tile, side, true));
+    return row;
+  });
+  control('roster-items').replaceChildren(...(rows.length ? rows : [element('p', 'empty', 'Add standees from the catalog to start an army list.')]));
+}
+
+
+function updateExpansion() {
+  state.expanded=control('expansion').checked;
+  control('art-option').hidden=!state.expanded;
+  if (!state.expanded && expansion.includes(state.faction)) state.faction='';
+  state.catalogPage=0;
+  const selected=control('token-faction').value;
+  control('token-faction').replaceChildren(new Option('All factions',''),...activeFactions().map(f=>new Option(f,f)));
+  if (activeFactions().includes(selected)) control('token-faction').value=selected;
+  control('total-catalog').textContent=groups.filter(([,tiles])=>state.expanded || !tiles[0].antipodes).length+' unit types';
+  renderFactionFilters();
+  renderSourceOptions();
+  renderCatalog();
+  renderTokenCatalog();
+}

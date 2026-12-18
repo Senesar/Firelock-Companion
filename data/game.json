@@ -1,0 +1,46 @@
+{
+  "version": "0.9.8",
+  "builder": "8.7",
+  "factions": {
+    "Federal": {
+      "prefix": "F",
+      "expansion": false,
+      "filter": true
+    },
+    "Ebon Forest": {
+      "prefix": "E",
+      "expansion": false,
+      "filter": true
+    },
+    "Rygolic Host": {
+      "prefix": "R",
+      "expansion": false,
+      "filter": true
+    },
+    "Santagria": {
+      "prefix": "S",
+      "expansion": false,
+      "filter": true
+    },
+    "Neutral": {
+      "prefix": "N",
+      "expansion": false,
+      "filter": false
+    },
+    "Hama Tyrannies": {
+      "prefix": "H",
+      "expansion": true,
+      "filter": true
+    },
+    "Sinh Lam Ta": {
+      "prefix": "I",
+      "expansion": true,
+      "filter": true
+    },
+    "New Constitution Army": {
+      "prefix": "C",
+      "expansion": true,
+      "filter": true
+    }
+  }
+}

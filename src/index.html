@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firelock 198X {{version}} · Standee Sheet Builder {{builder}}</title>
+<style>{{styles}}</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <span class="brand">FIRELOCK <b>198X</b> <span class="release">{{version}}</span></span>
+    <a class="button small" id="view-link" href="#maps">Maps</a><span class="release" id="builder-version">Builder {{builder}}</span>
+  </div>
+</header>
+<main class="shell" id="maps" hidden><h1>Maps</h1><section class="panel"><h2>Planned tools</h2><p>Print maps at different sizes, build Firelock terrain, and convert PDF to SVG. These tools are in development.</p><a class="button" href="#builder">Return to standees</a></section></main>
+<main class="shell" id="builder">
+  <div class="intro">
+    <div>
+      <h1>Standee Sheet Builder</h1>
+    </div>
+    <a class="button small jump" href="#sheet-panel">Go to print sheets</a>
+  </div>
+  <div class="workspace">
+    <section class="panel catalog-panel" aria-labelledby="catalog-title">
+      <div class="section-heading"><h2 id="catalog-title">Standee catalog</h2><span id="total-catalog"></span></div>
+      <label class="sr-only" for="search">Search standees</label>
+      <input type="search" id="search" class="search" placeholder="Search by unit, vehicle, or source sheet" autocomplete="off">
+      <div class="filters" aria-label="Filter by faction" id="factions"></div>
+      <div class="sources">
+        <label for="source">Source sheet</label>
+        <select id="source"><option value="">All source sheets</option></select>
+      </div>
+      <div class="sources" id="force-filter" hidden>
+        <label for="catalog-force">Edit force</label>
+        <select id="catalog-force"></select>
+      </div>
+      <label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> Antipodes Expansion</label><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Use official booklet artwork (Antipodes)</label>
+      <nav class="pagination" aria-label="Standee catalog pages">
+        <button class="button small" id="catalog-prev" type="button">Previous</button>
+        <span id="catalog-page"></span>
+        <button class="button small" id="catalog-next" type="button">Next</button>
+      </nav>
+      <div id="catalog" class="catalog-grid"></div>
+    </section>
+    <aside class="panel work-panel" id="sheet-panel" aria-labelledby="sheet-title">
+      <div class="section-heading export-heading">
+        <h2 id="sheet-title">Print sheets</h2>
+        <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
+      </div>
+      <div class="sheet-options">
+        <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+        <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+        <button class="button small" id="repack" type="button" disabled>Repack</button>
+      </div>
+      <label class="export-option"><input type="checkbox" id="condensed"> Condensed</label><nav class="pagination sheet-nav" aria-label="Print sheet pages">
+        <button class="button small" id="sheet-prev" type="button">Previous</button>
+        <span id="sheet-page">No sheets</span>
+        <button class="button small" id="sheet-next" type="button">Next</button>
+      </nav>
+      <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
+        <div id="paper-preview" aria-label="Print sheet preview" class="paper"></div>
+      </div>
+      <label class="export-option"><input type="checkbox" id="include-key"> Add unit key and Avery 5160 ID labels</label>
+      <p class="sheet-helper">Print the ID label pages on 5160 stock. Cut each sticker along the outlines. Print at 100%.</p>
+      <label class="export-option"><input type="checkbox" id="include-kill"> Add color kill table</label>
+      <label class="export-option"><input type="checkbox" id="include-tokens" disabled> Add selected token sheets</label>
+      <p class="sheet-helper">Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Arrow keys fine-tune placement.</p>
+      <div class="roster">
+        <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
+        <div class="roster-actions">
+          <label class="preset-field">Scenario preset
+            <select id="preset"><option value="">Choose a scenario</option></select>
+          </label>
+          <label class="preset-field">Force
+            <select id="preset-side" disabled><option value="both">Both sides</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select>
+          </label>
+          <button class="button small" id="load-preset" type="button" disabled>Load</button>
+          <button class="button small" id="clear-roster" type="button" disabled>Clear</button>
+        </div>
+        <p class="preset-details" id="preset-details"></p>
+        <div id="roster-items"></div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </aside>
+  </div>
+  <section class="panel token-panel" aria-labelledby="tokens-title">
+    <div class="section-heading token-heading">
+      <h2 id="tokens-title">Tokens and reference</h2>
+      <div class="token-buttons">
+        <button class="button small" id="export-kill" type="button">Kill table PDF</button>
+        <button class="button primary" id="export-tokens" type="button" disabled>Token PDF</button>
+      </div>
+    </div>
+    <div class="token-options">
+      <label>Token faction<select id="token-faction"><option value="">All factions</option></select></label>
+      <label>Token stock<select id="token-stock"></select></label>
+      <label id="token-size-field">Round token diameter<select id="token-size"><option value="15">15 mm</option><option value="20" selected>20 mm</option><option value="25">25 mm</option></select></label>
+      <label id="token-first-field" hidden>Start at label<input type="number" id="token-first" min="1" value="1"></label>
+      <label>Import token images<input type="file" id="token-files" accept="image/png,image/jpeg,image/webp" multiple></label>
+    </div>
+    <div class="custom-stock" id="custom-stock" hidden>
+      <label>Sheet<select id="custom-paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+      <label>Shape<select id="custom-shape"><option value="square">Rectangular</option><option value="circle">Round</option></select></label>
+      <label>Width (mm)<input id="custom-width" type="number" min="5" value="25.4" step="any"></label>
+      <label>Height (mm)<input id="custom-height" type="number" min="5" value="25.4" step="any"></label>
+      <label>Columns<input id="custom-cols" type="number" value="7" min="1" step="1"></label>
+      <label>Rows<input id="custom-rows" type="number" value="9" min="1" step="1"></label>
+      <label>Left margin (mm)<input id="custom-left" type="number" min="0" value="9.525" step="any"></label>
+      <label>Top margin (mm)<input id="custom-top" type="number" min="0" value="12.7" step="any"></label>
+      <label>Column pitch (mm)<input id="custom-stepX" type="number" min="5" value="28.575" step="any"></label>
+      <label>Row pitch (mm)<input id="custom-stepY" type="number" min="5" value="28.575" step="any"></label>
+    </div>
+    <p class="sheet-helper">Print at 100%. Use plain paper for full-size corpses, husks, and emplacements.</p>
+    <div class="token-options supplied-options">
+      <label>Ready-made label sheet<select id="ready-label-stock"></select></label>
+      <label>Pages<select id="ready-label-page"></select></label>
+      <button class="button small" type="button" id="export-ready-labels">Label sheet PDF</button>
+    </div>
+    <p class="sheet-helper">Thanks to Walesgrey for providing the tokens.</p>
+    <p id="token-status" class="status" role="status"></p>
+    <div id="token-catalog"></div>
+  </section>
+</main>
+{{data}}
+{{assets}}
+{{scripts}}
+</body>
+</html>

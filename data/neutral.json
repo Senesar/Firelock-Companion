@@ -1,0 +1,14 @@
+[
+  {
+    "id": "PROXY-NEUTRAL-BARGE",
+    "name": "BOA33 “Nail” (Prisoner Barge)",
+    "faction": "Neutral",
+    "points": 0,
+    "base": 60,
+    "sheet": "Scenario vehicle pack",
+    "scenario": true,
+    "folding": true,
+    "artUrl": "assets/cee7864117b5f0e00248c71b.jpg",
+    "thumbUrl": "assets/6f851daa94e6d6a315f74ca2.jpg"
+  }
+]

@@ -1,0 +1,890 @@
+[
+  {
+    "id": "AP-I-8-0",
+    "name": "MILITARY PREFECTS",
+    "faction": "Sinh Lam Ta",
+    "points": 0,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/9475aa87205f7f2103a8a23c.jpg",
+      "thumbUrl": "assets/25756678765724452f9a0788.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/16f6c00bb1dae95ce896deea.jpg",
+      "thumbUrl": "assets/a64c9a433634bca9fdb9e586.jpg"
+    }
+  },
+  {
+    "id": "AP-I-9-0",
+    "name": "ROYAL NAVY COMMANDANT",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/91f087f77de0514b2bcfae72.jpg",
+      "thumbUrl": "assets/ac28d5e31a74d4bc89f3661e.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/8fa5168b255401e0bd039ad8.jpg",
+      "thumbUrl": "assets/8200e5da55232c4df885af14.jpg"
+    }
+  },
+  {
+    "id": "AP-I-10-0",
+    "name": "TYPE 91 KT “GRAND RIVER”",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/b30c4580843e9be83554e673.jpg",
+      "thumbUrl": "assets/b9897182211bbd90ab0997aa.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/75b77c52f81a8ff65b0a082f.jpg",
+      "thumbUrl": "assets/e687d06c021b725cff554918.jpg"
+    }
+  },
+  {
+    "id": "AP-I-11-0",
+    "name": "INNER COURT WITNESS",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/10552fe59195d1dc8ebcc921.jpg",
+      "thumbUrl": "assets/f86888afb2d39d461f5d8e11.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c84b01b20aea1821816c8db2.jpg",
+      "thumbUrl": "assets/190f9e75da468dbf7557db74.jpg"
+    }
+  },
+  {
+    "id": "AP-I-12-0",
+    "name": "VN/V.67 “WEST WIND”",
+    "faction": "Sinh Lam Ta",
+    "points": 80,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/f99816ce42d52e948200f147.jpg",
+      "thumbUrl": "assets/eb513d92374cbcadfdc562a2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6c060caec101ffa3ab3b6318.jpg",
+      "thumbUrl": "assets/5d4d421f0a1f8680e7972080.jpg"
+    }
+  },
+  {
+    "id": "AP-I-15-0",
+    "name": "CONSCRIPTS",
+    "faction": "Sinh Lam Ta",
+    "points": 5,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/d2f93438e8cf9d7a17f4d8ba.jpg",
+      "thumbUrl": "assets/733696403c09dc92f84bacef.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/2d16d6d79dd748ef9a956bea.jpg",
+      "thumbUrl": "assets/36b94f110d8315101519ee49.jpg"
+    }
+  },
+  {
+    "id": "AP-I-16-0",
+    "name": "PREFECTURAL INFANTRY",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/80736b0b022294b8e304cbeb.jpg",
+      "thumbUrl": "assets/ab2e57cd5c4d20241a9fd35a.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/85f50e80f0b3e166ea2bd1d1.jpg",
+      "thumbUrl": "assets/d86ddcb0b502888f32276d61.jpg"
+    }
+  },
+  {
+    "id": "AP-I-17-0",
+    "name": "ROYAL NAVY MARINES",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/008e803aa436e5ec6a8d5f52.jpg",
+      "thumbUrl": "assets/38c85953c68a96f24afc5d70.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/4dd9b779b2ba329b1a103b93.jpg",
+      "thumbUrl": "assets/786fb9fdcc5fccde6ce7ded0.jpg"
+    }
+  },
+  {
+    "id": "AP-I-19-0",
+    "name": "G.M.G. TEAM",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/aa3de619144e82eefea7c29f.jpg",
+      "thumbUrl": "assets/45d4f5d47192f5f409e9650c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6cc9616a7348b48ce905a5ca.jpg",
+      "thumbUrl": "assets/78f5f9c85d304f92ed31ebd3.jpg"
+    }
+  },
+  {
+    "id": "AP-I-20-0",
+    "name": "MACHINE GUN TEAM",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a26ed179776066c574e59205.jpg",
+      "thumbUrl": "assets/7d1668feff80da6c132f4822.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/9456ad5ae40d5c8c57eb712a.jpg",
+      "thumbUrl": "assets/4e690926e10d481d33393175.jpg"
+    }
+  },
+  {
+    "id": "AP-I-21-0",
+    "name": "STOVEPIPE TEAM",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/4f576eab7fbfc62626e7218d.jpg",
+      "thumbUrl": "assets/41fb0a4d5a42df9b675b7f97.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/11030ede4ba3a12c9d0d3a37.jpg",
+      "thumbUrl": "assets/ba925740869ac1dafcafcabb.jpg"
+    }
+  },
+  {
+    "id": "AP-I-22-0",
+    "name": "MANPADS TEAM",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/baf0804c691dcc5cae114c6e.jpg",
+      "thumbUrl": "assets/b497829f65ff22139ac9b9c6.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/108d7202be64572e27a5d430.jpg",
+      "thumbUrl": "assets/1ddc6ab340e092576f49df28.jpg"
+    }
+  },
+  {
+    "id": "AP-I-23-0",
+    "name": "MORTAR TEAM",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ac13853d250600c720e17791.jpg",
+      "thumbUrl": "assets/ae1b659f515351ce37bbfb58.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/24d9cd257469b0fdb8a6eea6.jpg",
+      "thumbUrl": "assets/df8abc0ec23d9d06ea6313b3.jpg"
+    }
+  },
+  {
+    "id": "AP-I-24-0",
+    "name": "POLITICAL OFFICERS",
+    "faction": "Sinh Lam Ta",
+    "points": 5,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/bf4e0926ea73d78578a8e3f2.jpg",
+      "thumbUrl": "assets/f592ab07e00b52ff5a783607.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/b4534c3bd2d2eae52988de4b.jpg",
+      "thumbUrl": "assets/7c98aeab56c2d5fe6026c2cf.jpg"
+    }
+  },
+  {
+    "id": "AP-I-25-0",
+    "name": "RELAY TEAM",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/17b675631059f673a1b1cffa.jpg",
+      "thumbUrl": "assets/5a57abd7c2d3c8e044131771.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/13aef46297cf58cbf3d7064b.jpg",
+      "thumbUrl": "assets/79c75d1aa608b803ea99f09a.jpg"
+    }
+  },
+  {
+    "id": "AP-I-26-0",
+    "name": "ASHEN-MARKED",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a94e62a3eb93eaf831cb4cd4.jpg",
+      "thumbUrl": "assets/814bbf382efa10a689a9f0b5.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/9e8bf5a774969638ce2a1664.jpg",
+      "thumbUrl": "assets/5e154cce510155913db5b354.jpg"
+    }
+  },
+  {
+    "id": "AP-I-27-0",
+    "name": "WATCHDOGS",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/f29fb4e9bae21da3630bd5d0.jpg",
+      "thumbUrl": "assets/d3e35f45e0e4986ebb6324d7.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6380b7830fb776f75d51eec3.jpg",
+      "thumbUrl": "assets/3d791092f7197707ab94e8d1.jpg"
+    }
+  },
+  {
+    "id": "AP-I-31-0",
+    "name": "TYPE 91 KN “WASHWATER”",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/09a54059af2436e37ef7d66a.jpg",
+      "thumbUrl": "assets/e560d2ee70613eedb5c9754f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/590bcbf50ef1838250856852.jpg",
+      "thumbUrl": "assets/f01680cc240f7420b853ee0b.jpg"
+    }
+  },
+  {
+    "id": "AP-I-32-0",
+    "name": "TYPE 91 KM “RIPTIDE”",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/58610a90cc3363c9ae3ceadc.jpg",
+      "thumbUrl": "assets/17cba4d40e53efbdecb39438.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/f00cc3e6b0c122b19c3de78c.jpg",
+      "thumbUrl": "assets/33bc8cc01a0e1775580c1a00.jpg"
+    }
+  },
+  {
+    "id": "AP-I-33-0",
+    "name": "TYPE 91 KF “RIPTIDE-F”",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/237bb67440382878cefc8262.jpg",
+      "thumbUrl": "assets/2f6ce15b03314ecc9c278491.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/78f17daf885b5d1b48f847af.jpg",
+      "thumbUrl": "assets/5648b4e59594762b127f7711.jpg"
+    }
+  },
+  {
+    "id": "AP-I-35-0",
+    "name": "TYPE 40V “VELDJEN”",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/25ccdde5ffc1dd630cb0105c.jpg",
+      "thumbUrl": "assets/8309f7be06c0350f8510c05d.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c40966ca4a4247f5536e250d.jpg",
+      "thumbUrl": "assets/dad7efebfcda82376f72fdee.jpg"
+    }
+  },
+  {
+    "id": "AP-I-36-0",
+    "name": "TYPE 33 KC “BRACKISH”",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/6c45a1f5b2fc9f2afae28f8a.jpg",
+      "thumbUrl": "assets/d4acab75915041ebe34b4a04.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0379e27a60d10f905042f52a.jpg",
+      "thumbUrl": "assets/6ac6900d03d7060edd08e5e8.jpg"
+    }
+  },
+  {
+    "id": "AP-I-37-0",
+    "name": "TYPE 20 “RUSHWATER”",
+    "faction": "Sinh Lam Ta",
+    "points": 40,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/702ca09a45495e51f431f60f.jpg",
+      "thumbUrl": "assets/c1a3c7cd6034133ae596c1c9.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6444eb9d895a7c4da42887b9.jpg",
+      "thumbUrl": "assets/f03e9feb85a9b6c6c31a08e4.jpg"
+    }
+  },
+  {
+    "id": "AP-I-39-0",
+    "name": "NL-80 “SNOW”",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/47a483798ed8b916762184d3.jpg",
+      "thumbUrl": "assets/e5326650fdde32eede6e7649.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/bbd777b969d867e8de0d1887.jpg",
+      "thumbUrl": "assets/eeed99a0df76df1461f8b091.jpg"
+    }
+  },
+  {
+    "id": "AP-I-40-0",
+    "name": "TYPE 24 KM “RAIN”",
+    "faction": "Sinh Lam Ta",
+    "points": 30,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/2aecba85c98a4e5c17902249.jpg",
+      "thumbUrl": "assets/e7e95ad27714845d3ce8b3c2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/f81421847a988d4fc42827e8.jpg",
+      "thumbUrl": "assets/b054cbd9086b63398cf43f5e.jpg"
+    }
+  },
+  {
+    "id": "AP-I-41-0",
+    "name": "TYPE 24 KV “HAIL”",
+    "faction": "Sinh Lam Ta",
+    "points": 30,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/900eefff06f80884a5201e15.jpg",
+      "thumbUrl": "assets/48662537631f58cfa3a0cbdf.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/961d7a8e1c45a1b52f502b2b.jpg",
+      "thumbUrl": "assets/d57e65d63d4a4f0bdf105d07.jpg"
+    }
+  },
+  {
+    "id": "AP-I-42-0",
+    "name": "TYPE 40 SPECIAL “VAPOR”",
+    "faction": "Sinh Lam Ta",
+    "points": 30,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/99e1e33f1d3689d2a484a0ba.jpg",
+      "thumbUrl": "assets/32ad7c94db6cc13ac8977423.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a22d886c6577648c8aac72ba.jpg",
+      "thumbUrl": "assets/a72ae48bd1cce78fcb205fed.jpg"
+    }
+  },
+  {
+    "id": "AP-I-43-0",
+    "name": "CK-B “BASKET”",
+    "faction": "Sinh Lam Ta",
+    "points": 5,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/9b649776f8977af4154b2a91.jpg",
+      "thumbUrl": "assets/84ca1d17b473fd93129e9747.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/17d1c8d3a4b4629ba63cd80e.jpg",
+      "thumbUrl": "assets/3eda8104d521df64e97d6856.jpg"
+    }
+  },
+  {
+    "id": "AP-I-43-2",
+    "name": "CK-B SPECIAL “AMPHORA”",
+    "faction": "Sinh Lam Ta",
+    "points": 0,
+    "sheet": "Overseas Operations · 0.9.7",
+    "scenario": true,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/523430f685b2c915d8f7be2d.jpg",
+      "thumbUrl": "assets/272941552de0104ed02d353e.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0f1db7ecc1e12d51f6a372d2.jpg",
+      "thumbUrl": "assets/263fc77a34ae878f78afadb9.jpg"
+    }
+  },
+  {
+    "id": "AP-I-44-0",
+    "name": "CK.1-6 “GUST”",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/f3100220dd1c11913822fd89.jpg",
+      "thumbUrl": "assets/16138da5d6634e33e752265d.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d36a65f8e915a6764ac03891.jpg",
+      "thumbUrl": "assets/8b77ff54a993f0d3a0e4a8ab.jpg"
+    }
+  },
+  {
+    "id": "AP-I-45-0",
+    "name": "CK.2 “SWIFTWIND”",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/250ae9ff2a588e98cd3ca7a9.jpg",
+      "thumbUrl": "assets/e52c28ec16036d8920800fa0.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a013966b48813cb8c6828c77.jpg",
+      "thumbUrl": "assets/7dd9ab95a5187fc904f4437e.jpg"
+    }
+  },
+  {
+    "id": "AP-I-47-0",
+    "name": "VN/E.11 “SANDSHELL”",
+    "faction": "Sinh Lam Ta",
+    "points": 30,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a6e9ce459ebe95e91e9943c3.jpg",
+      "thumbUrl": "assets/26e7721acaeae1b55704cfb8.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/2e4ca994321e67da9fa214c2.jpg",
+      "thumbUrl": "assets/7155a224d29478bf51e0acb7.jpg"
+    }
+  },
+  {
+    "id": "AP-I-48-0",
+    "name": "VN/E.3-3 “HERMIT”",
+    "faction": "Sinh Lam Ta",
+    "points": 40,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a2b09b283e4deb1acc933605.jpg",
+      "thumbUrl": "assets/f3fb55caf8228af206a7ecc9.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d42b153f229996f5af9aa9b2.jpg",
+      "thumbUrl": "assets/911baf4b31d10bae040acf8b.jpg"
+    }
+  },
+  {
+    "id": "AP-I-50-0",
+    "name": "VN/E.9 “MUDCRAB”",
+    "faction": "Sinh Lam Ta",
+    "points": 50,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/28cf30067203425fbf95bd51.jpg",
+      "thumbUrl": "assets/01ec8c4899d656faa795556b.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/645273e9ec6d2da8c51e5231.jpg",
+      "thumbUrl": "assets/f5bb1f2757826087c52bcbc4.jpg"
+    }
+  },
+  {
+    "id": "AP-I-51-0",
+    "name": "VN/C.21 “GUIDING LIGHT”",
+    "faction": "Sinh Lam Ta",
+    "points": 60,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5df85e245b1a8b79f882d98c.jpg",
+      "thumbUrl": "assets/a5801b4e1f747e45cbcc7f6c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/122f6051fcb9ff9e8137a2ac.jpg",
+      "thumbUrl": "assets/978c47a38eb2781428d87643.jpg"
+    }
+  },
+  {
+    "id": "AP-I-53-0",
+    "name": "SR/HzN-18 “SEACOW”",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/32b6631443241e335b7cb7d6.jpg",
+      "thumbUrl": "assets/8010a98b874c6121290a9774.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/b78f024387b69a23e036993c.jpg",
+      "thumbUrl": "assets/4a43bdac00a8e374d5e39333.jpg"
+    }
+  },
+  {
+    "id": "AP-I-54-0",
+    "name": "SR/ANWAN OSH-8 “MARCO”",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/65dd8677e4aa16b9c8141a9c.jpg",
+      "thumbUrl": "assets/0680a210cd3298bc7bdd5435.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/f99a42e300d99f2b25d206d3.jpg",
+      "thumbUrl": "assets/95f497500515290b0e38e70e.jpg"
+    }
+  },
+  {
+    "id": "AP-I-55-0",
+    "name": "SR/RAJA T-1I “POLO”",
+    "faction": "Sinh Lam Ta",
+    "points": 30,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/8327bb4f2fd71e45ccd81d0b.jpg",
+      "thumbUrl": "assets/397a2e31552808f12b83b378.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d7a134338a1caaa81d4ba9de.jpg",
+      "thumbUrl": "assets/cb147ade342b5b9984a923d9.jpg"
+    }
+  },
+  {
+    "id": "AP-I-57-0",
+    "name": "SR ML-8 “STONEFLY”",
+    "faction": "Sinh Lam Ta",
+    "points": 20,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/c92701f4f23a355bd73d318d.jpg",
+      "thumbUrl": "assets/17687be2e63168b55ba6e150.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/daad4ad3c88c1a8bde13cdb6.jpg",
+      "thumbUrl": "assets/6f0a4a7ba6d4678203d4eff9.jpg"
+    }
+  },
+  {
+    "id": "AP-I-58-0",
+    "name": "SR MV-101 “MAYFLY”",
+    "faction": "Sinh Lam Ta",
+    "points": 25,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/6b397da43153e41fd9dfc274.jpg",
+      "thumbUrl": "assets/33d83f99ae5fb2e615f2b9d4.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d2b2f6177d06d074fc3aa6db.jpg",
+      "thumbUrl": "assets/f747cd8bae75ff8c4c663e84.jpg"
+    }
+  },
+  {
+    "id": "AP-I-59-0",
+    "name": "SR ML-11 “DRAGONFLY”",
+    "faction": "Sinh Lam Ta",
+    "points": 40,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/96d8fad3d7b250da39e5848a.jpg",
+      "thumbUrl": "assets/8842fa64950f5fa5e70345d8.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/20515dbd295d0b70a67f9db3.jpg",
+      "thumbUrl": "assets/555e96af2627dcc3cf50d8f6.jpg"
+    }
+  },
+  {
+    "id": "AP-I-60-0",
+    "name": "SR/MC.20-L “DOBSONFLY”",
+    "faction": "Sinh Lam Ta",
+    "points": 40,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5be6119ad043e90c25f9de90.jpg",
+      "thumbUrl": "assets/9b25ee48e80b83b04dd9bb63.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/ddb54b270279b8a244914c74.jpg",
+      "thumbUrl": "assets/37b24f0dda9fb5bebb95a7a8.jpg"
+    }
+  },
+  {
+    "id": "AP-I-65-0",
+    "name": "FROGMEN",
+    "faction": "Sinh Lam Ta",
+    "points": 10,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5a4e4e5252eff58044303fac.jpg",
+      "thumbUrl": "assets/6a1cbca47e2272a2395980bf.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/f4b6384c6287107215d0e232.jpg",
+      "thumbUrl": "assets/0ff803ec636130313faa7b85.jpg"
+    }
+  },
+  {
+    "id": "AP-I-66-0",
+    "name": "KIN LAM STORMTROOPERS",
+    "faction": "Sinh Lam Ta",
+    "points": 15,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/6557e377a83a1cc2eaf6db0a.jpg",
+      "thumbUrl": "assets/b8679270e182b98dea5db05c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/ad3dcb6266a2aa759d8cf6ef.jpg",
+      "thumbUrl": "assets/e8e0121241b1742ead42026b.jpg"
+    }
+  },
+  {
+    "id": "AP-I-67-0",
+    "name": "TYPE 33 “HALOCLINE”",
+    "faction": "Sinh Lam Ta",
+    "points": 30,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": true,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/9b19dd84ad34b7345385fce3.jpg",
+      "thumbUrl": "assets/902f1cda6acaa07796af1a92.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/ecc3687cd73528175f8874f3.jpg",
+      "thumbUrl": "assets/b7846a7df8126d006c454f26.jpg"
+    }
+  },
+  {
+    "id": "AP-I-68-0",
+    "name": "SR MV-60 “STRIDER”",
+    "faction": "Sinh Lam Ta",
+    "points": 60,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": true,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/b4a16a053522407dc8725368.jpg",
+      "thumbUrl": "assets/cc9a6669c625d241df4313c3.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/1455821058b8608ab64799d8.jpg",
+      "thumbUrl": "assets/728f8181dd5c4e0756975e2c.jpg"
+    }
+  },
+  {
+    "id": "AP-I-69-0",
+    "name": "VEHICLE CREW",
+    "faction": "Sinh Lam Ta",
+    "points": 0,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/946281ca990259f9f73e2002.jpg",
+      "thumbUrl": "assets/2116c3b99843b01b335c690f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/dcefdaec683180b19bb897d1.jpg",
+      "thumbUrl": "assets/a980b604f72d640853e46a4c.jpg"
+    }
+  },
+  {
+    "id": "AP-I-69-2",
+    "name": "ROYAL NAVY VEHICLE CREW",
+    "faction": "Sinh Lam Ta",
+    "points": 0,
+    "sheet": "Sinh Lam Ta · 0.9.8",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ee58898ea8223321b0b00900.jpg",
+      "thumbUrl": "assets/58a195374a5072040e49f599.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/e1a3f93e6bc3bce4946fed9a.jpg",
+      "thumbUrl": "assets/dda4b4b96038cec7b3876e28.jpg"
+    }
+  },
+  {
+    "id": "BLIND-AP-I-40",
+    "name": "SLT blind (40 × 40 mm)",
+    "sheet": "Antipodes blinds",
+    "faction": "Sinh Lam Ta",
+    "points": 0,
+    "blind": "faction",
+    "base": 40,
+    "folding": true,
+    "artUrl": "assets/687c245161ed02cf7027aaf4.jpg",
+    "thumbUrl": "assets/df35f0d25d2954c2bcea50e7.jpg"
+  },
+  {
+    "id": "BLIND-AP-I-60",
+    "name": "SLT blind (40 × 60 mm)",
+    "sheet": "Antipodes blinds",
+    "faction": "Sinh Lam Ta",
+    "points": 0,
+    "blind": "faction",
+    "base": 60,
+    "folding": true,
+    "artUrl": "assets/8a1c35957cc919fd87367d5d.jpg",
+    "thumbUrl": "assets/944a2675df537b92589a41e4.jpg"
+  }
+]

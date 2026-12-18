@@ -1,0 +1,836 @@
+[
+  {
+    "id": "AP-T-8-0",
+    "name": "DISTRICT CAPTAIN",
+    "faction": "New Constitution Army",
+    "points": 0,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/8f529803c0fe1af262f6eeef.jpg",
+      "thumbUrl": "assets/39335e88c0202a241d8e9f41.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a291ecbb37c145ccf9c6d841.jpg",
+      "thumbUrl": "assets/bb275e34ff619dea31ff5f6a.jpg"
+    }
+  },
+  {
+    "id": "AP-T-8-1",
+    "name": "DISTRICT CAPTAIN",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5dc3eefa896ae42e5e87d8f4.jpg",
+      "thumbUrl": "assets/17cafe5eed9c1267d45c9cdb.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/f2099b81adcfc819d53ffeab.jpg",
+      "thumbUrl": "assets/bb275e34ff619dea31ff5f6a.jpg"
+    }
+  },
+  {
+    "id": "AP-T-9-0",
+    "name": "C.C-66 “KAMEHAMEHA”",
+    "faction": "New Constitution Army",
+    "points": 40,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/eb7bb17d21870bab131190f0.jpg",
+      "thumbUrl": "assets/e408b632192505c2c6ffc555.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/b96d7f255c317fc37231770b.jpg",
+      "thumbUrl": "assets/fa932a42ca63594e5e72a7c5.jpg"
+    }
+  },
+  {
+    "id": "AP-T-12-0",
+    "name": "CONSTITUTION RIFLES",
+    "faction": "New Constitution Army",
+    "points": 5,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/c53c3fc78cca6b3367838230.jpg",
+      "thumbUrl": "assets/eddb009274dfcb51f3923094.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/621756dccbd5a6b3601a5e5d.jpg",
+      "thumbUrl": "assets/fd6f1c085127ab55732a7a56.jpg"
+    }
+  },
+  {
+    "id": "AP-T-12-1",
+    "name": "CONSTITUTION RIFLES",
+    "faction": "New Constitution Army",
+    "points": 0,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/b1081e8b32c4ac2ecd5efa6e.jpg",
+      "thumbUrl": "assets/1c44bef7e6001bfaf04490c5.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/e3fbd468ebe206a7afcac185.jpg",
+      "thumbUrl": "assets/fd6f1c085127ab55732a7a56.jpg"
+    }
+  },
+  {
+    "id": "AP-T-13-0",
+    "name": "JACKBOOTS",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/2c6a25d6fd7a47c622229332.jpg",
+      "thumbUrl": "assets/424d691da29c56b883dca769.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/1d7e702a1bbaced7cc98d0df.jpg",
+      "thumbUrl": "assets/4a21f2e23779e410acfbb918.jpg"
+    }
+  },
+  {
+    "id": "AP-T-14-0",
+    "name": "MINUTEMEN",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/d6e63a4c8b73ee482dd4e04d.jpg",
+      "thumbUrl": "assets/b0ce6fb0e1763bf7591bbf65.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/1d8fdccb259bf257ec1e2677.jpg",
+      "thumbUrl": "assets/7176576698110fff24cf4e2b.jpg"
+    }
+  },
+  {
+    "id": "AP-T-15-0",
+    "name": "CONGRESSIONAL GUARD",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/589c81f8c3b091a8f22bd53c.jpg",
+      "thumbUrl": "assets/00f920675803410a2bb460f9.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/2cda0031fd7de552144788e9.jpg",
+      "thumbUrl": "assets/6a9403c86477e5ef09c10315.jpg"
+    }
+  },
+  {
+    "id": "AP-T-16-0",
+    "name": "MANOEUVRE TEAM",
+    "faction": "New Constitution Army",
+    "points": 5,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/53b13236abfc70599f4117a6.jpg",
+      "thumbUrl": "assets/710465287c347cec1e520466.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/17620043774dbe201d297dcb.jpg",
+      "thumbUrl": "assets/0f6dc3904544be118cb9e8b6.jpg"
+    }
+  },
+  {
+    "id": "AP-T-17-0",
+    "name": "HORSE MORTARS",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/2ecc53d2c4cb98bb0897f342.jpg",
+      "thumbUrl": "assets/7430cc08fd67997bf25f05e9.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d359a54868232e91907a832f.jpg",
+      "thumbUrl": "assets/6be883899a958f26c1742baa.jpg"
+    }
+  },
+  {
+    "id": "AP-T-18-0",
+    "name": "MISSILE BEARERS",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/f204547f9e2e0571d635fad6.jpg",
+      "thumbUrl": "assets/58f8dedb2e69c9e4532586c8.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/69d20b03f89c0877daa4e7fd.jpg",
+      "thumbUrl": "assets/088eeaeb9c79fcb793a0aab7.jpg"
+    }
+  },
+  {
+    "id": "AP-T-19-0",
+    "name": "ROCKETEERS",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/768718b69002574ec62122bb.jpg",
+      "thumbUrl": "assets/37003dda0da53554f29772ab.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/62ec67d695fabfffd28781a0.jpg",
+      "thumbUrl": "assets/abc0592d7b343737b9036342.jpg"
+    }
+  },
+  {
+    "id": "AP-T-20-0",
+    "name": "HEADHUNTERS",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/b1e27a7074fd508496824844.jpg",
+      "thumbUrl": "assets/f8368fdf3a9d2035032c332d.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6223fbd45e04e44beab5e2da.jpg",
+      "thumbUrl": "assets/28242f50a6b9e78c25c6432e.jpg"
+    }
+  },
+  {
+    "id": "AP-T-21-0",
+    "name": "ASSAULT PIONEERS",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/8593096e9100805085d437dd.jpg",
+      "thumbUrl": "assets/c47c31a52750111fb03a219c.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/71ffb925141c0fa078da54a3.jpg",
+      "thumbUrl": "assets/38186378e7429d9c929bfd06.jpg"
+    }
+  },
+  {
+    "id": "AP-T-22-0",
+    "name": "CONGRESSIONAL PARAS",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/3b27dbbb9695afaf71b98570.jpg",
+      "thumbUrl": "assets/577bdb476548edfa228443b8.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/688b3602490045b2fa9786a1.jpg",
+      "thumbUrl": "assets/7a1e9ffdd3cdc3b62bb5efce.jpg"
+    }
+  },
+  {
+    "id": "AP-T-23-0",
+    "name": "SERGEANT AT ARMS",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/9cf12940bf8b28c442f502d3.jpg",
+      "thumbUrl": "assets/34a82d707f23d05db0782e92.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c84d05b0f38997eb56cb411a.jpg",
+      "thumbUrl": "assets/1835080f74867f4707aa4665.jpg"
+    }
+  },
+  {
+    "id": "AP-T-26-0",
+    "name": "ANGAR MODEL 2 “CARRYALL”",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/346acbbea8a4c22efdb20cb8.jpg",
+      "thumbUrl": "assets/6f26ccd8f4ffb3f460b7f776.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d9a7df7667d62e984e743813.jpg",
+      "thumbUrl": "assets/8a3684121ccc3f4d5b073c93.jpg"
+    }
+  },
+  {
+    "id": "AP-T-27-0",
+    "name": "USI VALIC “HOWDAH”",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ac4ebed206998f217870b208.jpg",
+      "thumbUrl": "assets/4a8f272c59e9d33bc60c66cd.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c24b8f8c0a918fe315433265.jpg",
+      "thumbUrl": "assets/d974969e503cdc0b5d4f4aa8.jpg"
+    }
+  },
+  {
+    "id": "AP-T-28-0",
+    "name": "RAJA VTT “OSUANG”",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/576dc1b81d3cd82ddeb4dc1c.jpg",
+      "thumbUrl": "assets/3a646c4ea340af1093715b42.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/1eae8e84cb06c4bc1c7022c5.jpg",
+      "thumbUrl": "assets/39a92e2c3e41a8ba2585de00.jpg"
+    }
+  },
+  {
+    "id": "AP-T-29-0",
+    "name": "RAJA VCI “OSUANG-II”",
+    "faction": "New Constitution Army",
+    "points": 25,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/cb66d5165ced8db6af41a84d.jpg",
+      "thumbUrl": "assets/1b9e209d4aeb555e00cc3311.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/a888527a069f38c514b72f94.jpg",
+      "thumbUrl": "assets/77d86a4999ded03a572042b8.jpg"
+    }
+  },
+  {
+    "id": "AP-T-31-0",
+    "name": "EBR-60 “RATHA”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/8abd6887659ca39abd99d5da.jpg",
+      "thumbUrl": "assets/1be1305d9423cf23ac6a81e7.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/69330588809cebe5e1da2288.jpg",
+      "thumbUrl": "assets/32c6e66eb81b181f1f11ff13.jpg"
+    }
+  },
+  {
+    "id": "AP-T-32-0",
+    "name": "C.LC-58 “ELOI”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/36e2ff96cd7e14c7c2188f93.jpg",
+      "thumbUrl": "assets/aca6051352f6b7fa8ee0e891.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6ac73073140841ac48b83f07.jpg",
+      "thumbUrl": "assets/c55257ad2f34f6e74b9057a5.jpg"
+    }
+  },
+  {
+    "id": "AP-T-33-0",
+    "name": "C.C-30/50 “SUPER VELDJEN”",
+    "faction": "New Constitution Army",
+    "points": 30,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/6ef09e1b9e634e47595a67d0.jpg",
+      "thumbUrl": "assets/91ae1d2d305bf85b92f8c638.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/330be3f45e98ab2ade96ab02.jpg",
+      "thumbUrl": "assets/fd5572c2daea86ee7b8b15c2.jpg"
+    }
+  },
+  {
+    "id": "AP-T-34-0",
+    "name": "C.C-40/65 “MAHOUT”",
+    "faction": "New Constitution Army",
+    "points": 40,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5e7a292748986ebbde57ede4.jpg",
+      "thumbUrl": "assets/ce85c424304ab02802eb0775.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/58935abc76007e27f650daf0.jpg",
+      "thumbUrl": "assets/16f6ac27acbce01598fcb679.jpg"
+    }
+  },
+  {
+    "id": "AP-T-35-0",
+    "name": "C.C-76 “RYU”",
+    "faction": "New Constitution Army",
+    "points": 50,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/3b6044e8a6d6fde975feb068.jpg",
+      "thumbUrl": "assets/34a7955cdd1968ba34f35ade.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/21c1efb0105823f0e5fd04ee.jpg",
+      "thumbUrl": "assets/d15d250d6666ba17feaabf25.jpg"
+    }
+  },
+  {
+    "id": "AP-T-37-0",
+    "name": "ANGAR VBR “MARIPI”",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/667f101fb78ce6692a4591ce.jpg",
+      "thumbUrl": "assets/15efe88be5b9e1b32ca331ab.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/bbe0c23886ff25af480417bc.jpg",
+      "thumbUrl": "assets/0a931f0180e1931cacfbcdf3.jpg"
+    }
+  },
+  {
+    "id": "AP-T-38-0",
+    "name": "MICA-67 “HWACHA”",
+    "faction": "New Constitution Army",
+    "points": 10,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/a235c51526cda2077730f4eb.jpg",
+      "thumbUrl": "assets/ba55c6163067e6d3fef187ef.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/3689818ac94a20cb82b572cd.jpg",
+      "thumbUrl": "assets/09532550be264f7a2c1eb6db.jpg"
+    }
+  },
+  {
+    "id": "AP-T-39-0",
+    "name": "CTR-06/42 “CETBANG”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/cf89ce192a0cf14ce54ca0cf.jpg",
+      "thumbUrl": "assets/821e879eeca636de5eedeeea.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/befe144296ca327a4d16043b.jpg",
+      "thumbUrl": "assets/4fb0948df0f45638d790a6a9.jpg"
+    }
+  },
+  {
+    "id": "AP-T-40-0",
+    "name": "RAJA VCC “KAPPA”",
+    "faction": "New Constitution Army",
+    "points": 30,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/5937ac9940c4e40eec9eb3db.jpg",
+      "thumbUrl": "assets/1c068fb9d8f0d58a88cf96b4.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/84b7ec2adf634e3f42b29c25.jpg",
+      "thumbUrl": "assets/5f9f4368200e9a90cfb98a95.jpg"
+    }
+  },
+  {
+    "id": "AP-T-41-0",
+    "name": "C.CN-50 “ANKUSHA”",
+    "faction": "New Constitution Army",
+    "points": 40,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/192568b3b39fbe9aecb85798.jpg",
+      "thumbUrl": "assets/e6a31b74cedfe1a232f1ec18.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/efd5e730628fd4c0ed530e10.jpg",
+      "thumbUrl": "assets/e0550ee2791b61795d8d6883.jpg"
+    }
+  },
+  {
+    "id": "AP-T-43-0",
+    "name": "MNV 058 PT “KATAR”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/95cdf94519c51550de52d91a.jpg",
+      "thumbUrl": "assets/4f7f65e9e96521efb3b403ee.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/3c8dbd4f2063e2feda33e760.jpg",
+      "thumbUrl": "assets/d1974324ba1a12e0e36fe0f8.jpg"
+    }
+  },
+  {
+    "id": "AP-T-44-0",
+    "name": "MNV 060 CB “FAMOUS”",
+    "faction": "New Constitution Army",
+    "points": 40,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/99f70c029e674f2c6ce8b3f6.jpg",
+      "thumbUrl": "assets/05bb858bb423ae5eede27c82.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/4502f3eeefe784825462b0e5.jpg",
+      "thumbUrl": "assets/08a1f95eb4802ada5bdeb480.jpg"
+    }
+  },
+  {
+    "id": "AP-T-46-0",
+    "name": "ANWAN OSH-K “SANDPIPER”",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/45ee10d3744f87ebfbdd9e40.jpg",
+      "thumbUrl": "assets/036c618fe826b7d4a47a1ea2.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/71d51c527cbf9c06d67a4012.jpg",
+      "thumbUrl": "assets/24d70c8a790082b582703ccf.jpg"
+    }
+  },
+  {
+    "id": "AP-T-47-0",
+    "name": "RAJA T-2II “FREETAIL”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/6d81f1df103b0d9aa500cc2a.jpg",
+      "thumbUrl": "assets/49d1c85c22c21017d3f80a1e.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/2e5ef356cb85f420ca4d1cd3.jpg",
+      "thumbUrl": "assets/3510b61766ca9327400daa10.jpg"
+    }
+  },
+  {
+    "id": "AP-T-49-0",
+    "name": "ANWAN OSH-EC2 “HERON”",
+    "faction": "New Constitution Army",
+    "points": 30,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ccf2bae2c8c5c9c0b21f8145.jpg",
+      "thumbUrl": "assets/dcbacaa1d6f103a000149d2f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/3578c3e525f8a8d5c0166e06.jpg",
+      "thumbUrl": "assets/89d52a0d6a5f3d9ae10acdcc.jpg"
+    }
+  },
+  {
+    "id": "AP-T-50-0",
+    "name": "RAJA T-6IV “FRUITBAT”",
+    "faction": "New Constitution Army",
+    "points": 30,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/3f48214c4cc4ad727f26a2f2.jpg",
+      "thumbUrl": "assets/44263d16aa622ff42046fefc.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/75ff11768d938eb523833599.jpg",
+      "thumbUrl": "assets/564f3c9220dcbedb7860b0c2.jpg"
+    }
+  },
+  {
+    "id": "AP-T-51-0",
+    "name": "RAJA T-6XI “SUPER FRUITBAT”",
+    "faction": "New Constitution Army",
+    "points": 50,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/2167650d4f49d3b945c53b0c.jpg",
+      "thumbUrl": "assets/bc8144079fcb3406dc335875.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/d916ac8ee5877e1b29144c07.jpg",
+      "thumbUrl": "assets/2fa1308ba8ce4b8df80f1aed.jpg"
+    }
+  },
+  {
+    "id": "AP-T-52-0",
+    "name": "ANWAN MBLN “GALLEON”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/d5d0928dbc2d0d990c61a4b5.jpg",
+      "thumbUrl": "assets/7ebf000a94ee570550119c2f.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/eb124d146392af52500c4585.jpg",
+      "thumbUrl": "assets/2eb12079315f03ec46090878.jpg"
+    }
+  },
+  {
+    "id": "AP-T-53-0",
+    "name": "ANWAN GTR “TRIREME”",
+    "faction": "New Constitution Army",
+    "points": 20,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/9b314e366b7c75bbb879dbc5.jpg",
+      "thumbUrl": "assets/f043cc9ce5580c62c847aaa1.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/6d13809415591109f47edb7a.jpg",
+      "thumbUrl": "assets/2a5c050caf97dd8df8a8f2b5.jpg"
+    }
+  },
+  {
+    "id": "AP-T-54-0",
+    "name": "RAJA T-101LV “SACRED”",
+    "faction": "New Constitution Army",
+    "points": 30,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": false,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/b225a415239a589953655b3e.jpg",
+      "thumbUrl": "assets/0f16c4254019cfdaf3717177.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c6d4a07faeb75b487a448683.jpg",
+      "thumbUrl": "assets/e2e0c47b15f04ba30b9de20a.jpg"
+    }
+  },
+  {
+    "id": "AP-T-60-0",
+    "name": "RIOTERS",
+    "faction": "New Constitution Army",
+    "points": 5,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/f2523cd181cccedcc410fa0b.jpg",
+      "thumbUrl": "assets/6688ba4ed4176840d4cf9990.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/b9a2ab0bb78a01b6184473e1.jpg",
+      "thumbUrl": "assets/f330bdb1c419834c48277150.jpg"
+    }
+  },
+  {
+    "id": "AP-T-61-0",
+    "name": "CHAR 2I “RINO”",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": true,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/2a9df1c7e72bbe97ae32962e.jpg",
+      "thumbUrl": "assets/74f8bdd66fafbbd04ff93047.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/c3f909f86eb516b9b4dadf79.jpg",
+      "thumbUrl": "assets/35c0f49ac348557594eb2efe.jpg"
+    }
+  },
+  {
+    "id": "AP-T-62-0",
+    "name": "ATTACK GOLEMS",
+    "faction": "New Constitution Army",
+    "points": 15,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/ee49c9e6a221e9216e47ad9d.jpg",
+      "thumbUrl": "assets/5485e5569aa78756ba3d465a.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/0e3c409f99beec8484285fcf.jpg",
+      "thumbUrl": "assets/a428d9fd8ce679ea31f3a1cf.jpg"
+    }
+  },
+  {
+    "id": "AP-T-63-0",
+    "name": "C.AQ-88 “GENIE”",
+    "faction": "New Constitution Army",
+    "points": 80,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": true,
+    "base": 60,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/95f791108bbd4bdd134296bc.jpg",
+      "thumbUrl": "assets/724a6531540a7ff0af99e9e8.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/492ee01c4f1c856906b975fd.jpg",
+      "thumbUrl": "assets/5be4276da9859d63111922c7.jpg"
+    }
+  },
+  {
+    "id": "AP-T-64-0",
+    "name": "VEHICLE CREW",
+    "faction": "New Constitution Army",
+    "points": 0,
+    "sheet": "New Constitution Army · 0.9.7",
+    "scenario": true,
+    "base": 40,
+    "folding": true,
+    "booklet": {
+      "artUrl": "assets/531278477c3f251c0763ccf7.jpg",
+      "thumbUrl": "assets/eb8ab6e934acd69940faf8e6.jpg"
+    },
+    "alternate": {
+      "artUrl": "assets/69608076b78d59591bfaf2a9.jpg",
+      "thumbUrl": "assets/3eedd59e0498ffa55d7a12ea.jpg"
+    }
+  },
+  {
+    "id": "BLIND-AP-T-40",
+    "name": "NCA blind (40 × 40 mm)",
+    "sheet": "Antipodes blinds",
+    "faction": "New Constitution Army",
+    "points": 0,
+    "blind": "faction",
+    "base": 40,
+    "folding": true,
+    "artUrl": "assets/33df7773330f83bdbfbe44b3.jpg",
+    "thumbUrl": "assets/cb126c138bdb4f809072c75e.jpg"
+  },
+  {
+    "id": "BLIND-AP-T-60",
+    "name": "NCA blind (40 × 60 mm)",
+    "sheet": "Antipodes blinds",
+    "faction": "New Constitution Army",
+    "points": 0,
+    "blind": "faction",
+    "base": 60,
+    "folding": true,
+    "artUrl": "assets/6653a687a973daf3744c9f18.jpg",
+    "thumbUrl": "assets/0d956b3adb57d3a267e5a325.jpg"
+  }
+]
