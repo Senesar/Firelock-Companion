@@ -16,3 +16,7 @@ Use versioned data and pure rules functions shared by builder, printing, referen
 ## 9.0 shell
 
 interface.js handles hash navigation, display preferences, confirmation dialogs and version changes. Army and print routes reuse the same mounted preview. The catalog registry loads before the roster. Each edition owns its metadata and shares content-addressed artwork. Switching versions reloads the chosen dataset after confirmation.
+
+## 9.1 armies
+
+army.js groups stable selections for pricing and exposes category, ability, comparison and inventory controls. analyzeForce takes one side at a time. lists.js handles versioned snapshots and text interchange. Validate a complete list before replacing live state. Named revisions, preferences and the active autosave use separate storage keys. Do not include print positions or local inventory in a shared army.

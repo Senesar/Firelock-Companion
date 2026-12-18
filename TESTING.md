@@ -7,3 +7,5 @@ For v8.7 verify 625 catalog rows, nine scenarios, both paper sizes, all orientat
 Before release test Chrome and Firefox with mouse, keyboard and tablet touch. Exercise offline reload, hosted network loss, interrupted saves, browser restart, full-size downloads and old lists. Check a physical 100% scale sheet and calibration offsets. Record versions, failures and untested cases. For future releases add golden rules cases, migration fixtures, large roster and map timing, hidden-information checks and screen-reader and contrast checks.
 
 The workflow runs on main and develop pushes, pull requests, version tags and manual dispatch. Only manual and tag runs retain private ZIP artifacts for seven days. Do not deploy automatically.
+
+9.1 checks include cap rounding, free and paid command allocations, paired rifles, transport, combined tags, list validation, force identity, revision history and duplication. On devices, also exercise the clipboard fallback, JSON download, storage quotas and private browsing restrictions.

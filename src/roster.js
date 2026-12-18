@@ -16,17 +16,19 @@ const activeFactions = () => state.expanded ? factionNames : factions;
 
 // Both faces are 40 mm high. The two tabs together form the base.
 for (const tile of catalog) {
+  tile.profile = details.profiles[tile.faction]?.[tile.name];
+  tile.category = tile.blind ? 'Blinds' : tile.scenario ? 'Scenario' : tile.profile?.category || 'Other';
   tile.antipodes = game.factions[tile.faction].expansion;
   tile.w = (80 + tile.base) * pointsPerMm;
   tile.h = 40 * pointsPerMm;
   if (tile.alternate) Object.assign(tile, tile.alternate);
-  tile.searchText = [tile.name, tile.alias, tile.faction, tile.sheet, tile.id].join(' ').toLowerCase();
+  tile.searchText = [tile.name, tile.alias, tile.faction, tile.sheet, tile.id, tile.profile?.role, ...(tile.profile?.tags || [])].join(' ').toLowerCase();
 }
 const variantsByGroup = new Map();
 // Several printed sheets may contain the same unit. Keep the original IDs
 // for presets and saved rosters, but expose one quantity control per group.
 for (const tile of catalog) {
-  const groupId = `${tile.faction}/${tile.name}/${tile.base}/${tile.points}/${Boolean(tile.scenario)}`;
+  const groupId = `${tile.faction}/${tile.name}/${tile.base}/${tile.profile?.pairPrice || tile.profile?.extraPrice || tile.points}/${Boolean(tile.scenario)}`;
   tile.groupId = groupId;
   if (!variantsByGroup.has(groupId)) variantsByGroup.set(groupId, []);
   variantsByGroup.get(groupId).push(tile);
@@ -44,6 +46,7 @@ const legacyKey = 'firelock-sheet-builder.v1';
 const storageKey = 'firelock.roster.' + game.version;
 const maxQuantity = 999;
 const state = {
+  caps: { main: 100, blue: 100, gray: 100 }, exceptions: false,
   faction: '', source: '', search: '', catalogPage: 0, sheetPage: 0,
   paper: 'letter', orientation: 'auto', includeKey: false, roster: new Map(), pages: [],
   loadedPreset: '', loadedSide: '', catalogSide: '',
@@ -58,7 +61,7 @@ function rosterEntry(key) {
 
 function sideLabel(side) {
   const name = byPreset.get(state.loadedPreset)?.[side]?.name;
-  return name ? `${sideTitles[side]} · ${name}` : '';
+  return name ? `${sideTitles[side]} · ${name}` : sideTitles[side] || 'Main force';
 }
 
 
@@ -89,7 +92,9 @@ function readState() {
     if (['auto', 'portrait', 'landscape'].includes(saved.orientation)) state.orientation = saved.orientation;
     state.includeKey = saved.includeKey === true;
     state.includeKill = saved.includeKill === true;
-    if (byPreset.has(saved.loadedPreset) && ['blue', 'gray', 'both'].includes(saved.loadedSide)) {
+    state.caps = validCaps(saved.caps);
+    state.exceptions = saved.exceptions === true;
+    if ((byPreset.has(saved.loadedPreset) || !saved.loadedPreset) && ['blue', 'gray', 'both'].includes(saved.loadedSide)) {
       state.loadedPreset = saved.loadedPreset;
       state.loadedSide = saved.loadedSide;
       const sides = sidesFor(state.loadedSide);
@@ -111,7 +116,7 @@ function saveState() {
   if (state.readOnlySave) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      version: game.version, schema: 1, paper: state.paper, orientation: state.orientation, includeKey: state.includeKey, roster: Object.fromEntries(state.roster),
+      caps: state.caps, exceptions: state.exceptions, version: game.version, schema: 1, paper: state.paper, orientation: state.orientation, includeKey: state.includeKey, roster: Object.fromEntries(state.roster),
       loadedPreset: state.loadedPreset, loadedSide: state.loadedSide, catalogSide: state.catalogSide,
       includeKill: state.includeKill,
     }));

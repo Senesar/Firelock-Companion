@@ -21,7 +21,7 @@
 <main class="shell page" id="home" hidden>
   <p class="eyebrow">Field desk</p><h1>Firelock Companion</h1>
   <div class="desk">
-    <section class="panel"><h2>Current army</h2><p id="resume"></p><a class="button primary" href="#builder">Open army</a></section>
+    <section class="panel"><h2>Current army</h2><p id="resume"></p><div class="toggles" id="recent-armies"></div><a class="button primary" href="#builder">Open army</a></section>
     <section class="panel"><h2>Scenario presets</h2><p>Choose both forces or prepare one side.</p><a class="button" href="#scenarios">Choose scenario</a></section>
     <section class="panel"><h2>Print Workshop</h2><p>Arrange standees, tokens and labels.</p><a class="button" href="#print">Prepare sheets</a></section>
   </div>
@@ -55,6 +55,23 @@
     </div>
     <a id="jump" class="button small jump" href="#sheet-panel">Go to print sheets</a>
   </div>
+  <section class="panel army-tools">
+    <div class="army-fields">
+      <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
+      <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
+      <label class="export-option"><input id="exceptions" type="checkbox">Scenario / custom exceptions</label>
+    </div>
+    <div id="breakdown"></div>
+    <details open id="advice"><summary>Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
+    <details id="library-panel"><summary>Save, load or share armies</summary>
+      <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
+      <div class="toggles"><button class="button primary" id="save-army">Save revision</button><button class="button" id="load-army">Load</button><button class="button" id="rename-army">Rename</button><button class="button" id="duplicate-army">Duplicate</button><button class="button" id="delete-army">Delete</button></div>
+      <label>Army text · quantity and unit ID per line<textarea id="army-text" rows="6" placeholder="2 FED_INF_PLT-1"></textarea></label>
+      <div class="toggles"><button class="button" id="export-army">Copy army text</button><button class="button" id="import-army">Import text</button><button class="button" id="army-file">Download JSON</button><label>Open JSON<input type="file" id="open-army" accept=".json"></label></div>
+      <p id="list-feedback" role="status"></p>
+    </details>
+    <details id="compare-panel" hidden><summary>Compare units</summary><div class="desk" id="comparison"></div></details>
+  </section>
   <div class="workspace">
     <section id="unit-browser" class="panel catalog-panel" aria-labelledby="catalog-title">
       <div class="section-heading"><h2 id="catalog-title">Standee catalog</h2><span id="total-catalog"></span></div>
@@ -69,7 +86,14 @@
         <label for="catalog-force">Edit force</label>
         <select id="catalog-force"></select>
       </div>
-      <div class="toggles"><label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> (Unofficial) Antipodes Expansion</label></div><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Use official booklet artwork (Antipodes)</label>
+      <div class="army-fields">
+<label>Unit type<select id="category"><option value="">All types</option></select></label>
+<label>Collection<select id="collection"><option value="">All units</option><option value="favorite">Favorites</option><option value="recent">Recent</option><option value="owned">Owned</option></select></label>
+</div>
+<details><summary>Abilities · match all <span id="tag-count"></span></summary>
+<p>Search tags summarize roles and weapons. Check the profile for restrictions.</p>
+<div class="toggles" id="abilities"></div><button class="button" id="reset-tags">Clear abilities</button></details>
+<div class="toggles"><label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> (Unofficial) Antipodes Expansion</label></div><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Use official booklet artwork (Antipodes)</label>
       </details><nav class="pagination" aria-label="Standee catalog pages">
         <button class="button small" id="catalog-prev" type="button">Previous</button>
         <span id="catalog-page" aria-live="polite"></span>

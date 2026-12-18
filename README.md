@@ -1,6 +1,6 @@
 # Firelock Companion
 
-Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.0 for rules 0.9.8.
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 9.1 for rules 0.9.8.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
 
@@ -10,19 +10,27 @@ The source ZIP ships with artwork expanded and needs only build.py. Repository m
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
 
-# Firelock Builder 9.0
+# Firelock Builder 9.1
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
+
+## Building an army
+
+Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Scenario exceptions suppress standard faction and TACOM warnings.
+
+Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
+
+Open Save, load or share armies to save a named revision. For duplication or renaming, select the saved army, enter a new name and choose the action. Text export includes stable IDs, quantities, version and force settings. Simple lines such as `2 FED_INF_PLT-1` are also accepted. Use JSON to transfer a snapshot between devices. Local saves depend on browser storage and origin.
 
 ## Build and verify
 
 From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
 
     python build.py
-    python -m zipfile -e dist/Firelock_Builder_v9_0_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v9_0_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_1_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v9_1_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v9_0_Offline.html
+    node test.cjs check/Firelock_Builder_v9_1_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

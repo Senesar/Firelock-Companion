@@ -1,5 +1,5 @@
 # Development handoff
 
-9.0 foundation on feature/v9-foundation. Rules 0.9.8 is the only supplied edition. Run python verify.py. Browser simulation covers route visibility, themes, legacy and versioned storage, scenario loading, layout and PDF generation. Native browser and physical print checks remain open.
+9.1 Army Builder on feature/v9-armies, based on merged 9.0. Run python verify.py. Use ROADMAP.md for approved scope and exclusions. No release deployment.
 
-Home resumes one roster per ruleset. Named projects and saved games depend on later milestones. Maps and Game Assistant show planned tools. Reference displays the supplied table. Weapon, ability, terrain and rules records require source verification. Do not infer unit classifications or costs. See ROADMAP.md for later releases and exclusions.
+314 faction/name profiles have manual references. UNI.28-AC Reunión has no separate verified profile. Do not substitute Don without evidence. Hama and New Constitution source editions are 0.9.7. Roles are editorial indexes. Detailed faction exceptions, custom team names, clickable manual navigation, QR exchange and native tablet/print verification remain open. Composition notes are advisory. Next milestone covers standees, automatic components and printing.
