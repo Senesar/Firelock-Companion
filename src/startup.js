@@ -149,4 +149,5 @@ function selectArtwork(){
   renderSheet();
 }
 officialArt.onchange=selectArtwork;
+initializeBackups();
 initializeOffline();

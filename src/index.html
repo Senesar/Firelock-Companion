@@ -40,6 +40,15 @@
 <button class="button" id="pack-install" hidden>Install app</button>
 <p>Installing a shortcut and saving artwork are separate steps. Browser storage can be cleared. Export important games and maps before clearing site data.</p>
 </section>
+<section class="panel"><h2>Backup and recovery</h2>
+<p>Save the current roster, army revisions, custom scenarios, game and map checkpoints, collection, rule bookmarks, printer profiles and preferences for this rules edition.</p>
+<p><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads stay out of the backup.</p>
+<button class="button primary" id="backup-export">Download private backup</button>
+<label>Check backup <input type="file" id="backup-file" accept=".json,application/json"></label>
+<p id="backup-status" role="status"></p>
+<button class="button" id="backup-restore" disabled>Restore and reload</button>
+<button class="button" id="backup-undo" hidden>Switch to previous data</button>
+</section>
 <section class="panel preferences">
 <label>Theme<select id="theme"><option value="dark">Field dark</option><option value="light">Daylight</option><option value="contrast">High contrast</option></select></label>
 <label>Interface size<select id="scale"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option></select></label>

@@ -149,7 +149,8 @@ async function initializeOffline() {
     const existing=await navigator.serviceWorker.getRegistration(base);
     if(existing?.scope!==base||existing.active?.scriptURL!==url('sw.js'))
       await navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});
-    await navigator.serviceWorker.ready;
+    const registration=await navigator.serviceWorker.ready;
+    if(!navigator.serviceWorker.controller) registration.active?.postMessage('firelock-claim');
     cache=await caches.open('firelock-pack:'+base);
     await inspect();
   } catch {badge.textContent='Web only';say('Offline storage unavailable. Check browser permissions.');}

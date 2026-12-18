@@ -16,6 +16,33 @@ PROBE = """
   const assert = (test, label) => { if (!test) throw Error(label); };
   const result = value => location.replace('RESULT_URL' + encodeURIComponent(value));
   try {
+    // Exercise real storage and startup twice, before the connectivity test.
+    const phase=sessionStorage.getItem('backup-probe');
+    if(!phase) {
+      savePreference('theme','dark');
+      const copy=captureBackup();
+      copy.records.theme='contrast';
+      copy.records.map={...blankMap(),title:'Recovery test'};
+      copy.records.game=newBattle(null,[]);
+      copy.records.game.orders[0]='Private test';
+      const data=await decodeBackup(await encodeBackup(copy));
+      stageBackup(data);
+      assert(!canWriteHere(),'stale tab still writable');
+      sessionStorage.setItem('backup-probe','restored');
+      location.reload();
+      return;
+    }
+    if(phase==='restored') {
+      assert(document.documentElement.dataset.theme==='contrast','restored theme');
+      assert(JSON.parse(readPreference(mapStorage)).title==='Recovery test','restored map');
+      assert(battle?.orders[0]==='Private test','restored game');
+      assert(!control('backup-undo').hidden,'missing recovery action');
+      swapBackup();
+      sessionStorage.setItem('backup-probe','recovered');
+      location.reload();
+      return;
+    }
+    assert(document.documentElement.dataset.theme==='dark'&&!battle,'recovery after reload');
     location.hash = '#maps';
     showView();
     assert(!document.getElementById('maps').hidden,'routing');
@@ -130,7 +157,7 @@ def check_browser(entry, hosted, family, executable):
         try:
             with Popen([executable, *args, url], stdout=DEVNULL, stderr=DEVNULL) as browser:
                 try:
-                    if not done.wait(280 if hosted else 45):
+                    if not done.wait(320 if hosted else 120):
                         raise RuntimeError(f'{family} timed out on {entry.name}')
                     if responses[0] != 'passed':
                         raise RuntimeError(f'{family} {entry.name}: {responses[0]}')
