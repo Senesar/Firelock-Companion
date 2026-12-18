@@ -1,8 +1,10 @@
 # Development handoff
 
+10.0 table tools on feature/v10-table-tools after PR 7. Includes scenario-sized templates and references, group operations, stamp placement, grid and geometric sight ruler. Run python verify.py. No deployment. Remaining work includes direct vector-to-terrain import, scenario-specific deployment checks, real browser and print verification.
+
 10.0 tracing follow-up on feature/v10-tracing from merged PR 6. External PDF and image overlays, compatible path conversion, polygon tracing and a separate legend are implemented. Verify real-browser module loading and touch input. The renderer is pinned in pdf_assets.py. Run python verify.py. No deployment.
 
-10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data. Remaining work includes automatic vector-to-terrain import, brushes, grouping, sight tools, scenario integration and real tablet and print checks.
+10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data.
 
 9.4 on feature/v9-assistant based on merged PR 4. Run python verify.py. No deployment. The assistant supports two sides with manual scenario adjudication. Individual multiplayer initiative, automated scenario triggers and separate opponent list imports remain open. Verify fullscreen, privacy, clock persistence and speech in a real browser.
 

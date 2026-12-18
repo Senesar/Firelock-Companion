@@ -2,6 +2,7 @@
 
 ## 10.0 Map Workshop (in progress)
 
+Added scenario-sized blank tables, group alignment and movement, repeat stamping, a preview grid and a terrain crossing ruler.
 Added local PDF and image tracing, path or raster SVG conversion, editable polygon terrain and printable legends.
 Added a physical-scale editor with terrain, side-specific layers, print guides, project revisions, editable Workshop SVG and PDF output, tiled sheets and PNG export.
 

@@ -97,15 +97,17 @@
 <div class="map-work">
 <section class="panel">
 <div class="battle-row"><button class="button" id="map-undo">Undo</button><button class="button" id="map-redo">Redo</button>
-<label class="export-option"><input id="map-measure" type="checkbox">Measure drag</label></div>
+<label class="export-option"><input id="map-measure" type="checkbox">Sight ruler</label>
+<label class="export-option"><input id="map-grid" type="checkbox">Snap grid</label>
+<label class="export-option"><input id="map-brush" type="checkbox">Stamp terrain</label></div>
 <div class="battle-row">
 <button class="button" id="map-trace">Trace polygon</button>
 <button class="button" id="map-back">Remove point</button>
 <button class="button" id="map-finish">Finish polygon</button>
 <button class="button" id="map-cancel">Cancel trace</button></div>
-<p id="map-size"></p>
+<p id="map-guide"></p><p id="map-size"></p>
 <div class="trace-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
-<img alt="" id="trace-image" hidden></div>
+<img alt="" id="trace-image" hidden><span id="map-live-line" hidden></span></div>
 <p id="map-message" role="status"></p>
 <p>Tap empty ground to set a center. Drag a piece to move it. Use the layer list for overlapping pieces.</p>
 </section>
@@ -117,6 +119,10 @@
 <button class="button" id="map-edit">Apply edit</button>
 <button class="button" id="map-copy">Duplicate</button>
 <button class="button" id="map-delete">Delete</button>
+<details><summary>Group and align terrain</summary>
+<p>Give pieces on the same side the same group name. Drag any member to move the group. Align to the selected piece.</p>
+<select id="group-action" aria-label="Group action"><option>Left</option><option>Right</option><option>Top</option><option>Bottom</option><option>Horizontal centers</option><option>Vertical centers</option><option>Duplicate</option><option>Ungroup</option></select>
+<button class="button" id="map-group">Apply to group</button></details>
 </section></div>
 <section class="panel"><h2>Files and printing</h2>
 <p>Print at actual size. Check the one-inch bar before assembly. Tiles overlap by ¼ inch. PNG crops to the battlefield for Tabletop Simulator.</p>
@@ -141,10 +147,12 @@
         <p class="preset-details" id="preset-details"></p>
 <button class="button" id="print-mission">Load for printing</button>
 <button class="button primary" id="start-mission">Start scenario</button>
+<button class="button" id="map-scenario">Create blank scenario table</button>
 <div id="mission-summary"></div></section>
 <section class="panel"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
+<button class="button" id="link-table">Use current map name and dimensions</button>
 <div id="mission-fields"></div>
 <button id="save-mission" class="button primary">Save as new scenario</button>
 <label class="export-option"><input type="checkbox" id="share-orders">Include private orders in export</label>

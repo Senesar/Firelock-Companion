@@ -359,6 +359,38 @@ async function runTests() {
   const tracedMap=mapVariant({...table,items:[traced]},'Public');
   assert.deepEqual(await readMapFile({name:'trace.svg',text:async()=>mapSvg(tracedMap)}),tracedMap);
   assert((await new MapBinaryData().fetch({kind:'wasmUrl',filename:'openjpeg.wasm'})).length>200000);
+  for(const preset of presets) {
+    const template=scenarioTable(preset);
+    assert.equal(template.items.length,0);
+    assert.equal(template.width+' × '+template.height,missionGuides[preset.id][0]);
+  }
+  const block={...tree,group:'Woods',angle:0,w:2,d:2,x:4,y:6,oval:false};
+  const grouped={...blankMap(),items:[block,{...block,x:12,y:5,w:4},{...block,side:'Gray',x:8}]};
+  const shifted=transformGroup(grouped,0,'Move',1,2);
+  assert.deepEqual(shifted.items.map(o=>o.x),[5,13,8]);
+  assert.equal(transformGroup(grouped,0,'Left').items[1].x,5);
+  assert.equal(transformGroup(grouped,0,'Horizontal centers').items[1].y,6);
+  const duplicated=transformGroup(grouped,0,'Duplicate',1,1);
+  assert.equal(duplicated.items.length,5);
+  assert.equal(duplicated.items[3].group,duplicated.items[4].group);
+  assert.notEqual(duplicated.items[3].group,block.group);
+  assert.throws(()=>transformGroup(grouped,0,'Move',-4,0));
+  assert.throws(()=>transformGroup({...grouped,items:[block,{...block,locked:true}]},0,'Move',1,1));
+  assert.equal(grouped.items[0].x,4);
+  const publicTable=mapVariant(grouped,'Public');
+  const crossing=sightCrossings(publicTable,{x:20,y:5.5},{x:0,y:5.5});
+  assert.deepEqual(crossing.map(entry=>entry.distance),[6,15]);
+  assert.equal(sightCrossings(grouped,{x:4,y:6},{x:5,y:7})[0].distance,0);
+  assert(!mapSvg(publicTable).includes('id="mesh"'));
+  assert(previewGuides(grouped,0,true,null).includes('id="mesh"'));
+  assert.equal(publicTable.items[0].group,'Woods');
+  control('preset').value='hackensack';
+  control('preset-side').value='both';
+  await control('map-scenario').click();
+  assert.equal(location.hash,'#maps');
+  assert.equal(JSON.parse(readPreference(mapStorage)).width,72);
+  control('link-table').click();
+  assert.match(control('mission-status').textContent,/reference copied/);
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });
