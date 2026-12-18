@@ -29,3 +29,5 @@ Hosted checks use a disposable profile, cache the full artwork set, then make th
 Backup fixtures exercise hidden orders, checkpoints, army revisions referencing incoming custom scenarios, invalid settings, schema and checksum errors, quota rollback, stale pointers and preservation of unrelated data. Browser probes reload after restore and again after switching back. Check real quota limits, file picker cancellation, download handling and a second open tab on target tablets.
 
 The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% text), 1024 × 768 and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
+
+Multiplayer checks cover distinct player clocks, turn order, repeated ties, shared team scores, side-isolated orders, individual roster imports, teammate transfers and compatibility with legacy saves. A three-player browser fixture exercises the dashboard and private import after a backup reload.
