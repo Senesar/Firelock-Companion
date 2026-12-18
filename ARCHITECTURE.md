@@ -1,0 +1,14 @@
+# Architecture
+
+The editable v8.7 project lives at the repository root. prepare.py restores baseline JPEGs from small immutable archives in art/. The original build.py consumes assets/ and combines data, HTML, CSS, ordered browser scripts and the local PDF dependency. Only the asset delivery method differs between distributions. The source ZIP includes expanded art and runs independently of repository tooling.
+
+## Current responsibilities
+
+- src/roster.js normalizes data and restores selections. catalog.js and scenarios.js handle filtering and scenario choices. startup.js binds the controls.
+- layout.js computes geometry in points independently of the DOM. preview.js maps that geometry to the screen. pdf.js converts the top-left origin to PDF coordinates.
+- assets.js resolves hosted and embedded media. token-picker.js manages selection. token-print.js draws stock layouts. download.js snapshots the print job.
+- src/index.html and style.css contain presentation. Maps is currently a placeholder.
+
+## Planned boundaries
+
+Use versioned data and pure rules functions shared by builder, printing, reference and game screens. Keep user saves separate from immutable datasets. Resolve version before validating a save. Use explicit migrations and retain the original on failure. Maintain a public presentation model that omits concealed information. Store map geometry in physical coordinates independently of zoom or export resolution. Share navigation and persistence, keeping the map editor independent of standee packing.

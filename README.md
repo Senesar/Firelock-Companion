@@ -1,3 +1,15 @@
+# Firelock Companion
+
+Offline-capable tabletop companion for Firelock 198X. The current application is Builder 8.7 for rules 0.9.8.
+
+**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser.
+
+The original source ZIP ships with artwork expanded and needs only build.py. Repository maintenance tools stay in Git.
+
+[Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
+
+Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
+
 # Firelock Builder 8.7
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.

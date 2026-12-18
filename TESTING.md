@@ -1,0 +1,9 @@
+# Verification
+
+From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. No external packages are needed. Run python prepare.py then python build.py for a local build alone.
+
+For v8.7 verify 625 catalog rows, nine scenarios, both paper sizes, all orientations, both packing modes, movement, artwork selection, keys, labels, tokens and kill table. The original source ZIP SHA-256 was 2ac2725f1cb14c600ab2ffff8601509dbb538aeb66996201e13dcca616e342cf. Compare only the baseline checkout under equivalent tool versions.
+
+Before release test Chrome and Firefox with mouse, keyboard and tablet touch. Exercise offline reload, hosted network loss, interrupted saves, browser restart, full-size downloads and old lists. Check a physical 100% scale sheet and calibration offsets. Record versions, failures and untested cases. For future releases add golden rules cases, migration fixtures, large roster and map timing, hidden-information checks and screen-reader and contrast checks.
+
+The workflow runs on main and develop pushes, pull requests, version tags and manual dispatch. Only manual and tag runs retain private ZIP artifacts for seven days. Do not deploy automatically.
