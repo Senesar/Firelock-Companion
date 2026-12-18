@@ -67,7 +67,217 @@
       "Compare 1-, 1 and 1+ in order against each other. All three count as one against larger numbers."
     ]
   },
-  "terrain": {},
+  "terrain": {
+    "Plains": {
+      "color": "#bbca94",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 84
+    },
+    "Fields": {
+      "color": "#d1cf73",
+      "heights": [
+        1
+      ],
+      "cover": "0/0",
+      "page": 84
+    },
+    "Road": {
+      "color": "#b9b5a3",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 84
+    },
+    "Dead ground": {
+      "color": "#91876c",
+      "heights": [
+        0
+      ],
+      "cover": "-1/-1",
+      "page": 84
+    },
+    "Dunes": {
+      "color": "#e3c386",
+      "heights": [
+        0
+      ],
+      "cover": "-1/0",
+      "page": 84
+    },
+    "Rocky ground": {
+      "color": "#a39b89",
+      "heights": [
+        0
+      ],
+      "cover": "-2/0",
+      "page": 84
+    },
+    "Forest": {
+      "color": "#66945b",
+      "heights": [
+        2
+      ],
+      "cover": "-1/-1",
+      "page": 85
+    },
+    "Dense forest": {
+      "color": "#345e45",
+      "heights": [
+        3
+      ],
+      "cover": "-2/-2",
+      "page": 85
+    },
+    "Flattened forest": {
+      "color": "#8c8956",
+      "heights": [
+        0
+      ],
+      "cover": "-1/0",
+      "page": 85
+    },
+    "Walls": {
+      "color": "#aa5845",
+      "heights": [
+        1,
+        2,
+        3
+      ],
+      "cover": "N/A",
+      "page": 85
+    },
+    "Wooden building": {
+      "color": "#c18a57",
+      "heights": [
+        1,
+        2,
+        3
+      ],
+      "cover": "-1",
+      "page": 85
+    },
+    "Sturdy building": {
+      "color": "#737888",
+      "heights": [
+        1,
+        2,
+        3
+      ],
+      "cover": "-2",
+      "page": 85
+    },
+    "Tower": {
+      "color": "#b2a49b",
+      "heights": [
+        4
+      ],
+      "cover": "-1",
+      "page": 85
+    },
+    "Wooden ruins": {
+      "color": "#bc9b84",
+      "heights": [
+        1
+      ],
+      "cover": "-1",
+      "page": 85
+    },
+    "Sturdy ruins": {
+      "color": "#95857d",
+      "heights": [
+        1
+      ],
+      "cover": "-2",
+      "page": 85
+    },
+    "Entrenchment": {
+      "color": "#77523c",
+      "heights": [
+        0
+      ],
+      "cover": "-2/-2",
+      "page": 85
+    },
+    "Shallow water": {
+      "color": "#77c5cd",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Deep water": {
+      "color": "#397da9",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Swamp": {
+      "color": "#598982",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Bridge": {
+      "color": "#dbb481",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Footbridge": {
+      "color": "#b38c66",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Void": {
+      "color": "#36343e",
+      "heights": [
+        0
+      ],
+      "cover": "0/0",
+      "page": 86
+    },
+    "Objective": {
+      "color": "#f4c44d",
+      "heights": [
+        0
+      ],
+      "cover": "-",
+      "page": 0
+    },
+    "Hill": {
+      "color": "#aba773",
+      "heights": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cover": "-",
+      "page": 0
+    },
+    "Annotation": {
+      "color": "#fff5cc",
+      "heights": [
+        0
+      ],
+      "cover": "-",
+      "page": 0
+    }
+  },
   "provenance": {
     "catalog": "Firelock Builder 8.7",
     "tokens": "Walesgrey",

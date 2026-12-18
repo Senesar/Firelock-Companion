@@ -15,3 +15,5 @@ The workflow runs on main and develop pushes, pull requests, version tags and ma
 9.3 checks compare all 1,024 kill cells with a digest of the supplied chart, verify common modifiers, exercise both pin ceilings, check public and private scenario serialization and convert each preset into an editable package. Check physical dice entry, chart taps, private note disclosure, print wrapping and reload persistence in a browser before release.
 
 9.4 tests exercise all phase transitions, initiative order, undo and redo across a round boundary, clock accounting, save validation, checkpoint restoration and private view separation. Check real tablet handoff, speech, fullscreen, wake lock and suspend/resume before release.
+
+10.0 fixtures cover terrain bounds and heights, private layers, physical page sizes, editable vector round trips and tile coverage. Render the plotter file and tiles separately to check embedded fonts and overlapping seams. On a printer verify the scale bar at 100% and check the assembled table. Exercise touch movement, PNG export and local recovery in both browsers.

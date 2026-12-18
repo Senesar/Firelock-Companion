@@ -69,7 +69,42 @@
 <p id="resolution" role="status"></p><p>Enter target pins after evasion. Apply squad depletion separately. Add three pins for the first kill on a fresh squad. Skip pin results for weapons without strength.</p></section>
 <section class="panel"><h2>Kill roll and modifier tables</h2><p>Select a cell to set strength and toughness above. Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></section>
 <section class="panel"><h2>Current army</h2><label>Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
-<main class="shell page" id="maps" hidden><h1>Map Workshop</h1><section class="panel"><h2>Planned tools</h2><p>Print maps at different sizes, build Firelock terrain, and convert PDF to SVG. These tools are in development.</p><a class="button" href="#builder">Return to standees</a></section></main>
+<main class="shell page" id="maps" hidden>
+<h1>Map Workshop</h1>
+<details class="panel"><summary>Table size and print guides</summary>
+<p>Use a 72 × 48 inch table for 6 × 4 feet. Margins and deployment strips extend the paper size. Infiltration marks measure from the north and south playable edges. Zero disables an option.</p>
+<div id="map-controls" class="map-fields"></div>
+<button class="button primary" id="map-apply">Apply dimensions</button>
+<button class="button" id="map-new">New 6 × 4 ft table</button>
+</details>
+<div class="map-work">
+<section class="panel">
+<div class="battle-row"><button class="button" id="map-undo">Undo</button><button class="button" id="map-redo">Redo</button>
+<label class="export-option"><input id="map-measure" type="checkbox">Measure drag</label></div>
+<p id="map-size"></p>
+<img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
+<p id="map-message" role="status"></p>
+<p>Tap empty ground to set a center. Drag a piece to move it. Use the layer list for overlapping pieces.</p>
+</section>
+<section class="panel">
+<label>Layer <select id="map-layers"></select></label>
+<div class="map-fields" id="terrain-tools"></div>
+<p id="terrain-info"></p>
+<button class="button primary" id="map-add">Add terrain</button>
+<button class="button" id="map-edit">Apply edit</button>
+<button class="button" id="map-copy">Duplicate</button>
+<button class="button" id="map-delete">Delete</button>
+</section></div>
+<section class="panel"><h2>Files and printing</h2>
+<p>Print at actual size. Check the one-inch bar before assembly. Tiles overlap by ¼ inch. PNG crops to the battlefield for Tabletop Simulator.</p>
+<label>Output <select id="map-format"><option>Plotter</option><option>Letter</option><option>A4</option><option>SVG</option><option>PNG</option><option>Project</option></select></label>
+<button class="button primary" id="map-export">Export map</button>
+<button class="button" id="map-revision">Save checkpoint and increment revision</button>
+<button class="button" id="map-restore">Restore checkpoint</button>
+<p>Project JSON includes private layers. Other files use the visible layers. Import Workshop JSON, SVG or PDF to edit or convert it.</p>
+<label>Open file <input type="file" id="map-file" accept=".json,.svg,.pdf"></label>
+</section></main>
+
 <main class="shell page" id="scenarios" hidden><h1>Scenarios</h1><section class="panel">        <div class="roster-actions">
           <label class="preset-field">Scenario preset
             <select id="preset"><option value="">Choose a scenario</option></select>

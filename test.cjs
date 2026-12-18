@@ -313,6 +313,30 @@ async function runTests() {
   control('checkpoint').click();
   assert.deepEqual(parseBattle(readPreference(checkpointKey)),battle);
   assert.equal(clockText(3723000),'01:02:03');
+  const table=blankMap();
+  const tree={type:'Forest',w:6,d:4,x:8,y:6,angle:30,opacity:.8,h:2,side:'Public',label:'A & B',locked:false,oval:true};
+  table.items=[tree,{...tree,side:'Gray',label:'Secret entrance'}];
+  validateMap(table);
+  assert.throws(()=>validateMap({...table,items:[{...tree,x:0}]}));
+  assert.throws(()=>validateMap({...table,items:[{...tree,h:3}]}));
+  const shared=mapVariant(table,'Public');
+  assert.equal(shared.items.length,1);
+  const drawing=mapSvg(shared);
+  assert(drawing.includes('A &amp; B'));
+  assert(!drawing.includes('Secret'));
+  assert.deepEqual(await readMapFile({name:'board.svg',text:async()=>drawing}),shared);
+  const output=await mapPdf(shared,'Plotter');
+  const plot=await PDFLib.PDFDocument.load(output);
+  assert.deepEqual(plot.getPage(0).getSize(),{width:74*72,height:50*72});
+  assert.deepEqual(await readMapFile({name:'board.pdf',arrayBuffer:async()=>output}),shared);
+  assert.equal(mapSize({...shared,zone:6}).h,62);
+  for(const paper of ['Letter','A4']) {
+    const tiled=await PDFLib.PDFDocument.load(await mapPdf(shared,paper));
+    const plan=tilePlan(shared,paper);
+    assert.equal(tiled.getPageCount(),plan.rows*plan.cols);
+    if(paper==="Letter") assert.equal(tiled.getPageCount(),56);
+    assert((plan.cols*plan.dx+18)>=74*72 && (plan.rows*plan.dy+18)>=50*72);
+  }
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });

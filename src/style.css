@@ -306,3 +306,14 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 .battle-sides {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:1rem 0}
 .battle-sides section {border:2px solid var(--line);padding:.6rem;border-radius:.6rem}
 .battle-sides .acting {border-color:var(--action)}
+
+.map-work {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(19rem,1fr);gap:1rem;align-items:start}
+.map-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.6rem;margin:1rem 0}
+.map-fields label {display:grid;gap:.25rem;min-width:0}
+.map-fields input,.map-fields select {width:100%;min-width:0}
+#maps select,#maps input {max-width:100%}
+#maps summary {cursor:pointer;padding:.6rem}
+#maps .button {margin:.2rem}
+#map-preview {display:block;width:100%;touch-action:none;cursor:crosshair;user-select:none}
+#map-message {min-height:1.6em;overflow-wrap:anywhere}
+@media(max-width:54rem){.map-work{grid-template-columns:minmax(0,1fr)}}

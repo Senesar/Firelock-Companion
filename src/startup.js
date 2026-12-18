@@ -1,6 +1,7 @@
 // Bind controls after the catalog, templates and export functions are ready.
 initializeMissions();
 initializeDashboard();
+initializeMaps();
 initializeCombat();
 control('profile-search').addEventListener('input',renderReference);
 control('lookup').addEventListener('input',renderRules);
