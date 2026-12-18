@@ -4,6 +4,11 @@
 const base = self.registration.scope;
 const cacheName = 'firelock-pack:' + base;
 self.addEventListener('activate', event=>event.waitUntil(self.clients.claim()));
+// A page restored during activation can miss the initial claim. Let that
+// page request control again without replacing the worker or reloading.
+self.addEventListener('message',event=>{
+  if(event.data==='firelock-claim') event.waitUntil(self.clients.claim());
+});
 self.addEventListener('fetch', event=>{
   const request=event.request;
   if(request.method!=='GET'||!request.url.startsWith(base)) return;
