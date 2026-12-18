@@ -38,6 +38,34 @@ PROBE = """
     assert(JSON.parse(readPreference(mapStorage)).items.length===2,'vector import');
     document.getElementById('map-undo').click();
     assert(JSON.parse(readPreference(mapStorage)).items.length===0,'batch undo');
+    if(location.protocol==='http:') {
+      const waitFor=async(test,seconds,label)=>{
+        for(let n=0;n<seconds*10;n++) {
+          if(test()) return;
+          await new Promise(done=>setTimeout(done,100));
+        }
+        throw Error(label+' '+control('pack-status').textContent);
+      };
+      await waitFor(()=>!control('pack-save').hidden&&navigator.serviceWorker.controller,30,'worker registration');
+      control('pack-save').click();
+      await waitFor(()=>!control('pack-save').disabled,180,'offline save');
+      assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
+      const paths=JSON.parse(control('pack-files').textContent);
+      const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
+      assert((await cache.keys()).length>=paths.length+4,'incomplete cache');
+      await fetch('/disconnect-test');
+      const picture=await fetch(paths.at(-1),{cache:'no-store'});
+      assert(picture.ok&&picture.status===200,'cached artwork');
+      const frame=document.createElement('iframe');
+      const loaded=new Promise(resolve=>frame.onload=resolve);
+      frame.src='./index.html#settings';
+      document.body.append(frame);
+      await loaded;
+      assert(frame.contentDocument.getElementById('pack-build')?.content===control('pack-build').content,
+        'offline navigation '+frame.contentDocument.URL+' '+frame.contentDocument.title+' '+frame.contentDocument.body.innerText.slice(0,80));
+      await waitFor(()=>frame.contentDocument.getElementById('pack-badge')?.textContent==='Offline ready',20,'offline startup');
+      frame.remove();
+    }
     result('passed');
   } catch(error) {result('failed '+String(error).slice(0,250));}
 })();
@@ -67,6 +95,7 @@ def check_browser(entry, hosted, family, executable):
     token = '/' + secrets.token_hex(16) + '/'
     done = Event()
     responses = []
+    disconnected = Event()
 
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *args):
@@ -78,6 +107,14 @@ def check_browser(entry, hosted, family, executable):
                 self.send_response(204)
                 self.end_headers()
                 done.set()
+                return
+            if self.path == '/disconnect-test':
+                disconnected.set()
+                self.send_response(204)
+                self.end_headers()
+                return
+            if disconnected.is_set():
+                self.send_error(503)
                 return
             super().do_GET()
 
@@ -93,7 +130,7 @@ def check_browser(entry, hosted, family, executable):
         try:
             with Popen([executable, *args, url], stdout=DEVNULL, stderr=DEVNULL) as browser:
                 try:
-                    if not done.wait(45):
+                    if not done.wait(280 if hosted else 45):
                         raise RuntimeError(f'{family} timed out on {entry.name}')
                     if responses[0] != 'passed':
                         raise RuntimeError(f'{family} {entry.name}: {responses[0]}')

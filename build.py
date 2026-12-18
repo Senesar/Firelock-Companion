@@ -1,5 +1,6 @@
 """Build both Firelock distributions from one validated catalog. Python 3.10+."""
 import argparse
+from web_bundle import web_files
 from pdf_assets import renderer_files
 import base64
 import hashlib
@@ -11,7 +12,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'army', 'lists', 'catalog',
-           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'startup')
+           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'startup')
 
 
 def read_data(name):
@@ -125,12 +126,20 @@ def build(out):
                   scripts=modules+'\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
     template = (SRC / 'index.html').read_text('utf8')
 
-    def render(assets):
+    def render(assets, hosted=False):
+        fields['revision'] = 'OFFLINE_BUILD_ID' if hosted else ''
+        fields['download'] = str(1 + sum((ROOT / path).stat().st_size for path in paths) // 1000000)
+        fields['install'] = ('<link rel="manifest" href="manifest.webmanifest">'
+                             '<link rel="apple-touch-icon" href="field-192.png">'
+                             '<meta name="theme-color" content="#17231e">'
+                             '<script type="application/json" id="pack-files">' + json.dumps(paths) + '</script>') if hosted else ''
+
         fields['assets'] = assets
         return re.sub(r'{{(\w+)}}', lambda match: fields[match[1]], template)
 
     with ZipFile(out / (base + '_Web.zip'), 'w') as archive:
-        write_entry(archive, 'index.html', render(''))
+        for name, data_file in web_files(render('', True), (SRC / 'sw.js').read_bytes(), paths, ROOT).items():
+            write_entry(archive, name, data_file)
         for path in paths:
             write_entry(archive, path, (ROOT / path).read_bytes())
     embedded = '\n'.join(
@@ -145,7 +154,7 @@ def build(out):
         for folder in ('src', 'vendor', 'data'):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
-        for path in paths + ['build.py', 'pdf_assets.py', 'README.md', 'test.cjs']:
+        for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'README.md', 'test.cjs']:
             write_entry(archive, path, (ROOT / path).read_bytes())
     print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')
 

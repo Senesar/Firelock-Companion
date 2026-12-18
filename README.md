@@ -12,7 +12,7 @@ Use baseline/v8.7 for historical comparison, develop for integration and main fo
 
 # Firelock Builder 10.0
 
-The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, extract the web ZIP into a static site root with index.html and assets together. Deploy both atomically. The web package fetches images as needed and requires the host to remain reachable.
+The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, deploy the entire extracted web ZIP atomically to an HTTPS directory. Keep the supplied file names and disable HTML rewriting or script injection because the download verifies the page checksum.
 
 ## Building an army
 
@@ -103,3 +103,11 @@ Conversion handles filled rectangles, polygons, circles, ellipses and simple clo
 ### Checking scenario entry points
 
 Create a blank table from Scenarios and open Check deployment entry. Enter the group's initial point in inches from the top left. Published edges and distance limits are checked before movement. Diagram-only placements, unit footprints, reserves and special exceptions remain manual. The scenario association survives renaming, saving and reopening the project. Existing unlinked maps remain unlinked.
+
+### Hosted offline access
+
+Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
+
+The service worker handles only this directory’s app page, icons, manifest and artwork. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
+
+The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Every deployment must include pack.json and the web manifest. The standalone HTML does not register a service worker.

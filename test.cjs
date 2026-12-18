@@ -422,6 +422,29 @@ async function runTests() {
   assert.match(entry('bauza',0,22,20.1),/^Outside/);
   assert.match(entry('zaroj',1,45,32),/^Diagram/);
   assert.throws(()=>validateMap({...blankMap(),scenario:'__proto__'}));
+  if(filename.endsWith('index.html')) {
+    const root=path.dirname(filename);
+    const pack=JSON.parse(fs.readFileSync(path.join(root,'pack.json')));
+    assert.equal(pack.sha256,require('node:crypto').createHash('sha256').update(html).digest('hex'));
+    assert.deepEqual(pack.paths,JSON.parse(control('pack-files').textContent));
+    assert.equal(pack.paths.length,1760);
+    assert(html.includes('content="'+pack.revision+'"'));
+    const oldFetch=global.fetch;
+    const entries=new Map([['index.html','old build']]);
+    const cache={keys:async()=>Array.from(entries.keys(),url=>({url})),put:async(url,response)=>entries.set(url,response)};
+    const sample={...pack,paths:pack.paths.slice(0,3)};
+    let fail=true;
+    global.fetch=async url=>new Response(fail&&url===sample.paths[1]?'bad image':fs.readFileSync(path.join(root,url)));
+    global.crypto ||= require('node:crypto').webcrypto;
+    try {
+      await assert.rejects(savePack(cache,sample,x=>x,()=>{}),/verification failed/);
+      assert.equal(entries.get('index.html'),'old build');
+      fail=false;
+      await savePack(cache,sample,x=>x,()=>{});
+      assert.equal(entries.get('index.html').headers.get('X-Firelock-Revision'),pack.revision);
+      assert.equal(entries.size,7);
+    } finally {global.fetch=oldFetch;}
+  } else assert(!html.includes('rel="manifest"'));
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });

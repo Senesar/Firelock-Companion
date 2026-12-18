@@ -1,5 +1,9 @@
 # Change history
 
+## Hosted offline access
+
+Added explicit verified downloads, resume after interruption, offline navigation, installation support, update notices and cache removal.
+
 ## 10.0 Map Workshop (in progress)
 
 Added editable vector terrain imports, scenario entry checks and optional headless browser tests.
