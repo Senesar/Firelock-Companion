@@ -1,5 +1,9 @@
 # Change history
 
+## 9.2 Print Workshop
+
+Added standee tab captions, natural token ordering, automatic blinds and editable marker suggestions, force-specific keys, reference packets, scenario summaries, partial ID sheets, reprints, calibration and cutting templates.
+
 ## 9.1 Army Builder
 
 Added version-specific profiles, role filters, roster budgets, command and paired pricing, nonblocking checks, collection controls, comparisons, named revisions and text and JSON exchange.

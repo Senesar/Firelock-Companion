@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MODULES = ('layout', 'assets', 'token-print', 'pdf', 'roster', 'army', 'lists', 'catalog',
-           'preview', 'token-picker', 'download', 'scenarios', 'interface', 'startup')
+           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'startup')
 
 
 def read_data(name):

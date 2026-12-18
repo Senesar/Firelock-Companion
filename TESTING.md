@@ -9,3 +9,5 @@ Before release test Chrome and Firefox with mouse, keyboard and tablet touch. Ex
 The workflow runs on main and develop pushes, pull requests, version tags and manual dispatch. Only manual and tag runs retain private ZIP artifacts for seven days. Do not deploy automatically.
 
 9.1 checks include cap rounding, free and paid command allocations, paired rifles, transport, combined tags, list validation, force identity, revision history and duplication. On devices, also exercise the clipboard fallback, JSON download, storage quotas and private browsing restrictions.
+
+9.2 fixtures check all faction blind sizes, side isolation, existing blind credit, marker counts, natural ordering, label sheet rollover, private keys, one-page A4 calibration, shared SVG edges, circles and all nine briefing records. Manually check cut and fold alignment, printer offsets, grayscale and toner conversion, and the cutter application's import scale.

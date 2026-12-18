@@ -56,6 +56,13 @@ function drawUtilityCutLine(page, box) {
   page.drawRectangle({ x: box.x + .2, y: box.y + .2, width: box.w - .4, height: box.h - .4, borderWidth: .4, borderColor: PDFLib.grayscale(.35) });
 }
 
+function tokenLayouts({tiles,diameter,paper}) {
+  const fullSize = tiles.map(tile => ({
+    ...tile, w: (tile.base ? 40 : diameter)*pointsPerMm, h:(tile.base || diameter)*pointsPerMm
+  }));
+  return PaperLayouts.arrangeTokens(fullSize,paper);
+}
+
 async function appendTokenPages(pdf, settings, font, stamp) {
   const { tiles, stock, first, paper, diameter } = settings;
   const images = new Map();
@@ -63,14 +70,10 @@ async function appendTokenPages(pdf, settings, font, stamp) {
     if (!images.has(tile.id)) images.set(tile.id, await embedArtwork(pdf, tile));
   }
   if (!stock.shape) {
-    const fullSize = tiles.map(tile => ({
-      ...tile, w: tile.base ? 40 * pointsPerMm : diameter * pointsPerMm,
-      h: (tile.base || diameter) * pointsPerMm,
-    }));
-    const pages = PaperLayouts.arrangeTokens(fullSize, paper);
+    const pages = tokenLayouts(settings);
     for (const [i, source] of pages.entries()) {
       const page = pdf.addPage([source.width, source.height]);
-      drawPdfStamp(page, font, `Tokens ${i + 1} / ${pages.length}`, stamp);
+      drawPdfStamp(page, font, `Tokens ${i + 1} / ${pages.length} · Thanks to Walesgrey`, stamp);
       for (const slot of source.slots) {
         // Rotate the artwork with the cut line when a long marker is packed sideways.
         const box = { x: slot.x, y: source.height - slot.y - slot.h, w: slot.w, h: slot.h, shape: slot.tile.base ? 'square' : slot.tile.labelArt || 'circle', cut: true };

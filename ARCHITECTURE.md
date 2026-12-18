@@ -20,3 +20,7 @@ interface.js handles hash navigation, display preferences, confirmation dialogs 
 ## 9.1 armies
 
 army.js groups stable selections for pricing and exposes category, ability, comparison and inventory controls. analyzeForce takes one side at a time. lists.js handles versioned snapshots and text interchange. Validate a complete list before replacing live state. Named revisions, preferences and the active autosave use separate storage keys. Do not include print positions or local inventory in a shared army.
+
+## Print Workshop
+
+workshop.js builds the derived print selection without changing saved units. Each side/faction/base tuple receives only its missing blinds. Token overrides and manual picks remain separate from suggestions. packet.js handles local tab coordinates, private paperwork, scenario summaries, calibration and page finishing. cutting.js merges coincident edges in PDF points and outputs physical SVG dimensions. All print preferences used by an export are captured before image loading. Color artwork uses the original encoded bytes. Other modes use a transient canvas.

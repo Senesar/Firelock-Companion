@@ -7,7 +7,7 @@ const filename = process.argv[2];
 const html = fs.readFileSync(filename, 'utf8');
 class ElementStub {
   constructor() {
-    this.style = {};
+    this.style = {setProperty(key,value) { this[key] = value; }};
     this.dataset = {};
     this.value = '';
     this.children = [];
@@ -183,6 +183,43 @@ async function runTests() {
       if (tile.alternate) assert.equal(tile.artUrl, (checked ? tile.booklet : tile.alternate).artUrl);
     }
   }
+  // An already selected blind satisfies only its own side and footprint.
+  const infantry = named('States-Grenadiers');
+  const tank = named('Type 71C “Tusker-KC”');
+  const selected = [infantry,infantry,tank,matchingBlind.get('Federal/'+infantry.base)]
+    .map((t,i) => ({...t,ordinal:i,force:{side:i===1?'gray':'blue',label:i===1?'Gray':'Blue'}}));
+  const expanded = completeBlinds(selected,new Set());
+  assert.equal(expanded.length,6);
+  assert.equal(completeBlinds(expanded,new Set()).length,6);
+  assert.equal(expanded.filter(t => t.generated && t.force.side==='gray').length,1);
+  assert.equal(completeBlinds([named('BOA33 “Nail” (Prisoner Barge)')],new Set()).length,1);
+  for (const f of factionNames) for (const size of [40,60]) assert(matchingBlind.has(f+'/'+size));
+  const recommended = recommendMarkers(selected,{casualties:true,wrecks:true,pins:true},new Set());
+  assert.equal(recommended.get('pin'),3);
+  assert.equal(recommended.get('corpse-federal-40'),2);
+  assert.equal(recommended.get('husk-federal-0'),1);
+  const packetPages = PaperLayouts.arrange(expanded,'letter','auto',false);
+  const paired = makeKeyRows(packetPages);
+  assert.equal(paired.length,3);
+  assert.equal(new Set(paired.map(r => r.blindPosition)).size,3);
+  const options = {...workshopOptions(),start:30,guides:true,registration:true,privateKey:true,
+    roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
+  const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
+  const parsed = await PDFLib.PDFDocument.load(packet);
+  assert(parsed.getPageCount() >= 10);
+  assert.equal((await PDFLib.PDFDocument.load(await makeStandeePdf([],{calibration:true,paper:'a4',options}))).getPageCount(),1);
+  const four = PaperLayouts.arrange(Array.from({length:4},(_,ordinal) => ({...infantry,ordinal})),'letter','auto',false);
+  const partial = await PDFLib.PDFDocument.load(await makeStandeePdf(four,{includeKey:true,options:{start:30}}));
+  assert.equal(partial.getPageCount(),four.length+3);
+  const adjacent = {width:612,height:792,slots:[0,1].map(i => ({x:18+i*100,y:18,w:100,h:100,tile:infantry}))};
+  const svg = cutTemplate(adjacent,false,{dx:0,dy:0});
+  assert.equal(svg.match(/M[0-9]/g).length,5);
+  assert(cutTemplate(tokenLayouts({tiles:[resources.pins[0]],paper:'a4',diameter:20})[0],true,options).includes('<circle'));
+  for (const [,items] of factionTokenGroups) {
+    const numbers = items.filter(t => /^Time-to-target [0-9]+$/.test(t.name)).map(t=>Number(t.name.slice(-1)));
+    assert.deepEqual(numbers,[...numbers].sort((a,b) => a-b));
+  }
+  for (const preset of presets) assert(briefings[preset.id]);
   const tiles = factionTokens.slice(0, 5);
   for (const stock of [tokenStock.paper, tokenStock['94500']]) {
     const bytes = await makeStandeePdf(state.pages.slice(0, 1), {
