@@ -65,7 +65,7 @@ function scenarioTable(preset) {
   const guide=missionGuides[preset.id];
   if(!guide) throw Error('Select a published scenario for a table template.');
   const [width,height]=guide[0].split(' × ').map(Number);
-  return validateMap({...blankMap(),title:preset.title.slice(0,100),width,height});
+  return validateMap({...blankMap(),scenario:preset.id,title:preset.title.slice(0,100),width,height});
 }
 
 function previewGuides(m,index,grid,line) {

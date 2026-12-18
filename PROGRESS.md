@@ -1,6 +1,8 @@
 # Development handoff
 
-10.0 table tools on feature/v10-table-tools after PR 7. Includes scenario-sized templates and references, group operations, stamp placement, grid and geometric sight ruler. Run python verify.py. No deployment. Remaining work includes direct vector-to-terrain import, scenario-specific deployment checks, real browser and print verification.
+10.0 vector follow-up on feature/v10-vector after PR 8. Includes shape conversion and entry point checks for linked templates. Run python verify.py. Check browser results for skips. Chrome and Firefox were unavailable locally. Confirm actual published maps and physical scale before release. No deployment.
+
+10.0 table tools on feature/v10-table-tools after PR 7. Includes scenario-sized templates and references, group operations, stamp placement, grid and geometric sight ruler. Run python verify.py. No deployment.
 
 10.0 tracing follow-up on feature/v10-tracing from merged PR 6. External PDF and image overlays, compatible path conversion, polygon tracing and a separate legend are implemented. Verify real-browser module loading and touch input. The renderer is pinned in pdf_assets.py. Run python verify.py. No deployment.
 

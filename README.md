@@ -93,3 +93,13 @@ In Scenarios, choose a published preset and create a blank table to load its pla
 Stamp terrain repeats the current settings at each tap. The grid shows snap intervals, skipping lines when very dense. Give pieces the same group name and visibility to move them together. Select a member as the alignment anchor. A locked member or out-of-bounds destination prevents the entire move. Red highlights the selection and blue outlines other group members. Neither appears in exports.
 
 Drag the sight ruler to list visible terrain crossed, height and entry distance from the starting point. Use the rules to resolve visibility. The ruler uses drawn boundaries, including polygon approximations for ovals.
+
+### Editable vector terrain
+
+Load an SVG or a supported vector PDF page in the tracing panel. Set rotation, zoom and offsets first. Automatic matching uses the Workshop palette. For other maps, select a source fill and a terrain class. Each import adds a single undoable batch to the currently selected visibility layer. Assign building heights after import. Check the result against the source, especially when it uses CSS, clipping, masks or nonstandard aspect ratios.
+
+Conversion handles filled rectangles, polygons, circles, ellipses and simple closed paths. Curves become sampled polygons. Open paths, compound paths, rounded rectangles, unsupported shapes and pieces extending outside the board require manual tracing. The reference overlay remains separate.
+
+### Checking scenario entry points
+
+Create a blank table from Scenarios and open Check deployment entry. Enter the group's initial point in inches from the top left. Published edges and distance limits are checked before movement. Diagram-only placements, unit footprints, reserves and special exceptions remain manual. The scenario association survives renaming, saving and reopening the project. Existing unlinked maps remain unlinked.

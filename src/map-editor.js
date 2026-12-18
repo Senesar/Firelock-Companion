@@ -4,7 +4,7 @@ function initializeMaps() {
   const panel=control('map-controls'), tools=control('terrain-tools'), picture=control('map-preview');
   const status=control('map-message'), fields={};
   const say=s=>{status.textContent=s;};
-  const alignTrace=initializeTracing(()=>mapSize(m));
+  const traceTools=initializeTracing(()=>mapSize(m));
   const side=()=>fields.view.value;
   const metric=()=>fields.units.value==='mm'?25.4:1;
   const rounded=n=>Math.round(n*10000)/10000;
@@ -68,9 +68,12 @@ function initializeMaps() {
     const projection=mapVariant(m,side());
     const guides=previewGuides(m,selected,control('map-grid').checked,ruler);
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(projection).replace('</svg>',guides+'</svg>'));
-    const preset=presets.find(p=>p.title===m.title&&missionGuides[p.id]);
-    control('map-guide').textContent=preset?missionLines(preset).at(-1):'';
-    alignTrace();
+    const preset=byPreset.get(m.scenario);
+    deploymentPanel(m);
+    control('map-guide').textContent=preset?missionLines(preset).at(-1)+
+      (missionGuides[preset.id][0]===m.width+' × '+m.height?'':' · Table differs from published dimensions.'):'';
+    control('entry-result').textContent='';
+    traceTools.align();
     const menu=control('map-layers');
     menu.replaceChildren();
     menu.add(new Option('New terrain','-1'));
@@ -110,6 +113,21 @@ function initializeMaps() {
     if(String(fields[key].value).trim()==='') throw Error('Enter a value for '+key+'.');
     return Number(fields[key].value);
   }
+  on('convert',()=>{
+    const {next,count,skipped}=traceTools.convert(m,side());
+    control('trace-visible').checked=false;
+    commit(next,m.items.length);
+    const message=count+' terrain pieces added. '+skipped+' skipped. Undo removes this batch.';
+    control('trace-status').textContent=message;
+    say(message);
+  });
+  on('entry',()=>{
+    const x=control('entry-x').value,y=control('entry-y').value;
+    const warning=missionGuides[m.scenario][0]===m.width+' × '+m.height?'':'Custom dimensions. ';
+    control('entry-result').textContent=x===''||y===''?'Enter both coordinates.':
+      warning+checkEntry(m,Number(control('entry-choice').value),Number(x),Number(y));
+  });
+  for(const id of ['entry-x','entry-y','entry-choice']) control(id).addEventListener('input',()=>{control('entry-result').textContent='';});
   on('scenario',async()=>{
     const preset=selectedPreset()?.preset;
     if(!preset) return;
