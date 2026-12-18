@@ -164,6 +164,17 @@ function profilePanel(tile) {
   }
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
     element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
+  for(const name of linkedRules(tile)) {
+    const link=element('button','button small',name);
+    link.addEventListener('click',()=>{
+      control('lookup').value=name;
+      control('rule-filter').value='All';
+      renderRules();
+      location.hash='#reference';
+      control('lookup').focus();
+    });
+    panel.append(link);
+  }
   return panel;
 }
 
