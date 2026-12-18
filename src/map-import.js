@@ -111,6 +111,10 @@ async function renderReferencePage(file,number) {
 function initializeTracing(size) {
   const overlay=control('trace-image'), output=control('trace-save'), note=control('trace-status');
   let reference=null, generation=0;
+  const fills=control('vector-fill'), types=control('vector-type');
+  for(const type of Object.keys(terrainTypes)) types.add(new Option(type,type));
+  types.value='Forest';
+  fills.addEventListener('change',()=>{types.disabled=!fills.value;});
   function align() {
     const {left,top,w,h}=size();
     const zoom=Number(control('trace-zoom').value)/100;
@@ -128,6 +132,7 @@ function initializeTracing(size) {
     generation++;
     if(reference?.url) URL.revokeObjectURL(reference.url);
     reference=null;
+    control('vector-tools').hidden=true;
     overlay.src='';
     overlay.hidden=true;
     output.disabled=true;
@@ -161,6 +166,23 @@ function initializeTracing(size) {
       output.textContent=result.vector?'Save vector SVG':'Save raster SVG';
       note.textContent=result.svg?result.pages+' pages · '+(result.vector?'Vector paths available.':'Raster SVG embeds a page image.'):
         'Image loaded for tracing.';
+      if(result.vector||(/\.svg$/i.test(file.name)&&file.size<=8000000)) {
+        try {
+          const raw=result.vector?result.svg:await file.text();
+          if(ticket!==generation) return;
+          const source=vectorSource(raw);
+          result.source=source;
+          fills.replaceChildren();
+          fills.add(new Option('Automatic · exact colors',''));
+          const counts=new Map();
+          for(const {fill} of source.shapes) counts.set(fill,(counts.get(fill)||0)+1);
+          for(const [fill,n] of counts) fills.add(new Option(fill+' ('+n+')',fill));
+          fills.value='';
+          types.disabled=true;
+          control('vector-tools').hidden=!source.shapes.length;
+          note.textContent+=' '+source.shapes.length+' closed shapes available.';
+        } catch(error) {note.textContent+=' '+error.message;}
+      }
     } catch(error) {
       if(ticket===generation) {clear();note.textContent=error.message;}
     }
@@ -184,5 +206,10 @@ function initializeTracing(size) {
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   });
-  return align;
+  return {align,convert(m,side) {
+    if(!reference?.source) throw Error('Load a vector reference first.');
+    const percent=id=>Number(control('trace-'+id).value)/100;
+    return importVectorTerrain(m,reference.source,{side,fill:fills.value,type:types.value,
+      x:percent('x'),y:percent('y'),zoom:percent('zoom'),angle:Number(control('trace-angle').value)});
+  }};
 }

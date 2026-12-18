@@ -14,6 +14,8 @@ function validateMap(m) {
     m.revision<1||!range(m.width,4,144)||!range(m.height,4,144)||!range(m.margin,.5,4)||
     !range(m.zone,0,20)||!range(m.mark,0,m.height/2)||!range(m.snap,0,12)||
     !Array.isArray(m.items)||m.items.length>500) throw Error('Check dimensions, map format and game edition.');
+  if(m.scenario!==undefined&&(typeof m.scenario!=='string'||!Object.hasOwn(missionGuides,m.scenario)))
+    throw Error('Unknown scenario table.');
   for(const o of m.items) {
     if(o?.vertices!==undefined&&(!Array.isArray(o.vertices)||o.vertices.length<3||o.vertices.length>256||
       !o.vertices.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>range(n,-1.000001,1.000001)))||
@@ -40,6 +42,7 @@ function mapSize(m) {
 function mapVariant(m,side) {
   const clean=blankMap();
   for(const k of Object.keys(clean)) if(k!=='items') clean[k]=m[k];
+  if(m.scenario) clean.scenario=m.scenario;
   clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices,group})=>
     ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{}),...(group?{group}:{})}));
   return clean;

@@ -92,6 +92,11 @@
 <button class="button" id="trace-save" disabled>Save page SVG</button>
 <button class="button" id="trace-clear">Remove reference</button>
 <button class="button" id="pdf-license">PDF.js license</button>
+<div id="vector-tools" hidden>
+<p>Convert closed shapes to editable terrain. Choose an exact palette match or assign one fill to the terrain type below. Shapes outside the table are skipped. Review the results before printing.</p>
+<label>Source fill <select id="vector-fill"></select></label>
+<label>Assign terrain <select id="vector-type"></select></label>
+<button class="button" id="map-convert">Add matching shapes</button></div>
 <p id="trace-status" role="status"></p>
 </details>
 <div class="map-work">
@@ -105,7 +110,14 @@
 <button class="button" id="map-back">Remove point</button>
 <button class="button" id="map-finish">Finish polygon</button>
 <button class="button" id="map-cancel">Cancel trace</button></div>
-<p id="map-guide"></p><p id="map-size"></p>
+<p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
+<p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
+<label>Group <select id="entry-choice"></select></label>
+<div class="map-fields"><label>X from west <input id="entry-x" type="number" step="any"></label>
+<label>Y from north <input id="entry-y" type="number" step="any"></label></div>
+<button class="button" id="map-entry">Check point</button>
+<p id="entry-result" role="status"></p></details>
+<p id="map-size"></p>
 <div class="trace-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
 <img alt="" id="trace-image" hidden><span id="map-live-line" hidden></span></div>
 <p id="map-message" role="status"></p>

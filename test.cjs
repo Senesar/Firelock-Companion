@@ -391,6 +391,37 @@ async function runTests() {
   assert.equal(JSON.parse(readPreference(mapStorage)).width,72);
   control('link-table').click();
   assert.match(control('mission-status').textContent,/reference copied/);
+  const square=[[0,0],[10,0],[10,10],[0,10]];
+  for(const [localName,attrs] of [['path',{d:'M0 0 L10 0 L10 10 L0 10Z'}],['rect',{width:'10',height:'10'}],['polygon',{points:'0,0 10,0 10,10 0,10'}]]) {
+    assert.deepEqual(svgOutline({localName,getAttribute:key=>attrs[key]}),square);
+  }
+  const vectorInput={width:100,height:100,shapes:[{fill:terrainTypes.Forest.color,points:square},{fill:'#ff0099',points:square}]};
+  const vectorOptions={x:0,y:0,zoom:1,angle:0,side:'Gray',fill:''};
+  const batch=importVectorTerrain(blankMap(),vectorInput,vectorOptions);
+  assert.equal(batch.count,1);
+  assert.equal(batch.skipped,1);
+  assert.equal(batch.next.items[0].type,'Forest');
+  assert.equal(batch.next.items[0].x,14.4);
+  assert.equal(mapVariant(batch.next,'Public').items.length,0);
+  const converted=importVectorTerrain(blankMap(),vectorInput,{...vectorOptions,angle:90,fill:'#ff0099',type:'Road'});
+  assert.equal(converted.next.items[0].type,'Road');
+  assert(Math.abs(converted.next.items[0].x-57.6)<1e-5);
+  assert.throws(()=>importVectorTerrain(blankMap(),vectorInput,{...vectorOptions,x:-1}));
+  for(const preset of presets) {
+    const table=scenarioTable(preset);
+    assert.equal(mapVariant(table,'Public').scenario,preset.id);
+    for(const [i] of entryChecks[preset.id].entries()) assert(checkEntry(table,i,0,0).length);
+  }
+  const entry=(id,i,x,y)=>checkEntry(scenarioTable(byPreset.get(id)),i,x,y);
+  assert.match(entry('hackensack',0,30,48),/^Within/);
+  assert.match(entry('hackensack',0,30,0),/^Outside/);
+  assert.match(entry('dowager',0,12,32),/^Within/);
+  assert.match(entry('dowager',0,13,32),/^Outside/);
+  assert.match(entry('manoel',1,44,0),/^Within/);
+  assert.match(entry('manoel',1,44,1),/^Outside/);
+  assert.match(entry('bauza',0,22,20.1),/^Outside/);
+  assert.match(entry('zaroj',1,45,32),/^Diagram/);
+  assert.throws(()=>validateMap({...blankMap(),scenario:'__proto__'}));
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });
