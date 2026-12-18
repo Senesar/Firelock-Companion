@@ -1,8 +1,10 @@
 function initializeMaps() {
   let m=blankMap(), selected=-1, past=[], future=[], drag=null;
+  let tracing=null;
   const panel=control('map-controls'), tools=control('terrain-tools'), picture=control('map-preview');
   const status=control('map-message'), fields={};
   const say=s=>{status.textContent=s;};
+  const alignTrace=initializeTracing(()=>mapSize(m));
   const side=()=>fields.view.value;
   const metric=()=>fields.units.value==='mm'?25.4:1;
   const rounded=n=>Math.round(n*10000)/10000;
@@ -27,7 +29,7 @@ function initializeMaps() {
     render();
   });
   for(const [key,title] of Object.entries(dimensions)) field(panel,key,title,m[key]);
-  field(panel,'view','Visible layers','Public',mapSides).addEventListener('change',()=>{selected=-1;render();});
+  field(panel,'view','Visible layers','Public',mapSides).addEventListener('change',()=>{tracing=null;selected=-1;render();});
   field(tools,'type','Terrain','Forest',Object.keys(terrainTypes)).addEventListener('change',()=>{
     fields.h.value=terrainTypes[fields.type.value].heights[0];
     terrainHelp();
@@ -38,7 +40,7 @@ function initializeMaps() {
   field(tools,'angle','Rotation °',0);
   field(tools,'opacity','Opacity (0.1–1)',1);
   field(tools,'label','Caption','');
-  field(tools,'shape','Shape','Oval',['Oval','Rectangle']);
+  field(tools,'shape','Shape','Oval',['Oval','Rectangle','Polygon']);
   field(tools,'side','Visibility','Public',mapSides);
   field(tools,'locked','Position','Free',['Free','Locked']);
   function terrainHelp() {
@@ -52,7 +54,7 @@ function initializeMaps() {
     if(o) {
       for(const k in geometry) fields[k].value=rounded(o[k]*metric());
       for(const k of ['type','angle','opacity','label','side','h']) fields[k].value=o[k];
-      fields.shape.value=o.oval?'Oval':'Rectangle';
+      fields.shape.value=o.vertices?'Polygon':o.oval?'Oval':'Rectangle';
       fields.locked.value=o.locked?'Locked':'Free';
     }
     if(!o) {
@@ -62,6 +64,7 @@ function initializeMaps() {
     }
     const projection=mapVariant(m,side());
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(projection));
+    alignTrace();
     const menu=control('map-layers');
     menu.replaceChildren();
     menu.add(new Option('New terrain','-1'));
@@ -72,7 +75,7 @@ function initializeMaps() {
     const size=mapSize(m);
     const counts=['Letter','A4'].map(p=>{const t=tilePlan(m,p);return t.cols*t.rows+' '+p;});
     control('map-size').textContent='Revision '+m.revision+' · Plotter '+rounded(size.w)+' × '+rounded(size.h)+' in · '+counts.join(' / ')+
-      (o?' · Area '+rounded(o.w*o.d*(o.oval?Math.PI/4:1)*metric()**2)+' '+fields.units.value+'²':'');
+      (o?' · Area '+rounded((o.vertices?polygonArea(mapVertices(o)):o.w*o.d*(o.oval?Math.PI/4:1))*metric()**2)+' '+fields.units.value+'²':'');
     for(const key of ['edit','delete','copy']) control('map-'+key).disabled=!o;
     control('map-undo').disabled=!past.length;
     control('map-redo').disabled=!future.length;
@@ -87,6 +90,7 @@ function initializeMaps() {
     past.push(m);
     if(past.length>50) past.shift();
     future=[];
+    tracing=null;
     m=next;
     selected=index;
     save();
@@ -118,6 +122,10 @@ function initializeMaps() {
     const o={type:fields.type.value,h:number('h'),label:fields.label.value,side:fields.side.value,
       opacity:number('opacity'),angle:number('angle'),oval:fields.shape.value==='Oval',locked:fields.locked.value==='Locked'};
     for(const k in geometry) o[k]=rounded(number(k)/metric());
+    if(fields.shape.value==='Polygon') {
+      if(!old?.vertices) throw Error('Use Trace polygon to draw the boundary.');
+      o.vertices=old.vertices;
+    }
     if(key==='copy') {o.x+=m.snap||.5;o.locked=false;}
     const i=key==='edit'?selected:items.length;
     items[i]=o;
@@ -129,6 +137,7 @@ function initializeMaps() {
     const from=redo?future:past;
     if(!from.length) return;
     (redo?past:future).push(m);
+    tracing=null;
     m=from.pop(); selected=-1; save();
   });
   on('new',()=>commit(blankMap()));
@@ -141,11 +150,38 @@ function initializeMaps() {
     const rect=picture.getBoundingClientRect(), size=mapSize(m);
     return [(event.clientX-rect.left)*size.w/rect.width-size.left,(event.clientY-rect.top)*size.h/rect.height-size.top];
   }
+  function previewTrace() {
+    const {left,top}=mapSize(m);
+    const points=tracing.map(([x,y])=>[left+x,top+y].join(',')).join(' ');
+    const path='<polyline stroke="#b32223" stroke-width=".16" stroke-linecap="round" fill="none" points="'+points+'"/>';
+    const dots=tracing.map(([x,y])=>'<circle cx="'+(left+x)+'" cy="'+(top+y)+'" r=".2" fill="#b32223"/>').join('');
+    const svg=mapSvg(mapVariant(m,side())).replace('</svg>',path+dots+'</svg>');
+    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    say(tracing.length+' points · Tap around the boundary, then finish.');
+  }
+  on('trace',()=>{selected=-1;tracing=[];previewTrace();});
+  on('back',()=>{if(tracing){tracing.pop();previewTrace();}});
+  on('cancel',()=>{tracing=null;render();say('Trace cleared.');});
+  on('finish',()=>{
+    if(!tracing) throw Error('Start a trace first.');
+    const o={...tracedShape(tracing),type:fields.type.value,h:number('h'),label:fields.label.value,
+      side:fields.side.value,opacity:number('opacity'),locked:fields.locked.value==='Locked'};
+    const next=validateMap({...m,items:[...m.items,o]});
+    if(o.side!=='Public') fields.view.value=o.side;
+    commit(next,m.items.length);
+  });
   picture.addEventListener('pointerdown',event=>{
     const [x,y]=point(event);
+    if(tracing) {
+      if(tracing.length>=256) return say('Maximum 256 points.');
+      const p=[Math.max(0,Math.min(m.width,snap(x))),Math.max(0,Math.min(m.height,snap(y)))];
+      if(String(tracing.at(-1))!==String(p)) tracing.push(p);
+      return previewTrace();
+    }
     picture.setPointerCapture(event.pointerId);
     selected=m.items.findLastIndex(o=>{
       if(o.side!=='Public'&&o.side!==side()) return false;
+      if(o.vertices) return polygonContains(mapVertices(o),x,y);
       const a=o.angle*Math.PI/180;
       const u=2*((x-o.x)*Math.cos(a)+(y-o.y)*Math.sin(a))/o.w;
       const v=2*((y-o.y)*Math.cos(a)-(x-o.x)*Math.sin(a))/o.d;
@@ -179,7 +215,7 @@ function initializeMaps() {
     const format=control('map-format').value;
     const view=side(), project=format==='Project', target=project?m:mapVariant(m,view);
     const ext=project?'json':format==='SVG'?'svg':format==='PNG'?'png':'pdf';
-    const bytes=project?JSON.stringify(target):ext==='svg'?mapSvg(target):ext==='png'?await mapPng(target):await mapPdf(target,format);
+    const bytes=project?JSON.stringify(target):ext==='svg'?mapSvg(target):ext==='png'?await mapPng(target):format==='Legend'?await mapLegend(target):await mapPdf(target,format);
     const link=element('a');
     link.href=URL.createObjectURL(new Blob([bytes],{type:({pdf:'application/pdf',svg:'image/svg+xml',png:'image/png',json:'application/json'})[ext]}));
     link.download='Firelock-'+target.title.replace(/[^a-z0-9_-]/gi,'_')+'-r'+target.revision+'-'+(project?'PRIVATE':view)+'-'+format+'.'+ext;

@@ -81,3 +81,40 @@ async function mapPng(m) {
   canvas.getContext('2d').drawImage(image,-left*scale,-top*scale,w*scale,h*scale);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Reduce the map dimensions.'))));
 }
+
+// Build from the already filtered projection. Keep the key on its own page so
+// the plotter file and tiled map retain identical playable dimensions.
+async function mapLegend(m) {
+  const pdf=await PDFLib.PDFDocument.create();
+  const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+  const bold=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  const entries=new Map();
+  for(const o of [{type:'Plains',h:0},...m.items]) {
+    const key=o.type+' / '+o.h;
+    if(!entries.has(key)) entries.set(key,{type:o.type,height:o.h});
+  }
+  let page,y;
+  function write(text,x,size=11,face=font) {
+    page.drawText(printable(text),{x,y,size,font:face});
+  }
+  for(const {type,height} of entries.values()) {
+    if(!page||y<58) {
+      page=pdf.addPage([612,792]);
+      y=745;
+      write('Terrain key   /   Firelock '+m.version,40,18,bold);
+      y-=23;
+      write(m.title.slice(0,54)+'   /   Revision '+m.revision,40);
+      y-=22;
+      write(m.width+' x '+m.height+' inches    /    Cover shown as infantry and vehicle, or structure',40,10);
+      y-=32;
+      write('Terrain',75,11,bold);write('Height',292,11,bold);write('Cover',375,11,bold);write('FM 1-8X',472,11,bold);
+      y-=23;
+    }
+    const t=terrainTypes[type];
+    const [r,g,b]=t.color.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
+    page.drawRectangle({x:40,y:y-3,width:24,height:14,color:PDFLib.rgb(r,g,b)});
+    write(type,75);write(String(height),292);write(t.cover,375);write(t.page?'p. '+t.page:'Marker',472);
+    y-=22;
+  }
+  return pdf.save();
+}

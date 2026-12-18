@@ -15,6 +15,9 @@ function validateMap(m) {
     !range(m.zone,0,20)||!range(m.mark,0,m.height/2)||!range(m.snap,0,12)||
     !Array.isArray(m.items)||m.items.length>500) throw Error('Check dimensions, map format and game edition.');
   for(const o of m.items) {
+    if(o?.vertices!==undefined&&(!Array.isArray(o.vertices)||o.vertices.length<3||o.vertices.length>256||
+      !o.vertices.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>range(n,-1.000001,1.000001)))||
+      polygonArea(o.vertices)===0)) throw Error('Invalid polygon.');
     if(!o||!Object.hasOwn(terrainTypes,o.type)||typeof o.type!=='string'||!terrainTypes[o.type].heights.includes(o.h)||
       !range(o.w,.05,m.width)||!range(o.d,.05,m.height)||!range(o.angle,-360,360)||!range(o.opacity,.1,1)||
       !name(o.label)||!mapSides.includes(o.side)||typeof o.locked!=='boolean'||typeof o.oval!=='boolean'||
@@ -25,8 +28,8 @@ function validateMap(m) {
 }
 function mapVertices(o) {
   const a=o.angle*Math.PI/180;
-  const corners=o.oval?Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]):
-    [[-1,-1],[1,-1],[1,1],[-1,1]];
+  const corners=o.vertices??(o.oval?Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]):
+    [[-1,-1],[1,-1],[1,1],[-1,1]]);
   return corners.map(([u,v])=>[o.x+(u*o.w*Math.cos(a)-v*o.d*Math.sin(a))/2,
     o.y+(u*o.w*Math.sin(a)+v*o.d*Math.cos(a))/2]);
 }
@@ -37,8 +40,8 @@ function mapSize(m) {
 function mapVariant(m,side) {
   const clean=blankMap();
   for(const k of Object.keys(clean)) if(k!=='items') clean[k]=m[k];
-  clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side})=>
-    ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side}));
+  clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices})=>
+    ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{})}));
   return clean;
 }
 function mapScene(m) {
@@ -78,4 +81,28 @@ function mapScene(m) {
   text(left+1.15,h-.18,'1 in');
   text(left+3,h-.18,m.title+' / r'+m.revision+' / '+m.width+' x '+m.height+' in',Math.min(.18,(m.width-3)/(m.title.length+38)));
   return shapes;
+}
+
+// Normalize traced points against their bounding box so existing resize, rotate
+// and translation controls can transform them without cumulative rounding.
+function tracedShape(points) {
+  if(points.length<3||points.length>256||polygonArea(points)<.001) throw Error('Trace 3–256 points enclosing an area.');
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const w=Math.max(...xs)-Math.min(...xs),d=Math.max(...ys)-Math.min(...ys);
+  const x=Math.min(...xs)+w/2,y=Math.min(...ys)+d/2;
+  return {x,y,w,d,angle:0,oval:false,vertices:points.map(([a,b])=>[2*(a-x)/w,2*(b-y)/d])};
+}
+function polygonArea(points) {
+  return Math.abs(points.reduce((sum,[x,y],i)=>{
+    const [a,b]=points[(i+1)%points.length];
+    return sum+x*b-y*a;
+  },0))/2;
+}
+function polygonContains(points,x,y) {
+  let inside=false;
+  for(let i=0,j=points.length-1;i<points.length;j=i++) {
+    const [a,b]=points[i],[c,d]=points[j];
+    if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b)) inside=!inside;
+  }
+  return inside;
 }

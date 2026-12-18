@@ -322,6 +322,7 @@ async function runTests() {
   const shared=mapVariant(table,'Public');
   assert.equal(shared.items.length,1);
   const drawing=mapSvg(shared);
+  assert.equal((await PDFLib.PDFDocument.load(await mapLegend(shared))).getPageCount(),1);
   assert(drawing.includes('A &amp; B'));
   assert(!drawing.includes('Secret'));
   assert.deepEqual(await readMapFile({name:'board.svg',text:async()=>drawing}),shared);
@@ -337,6 +338,27 @@ async function runTests() {
     if(paper==="Letter") assert.equal(tiled.getPageCount(),56);
     assert((plan.cols*plan.dx+18)>=74*72 && (plan.rows*plan.dy+18)>=50*72);
   }
+  const traceOps={save:1,restore:2,setFillRGBColor:3,constructPath:4,fill:5,showText:6};
+  const traceView={width:720,height:360,transform:[1,0,0,-1,0,360]};
+  const ops={fnArray:[1,3,4,2],argsArray:[null,['#12aafe'],[5,[[0,7,9,1,42,14,4]]],null]};
+  const vector=vectorPage(ops,traceView,traceOps);
+  assert(vector.includes('width="720pt"'));
+  assert(vector.includes('M7 9 L42 14 Z'));
+  assert(vector.includes('fill="#12aafe"'));
+  assert.throws(()=>vectorPage({...ops,fnArray:[6]},traceView,traceOps));
+  assert(traceScale(24000,12000)*24000<=6144);
+  for(const module of ['pdf.min.mjs','pdf.worker.min.mjs','LICENSE']) assert(control('renderer-'+module).textContent.length>10000);
+  const outline=[[2,2],[8,2],[8,4],[4,4],[4,8],[2,8]];
+  const traced={...tree,...tracedShape(outline)};
+  assert.deepEqual(mapVertices(traced),outline);
+  assert.equal(polygonArea(outline),20);
+  assert(polygonContains(outline,3,6));
+  assert(!polygonContains(outline,6,6));
+  assert.throws(()=>tracedShape([[1,1],[2,2],[3,3]]));
+  assert.throws(()=>validateMap({...table,items:[{...traced,vertices:[[1,0],[0,1],[42,42]]}]}));
+  const tracedMap=mapVariant({...table,items:[traced]},'Public');
+  assert.deepEqual(await readMapFile({name:'trace.svg',text:async()=>mapSvg(tracedMap)}),tracedMap);
+  assert((await new MapBinaryData().fetch({kind:'wasmUrl',filename:'openjpeg.wasm'})).length>200000);
   console.log('Passed', filename, pieces.length, 'entries,', presets.length, 'scenarios');
 }
 runTests().catch(error => { console.error(error); process.exitCode = 1; });
