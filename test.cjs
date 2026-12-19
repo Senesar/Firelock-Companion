@@ -107,6 +107,33 @@ async function runTests() {
   assert.equal(analyzeForce([[captain,3]],100).total,20);
   assert.equal(analyzeForce([[rifles,3]],100).total,10);
   assert.equal(analyzeForce([[named('Type 71C “Tusker-KC”'),1]],100).total,40);
+  // Sinh Lam Ta pp. 11, 70. Duplicate mandates cancel without a Witness.
+  const prefect=named('MILITARY PREFECTS'),witness=named('INNER COURT WITNESS');
+  assert.equal(mandateCommand([[prefect,2]]),0);
+  assert.equal(mandateCommand([[prefect,2],[witness,1]]),6);
+  assert.equal(mandateCommand([[prefect,1],[named('ROYAL NAVY COMMANDANT'),1]]),5);
+  const testPool=names=>commandAllocation({board:{},units:names.map(name=>({team:0,id:named(name).id}))})[0];
+  assert.equal(testPool(['MILITARY PREFECTS','RELAY TEAM']),4);
+  assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
+  assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
+  assert.equal(testPool(['DISTRICT CAPTAIN','SERGEANT AT ARMS']),2);
+  assert.equal(analyzeForce([[named('SERGEANT AT ARMS'),2]],100).command,1);
+  assert.equal(analyzeForce([[captain,1],[named('SERGEANT AT ARMS'),1]],100).command,1);
+  assert(analyzeForce([[captain,2]],100).notes.some(n=>n.includes('deputies')));
+  assert(named('Baronial Tenant').profile.lines.includes('Hi-10 1.8-lber Grenade Launcher'));
+  assert(footprintWarning(named('VN/V.67 “WEST WIND”')).includes('50 × 100'));
+  assert(!footprintWarning(named('TRAP TEAM')));
+  for(const tile of catalog.filter(t=>!t.blind)) {
+    if(tile.id==='ALL-SCN-REUNION') continue;
+    assert(tile.profile?.source.includes('PDF p.'),tile.id);
+    assert(Number.isInteger(tile.points)&&tile.points>=0,tile.id);
+  }
+  const wagon=named('War Wagon'),tractor=named('Steam Tractor');
+  assert(analyzeForce([[wagon,1]],100).notes.some(n=>n.includes('0 of 1 fit')));
+  assert(analyzeForce([[tractor,1],[wagon,6]],100).notes.some(n=>n.includes('5 of 6 fit')));
+  assert(analyzeForce([[tractor,1],[wagon,5],[named('Field Gun'),1]],100).notes.some(n=>n.includes('4 of 5 fit')));
+  assert(ruleSource(details.rules.Mandate[0]).startsWith('FM 100-1-AP'));
+  assert.equal(ruleSource('75'),'FM 1-8X p. 75');
   const transport = analyzeForce([[named('Type 60 “Grumble”'),1],[named('States-Grenadiers'),1],[named('ATGM Team'),1]],100);
   assert(transport.notes.some(note => note.includes('0 infantry units without seats')));
   assert(transport.warnings.some(note => note.includes('TACOM')));

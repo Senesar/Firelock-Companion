@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-[PR #24](https://github.com/Senesar/Firelock-Companion/pull/24) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #25](https://github.com/Senesar/Firelock-Companion/pull/25) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
 ## Guided setup
 
@@ -20,9 +20,13 @@ feature/session-missions adds named snapshots, edition backup support and a priv
 
 feature/game-night adds a shared scoreboard and optional phase explanations. The public display uses team scores and existing turn controls. Private panels and the builder list are excluded. Fullscreen, actual viewing distance, wake lock and rotation still need device testing.
 
+## Rules and profile audit
+
+feature/rules-audit checked 314 logical profiles and catalog prices. Read GAME_DATA.md for source mappings, outstanding variant questions and ten print footprint conflicts. Reunión remains unverified. Tests cover Mandate, Sergeant at Arms, War Wagons and price exceptions.
+
 ## Next change
 
-Rules and faction audit. Compare profiles and costs to the supplied books, track provenance and exceptions, and test corrected cases. Record gaps in GAME_DATA.md.
+Expand combat and special ability support using the supplied manuals. Preserve physical dice, player adjudication and source references. Keep print geometry changes for the print audit.
 
 ## Evidence and limits
 

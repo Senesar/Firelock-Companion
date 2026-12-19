@@ -17,3 +17,30 @@ The browser stores one roster per firelock.roster.VERSION key. Schema 1 records 
 The profiles basename in each edition selects a faction and printed-name lookup. Roster identity remains the original standee ID. Each entry includes the printed stat line, card text, role, manual and PDF page. Command tank variants use FM 100-1-8X p. 10 with the corresponding vehicle profile. Category and role tags are editorial filters. Anti-tank includes weapons tagged for armored targets, shaped charges, penetrators and high strength profiles. A missing tag is not proof that a target cannot be engaged.
 
 Core FM 1-8X 4-1 defines TACOM slots. extraPrice marks units that may exceed normal slots for a fee. pairPrice marks a paired purchase. The two printed District Captain and Constitution Rifles rows share quantity controls. Printed unit prices stay separate from force totals. PC and Tow summaries use Appendix A and do not model actual deployment. Scenario variants use the cited scenario pages. The supplied Hama and New Constitution books are edition 0.9.7 and are identified as such inside the optional expansion.
+
+## 0.9.8 source audit after PR 25
+
+Run `python audit_profiles.py /path/to/manuals` with PyMuPDF installed in the development environment. Supply the original PDFs locally. The app and normal build do not depend on this package. Do not commit the books. The audit checks prices across printed variants, normalized statistics and whether recorded weapon and ability lines occur on their cited pages. Each profile’s source applies to its card lines and price unless a variant overrides it. This test cannot detect every omission, column mix-up, qualifier or rules interpretation.
+
+| Source | Edition | Profiles |
+|---|---|---:|
+| FM 100-1-8X, Federal | 0.9.8 | 47 |
+| FM 100-2-8X, Ebon Forest | 0.9.8 | 43 |
+| FM 100-3-8X, Rygolic Host | 0.9.8 | 42 |
+| FM 100-4-8X, Santagria | 0.9.8 | 46 |
+| FM 1-8X-2, Tormenta and Nail | No numbered edition identified | 2 |
+| FM 100-3-AP, Hama | Unofficial 0.9.7 | 43 |
+| FM 100-1-AP, Sinh Lam Ta | Unofficial 0.9.8 | 47 |
+| FM 3-AP, Amphora | Unofficial 0.9.7 | 1 |
+| FM 100-2-AP, New Constitution | Unofficial 0.9.7 | 43 |
+
+The supplied set yielded 314 profiles with zero unexpected mismatches after corrections. All 609 non-blind rows resolve except ALL-SCN-REUNION. We found no independent Reunión profile. Its 25-point scenario row remains unverified. Do not substitute Don based on a shared designation.
+
+Manual comparisons covered the Baronial Tenant’s alternate traits and replacement rifle (FM 100-4-8X p. 66), the Tormenta clearing summary and Nail restrictions (FM 1-8X-2 pp. 50 and 25), and Amphora restrictions (FM 3-AP). Restored the missing Hi-10 launcher heading on the Baronial Tenant. The six Federal command variants use p. 10 prices, +1 Quality, C4 and Brigade in addition to the cited hull card. No price changes were necessary.
+
+### Adjudication and follow-up
+
+- FM 1-8X pp. 23, 74–75. TACOM slots use the agreed limit rounded up per hundred. Interior seat counts exclude riders. War Wagon capacity uses remaining direct Tow ratings in the current allocation, with three points per wagon. This is an estimate, not an optimizer. Check each intermediate hitch and vehicle position at the table. Cuttle adds a seat only while hitched.
+- FM 100-1-AP pp. 11, 24–25, 70, 74. Duplicate Mandates cancel before selecting the highest. A Witness contributes zero and protects lower TACOMs. The implementation adds protected TACOM values to a higher surviving Mandate if present. Confirm unusual mixed fleets manually. Relay Teams contribute their fixed C1 independently. Royal Navy alternate purchases on p. 28 lack distinct selectable profiles. Do not silently upgrade the base infantry.
+- FM 100-2-AP pp. 8, 23. Deputies cannot call missions. One Sergeant at Arms can substitute in the absence of other TACOMs. Players verify caller eligibility. Scenario constraints, deployment, optional variants and inferred role tags still need judgment.
+- Base conflicts awaiting artwork and fold checks. Cuttle, Ziphid, Helot, Zizit, Osuang, Osuang-II and Kappa specify 40 × 40 mm. West Wind, Sandshell and Guiding Light specify 50 × 100 mm. Their catalog footprints remain 40 × 60 mm. The builder flags these discrepancies. Check matching blinds, labels, placement and actual print scale together before changing geometry.

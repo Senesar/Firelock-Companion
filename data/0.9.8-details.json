@@ -2,6 +2,26 @@
   "weapons": {},
   "abilities": {},
   "rules": {
+    "Mandate": [
+      "FM 100-1-AP · 0.9.8 pp. 11, 70",
+      "Use the highest surviving Mandate after matching values cancel. A living Inner Court Witness generates nothing itself and protects Mandates under 9. Those TACOMs each generate their value."
+    ],
+    "Sergeant at Arms": [
+      "FM 100-2-AP · 0.9.7 p. 23",
+      "Without another TACOM, one Sergeant at Arms may act as TACOM and generate one token."
+    ],
+    "District Captain": [
+      "FM 100-2-AP · 0.9.7 p. 8",
+      "One per 100 points is free as a standard TACOM. Additional deputies cost 10 points each and cannot call missions."
+    ],
+    "Node Team": [
+      "FM 100-3-8X · 0.9.8 p. 8",
+      "The default TACOM is free in its slot. Additional Node Teams cost 20 points each without a quantity limit."
+    ],
+    "War Wagon": [
+      "FM 100-4-8X · 0.9.8 p. 29",
+      "The wagon has no movement of its own. Its unlimited Tow rating does not remove the lead vehicle’s chain limit. Count three toughness per wagon."
+    ],
     "TACOM · command": [
       "23",
       "Allow one tactical command per 100 points of agreed army limit, rounding up."

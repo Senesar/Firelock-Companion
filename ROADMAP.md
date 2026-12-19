@@ -14,7 +14,8 @@ Each item is a proposed PR. Keep existing manual controls available. Do not requ
 - [x] **Scheduled missions.** Private named calls linked to command expenditure, targets, withdrawals, per-player Fire timers and phase reminders. Resolve physical attacks manually.
 - [x] **Session library.** Named snapshots, duplicate, archive, reopen and private backup restore. Separate working game and checkpoint. Failed-write tests preserve prior snapshots.
 - [x] **Game Night and teaching views.** Shared scoreboard, independent phase lessons and rules return. Browser probes cover compact, portrait, landscape and desktop widths. Check physical rotation and viewing distance under Every release.
-- [ ] **Rules and faction audit.** Record a source and edition for each cost, ability, weapon and exception. Add regression cases for corrections and list unresolved conflicts in GAME_DATA.md. Verify each earlier feature against relevant sources as it is built.
+- [x] **Profile and price audit.** Checked 314 cited profiles against the supplied PDFs. See [evidence and exceptions](GAME_DATA.md) for variant rulings, unresolved profiles and base conflicts.
+- [ ] **Further rules coverage.** Verify Royal Navy alternative purchases and uncommon Mandate combinations. Extend the combat calculator and special ability references with source-specific tests.
 
 ## 9.0 — Foundation and interface
 

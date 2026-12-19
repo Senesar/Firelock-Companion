@@ -1,5 +1,9 @@
 # Change history
 
+## Faction and rules audit
+
+Restored the Baronial Tenant launcher heading. Added a repeatable PDF audit, Mandate and Sergeant at Arms command logic, War Wagon hauling estimates, Cuttle and deputy reminders, linked faction rules and footprint warnings. Catalog IDs, prices and print geometry remain unchanged.
+
 ## Game Night and Teaching
 
 Added a shared scoreboard with team scoring, player turns and optional teaching questions. Rules lookup returns to the same view. The display excludes private orders, command balances, rosters and mission schedules.
