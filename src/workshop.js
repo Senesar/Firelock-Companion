@@ -124,6 +124,7 @@ function workshopOptions() {
 }
 
 function updateEstimate() {
+  control('print-review').textContent='';
   const target = control('sheet-estimate');
   try {
     if (control('reprint').value) {
@@ -197,6 +198,9 @@ function initializeWorkshop() {
   control('tokens').addEventListener('change',updateEstimate);
   control('reprint').onchange = updateEstimate;
   control('id-first').onchange = updateEstimate;
+  control('review-job').onclick=reviewPrintJob;
+  control('proof-ids').onclick=()=>downloadProof(true);
+  control('proof-tokens').onclick=()=>downloadProof(false);
   control('calibrate').onclick = () => downloadPdf('calibration');
   control('svg').onclick = downloadCutTemplate;
   const select = control('printer');

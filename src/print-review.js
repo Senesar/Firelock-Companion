@@ -1,0 +1,102 @@
+// Report physical clearance after the same positive-right, positive-down
+// translation used by the PDF and cutter paths. This is not driver calibration.
+function reviewSheets(pages,options) {
+  let clearance=Infinity,overlaps=0,wrongSize=0;
+  const dimensions=new Map(),notes=new Set();
+  for(const page of pages) for(const slot of page.slots) {
+    const {tile,w,h,rotated}=slot;
+    const x=slot.x+options.dx*pointsPerMm,y=slot.y+options.dy*pointsPerMm;
+    clearance=Math.min(clearance,x,y,page.width-x-w,page.height-y-h);
+    if(!PaperLayouts.canPlace(page,slot,slot)) overlaps++;
+    const width=tile.baseWidth||40;
+    const size=width+' × '+tile.base+' mm';
+    dimensions.set(size,(dimensions.get(size)||0)+1);
+    if(Math.abs((rotated?h:w)/pointsPerMm-80-tile.base)>.01||
+       Math.abs((rotated?w:h)/pointsPerMm-width)>.01) wrongSize++;
+    const warning=footprintWarning(tile);
+    if(warning) notes.add(warning);
+  }
+  if(overlaps) notes.add(overlaps+' pieces overlap or exceed the layout margin.');
+  if(wrongSize) notes.add(wrongSize+' pieces differ from their intended folded size.');
+  if(clearance<0) notes.add('Printer offsets move artwork beyond the paper.');
+  else if(clearance<3*pointsPerMm) notes.add('Less than 3 mm clearance. Check your printer margins.');
+  return [...Array.from(dimensions,([size,n])=>n+' × '+size+' including blinds'),
+    ...(pages.length?['Closest cut to paper edge · '+(clearance/pointsPerMm).toFixed(2)+' mm']:[]),...notes];
+}
+
+function reviewPrintJob() {
+  const status=control('print-review');
+  try {
+    const options=workshopOptions(),pages=selectedSheets(),lines=reviewSheets(pages,options);
+    if(!control('reprint').value) {
+      if(state.includeKey&&pages.length) {
+        const count=makeKeyRows(pages).length;
+        lines.push('Avery 5160 · Letter · start '+options.start+' · '+Math.ceil(count/3)+' labels used.');
+      }
+      if(state.includeTokens) {
+        const {tiles,stock,first}=readTokenSettings();
+        if(tiles.length&&stock.shape) {
+          lines.push('Token labels · '+stock.paper.toUpperCase()+' · start '+first+' · '+tiles.length+' positions.');
+          if(tiles.some(tile=>tile.base)) lines.push('Wrecks or emplacements scale to the labels. Choose plain paper for full size.');
+        }
+      }
+      if(options.privateKey||options.roster||state.includeKey) lines.push('Separate private keys and rosters before handing out sheets.');
+    }
+    status.textContent=lines.join('\n')||'No sheets to check.';
+  } catch(error) {status.textContent=error.message;}
+}
+
+// Use the production stock coordinates, including partial first sheets.
+// Print onto plain paper and hold the proof against unused stock.
+async function labelProof(stock,first,options) {
+  const pdf=await PDFLib.PDFDocument.create();
+  const page=pdf.addPage(PaperLayouts.sizes[stock.paper]);
+  const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+  const positions=labelPositions(stock);
+  if(!Number.isInteger(first)||first<1||first>positions.length) throw Error('Choose a valid first label.');
+  for(const [i,{x,y,w,h,shape}] of positions.entries()) {
+    if(i<first-1) continue;
+    const cx=x+w/2,cy=y+h/2;
+    const border={borderColor:PDFLib.grayscale(.35),borderWidth:.4};
+    if(shape==='circle') page.drawCircle({x:cx,y:cy,size:Math.min(w,h)/2,...border});
+    else page.drawRectangle({x,y,width:w,height:h,...border});
+    const number=String(i+1);
+    const size=Math.min(10,h/3,w/(number.length+1));
+    page.drawText(number,{x:cx-font.widthOfTextAtSize(number,size)/2,y:cy-size/3,size,font});
+  }
+  finishPages(pdf,{...options,registration:false});
+  return pdf.save();
+}
+
+async function downloadProof(ids) {
+  const status=control('print-review');
+  try {
+    const options=workshopOptions();
+    const {stock,first}=ids?{stock:tokenStock['5160'],first:options.start}:readTokenSettings();
+    if(!stock.shape) throw Error('Choose a label stock under Tokens first.');
+    const bytes=await labelProof(stock,first,options);
+    const link=element('a');
+    link.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    link.download='Firelock-Label-Proof-'+(ids?'5160':control('token-stock').value)+'-'+Date.now()+'.pdf';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    status.textContent='Print at 100% on plain '+stock.paper.toUpperCase()+' paper. Compare with the label sheet against a light.';
+  } catch(error) {status.textContent=error.message;}
+}
+
+function mapOutputReview(m,format,side) {
+  const {w,h}=mapSize(m);
+  const size=n=>Number(n.toFixed(3));
+  if(format==='Project') return 'Private project · includes all layers.';
+  const lines=[side+' · '+mapVariant(m,side).items.length+' visible terrain pieces'];
+  if(format==='Letter'||format==='A4') {
+    const plan=tilePlan(m,format);
+    lines.push(plan.cols+' columns × '+plan.rows+' rows · '+plan.cols*plan.rows+' sheets · '+(plan.pw>plan.ph?'landscape':'portrait'));
+  }
+  if(format==='PNG') {
+    const [width,height]=mapPixels(m);
+    lines.push(width+' × '+height+' pixels · playable area only');
+  } else if(format!=='Legend') lines.push(size(w)+' × '+size(h)+' in including margins and reserves');
+  if(side!=='Public') lines.push('Includes private terrain for this side.');
+  return lines.join(' · ');
+}

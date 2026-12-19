@@ -50,7 +50,10 @@ function initializeMaps() {
     const t=terrainTypes[fields.type.value];
     control('terrain-info').textContent=t.page?'FM 1-8X p. '+t.page+' · Height '+t.heights.join(', ')+' · Cover '+t.cover+' (Inf / Vec or structure)':'Workshop marker';
   }
+  function reviewOutput() {control('map-output-review').textContent=mapOutputReview(m,control('map-format').value,side());}
+  control('map-format').addEventListener('change',reviewOutput);
   function render() {
+    reviewOutput();
     const o=m.items[selected];
     control('boundary').hidden=!o?.vertices||o.locked;
     pointMenu.replaceChildren();

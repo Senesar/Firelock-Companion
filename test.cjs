@@ -235,6 +235,18 @@ async function runTests() {
   assert.equal(setQuantity(catalog[0], '', 2), 2);
   assert.equal(setQuantity(catalog[0], '', 0), 0);
   const pieces = catalog.map((tile, ordinal) => ({ ...tile, ordinal }));
+  const proofOptions={dx:0,dy:0};
+  const reviewedSheets=PaperLayouts.arrange(pieces,'letter','auto',false);
+  assert(!reviewSheets(reviewedSheets,proofOptions).some(note=>/overlap|differ from/.test(note)));
+  assert(reviewSheets(reviewedSheets,{dx:-10,dy:0}).some(note=>note.includes('beyond')));
+  for(const stock of Object.values(tokenStock).filter(t=>t.shape)){
+    const last=labelPositions(stock).length;
+    const proofPdf=await PDFLib.PDFDocument.load(await labelProof(stock,last,proofOptions));
+    assert.equal(proofPdf.getPageCount(),1);
+    const {width,height}=proofPdf.getPage(0).getSize();
+    assert.deepEqual([width,height],PaperLayouts.sizes[stock.paper]);
+  }
+  await assert.rejects(labelProof(tokenStock['5160'],31,proofOptions));
   function checkPages(pages, expected) {
     const slots = pages.flatMap(page => page.slots);
     assert.equal(slots.length, expected);
@@ -767,6 +779,8 @@ async function runTests() {
   validateMap(table);
   assert.throws(()=>validateMap({...table,items:[{...tree,x:0}]}));
   assert.throws(()=>validateMap({...table,items:[{...tree,h:3}]}));
+  assert(mapOutputReview(table,'Letter','Public').includes('56 sheets'));
+  assert(mapOutputReview(table,'Plotter','Gray').includes('private terrain'));
   const shared=mapVariant(table,'Public');
   assert.equal(shared.items.length,1);
   const drawing=mapSvg(shared);

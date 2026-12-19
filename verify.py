@@ -14,9 +14,43 @@ def check(*args):
     run(args, cwd=ROOT, check=True)
 
 
+def jpeg_size(path):
+    """Read baseline or progressive JPEG frame dimensions without a decoder."""
+    data = path.read_bytes()
+    offset = 2
+    while data[offset:offset+1] == b'\xff':
+        marker = data[offset+1]
+        if marker in (0xc0, 0xc1, 0xc2):
+            return (int.from_bytes(data[offset+7:offset+9], 'big'),
+                    int.from_bytes(data[offset+5:offset+7], 'big'))
+        if marker in (0xda, 0xd9):
+            break
+        offset += 2 + int.from_bytes(data[offset+2:offset+4], 'big')
+    raise ValueError(f'No supported JPEG frame in {path}')
+
+
+def check_artwork():
+    from build import read_data, catalog
+    for version, spec in read_data('game')['rulesets'].items():
+        count = 0
+        for tile in catalog(version, spec)['tiles']:
+            if tile.get('proxy'):
+                continue
+            variants = [tile['alternate'], tile['booklet']] if 'alternate' in tile else [tile]
+            for variant in variants:
+                width, height = jpeg_size(ROOT / variant['artUrl'])
+                # Allow raster rounding when checking the two faces and base.
+                expected = (80 + tile['base']) / tile.get('baseWidth', 40)
+                if abs(width / height / expected - 1) > .01:
+                    raise ValueError(f"Check standee proportions for {tile['id']} {width}x{height}")
+                count += 1
+        print(f'Checked proportions of {count} standee images for {version}')
+
+
 def verify():
     check(sys.executable, 'prepare.py')
     check(sys.executable, 'build.py')
+    check_artwork()
     version = json.loads((ROOT / 'data/game.json').read_text('utf8'))['builder']
     prefix = 'Firelock_Builder_v' + version.replace('.', '_')
     browsers = list(installed_browsers())

@@ -217,6 +217,7 @@
 <section class="panel"><h2>Files and printing</h2>
 <p>Print at actual size. Check the one-inch bar before assembly. Tiles overlap by ¼ inch. PNG crops to the battlefield for Tabletop Simulator.</p>
 <label>Output <select id="map-format"><option>Plotter</option><option>Legend</option><option>Letter</option><option>A4</option><option>SVG</option><option>PNG</option><option>Project</option></select></label>
+<p role="status" id="map-output-review"></p>
 <button class="button primary" id="map-export">Export map</button>
 <button class="button" id="map-revision">Save checkpoint and increment revision</button>
 <button class="button" id="map-restore">Restore checkpoint</button>
@@ -357,6 +358,10 @@
       </details>
       <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
       <p class="sheet-helper" id="sheet-estimate" role="status"></p>
+      <details class="print-tools"><summary>Print checks and label alignment</summary>
+      <p>Check the current selection after changing placement or settings. Use plain paper for alignment proofs.</p>
+      <div class="toggles"><button class="button" id="review-job">Check selection</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
+      <p id="print-review" class="weapon-lines" role="status"></p></details>
       <div class="sheet-options">
         <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
         <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
