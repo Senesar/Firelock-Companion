@@ -58,6 +58,28 @@ PROBE = """
         button(dialog,'Hide and return').click();
         assert(!dialog.textContent&&!/T[/]A-[23]/.test(panel.textContent),'briefing left visible');
       }
+      const originalTable=battle;
+      assert(sideBriefings.size===8,'scenario coverage');
+      for(const [id,pair] of sideBriefings) {
+        const table=newBattle(byPreset.get(id),[]);
+        addPlayer(table,1,'Gray teammate');
+        table.mode='Guided';
+        installBattle(table);
+        button(panel,'Mark done · Table').click();
+        installBattle(parseBattle(readPreference(battleKey)));
+        assert(button(panel,'Done · Table'),id+' restored guide');
+        if(id==='bauza') assert(!button(panel,'Resolve rolls'),'fixed initiative');
+        for(const seat of [0,1,2]) {
+          const side=seat===0?0:1;
+          passDevice(seat);
+          assert(pair.every(item=>!dialog.textContent.includes(item[2])),id+' premature reveal');
+          button(dialog,'Show my orders').click();
+          assert(dialog.textContent.includes(pair[side][2])&&!dialog.textContent.includes(pair[1-side][2]),id+' wrong handout');
+          button(dialog,'Hide and return').click();
+          assert(!dialog.textContent&&pair.every(item=>!panel.textContent.includes(item[2])),id+' disclosure');
+        }
+      }
+      installBattle(originalTable);
       const roll=values=>{
         const submit=button(panel,'Resolve rolls');
         const dice=submit.parentElement.querySelectorAll('select');

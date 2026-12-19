@@ -396,6 +396,23 @@ async function runTests() {
     clickPrompt('Confirm insertion');
     clickPrompt('Briefcase found');
     assert.equal(battle.board.insertion,'deployed');
+    assert.equal(setupPlans.size,9);
+    for(const preset of presets) {
+      const steps=setupPlans.get(preset.id);
+      assert(steps,preset.id);
+      const table=newBattle(preset,[]);
+      table.board.setupDone=steps.map(step=>step[0]);
+      assert.deepEqual(parseBattle(JSON.stringify(table)).board.setupDone,table.board.setupDone);
+      assert.equal(steps.some(([key])=>key==='roundRoll'),preset.id!=='bauza');
+      assert.equal(steps.some(([key])=>key==='deploymentRoll'),['hackensack','hill9','ghent','manoel'].includes(preset.id));
+      if(preset.id==='hackensack') continue;
+      for(const [,title,summary] of sideBriefings.get(preset.id)) {
+        assert(title&&summary);
+        assert(!JSON.stringify(table).includes(summary));
+        assert(!missionLines(preset).join(' ').includes(summary));
+      }
+    }
+    assert(!validSetup('ghent',{setupDone:['barge']}));
     const tutorial=newBattle(byPreset.get('hackensack'),[]);
     installBattle(tutorial);
     assert(!validSetup('hackensack',{setupDone:['table','table']}));
