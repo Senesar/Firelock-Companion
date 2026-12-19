@@ -34,6 +34,8 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 
 - [x] Label roster controls by force and test removal of the same unit across opposing sides.
 
+- [x] Exercise enlarged text across eight workspaces in cached tablet layouts and check three-digit quantity widths.
+
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 
