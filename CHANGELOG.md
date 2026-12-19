@@ -1,5 +1,9 @@
 # Change history
 
+## Guided setup for every preset
+
+Added eight deployment guides and sixteen side briefings. Scripted deployments skip the deployment dice panel. Bauza uses fixed Blue initiative. Existing Hackensack progress keys remain compatible.
+
 ## Hackensack guided setup
 
 Added a resumable six-step checklist and private summaries for both sides. Teammates share their side’s handout. Custom notes remain separate.

@@ -2,15 +2,15 @@
 
 ## Current baseline
 
-[PR #19](https://github.com/Senesar/Firelock-Companion/pull/19) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #21](https://github.com/Senesar/Firelock-Companion/pull/21) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
 ## Guided setup
 
-The Hackensack pilot on feature/hackensack-guide follows PR #20. Shared steps use FM 1-8X-2 T/A-4 through T/A-6 and the opening sequence in FM 1-8X pp. 31–32. T/A-2 and T/A-3 summaries appear only after accepting the handoff. Tests cover both sides, an extra teammate, reload, corrections and privacy. Physical tablet handoff remains unverified.
+All nine presets have optional setup checks and private handout summaries. The eight additions use FM 1-8X-2 PDF pp. 14–25, 28–44 and 46–55, plus FM 1-8X-1 pp. 2–5. Handouts remain outside saves. Only completed step keys are persisted. Keep keys stable within each scenario. Physical tablet handoff remains unverified.
 
 ## Next change
 
-Extend the guide to Hill 9 using its own handouts. Preserve the Standard flow, custom notes and sessions without a mission ID. Check each side against the supplied source before expanding to other presets. Keep public instructions separate from private summaries and test that a dismissed handoff leaves no visible orders.
+Implement command token allocation, expenditure and correction against the supplied manuals. Keep Tabchak pools separate, handle Zarój reserves and Manoel’s shot-callers, and preserve Bauza’s team turns. Verify undo, reload and hidden information.
 
 ## Evidence and limits
 

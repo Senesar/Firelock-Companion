@@ -94,10 +94,17 @@ function showSession() {
     element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
     element('strong','',b.result||battle.names[b.active]+' active'),
     element('p','','Initiative · '+playerOrder(b).map(i=>battle.names[i]).join(' → ')+'   /   Next · '+battleSteps[next.step][0]));
-  if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
+  const fixedInitiative=battle.missionId==='bauza';
+  const scriptedDeployment=openingPlans.has(battle.missionId)&&
+    !openingPlans.get(battle.missionId).some(([key])=>key==='deploymentRoll');
+  if(fixedInitiative&&b.step<=2) {
+    banner.append(element('p','','Gray deploys first. Blue always has initiative. Use team turns under FM 1-8X-1 p. 5.'));
+  } else if(scriptedDeployment&&b.step===1) {
+    banner.append(element('p','',briefings[battle.missionId][1]));
+  } else if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
   panel.append(banner);
   showSetupGuide(panel,battle);
-  if(b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
+  if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(b.step>=2 && b.step<8 && battle.brief.length) {
     const briefing=element('details','unit-details');
     briefing.append(element('summary','','Scenario briefing'));
@@ -146,7 +153,7 @@ function showSession() {
       scores[team]+=n;
       act(name+' score '+scores[team],{scores});
     });
-    battleButton(side,'Set initiative',()=>{
+    if(!fixedInitiative||team===0) battleButton(side,'Set initiative',()=>{
       const order=[i,...playerOrder(b).filter(id=>id!==i)];
       act(name+' initiative',{first:i,active:i,order});
     });
