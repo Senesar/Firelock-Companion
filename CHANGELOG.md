@@ -1,5 +1,9 @@
 # Change history
 
+## Roadmap reconciliation
+
+Separated the original design scope from the implementation checklist. Replaced the historical handoff with the current baseline, verification limits and next guided setup work. No runtime changes.
+
 ## Mission events
 
 Added Dowager barge capture and exit checks, Bauza entrenchment reports and Tabchak search and extraction tracking. Finding the briefcase triggers insertion only once.
