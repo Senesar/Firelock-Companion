@@ -1,5 +1,7 @@
 # Development handoff
 
+Mission events on feature/mission-events after PR 18. Run python verify.py. All nine scenarios now include objective prompts. Search locations stay on the map. Players adjudicate TACOM losses, movements and final results. No deployment.
+
 Scenario scoring on feature/scenario-scoring after PR 17. Run python verify.py. Public reports only. Road totals require Save road totals. Other victory routes and final results remain manual. No deployment.
 
 Objective checks on feature/objective-checks after PR 16. Run python verify.py. Hackensack, Hill 9 and Ghent use public reports. Missing reports break streaks. TACOM losses, VP and results remain manual. No deployment.

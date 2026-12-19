@@ -114,6 +114,7 @@ function showSession() {
   }
   updateReminders();
   panel.append(reminders);
+  showSearch(panel,battle,act);
   showReinforcements(panel,battle,act);
   showObjectiveCheck(panel,battle,act);
   showMissionTotals(panel,battle,act);

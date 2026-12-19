@@ -1,5 +1,9 @@
 # Change history
 
+## Mission events
+
+Added Dowager barge capture and exit checks, Bauza entrenchment reports and Tabchak search and extraction tracking. Finding the briefcase triggers insertion only once.
+
 ## Scenario scoring
 
 Added weighted Zarój zones, Hunting the Beast road totals and Manoel’s Gang Pennant and command checks. Results remain player-confirmed.

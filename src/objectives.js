@@ -2,7 +2,15 @@
 // and private roster losses. Only players can declare the final result.
 // Zone ownership and the presence of BLUFOR units for tripwires are separate.
 const zarojWeights=[2,2,1,1,1,3];
+// FM 1-8X-1 demo and FM 1-8X-2 p. 25. These reports reset each round.
+function controlChoices(id) {
+  if(id==='bauza') return ['Captured by Blue','Contested','Other'];
+  if(id==='dowager') return ['Yes','No'];
+  return id==='ghent'?['Blue','None']:['Blue','Gray','None'];
+}
 const controlSites=new Map([
+  ['bauza',Array.from({length:5},(_,i)=>'Entrenchment '+(i+1))],
+  ['dowager',['Gray infantry touching the barge','Blue contesting within 6″','Barge fully touching the west edge']],
   ['zaroj',['North 1 · 2 VP','North 2 · 2 VP','Middle 1 · 1 VP','Middle 2 · 1 VP','Middle 3 · 1 VP','South · 3 VP']],
   ['hackensack',['Hauer Bridge','Rutger’s Isle','Cornfield shallows']],
   ['hill9',['Uncontested infantry inside the Height 3 summit']],
@@ -11,7 +19,7 @@ const controlSites=new Map([
 function validControl(id,board) {
   const sites=controlSites.get(id);
   const {controlReport,previousHolds}=board;
-  const valid=value=>['Blue','None',...(id==='ghent'?[]:['Gray'])].includes(value);
+  const valid=value=>controlChoices(id).includes(value);
   return (controlReport===undefined||(sites&&board.step===8&&Array.isArray(controlReport)&&
     controlReport.length===sites.length&&controlReport.every(v=>v===''||valid(v)))) &&
     (previousHolds===undefined||(sites?.length===1&&Array.isArray(previousHolds)&&
@@ -29,7 +37,16 @@ function carryControl(next) {
 
 function controlOutcome(id,board) {
   const report=board.controlReport;
+  if(id==='bauza') {
+    const held=(report||[]).filter(v=>v==='Captured by Blue'||v==='Contested').length;
+    return held+' of 5 captured or contested by Blue.'+(held>=3?' Confirm Blue victory.':'');
+  }
   if(!report||report.includes('')) return 'Record each objective to check control.';
+  if(id==='dowager') {
+    const [contact,contest,west]=report;
+    if(contact==='Yes'&&contest==='No') return 'Confirm Gray victory by capture.';
+    return west==='Yes'?'Confirm Blue victory at the west edge.':'Continue escorting the barge.';
+  }
   if(board.round>battleLimits[id]) return 'Past the scenario round limit. Review the result manually.';
   if(id==='zaroj') {
     const total=side=>report.reduce((sum,value,i)=>sum+(side===value?zarojWeights[i]:0),0);
@@ -62,12 +79,14 @@ function showObjectiveCheck(panel,session,act) {
   const sites=controlSites.get(id);
   if(!sites||b.step!==8||b.result) return;
   const box=element('section','unit-details');
-  box.append(element('strong','','Round '+b.round+' control · FM 1-8X-2 p. '+briefings[id][0]));
+  const source=id==='bauza'?'FM 1-8X-1 pp. 2, 4–5':'FM 1-8X-2 p. '+briefings[id][0];
+  box.append(element('strong','','Round '+b.round+' control · '+source));
+  if(id==='dowager') box.append(element('p','','Move the barge 8″ downriver toward the west edge. Pass through friendlies. Stop at enemy contact and remain stopped while blocked. Report positions at phase end.'));
   const report=b.controlReport||sites.map(()=>'');
   sites.forEach((site,index)=>{
     const row=element('div','battle-row');
     row.append(element('span','',site));
-    for(const side of id==='ghent'?['Blue','None']:['Blue','Gray','None']) {
+    for(const side of controlChoices(id)) {
       const selected=report[index]===side;
       const button=battleButton(row,side,()=>{
         const updated=report.slice();
