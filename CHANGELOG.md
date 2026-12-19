@@ -1,5 +1,9 @@
 # Change history
 
+## Deployment guides
+
+Added preview-only entry boundaries, tap checks and directional infiltration ticks. Old maps retain north and south marks.
+
 ## Map Workshop
 
 Added saved map copies, reusable terrain stamps and editable polygon points. Named copies travel in Companion backups.

@@ -121,7 +121,7 @@
 <p role="status" id="work-status"></p>
 </details>
 <details class="panel"><summary>Table size and print guides</summary>
-<p>Use a 72 × 48 inch table for 6 × 4 feet. Margins and deployment strips extend the paper size. Infiltration marks measure from the north and south playable edges. Zero disables an option.</p>
+<p>Use a 72 × 48 inch table for 6 × 4 feet. Margins and deployment strips extend the paper size. Choose one edge or two opposing edges for infiltration marks. Entry checks always use inches. Zero disables an option.</p>
 <div id="map-controls" class="map-fields"></div>
 <button class="button primary" id="map-apply">Apply dimensions</button>
 <button class="button" id="map-new">New 6 × 4 ft table</button>
@@ -162,6 +162,8 @@
 <p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
 <p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
 <label>Group <select id="entry-choice"></select></label>
+<label class="export-option"><input type="checkbox" id="entry-preview">Show entry guide and tap to check points</label>
+<p>Pink marks the known boundary. The circle shows your test point. Diagram-only restrictions require the scenario sheet. These guides stay out of exports.</p>
 <div class="map-fields"><label>X from west <input id="entry-x" type="number" step="any"></label>
 <label>Y from north <input id="entry-y" type="number" step="any"></label></div>
 <button class="button" id="map-entry">Check point</button>

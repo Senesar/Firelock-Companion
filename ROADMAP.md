@@ -71,7 +71,8 @@ Evidence in [editor](src/map-editor.js), [vector import](src/map-vector.js), [de
 
 - [x] Editable terrain, scenario dimensions, entry checks, reference tracing, supported vector conversion, private layers and project recovery.
 - [x] Plotter and tiled PDFs, SVG, playable-area PNG, registration marks and scale check.
-- [ ] Validate terrain footprints, diagram-only deployment restrictions, infiltration marks and official scenario layouts. Keep unsupported PDF shapes available for tracing.
+- [x] Display entry geometry where specified and support infiltration marks from any edge or opposing pair.
+- [ ] Validate terrain footprints, diagram-only deployment restrictions and official scenario layouts. Keep unsupported PDF shapes available for tracing.
 - [x] Reusable terrain stamps, polygon point editing and multiple named map snapshots.
 - [ ] Test Tabletop Simulator import and scale with a real exported map.
 

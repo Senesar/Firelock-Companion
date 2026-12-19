@@ -801,6 +801,18 @@ async function runTests() {
     for(const [i] of entryChecks[preset.id].entries()) assert(checkEntry(table,i,0,0).length);
   }
   const entry=(id,i,x,y)=>checkEntry(scenarioTable(byPreset.get(id)),i,x,y);
+  const westGuide={...blankMap(),markFrom:'West',mark:36};
+  assert.equal(validateMap(westGuide).mark,36);
+  assert.equal(mapVariant(westGuide,'Public').markFrom,'West');
+  const ticks=mapScene(westGuide).filter(shape=>shape.color==='#bb3828');
+  assert.equal(ticks.length,2);
+  assert.equal(ticks[0].points[0][0],36.98);
+  assert.throws(()=>validateMap({...westGuide,markFrom:'North and south'}));
+  assert.equal(mapScene({...westGuide,markFrom:'West and east'}).filter(s=>s.color==='#bb3828').length,2);
+  assert.match(entry('hackensack',2,30,16),/^Within/);
+  assert.match(entry('hackensack',2,30,16.01),/^Outside/);
+  assert.match(entryPreview(scenarioTable(byPreset.get('hackensack')),2,3,4),/V16/);
+  assert(!entryPreview(scenarioTable(byPreset.get('zaroj')),1,3,4).includes('<path'));
   assert.match(entry('hackensack',0,30,48),/^Within/);
   assert.match(entry('hackensack',0,30,0),/^Outside/);
   assert.match(entry('dowager',0,12,32),/^Within/);
