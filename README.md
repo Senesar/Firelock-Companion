@@ -163,3 +163,9 @@ Choose Game Assistant → New game and saves → Start empty table for separate 
 Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army Builder. Save a checkpoint before making private changes.
 
 Enter physical initiative results in the order panel. Only tied players roll again. Set initiative moves a player to the front for manual corrections or scenario exceptions. Advancing to another phase restores the first player. Finish tie resolution before changing the dashboard. Unsubmitted rolls are temporary.
+
+### Saved maps and terrain stamps
+
+Apply edits first, then open Saved maps and terrain stamps. Save a named copy for each version you want to keep. Autosave updates the working map only. Opening a copy starts in Public view. Backups include saved copies and all private layers. Reference images stay separate.
+
+Select a piece and save a stamp to reuse its geometry and terrain settings. Set center X and Y before placing it on the visible layer. Use Stamp terrain for repeated placement. To reshape a traced piece, select an unlocked polygon, expand Edit polygon points and move, insert or remove a point. Undo reverses individual edits.

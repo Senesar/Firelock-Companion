@@ -1,5 +1,9 @@
 # Change history
 
+## Map Workshop
+
+Added saved map copies, reusable terrain stamps and editable polygon points. Named copies travel in Companion backups.
+
 ## Volley calculator
 
 Added second strength, Shaped Charge target selection, Air-Filling pins, strengthless hits, fresh squad depletion and volley reset. Automatic kills no longer consume dice. Added Air-Filling and Small Arm references.

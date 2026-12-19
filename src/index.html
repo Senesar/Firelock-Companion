@@ -109,6 +109,17 @@
 <section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
 <h1>Map Workshop</h1>
+<details class="panel"><summary>Saved maps and terrain stamps</summary>
+<p>Save a named copy of the current map, including private layers, or save the selected terrain without labels or groups. Copies stay in this browser and travel in Companion backups.</p>
+<label>Name <input id="work-name" maxlength="80"></label>
+<button class="button" id="map-save-project">Save map copy</button>
+<button class="button" id="map-save-stamp">Save terrain stamp</button>
+<p>Open a map in Public view or place a stamp at the terrain center X and Y on the visible layer. Undo reverses either action.</p>
+<label>Saved copies <select id="work-list"></select></label>
+<button class="button" id="map-use">Open map or place stamp</button>
+<button class="button" id="map-forget">Delete saved copy</button>
+<p role="status" id="work-status"></p>
+</details>
 <details class="panel"><summary>Table size and print guides</summary>
 <p>Use a 72 × 48 inch table for 6 × 4 feet. Margins and deployment strips extend the paper size. Infiltration marks measure from the north and south playable edges. Zero disables an option.</p>
 <div id="map-controls" class="map-fields"></div>
@@ -165,6 +176,15 @@
 <label>Layer <select id="map-layers"></select></label>
 <div class="map-fields" id="terrain-tools"></div>
 <p id="terrain-info"></p>
+<details id="boundary" hidden><summary>Edit polygon points</summary>
+<p>Coordinates use the selected table units from the northwest corner. Insert adds a point after the selected one. Edits reset rotation to zero while preserving the other points.</p>
+<div class="map-fields"><label>Point <select id="boundary-point"></select></label>
+<label>X <input type="number" step="any" id="boundary-x"></label>
+<label>Y <input type="number" step="any" id="boundary-y"></label></div>
+<button class="button" id="map-move-point">Move point</button>
+<button class="button" id="map-insert-point">Insert point</button>
+<button class="button" id="map-remove-point">Remove point</button>
+</details>
 <button class="button primary" id="map-add">Add terrain</button>
 <button class="button" id="map-edit">Apply edit</button>
 <button class="button" id="map-copy">Duplicate</button>

@@ -50,6 +50,13 @@ function initializeMaps() {
   }
   function render() {
     const o=m.items[selected];
+    control('boundary').hidden=!o?.vertices||o.locked;
+    pointMenu.replaceChildren();
+    if(o?.vertices&&!o.locked) {
+      mapVertices(o).forEach(([x,y],i)=>pointMenu.add(new Option((i+1)+' · '+rounded(x*metric())+', '+rounded(y*metric()),i)));
+      pointMenu.value='0';
+      showPoint();
+    }
     fields.title.value=m.title;
     for(const k in dimensions) fields[k].value=rounded(m[k]*metric());
     if(o) {
@@ -113,6 +120,86 @@ function initializeMaps() {
     if(String(fields[key].value).trim()==='') throw Error('Enter a value for '+key+'.');
     return Number(fields[key].value);
   }
+  const pointMenu=control('boundary-point');
+  function showPoint() {
+    const piece=m.items[selected];
+    if(!piece?.vertices) return;
+    const p=mapVertices(piece)[Number(pointMenu.value)];
+    if(p) ['x','y'].forEach((axis,i)=>control('boundary-'+axis).value=rounded(p[i]*metric()));
+  }
+  pointMenu.addEventListener('change',showPoint);
+  for(const action of ['move','insert','remove']) on(action+'-point',()=>{
+    const index=Number(pointMenu.value);
+    const coords=['x','y'].map(axis=>control('boundary-'+axis).valueAsNumber/metric());
+    if(action!=='remove'&&!coords.every(Number.isFinite)) throw Error('Enter both coordinates.');
+    const items=m.items.slice();
+    items[selected]=editBoundary(items[selected],index,action,coords);
+    commit({...m,items},selected);
+    pointMenu.value=String(Math.min(index+Number(action==='insert'),items[selected].vertices.length-1));
+    showPoint();
+  });
+
+  // Snapshots are separate from autosave. Write the whole collection before
+  // changing the menu so quota errors leave the previous selection intact.
+  const keyName=mapStorage+'.workshop', list=control('work-list'), notice=control('work-status');
+  let stored=readPreference(keyName), entries=[], pendingDelete=null;
+  function refreshList(index) {
+    list.replaceChildren();
+    entries.forEach((e,i)=>list.add(new Option(e.kind+' · '+e.name,i)));
+    list.value=String(index);
+    pendingDelete=null;
+    control('map-use').disabled=control('map-forget').disabled=!entries.length;
+  }
+  try {
+    entries=validateWorkshop(JSON.parse(stored??'[]'));
+    refreshList(0);
+  } catch {stored=undefined;notice.textContent='Saved copies could not be read. Restore a backup.';}
+  list.addEventListener('change',()=>{pendingDelete=null;notice.textContent='';});
+  function writeEntries(next) {
+    const data=JSON.stringify(validateWorkshop(next));
+    if(readPreference(keyName)!==stored) throw Error('Saved copies changed in another tab. Reload first.');
+    if(!savePreference(keyName,data)) throw Error('Cannot save locally. Export the working map.');
+    stored=data;
+    entries=next;
+    refreshList(entries.length-1);
+  }
+  for(const action of ['save-project','save-stamp','use','forget']) on(action,()=>{
+    try {
+      const i=Number(list.value), entry=entries[i];
+      if(action==='forget') {
+        if(pendingDelete!==entry) {
+          pendingDelete=entry;
+          notice.textContent='Press Delete saved copy again to remove '+entry.name+'.';
+          return;
+        }
+        writeEntries(entries.filter(e=>e!==entry));
+        notice.textContent='Removed '+entry.name+'.';
+        return;
+      }
+      pendingDelete=null;
+      if(action==='use') {
+        if(entry.kind==='Project') {
+          fields.view.value='Public';
+          control('trace-visible').checked=false;
+          control('map-brush').checked=false;
+          commit(entry.map);
+        } else {
+          const piece=terrainStamp(entry.piece,number('x')/metric(),number('y')/metric(),side());
+          commit({...m,items:[...m.items,piece]},m.items.length);
+        }
+        notice.textContent=entry.name+' · '+status.textContent;
+        return;
+      }
+      const name=control('work-name').value.trim();
+      if(entries.some(e=>e.name.toLowerCase()===name.toLowerCase())) throw Error('Choose a different name for this copy.');
+      const o=m.items[selected];
+      if(action==='save-stamp'&&!o) throw Error('Select terrain first.');
+      writeEntries([...entries,action==='save-project'?{kind:'Project',name,map:m}:
+        {kind:'Stamp',name,piece:terrainStamp(o,o.x,o.y,'Public')}]);
+      control('work-name').value='';
+      notice.textContent='Saved '+name+'.';
+    } catch(error) {notice.textContent=error.message;}
+  });
   on('convert',()=>{
     const {next,count,skipped}=traceTools.convert(m,side());
     control('trace-visible').checked=false;
