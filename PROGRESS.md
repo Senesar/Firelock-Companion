@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #27](https://github.com/Senesar/Firelock-Companion/pull/27) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #28](https://github.com/Senesar/Firelock-Companion/pull/28) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Entry guides
+
+The editor shows known entry boundaries and accepts taps in guide mode. FM 1-8X-2 p. 13 and FM 100-2-8X p. 69 support the Hackensack north strip. Check terrain and diagram-specific restrictions manually. Printed infiltration marks are independent of preview guides.
 
 ## Map library
 

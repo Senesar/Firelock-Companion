@@ -239,6 +239,19 @@ PROBE = """
     control('map-new').click();
     control('map-use').click();
     assert(JSON.parse(readPreference(mapStorage)).items.length===3,'open map copy');
+    const scenarioFile=new DataTransfer();
+    scenarioFile.items.add(new File([JSON.stringify(scenarioTable(byPreset.get('hackensack')))],'entry.json'));
+    control('map-file').files=scenarioFile.files;
+    control('map-file').dispatchEvent(new Event('change'));
+    for(let i=0;i<100 && control('deployment-panel').hidden;i++)
+      await new Promise(done=>setTimeout(done,25));
+    const savedTable=readPreference(mapStorage);
+    control('entry-choice').value='2';
+    control('entry-y').value='16';
+    control('entry-preview').click();
+    assert(control('entry-result').textContent.startsWith('Within'),'entry distance');
+    assert(decodeURIComponent(control('map-preview').src).includes('#962354'),'entry highlight');
+    assert(readPreference(mapStorage)===savedTable,'entry guide changed project');
     control('map-new').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{

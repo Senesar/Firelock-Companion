@@ -169,3 +169,5 @@ Enter physical initiative results in the order panel. Only tied players roll aga
 Apply edits first, then open Saved maps and terrain stamps. Save a named copy for each version you want to keep. Autosave updates the working map only. Opening a copy starts in Public view. Backups include saved copies and all private layers. Reference images stay separate.
 
 Select a piece and save a stamp to reuse its geometry and terrain settings. Set center X and Y before placing it on the visible layer. Use Stamp terrain for repeated placement. To reshape a traced piece, select an unlocked polygon, expand Edit polygon points and move, insert or remove a point. Undo reverses individual edits.
+
+For a published scenario table, open Check deployment entry and turn on the entry guide. Tap near an edge to snap the point to it. Pink guides stay in the editor. To print red ticks, choose the edge and distance in Table size and print guides and apply dimensions.

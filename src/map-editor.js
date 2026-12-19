@@ -20,7 +20,7 @@ function initializeMaps() {
     parent.append(label);
     return f;
   }
-  const dimensions={width:'Width',height:'Depth',margin:'Margin',zone:'Deployment per end',mark:'Infiltration from ends',snap:'Snap interval'};
+  const dimensions={width:'Width',height:'Depth',margin:'Margin',zone:'Deployment per end',mark:'Infiltration distance',snap:'Snap interval'};
   field(panel,'title','Map name',m.title);
   let previousUnit=1;
   field(panel,'units','Units','in',['in','mm']).addEventListener('change',()=>{
@@ -29,6 +29,7 @@ function initializeMaps() {
     render();
   });
   for(const [key,title] of Object.entries(dimensions)) field(panel,key,title,m[key]);
+  field(panel,'markFrom','Print infiltration marks from','North and south',markEdges);
   field(panel,'view','Visible layers','Public',mapSides).addEventListener('change',()=>{tracing=null;ruler=null;drag=null;selected=-1;say('');render();});
   field(tools,'type','Terrain','Forest',Object.keys(terrainTypes)).addEventListener('change',()=>{
     fields.h.value=terrainTypes[fields.type.value].heights[0];
@@ -57,6 +58,7 @@ function initializeMaps() {
       pointMenu.value='0';
       showPoint();
     }
+    fields.markFrom.value=m.markFrom??markEdges[0];
     fields.title.value=m.title;
     for(const k in dimensions) fields[k].value=rounded(m[k]*metric());
     if(o) {
@@ -72,13 +74,11 @@ function initializeMaps() {
       fields.side.value=side();
       fields.locked.value='Free';
     }
-    const projection=mapVariant(m,side());
-    const guides=previewGuides(m,selected,control('map-grid').checked,ruler);
-    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(projection).replace('</svg>',guides+'</svg>'));
-    const preset=byPreset.get(m.scenario);
     deploymentPanel(m);
+    drawPreview();
+    const preset=byPreset.get(m.scenario);
     control('map-guide').textContent=preset?missionLines(preset).at(-1)+
-      (missionGuides[preset.id][0]===m.width+' × '+m.height?'':' · Table differs from published dimensions.'):'';
+      (missionGuides[m.scenario][0]===m.width+' × '+m.height?'':' · Table differs from published dimensions.'):'';
     control('entry-result').textContent='';
     traceTools.align();
     const menu=control('map-layers');
@@ -208,13 +208,28 @@ function initializeMaps() {
     control('trace-status').textContent=message;
     say(message);
   });
-  on('entry',()=>{
+  function drawPreview() {
+    let guides=previewGuides(m,selected,control('map-grid').checked,ruler);
+    if(m.scenario&&control('entry-preview').checked)
+      guides+=entryPreview(m,Number(control('entry-choice').value),control('entry-x').valueAsNumber,control('entry-y').valueAsNumber);
+    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(mapVariant(m,side())).replace('</svg>',guides+'</svg>'));
+  }
+  function inspectEntry() {
+    if(!m.scenario) return;
     const x=control('entry-x').value,y=control('entry-y').value;
     const warning=missionGuides[m.scenario][0]===m.width+' × '+m.height?'':'Custom dimensions. ';
     control('entry-result').textContent=x===''||y===''?'Enter both coordinates.':
       warning+checkEntry(m,Number(control('entry-choice').value),Number(x),Number(y));
+    if(control('entry-preview').checked) drawPreview();
+  }
+  on('entry',inspectEntry);
+  control('entry-preview').addEventListener('change',()=>{
+    tracing=null;drag=null;ruler=null;
+    control('map-brush').checked=control('map-measure').checked=false;
+    drawPreview();
+    inspectEntry();
   });
-  for(const id of ['entry-x','entry-y','entry-choice']) control(id).addEventListener('input',()=>{control('entry-result').textContent='';});
+  for(const id of ['entry-x','entry-y','entry-choice']) control(id).addEventListener('input',inspectEntry);
   on('scenario',async()=>{
     const preset=selectedPreset()?.preset;
     if(!preset) return;
@@ -236,11 +251,12 @@ function initializeMaps() {
   for(const key of ['measure','brush']) control('map-'+key).addEventListener('change',()=>{
     control(key==='measure'?'map-brush':'map-measure').checked=false;
     tracing=null;ruler=null;drag=null;
-    if(key==='measure') render();
+    control('entry-preview').checked=false;
+    drawPreview();
     say(control('map-brush').checked?'Tap to stamp the current terrain settings.':'Drag to measure or move terrain.');
   });
   on('apply',()=>{
-    const next={...m,title:fields.title.value};
+    const next={...m,title:fields.title.value,markFrom:fields.markFrom.value};
     for(const k in dimensions) next[k]=rounded(number(k)/metric());
     commit(next);
   });
@@ -294,7 +310,7 @@ function initializeMaps() {
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     say(tracing.length+' points · Tap around the boundary, then finish.');
   }
-  on('trace',()=>{control('map-brush').checked=false;control('map-measure').checked=false;selected=-1;tracing=[];previewTrace();});
+  on('trace',()=>{control('entry-preview').checked=false;control('map-brush').checked=false;control('map-measure').checked=false;selected=-1;tracing=[];previewTrace();});
   on('back',()=>{if(tracing){tracing.pop();previewTrace();}});
   on('cancel',()=>{tracing=null;render();say('Trace cleared.');});
   on('finish',()=>{
@@ -312,6 +328,14 @@ function initializeMaps() {
       const p=[Math.max(0,Math.min(m.width,snap(x))),Math.max(0,Math.min(m.height,snap(y)))];
       if(String(tracing.at(-1))!==String(p)) tracing.push(p);
       return previewTrace();
+    }
+    if(m.scenario&&control('entry-preview').checked) {
+      // Touching a thin edge is difficult. Snap within eight screen pixels.
+      const tolerance=Math.min(.75,8*mapSize(m).w/picture.getBoundingClientRect().width);
+      const edge=(v,limit)=>Math.abs(v)<tolerance?0:Math.abs(v-limit)<tolerance?limit:rounded(v);
+      control('entry-x').value=edge(x,m.width);
+      control('entry-y').value=edge(y,m.height);
+      return inspectEntry();
     }
     if(control('map-brush').checked) {
       fields.x.value=rounded(snap(x)*metric());
