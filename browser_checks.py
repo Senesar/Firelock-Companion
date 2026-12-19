@@ -162,6 +162,30 @@ PROBE = """
       button(dialog,'Replace my pieces').click();
       assert(!dialog.open&&battle.units.length===2&&battle.units.every(u=>u.team===2),'private import');
       assert(!panel.textContent.includes('Private test'),'public disclosure');
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      assert(dialog.textContent.includes('Private test'),'handoff before rules');
+      location.hash='#reference';showView();
+      assert(!dialog.open&&!dialog.textContent,'orders survived navigation');
+      control('return-table').click();showView();
+      control('game-night').click();
+      control('teach-game').click();
+      assert(panel.querySelectorAll('.night-team').length===2,'score per team');
+      assert(!panel.textContent.includes('Private test')&&!button(panel,'Private view'),'public scoreboard');
+      assert(panel.querySelector('.teach-question'),'teaching prompt');
+      control('night-rules').click();showView();
+      assert(!button(control('army-cards'),'Show builder list'),'public list reveal');
+      control('return-table').click();showView();
+      assert(panel.querySelector('.night-player')&&panel.textContent.includes('Blue teammate'),'return to scoreboard');
+      button(panel,'Pass turn').click();
+      assert(battle.board.active===1,'scoreboard pass');
+      button(panel,'Undo').click();
+      assert(battle.board.active===2,'scoreboard undo');
+      button(panel.querySelectorAll('.night-team')[1],'+1 VP').click();
+      assert(battle.board.scores.join()==='1,1','night score');
+      control('game-night').click();
+      control('teach-game').click();
+      assert(button(panel,'Private view')&&!dialog.open,'exit scoreboard');
       swapBackup();
       sessionStorage.setItem('backup-probe','recovered');
       location.reload();
@@ -222,6 +246,11 @@ PROBE = """
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
       const failures=[];
+      go('assistant');
+      byId('empty-table').click();
+      byId('game-night').click();
+      byId('teach-game').click();
+      assert(byId('session').querySelector('.night-team'),'offline scoreboard');
       for(const [width,height,scale] of [[390,844,100],[768,1024,130],[1024,768,100],[1440,900,100]]) {
         frame.style.width=width+'px';
         frame.style.height=height+'px';
@@ -229,6 +258,11 @@ PROBE = """
         for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
           go(route);
           const root=doc.documentElement;
+          if(route==='assistant') {
+            const points=byId('session').querySelectorAll('.night-points button');
+            assert(points.length===4&&[...points].every(el=>el.getBoundingClientRect().height>=44),'score targets '+width);
+            assert(byId('session').querySelector('.teach-question'),'rotated teaching '+width);
+          }
           if(root.scrollWidth>root.clientWidth+2) {
             const offender=[...doc.querySelectorAll('main:not([hidden]) *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+2)
               .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];

@@ -13,7 +13,7 @@ Each item is a proposed PR. Keep existing manual controls available. Do not requ
 - [x] **Command tokens.** Private Support allocations, spending, corrections and independent undo in [command tracking](src/command.js). Tests cover the nine preset totals and scenario exceptions. Verify unusual army rules during the faction audit.
 - [x] **Scheduled missions.** Private named calls linked to command expenditure, targets, withdrawals, per-player Fire timers and phase reminders. Resolve physical attacks manually.
 - [x] **Session library.** Named snapshots, duplicate, archive, reopen and private backup restore. Separate working game and checkpoint. Failed-write tests preserve prior snapshots.
-- [ ] **Game Night and teaching views.** Build on existing fullscreen and Guided modes. Keep round, phase, active player and scores readable at a distance. Test rotating the tablet, hiding private details and returning from a rules lookup.
+- [x] **Game Night and teaching views.** Shared scoreboard, independent phase lessons and rules return. Browser probes cover compact, portrait, landscape and desktop widths. Check physical rotation and viewing distance under Every release.
 - [ ] **Rules and faction audit.** Record a source and edition for each cost, ability, weapon and exception. Add regression cases for corrections and list unresolved conflicts in GAME_DATA.md. Verify each earlier feature against relevant sources as it is built.
 
 ## 9.0 — Foundation and interface

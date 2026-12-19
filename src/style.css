@@ -362,3 +362,37 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 
 #orders textarea {display:block;width:100%;background:var(--surface);color:var(--ink);padding:.75rem;font:1rem monospace}
 #orders summary, #orders p, #elapsed {overflow-wrap:anywhere}
+
+/* The shared display has one score per side even with several players.
+   Keep scoring and phase buttons reachable in narrow portrait layouts. */
+#assistant.night-mode > :is(h1,details,a) { display:none }
+#assistant.night-mode #session { padding:clamp(.6rem,1.5vw,1.4rem);font-variant-numeric:tabular-nums }
+.table-tools { padding-block:.55rem }
+.table-tools > * { min-width:0;max-width:100%;overflow-wrap:anywhere }
+.table-tools [aria-pressed="true"] { color:var(--on-action);background:var(--action) }
+#elapsed { font-variant-numeric:tabular-nums }
+.night-mode #elapsed { margin-inline:auto;font-size:clamp(1rem,2vw,1.65rem) }
+.night-phase,.night-player,.night-points,.night-mode #session>.battle-row {
+  display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;text-align:center
+}
+.night-phase { justify-content:space-between;font-weight:700;font-size:clamp(1rem,2vw,1.6rem) }
+.night-phase h2 { margin:0;font-size:clamp(1.8rem,4vw,4rem);line-height:1.12 }
+.night-player { margin:.6rem 0;padding:.55rem;background:var(--surface);border-block:1px solid var(--line) }
+.night-player strong { font-size:clamp(1.5rem,3.5vw,3rem);line-height:1.1;color:var(--heading) }
+.night-scores { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.35rem,1vw,1rem);margin-block:.75rem }
+.night-team { text-align:center;border:2px solid var(--line);border-radius:.5rem;padding:.5rem .2rem }
+.night-team.acting { border-color:var(--action);box-shadow:inset 0 4px var(--action);background:var(--surface) }
+.night-team h3 { margin:0;font-size:clamp(1rem,2.3vw,2rem);letter-spacing:.055em }
+.night-team strong { display:block;font-size:clamp(3.25rem,min(10vw,15vh),9rem);line-height:1.12;margin-bottom:.3rem }
+.night-mode .button,.table-tools .button { min-height:48px;max-width:100%;white-space:normal }
+.night-points .button { min-width:min(42%,8rem);font-size:clamp(1rem,1.8vw,1.45rem);padding:.4rem }
+.night-order,.night-limit { display:block;text-align:center;margin:.75rem 0 0 }
+.teach-phase { margin-block:.65rem;padding:.75rem 1rem;border-inline-start:.3rem solid var(--action);background:var(--surface);font-size:clamp(1rem,1.55vw,1.4rem) }
+.teach-phase p { margin:.3rem 0 }
+.teach-question { color:var(--heading);font-weight:700 }
+@media(max-width:650px) {
+  .night-phase h2 { order:-1;width:100% }
+  .night-points { gap:.25rem }
+  .night-points .button { flex:1 1 4rem }
+  .night-mode #session>.battle-row .button { flex:1 1 7rem }
+}
