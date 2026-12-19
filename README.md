@@ -180,6 +180,8 @@ For a published scenario table, open Check deployment entry and turn on the entr
 
 In Advanced mode open Private view, Show my orders, then Transport and TACOM checks. Choose two pieces from your own roster and select Embark or Hitch. Detach removes the selected passenger or vehicle from its parent. Assigning a linked piece to a teammate during setup transfers the entire group. Existing transport notes remain independent.
 
+The army estimate assumes interior spaces are available to infantry. In the private view, link a passenger using a Cuttle seat to the towing unit. Link a vehicle aboard Sandshell directly to the ship. The report applies these changes as you assign pieces.
+
 Seat totals use the printed profile. Resolve depletion, casualties, external riders, arc restrictions, exceptional carriers and actual hitch eligibility at the table. At Support, update pins manually and check each TACOM that called a mission. These private changes are independent of public undo. Record Result to display a copyable summary of the public scores, players, objective notes and time.
 
 ### Using original scenario PDFs

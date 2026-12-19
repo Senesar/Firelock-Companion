@@ -39,6 +39,7 @@ Evidence in [army analysis](src/army.js) and [saved lists](src/lists.js).
 
 - [x] Force caps, command slots, paid and free allocations, paired pricing, seat and direct tow checks, advisory warnings and combined filters.
 - [x] Profiles, comparisons, favorites, collection counts, named revisions, duplication, text and JSON interchange.
+- [x] Check exterior rider limits, two-space passengers, hitched Cuttle capacity, Sandshell vehicles and unlimited intermediate tow links.
 - [ ] Verify organizational restrictions, special transports, towing chains, free allowances and tactical tags by faction. Keep unofficial source editions visible.
 - [x] Army folders, search, clipboard recovery, text validation and device sharing.
 - [x] Evaluate QR transfer using a large army. Tested 90 entries with 10 pieces each. Verify phone camera readability on hardware.

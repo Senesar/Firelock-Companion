@@ -83,3 +83,17 @@ function standeeStrips(tile) {
   const from=tile.originalBase/2,to=tile.base/2;
   return [[0,from,0,to],[from,80,to,80],[from+80,from,to+80,to]];
 }
+
+// FM 1-8X, PC (X, Arcs). Only a rated compartment has a disembarkation
+// arc. Desant limits and the space Pack Mules consume are not compartments.
+function transportTraits(tile) {
+  const text=tile.profile?.lines.join(' ')||'';
+  const cuttle=tile.faction==='Hama Tyrannies'&&tile.name==='3/4 TONNE “CUTTLE”';
+  const mules=tile.faction==='Hama Tyrannies'&&tile.name==='PACK MULES';
+  const seats=cuttle?0:Number(text.match(/\bPC\s*\((\d+)\s*,/)?.[1]||0);
+  const spaces=mules||/^Inf\s*\(S\)/.test(tile.profile?.stats)?2:1;
+  const tow=text.match(/\bTow\s*\((\d+|∞)\)/)?.[1];
+  const sandshell=tile.faction==='Sinh Lam Ta'&&tile.name==='VN/E.11 “SANDSHELL”';
+  const barred=/\bMay not embark\b/i.test(text);
+  return {seats,spaces,cuttle,mules,sandshell,barred,tow:tow==='∞'?Infinity:Number(tow||0)};
+}
