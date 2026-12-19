@@ -1,5 +1,9 @@
 # Change history
 
+## Printed blind lookup
+
+New games separate the printed ID from the sheet and cutout position. Private orders support roster search and flag duplicate blind IDs. Existing assignments stay intact.
+
 ## Mandate breakdown
 
 Show the components of the Sinh Lam Ta command estimate and flag mixed fleets for manual confirmation. Keep the current living estimate separate from the saved Support allocation.

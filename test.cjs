@@ -177,6 +177,15 @@ async function runTests() {
     const rows=makeKeyRows(sheets);
     assert.equal(rows.length,corrected.length);
     assert(rows.every(r=>r.blindPosition));
+    const gameWithBlinds=newBattle(null,sheets);
+    const restoredGame=parseBattle(JSON.stringify(gameWithBlinds));
+    assert.deepEqual(restoredGame.units.map(u=>[u.blind,u.blindPosition]),rows.map(r=>[r.id,r.blindPosition]));
+    const originalUnit=gameWithBlinds.units[0];
+    originalUnit.blindPosition=42;
+    assert.throws(()=>parseBattle(JSON.stringify(gameWithBlinds)));
+    delete originalUnit.blindPosition;
+    originalUnit.blind='Legacy / 5';
+    assert.equal(parseBattle(JSON.stringify(gameWithBlinds)).units[0].blind,'Legacy / 5');
     for(const sheet of sheets) for(const slot of sheet.slots) {
       assert(PaperLayouts.canPlace(sheet,slot,slot));
       assert.equal(slot.rotated?slot.h:slot.w,(80+slot.tile.base)*pointsPerMm);

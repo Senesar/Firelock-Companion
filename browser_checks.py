@@ -167,6 +167,20 @@ PROBE = """
       button(dialog,'Show my orders').click();
       button(dialog,'Embark').click();
       assert(dialog.textContent.includes('Seats '),'passenger report');
+      const blindFields=[...dialog.querySelectorAll('label')].filter(l=>l.textContent.startsWith('Blind ID')).map(l=>l.querySelector('input'));
+      const setBlind=(index,value)=>{
+        blindFields[index].value=value;
+        blindFields[index].dispatchEvent(new Event('change'));
+      };
+      setBlind(0,'Azure-42');
+      setBlind(1,'azure-42');
+      assert(dialog.textContent.includes('duplicate blind IDs'),'duplicate blind not flagged');
+      setBlind(1,'Azure-43');
+      const lookup=fieldFor('Find my unit');
+      lookup.value='AZURE-42';
+      lookup.dispatchEvent(new Event('input'));
+      assert(!blindFields[0].closest('details').hidden&&blindFields[1].closest('details').hidden,'blind search');
+      assert(!dialog.textContent.includes('duplicate blind IDs')&&!panel.textContent.includes('Azure-42'),'blind privacy');
       const saved=parseBattle(readPreference(battleKey));
       assert(saved.units[0].link.key===saved.units[1].key,'linked save');
       button(dialog,'Transfer all pieces').click();
@@ -177,6 +191,7 @@ PROBE = """
       passDevice(0);
       button(dialog,'Show my orders').click();
       assert(dialog.textContent.includes('Private test'),'handoff before rules');
+      assert(dialog.textContent.includes('Azure-42')&&!fieldFor('Find my unit').value,'blind handoff or search reset');
       location.hash='#reference';showView();
       control('attack-filling').click();
       control('rolls').value='1';

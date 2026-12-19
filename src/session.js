@@ -17,7 +17,7 @@ let battle=null, runningSince=null;
 function newBattle(preset,pages) {
   const custom=preset?.custom;
   const units=makeKeyRows(pages).filter(r=>!r.tile.blind).map(r=>({
-    key:r.id,id:r.tile.id,team:r.tile.force?.side==='gray'?1:0,blind:r.blindPosition||'',revealed:false,
+    key:r.id,id:r.tile.id,team:r.tile.force?.side==='gray'?1:0,blind:r.blindPosition?r.id:'',blindPosition:r.blindPosition||'',revealed:false,
     pins:0,ammo:'',condition:'',transport:'',notes:'',lost:false,spent:''
   }));
   const limit=Number(custom?.rounds || battleLimits[preset?.id] || 0);
@@ -93,7 +93,7 @@ function parseBattle(raw) {
   const board=x=>x&&(x.fireTurns===undefined||seats(x.fireTurns,n=>Number.isSafeInteger(n)&&n>=0))&&validSetup(b.missionId,x)&&validReinforcements(x)&&validSearch(b.missionId,x)&&validControl(b.missionId,x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
     Number.isSafeInteger(x.round)&&x.round>0&&seat(x.active)&&seat(x.first)&&orderOK(x)&&pair(x.scores,Number.isSafeInteger)&&
     [x.objectives,x.reserves,x.event,x.result].every(str);
-  const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
+  const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&(u.blindPosition===undefined||str(u.blindPosition))&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
     Number.isInteger(u.pins)&&u.pins>=0&&u.pins<=6&&typeof u.lost==='boolean'&&typeof u.revealed==='boolean';
   if(b?.schema!==1||!validCommandRounds(b)||b.version!==game.version||!str(b.title)||!str(b.table)||!seats(b.names,str)||!pair(b.orders,str)||
     !list(b.brief,str,40)||!seats(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
