@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #34](https://github.com/Senesar/Firelock-Companion/pull/34) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #35](https://github.com/Senesar/Firelock-Companion/pull/35) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Army folders
+
+Folders are optional metadata stored with revision histories. Existing names stay unique across folders. Browser sharing falls back to selected text. QR transfer remains deferred.
 
 ## Session review
 

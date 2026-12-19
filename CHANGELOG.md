@@ -1,5 +1,9 @@
 # Change history
 
+## Army library
+
+Search names and folders, move revision histories, check pasted armies before import and share through the device. Detect changes from other tabs before writing.
+
 ## Session review
 
 Added searchable sessions, score history, downloadable public results and confirmed whole-roster transfers between teammates during setup.

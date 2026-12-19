@@ -44,6 +44,7 @@ function checkBackup(data) {
   if('armies' in records) {
     requireValid(Array.isArray(records.armies),'army library');
     for(const list of records.armies) {
+      requireValid(list?.folder===undefined||typeof list.folder==='string'&&list.folder.length<=60,'army folder');
       requireValid(typeof list?.name==='string'&&list.name.trim()&&list.name.length<=80&&
         Array.isArray(list.history)&&list.history.length,'army history');
       for(const revision of list.history) {

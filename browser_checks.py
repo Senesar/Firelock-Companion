@@ -234,6 +234,15 @@ PROBE = """
       return;
     }
     assert(document.documentElement.dataset.theme==='dark'&&!battle,'recovery after reload');
+    control('army-name').value='Test army';
+    control('army-folder').value='Training';
+    control('save-army').click();
+    control('army-search').value='train';
+    control('army-search').dispatchEvent(new Event('input'));
+    assert(control('saved-armies').selectedOptions[0].textContent==='Training / Test army','folder match');
+    control('army-text').value='2 FED_INF_PLT-1';
+    control('check-army').click();
+    assert(control('list-feedback').textContent.includes('2 pieces'),'roster check');
     const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
     const resized=bookletStandee(ship);
     const frame=previewStrips(resized,artworkSource(resized));
