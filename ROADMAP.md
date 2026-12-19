@@ -28,6 +28,7 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 - [x] Dark, daylight and high-contrast themes, reduced motion, scenario and unofficial expansion filters off by default.
 - [x] Skip to workspace, public quick lookup, touch control sizing and build identification.
 - [x] Move standees across sheets with the keyboard and retain focus on the moved copy.
+- [x] Restore focus for shared table actions and label repeated player controls by seat.
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 

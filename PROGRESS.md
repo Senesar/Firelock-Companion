@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #41](https://github.com/Senesar/Firelock-Companion/pull/41) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #42](https://github.com/Senesar/Firelock-Companion/pull/42) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Table controls
+
+Public score, clock, initiative, phase and history actions restore keyboard focus after rendering. Test actual announcements with assistive technology on hardware.
 
 ## Keyboard placement
 

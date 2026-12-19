@@ -1,5 +1,9 @@
 # Change history
 
+## Table controls
+
+Added player and seat labels to repeated controls, retained keyboard focus after public board updates and added a public status announcement in both table views.
+
 ## Keyboard placement
 
 Added cross-sheet shortcuts, copy numbers and focus retention in Print Workshop. Nudging a piece reports its position and clears the previous print check.
