@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'force-rules', 'army', 'lists', 'catalog',
+MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'force-rules', 'army', 'army-qr', 'lists', 'catalog',
            'preview', 'token-picker', 'workshop', 'print-review', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'quick-find', 'combat', 'reference', 'missions', 'session', 'logistics', 'players', 'fire-schedule', 'session-library', 'command', 'reinforcements', 'objectives', 'guided-setup', 'game-night', 'dashboard', 'map-model', 'map-output', 'map-import', 'book-pages', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
 
 
@@ -141,7 +141,7 @@ def build(out):
                       + base64.b64encode(content).decode('ascii') + '</script>'
                       for name, content in renderer.items())
     vendor = (ROOT / 'vendor/pdf-lib.js').read_text('utf8')
-    scripts = [vendor] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
+    scripts = [vendor, (ROOT / 'vendor/army-qr.js').read_text('utf8')] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('<', r'\u003c')
     fields = dict(version=game['version'], builder=game['builder'],
                   styles=(SRC / 'style.css').read_text('utf8'),

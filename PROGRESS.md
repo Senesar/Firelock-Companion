@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #44](https://github.com/Senesar/Firelock-Companion/pull/44) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #45](https://github.com/Senesar/Firelock-Companion/pull/45) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Offline army QR
+
+A local medium-correction QR encoder shares standard army JSON up to 2,000 escaped bytes. Custom scenarios and larger lists use file or text exchange. Independently decoded 10, 600 and 900 piece test images with libzbar. Physical scans remain open.
 
 ## Coordinate tracing
 

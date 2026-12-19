@@ -41,7 +41,7 @@ Evidence in [army analysis](src/army.js) and [saved lists](src/lists.js).
 - [x] Profiles, comparisons, favorites, collection counts, named revisions, duplication, text and JSON interchange.
 - [ ] Verify organizational restrictions, special transports, towing chains, free allowances and tactical tags by faction. Keep unofficial source editions visible.
 - [x] Army folders, search, clipboard recovery, text validation and device sharing.
-- [ ] Evaluate QR transfer using a large army.
+- [x] Evaluate QR transfer using a large army. Tested 90 entries with 10 pieces each. Verify phone camera readability on hardware.
 
 ## 9.2 — Print Workshop
 

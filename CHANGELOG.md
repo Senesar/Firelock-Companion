@@ -1,5 +1,9 @@
 # Change history
 
+## Offline army QR
+
+Show a QR code for the entire current list. Import the decoded text with the standard army validator. Dismiss the code on navigation or tab hiding.
+
 ## Coordinate tracing
 
 Enter polygon points from a keyboard, review the last position and area, and remove the last point before finishing.
