@@ -1,5 +1,7 @@
 # Development handoff
 
+Reinforcement prompts on feature/reinforcements after PR 15. Run python verify.py. Tabchak and Zarój use public event input and manual dice. Existing saves without a mission ID retain manual notes. Other scenarios remain manual. No deployment.
+
 Multiplayer follow-up on feature/multiplayer after PR 12. Run python verify.py. Extra players share team orders and points with separate clocks and roster ownership. Imported forces use local IDs. Scenario trigger automation and physical testing remain open. No deployment.
 
 Tablet review on feature/tablet-review from merged PR 11. Run python verify.py. The hosted cache probe now exercises phone, tablet and desktop widths and synthetic touch. Verify on physical tablets before release. No deployment.

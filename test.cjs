@@ -276,6 +276,44 @@ async function runTests() {
     assert(control('mission-json').value, preset.title+' '+control('mission-status').textContent);
   }
   const gameSave=newBattle(mission,four);
+  {
+    const clickPrompt=label=>{
+      const find=node=>node.textContent===label?node:(node.children||[]).map(find).find(Boolean);
+      const action=find(control('session'));
+      assert(action,label);
+      action.click();
+    };
+    const reserveGame=newBattle(byPreset.get('zaroj'),[]);
+    reserveGame.board.step=8;
+    reserveGame.board.round=5;
+    installBattle(reserveGame);
+    clickPrompt('GRAYFOR inside Blue deployment zone · No');
+    clickPrompt('Bavieca called, even if withdrawn · No');
+    assert.equal(tripwireDice(4,battle.board.tripwires),2);
+    assert.equal(tripwireDice(5,battle.board.tripwires),3);
+    clickPrompt('Confirm Unit 2');
+    const restored=parseBattle(JSON.stringify(battle));
+    const following=advanceBoard(restored.board);
+    assert(!following.tripwires);
+    assert.deepEqual(following.arrivals,[2]);
+    restored.past[0].arrivals=[1,1];
+    assert.throws(()=>parseBattle(JSON.stringify(restored)));
+    changeBoard('Round eight',{round:8});
+    showSession();
+    clickPrompt('Confirm all remaining arrivals');
+    assert.equal(battle.board.arrivals.length,4);
+    rewindBoard();
+    assert.deepEqual(battle.board.arrivals,[2]);
+    const insertGame=newBattle(byPreset.get('tabchak'),[]);
+    insertGame.board.step=4;
+    installBattle(insertGame);
+    clickPrompt('Intelligence taken');
+    assert.equal(battle.board.insertion,'pending');
+    changeBoard('Objective',{step:8});
+    showSession();
+    clickPrompt('Confirm insertion');
+    assert.equal(parseBattle(JSON.stringify(battle)).board.insertion,'deployed');
+  }
   assert.equal(gameSave.units.length,4);
   installBattle(gameSave);
   const visible=node=>[node.textContent,...(node.children||[]).map(visible)].join(' ');

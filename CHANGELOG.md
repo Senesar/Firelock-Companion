@@ -1,5 +1,9 @@
 # Change history
 
+## Scenario reinforcements
+
+New Tabchak games track the first insertion trigger. Zarój tracks Suture-60 arrivals, computes the Objective Phase dice pool and prompts for final reserves and aircraft. Undo and saved games preserve the public record.
+
 ## Multiplayer Game Assistant
 
 Added individual initiative and clocks within two teams, shared scoring, private army imports, teammate transfers and empty-table setup. Existing two-player sessions remain compatible.

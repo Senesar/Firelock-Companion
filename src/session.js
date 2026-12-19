@@ -22,6 +22,7 @@ function newBattle(preset,pages) {
   }));
   const limit=Number(custom?.rounds || battleLimits[preset?.id] || 0);
   return {schema:1,version:game.version,title:preset?.title||'Open play',brief:preset?missionLines(preset):[],
+    missionId:preset&&!custom?preset.id:"",
     orders:[custom?.blueNotes||'',custom?.grayNotes||''],units,mode:'Standard',clocks:false,
     names:['BLUFOR','GRAYFOR'],table:'',limit:Number.isInteger(limit)&&limit>0&&limit<=999?limit:0,
     elapsed:[0,0],past:[],future:[],board:{round:1,step:0,first:0,active:0,scores:[0,0],
@@ -30,7 +31,7 @@ function newBattle(preset,pages) {
 
 function advanceBoard(board) {
   const next={...board,step:board.step+1,active:board.first};
-  if(next.step===battleSteps.length) {next.round++; next.step=2;}
+  if(next.step===battleSteps.length) {next.round++; next.step=2; delete next.tripwires;}
   return next;
 }
 
@@ -79,7 +80,8 @@ function parseBattle(raw) {
   if(b.teams===undefined?count!==2:(!seats(b.teams,side)||b.teams[0]!==0||b.teams[1]!==1)) invalid();
   const orderOK=x=>x.order===undefined?count===2:
     seats(x.order,seat)&&x.order[0]===x.first&&new Set(x.order).size===count;
-  const board=x=>x&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
+  if(b.missionId!==undefined&&b.missionId!==""&&!presets.some(p=>p.id===b.missionId)) invalid();
+  const board=x=>x&&validReinforcements(x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
     Number.isSafeInteger(x.round)&&x.round>0&&seat(x.active)&&seat(x.first)&&orderOK(x)&&pair(x.scores,Number.isSafeInteger)&&
     [x.objectives,x.reserves,x.event,x.result].every(str);
   const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
