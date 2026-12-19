@@ -44,6 +44,7 @@ function passDevice(team) {
     reveal.remove();
     showCommand(dialog,battle,team);
     showPrivateHandout(dialog,battle,team);
+    originalHandout(dialog,battle,team);
     dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
     if(battle.board.step===0&&!battle.board.result) playerImport(dialog,team);
     const refreshLinks=battle.mode==='Advanced'?privateLogistics(dialog,battle,team):()=>{};

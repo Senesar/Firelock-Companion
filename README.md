@@ -181,3 +181,9 @@ For a published scenario table, open Check deployment entry and turn on the entr
 In Advanced mode open Private view, Show my orders, then Transport and TACOM checks. Choose two pieces from your own roster and select Embark or Hitch. Detach removes the selected passenger or vehicle from its parent. Assigning a linked piece to a teammate during setup transfers the entire group. Existing transport notes remain independent.
 
 Seat totals use the printed profile. Resolve depletion, casualties, external riders, arc restrictions, exceptional carriers and actual hitch eligibility at the table. At Support, update pins manually and check each TACOM that called a mission. These private changes are independent of public undo. Record Result to display a copyable summary of the public scores, players, objective notes and time.
+
+### Using original scenario PDFs
+
+Open Private view and reveal orders. Select the original 0.9.8 Scenario Compendium or, for Bauza, Group Demo Packet under Open original handout. Only the chosen side’s page is displayed. Closing Private view removes it. The exact PDF edition is checked locally to avoid displaying an unrelated page.
+
+For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario table, choose Buildable or Canonical, then load the original Compendium. Choose the playable half for Ghent. Map backgrounds are raster images at about 38 pixels per tabletop inch. Added terrain remains editable. Plotter, tiled, SVG and PNG exports include the background. Reattach it after loading a project or reimporting a map. Other scenarios can use the separate tracing tools.
