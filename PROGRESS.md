@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #45](https://github.com/Senesar/Firelock-Companion/pull/45) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #46](https://github.com/Senesar/Firelock-Companion/pull/46) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Package verification
+
+The verifier extracts the source ZIP to a temporary folder and runs build.py --offline. It compares all three complete archives against the original build on the same host.
 
 ## Offline army QR
 
@@ -46,7 +50,7 @@ Find uses public profiles and published scenario briefs only. The shared 12-char
 
 ## Army folders
 
-Folders are optional metadata stored with revision histories. Existing names stay unique across folders. Browser sharing falls back to selected text. QR transfer remains deferred.
+Folders are optional metadata stored with revision histories. Existing names stay unique across folders. Browser sharing falls back to selected text. Standard lists can also be shared by local QR within the size limit.
 
 ## Session review
 
@@ -106,11 +110,11 @@ feature/rules-audit checked 314 logical profiles and catalog prices. Read GAME_D
 
 ## Next change
 
-Check diagram-specific deployment limits and physical print scale. Keep manual rulings available for unusual fleets and indirect attacks.
+Review transport exceptions, remaining diagram-only limits and physical print scale. Keep manual rulings available for unusual fleets and indirect attacks.
 
 ## Evidence and limits
 
-[PR #19 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50433362871) passed package checks for 625 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
+[PR #46 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50546387617) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
 
 All nine presets provide prompts. Players still resolve dice, movement, TACOM losses and final results. Private views prevent accidental disclosure on a shared device. Backups and game exports can contain both sides’ information. Imported armies use local IDs. Check printed blind assignments manually.
 

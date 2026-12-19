@@ -1,5 +1,9 @@
 # Change history
 
+## Package verification
+
+Packaged the project documentation and checked local links. Added an offline build flag and automatic rebuild checks for all three release archives.
+
 ## Offline army QR
 
 Show a QR code for the entire current list. Import the decoded text with the standard army validator. Dismiss the code on navigation or tab hiding.

@@ -4,7 +4,7 @@ Offline-capable tabletop companion for Firelock 198X. The current application is
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
 
-The source ZIP ships with artwork expanded and needs only build.py. Repository maintenance tools stay in Git.
+The source ZIP ships with artwork expanded and needs only `python build.py --offline`. The source ZIP includes the linked documentation and browser probes. Run the full verification workflow from a Git checkout.
 
 [Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
 
@@ -24,9 +24,9 @@ Open Save, load or share armies to save a named revision. For duplication or ren
 
 ## Build and verify
 
-From this directory use Python 3.10 or later. No package installation or network access is required. The optional regression suite uses Node 18 or later.
+These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
-    python build.py
+    python build.py --offline
     python -m zipfile -e dist/Firelock_Builder_v10_0_Web.zip check
     python -m zipfile -e dist/Firelock_Builder_v10_0_Offline.zip check
     node test.cjs check/index.html

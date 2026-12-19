@@ -31,3 +31,7 @@ Backup fixtures exercise hidden orders, checkpoints, army revisions referencing 
 The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% text), 1024 × 768 and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
 
 Multiplayer checks cover distinct player clocks, turn order, repeated ties, shared team scores, side-isolated orders, individual roster imports, teammate transfers and compatibility with legacy saves. A three-player browser fixture exercises the dashboard and private import after a backup reload.
+
+## Offline rebuild check
+
+After the browser tests, verification extracts the source archive into a fresh temporary directory and runs `python build.py --offline`. This mode refuses to download missing renderer files. The verifier compares SHA-256 digests for all three ZIPs built on the same toolchain. Different compression library versions can produce different archives. If a cache file is missing, check that the hidden .pdfjs directory was extracted.

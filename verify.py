@@ -4,7 +4,9 @@ from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
+from hashlib import sha256
 import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
@@ -47,6 +49,34 @@ def check_artwork():
         print(f'Checked proportions of {count} standee images for {version}')
 
 
+def archive_digest(path):
+    # The standalone HTML is large. Compare archives without retaining either in memory.
+    digest = sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_rebuild(folder, prefix):
+    """Catch missing files and accidental dependencies on the Git checkout."""
+    # Verify the documents players receive, including nested references.
+    for doc in folder.glob('*.md'):
+        for link in re.findall(r'\]\(([^)]+)\)', doc.read_text('utf8')):
+            if link.startswith(('https://', 'http://', '#')):
+                continue
+            if not (folder / link.split('#')[0]).is_file():
+                raise ValueError(f'Missing source archive link in {doc.name}: {link}')
+    run([sys.executable, 'build.py', '--offline'], cwd=folder, check=True)
+    for variant in ('Web', 'Offline', 'Source'):
+        name = f'{prefix}_{variant}.zip'
+        original = archive_digest(ROOT / 'dist' / name)
+        rebuilt = archive_digest(folder / 'dist' / name)
+        if original != rebuilt:
+            raise ValueError(f'Offline rebuild differs from {name}')
+        print(f'Reproducible {name} {original}')
+
+
 def verify():
     check(sys.executable, 'prepare.py')
     check(sys.executable, 'build.py')
@@ -59,9 +89,10 @@ def verify():
         with TemporaryDirectory() as folder, ZipFile(ROOT / 'dist' / (name + '.zip')) as archive:
             if archive.testzip() is not None:
                 raise ValueError(f'Corrupt archive: {name}')
-            if variant == 'Source':
-                continue
             archive.extractall(folder)
+            if variant == 'Source':
+                verify_rebuild(Path(folder), prefix)
+                continue
             entry = 'index.html' if variant == 'Web' else name + '.html'
             check('node', 'test.cjs', str(Path(folder) / entry))
             for family, executable in browsers:
