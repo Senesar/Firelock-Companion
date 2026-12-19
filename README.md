@@ -175,3 +175,9 @@ Apply edits first, then open Saved maps and terrain stamps. Save a named copy fo
 Select a piece and save a stamp to reuse its geometry and terrain settings. Set center X and Y before placing it on the visible layer. Use Stamp terrain for repeated placement. To reshape a traced piece, select an unlocked polygon, expand Edit polygon points and move, insert or remove a point. Undo reverses individual edits.
 
 For a published scenario table, open Check deployment entry and turn on the entry guide. Tap near an edge to snap the point to it. Pink guides stay in the editor. To print red ticks, choose the edge and distance in Table size and print guides and apply dimensions.
+
+### Private logistics and results
+
+In Advanced mode open Private view, Show my orders, then Transport and TACOM checks. Choose two pieces from your own roster and select Embark or Hitch. Detach removes the selected passenger or vehicle from its parent. Assigning a linked piece to a teammate during setup transfers the entire group. Existing transport notes remain independent.
+
+Seat totals use the printed profile. Resolve depletion, casualties, external riders, arc restrictions, exceptional carriers and actual hitch eligibility at the table. At Support, update pins manually and check each TACOM that called a mission. These private changes are independent of public undo. Record Result to display a copyable summary of the public scores, players, objective notes and time.

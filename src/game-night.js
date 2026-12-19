@@ -75,6 +75,7 @@ function showGameNight(panel,table,next,act) {
     scores.append(card);
   }
   panel.append(phase,player,scores);
+  if(b.result) panel.append(postgameSummary(table));
   if(!b.result&&b.step===8&&table.limit&&b.round>=table.limit)
     panel.append(element('strong','night-limit','Round limit reached. Check victory before continuing.'));
   if(teaching&&!b.result) panel.append(teachPhase(table));
@@ -106,4 +107,41 @@ function initializeGameNight() {
     }
     location.hash='#reference';
   });
+}
+
+// Build the public recap from an explicit field list. Never serialize the
+// working game, private logistics, player orders or command history here.
+function publicRecap(table) {
+  const b=table.board;
+  return [table.title,table.table,'Result · '+b.result,
+    'Round '+b.round+' · '+battleSteps[b.step][0],
+    'BLUFOR '+b.scores[0]+' VP · GRAYFOR '+b.scores[1]+' VP',
+    b.objectives&&'Objectives · '+b.objectives,
+    'Time played · '+clockText(table.elapsed.reduce((sum,time)=>sum+time,0)),
+    ...[0,1].map(side=>teamTitle(side)+' · '+table.names.filter((_,i)=>playerSide(table,i)===side).join(', '))
+  ].filter(Boolean).join('\n');
+}
+
+function postgameSummary(table) {
+  const box=element('section','unit-details');
+  const text=publicRecap(table);
+  const output=element('textarea');
+  output.readOnly=true;
+  output.rows=8;
+  output.value=text;
+  output.setAttribute('aria-label','Public game summary');
+  box.append(element('h3','','Game summary'),output);
+  const status=element('p','');
+  status.setAttribute('role','status');
+  battleButton(box,'Copy summary',async()=>{
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent='Summary copied.';
+    } catch {
+      output.focus();output.select();
+      status.textContent='Text selected. Use your device’s Copy command.';
+    }
+  });
+  box.append(status);
+  return box;
 }

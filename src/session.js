@@ -91,5 +91,6 @@ function parseBattle(raw) {
     !list(b.brief,str,40)||!seats(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
     !['Standard','Guided','Advanced'].includes(b.mode)||typeof b.clocks!=='boolean'||
     !Number.isInteger(b.limit)||b.limit<0||b.limit>999||!board(b.board)||!list(b.past,board,100)||!list(b.future,board,100)) invalid();
+  if(b.units.some(u=>u.link!==undefined||u.calledRound!==undefined)) transportIndex(b.units);
   return b;
 }

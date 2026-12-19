@@ -46,6 +46,7 @@ function passDevice(team) {
     showPrivateHandout(dialog,battle,team);
     dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
     if(battle.board.step===0&&!battle.board.result) playerImport(dialog,team);
+    const refreshLinks=battle.mode==='Advanced'?privateLogistics(dialog,battle,team):()=>{};
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
       p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
     for(const u of battle.units) {
@@ -63,16 +64,16 @@ function passDevice(team) {
       if(battle.mode==='Advanced') {
         const phase=battle.board.round+'/'+battle.board.step;
         for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
-          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();},key==='pins'?[0,1,2,3,4,5,6]:null);
+          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();},key==='pins'?[0,1,2,3,4,5,6]:null);
         }
-        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();},['In play','Casualty']);
+        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();refreshLinks();},['In play','Casualty']);
         battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
       }
       if(battle.board.step===0&&!battle.board.result) for(const player of teammates) {
         battleButton(card,'Assign to '+player.name,()=>{
-          u.team=player.i;
+          const count=transferGroup(battle,u,player.i);
           persistBattle(); hideOrders(); showSession();
-          control('battle-status').textContent='Piece assigned to '+player.name+'.';
+          control('battle-status').textContent=count+' piece(s) assigned to '+player.name+'.';
         });
       }
       dialog.append(card);
@@ -135,6 +136,7 @@ function showSession() {
     'Private view · Record calls and withdrawals before Fire.':
     'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
   panel.append(banner);
+  if(b.result) panel.append(postgameSummary(battle));
   showSetupGuide(panel,battle);
   if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(b.step>=2 && b.step<8 && battle.brief.length) {

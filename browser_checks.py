@@ -162,6 +162,15 @@ PROBE = """
       button(dialog,'Replace my pieces').click();
       assert(!dialog.open&&battle.units.length===2&&battle.units.every(u=>u.team===2),'private import');
       assert(!panel.textContent.includes('Private test'),'public disclosure');
+      battle.mode='Advanced';
+      passDevice(2);
+      button(dialog,'Show my orders').click();
+      button(dialog,'Embark').click();
+      assert(dialog.textContent.includes('Seats '),'passenger report');
+      const saved=parseBattle(readPreference(battleKey));
+      assert(saved.units[0].link.key===saved.units[1].key,'linked save');
+      button(dialog,'Hide and return').click();
+      assert(!panel.textContent.includes('Seats ')&&!dialog.textContent,'transport privacy');
       passDevice(0);
       button(dialog,'Show my orders').click();
       assert(dialog.textContent.includes('Private test'),'handoff before rules');
@@ -196,6 +205,10 @@ PROBE = """
       control('game-night').click();
       control('teach-game').click();
       assert(button(panel,'Private view')&&!dialog.open,'exit scoreboard');
+      changeBoard('Result',{result:'Draw'});
+      showSession();
+      const summary=panel.querySelector('[aria-label="Public game summary"]');
+      assert(summary.value.includes('Draw')&&!summary.value.includes('Private test')&&!summary.value.includes('P3-01'),'public result');
       swapBackup();
       sessionStorage.setItem('backup-probe','recovered');
       location.reload();

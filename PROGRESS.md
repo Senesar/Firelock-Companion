@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #30](https://github.com/Senesar/Firelock-Companion/pull/30) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #29](https://github.com/Senesar/Firelock-Companion/pull/29) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Private logistics and results
+
+Advanced mode stores optional same-player links by printed key. Linked setup transfers move the entire group. Check special transports, depleted teams, replacements and exceptional tow rules manually. The public result uses an allowlist of shared fields.
 
 ## Entry guides
 
