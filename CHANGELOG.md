@@ -1,5 +1,9 @@
 # Change history
 
+## Game save recovery
+
+Show failed autosaves in Game Assistant, allow retry and cancel update or rules reloads when saving fails.
+
 ## Round transitions and checkpoint recovery
 
 Fixed stale control reports, reinforcement checks and Fire counters carrying into a new round. Preserve late note edits. Include current public control selections in postgame summaries.

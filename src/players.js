@@ -195,6 +195,7 @@ function rosterHandoff(dialog,table,owner,teammates) {
       pending=null;
       return;
     }
+    control('table-unsaved').hidden=true;
     table.units=next.units;
     hideOrders();showSession();
     control('battle-status').textContent='Roster transferred to '+to.name+'.';

@@ -2,6 +2,8 @@
 
 Offline-capable tabletop companion for Firelock 198X. The current application is Builder 10.0 for rules 0.9.8.
 
+**If a game fails to save** — Keep the tab open. Use Export private save in Game Assistant and keep the file private. Retry save after restoring storage access. Closing or refreshing the page can lose changes.
+
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
 
 The source ZIP ships with artwork expanded and needs only `python build.py --offline`. The source ZIP includes the linked documentation and browser probes. Run the full verification workflow from a Git checkout.
