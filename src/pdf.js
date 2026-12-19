@@ -39,7 +39,8 @@ async function makeStandeePdf(pages, { options = {}, calibration = false, includ
         drawFinishing(page,item,source.height,font,options);
         continue;
       }
-      page.drawImage(await images.get(item.tile.id), {
+      if(item.tile.originalBase) drawResizedArt(page,item,source.height,await images.get(item.tile.id));
+      else page.drawImage(await images.get(item.tile.id), {
         x: item.x + (item.rotated ? item.w : 0),
         y: source.height - item.y - item.h,
         width: item.tile.w,
@@ -139,7 +140,7 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
       headers.forEach((header, index) => page.drawText(header, { x: columns[index], y: height - 125, font: bold, size: 9 }));
       sectionRows.slice(start, start + rowsPerPage).forEach(({ id, tile, position }, index) => {
         const y = height - 143 - index * 15;
-        [id, tile.name, tile.faction, `40 × ${tile.base}`, position].forEach((text, column) => {
+        [id, tile.name, tile.faction, `${tile.baseWidth||40} × ${tile.base}`, position].forEach((text, column) => {
           const end = columns[column + 1] ?? width - margin;
           drawFittedText(page, text, { x: columns[column], y, width: end - columns[column] - 5, font: column === 0 ? bold : font, size: 9 });
         });
@@ -186,4 +187,17 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
       label(page, x + unitWidth + pairGap, y, idWidth, id, affiliation, 8.1);
     });
   }
+}
+
+function drawResizedArt(page,{tile,x,y,w,h,rotated},height,image) {
+  const {pushGraphicsState,popGraphicsState,translate,rotateRadians,rectangle,clip,endPath}=PDFLib;
+  const mm=pointsPerMm, gutter=(tile.baseWidth-40)*mm/2;
+  page.pushOperators(pushGraphicsState(),translate(x+(rotated?w:0),height-y-h),rotateRadians(rotated?Math.PI/2:0));
+  for(const [start,length,at,width] of standeeStrips(tile)) {
+    const scale=width/length;
+    page.pushOperators(pushGraphicsState(),rectangle(at*mm,gutter,width*mm,40*mm),clip(),endPath());
+    page.drawImage(image,{x:(at-start*scale)*mm,y:gutter,width:(80+tile.originalBase)*scale*mm,height:40*mm});
+    page.pushOperators(popGraphicsState());
+  }
+  page.pushOperators(popGraphicsState());
 }

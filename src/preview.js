@@ -11,11 +11,12 @@ function makePlacedStandee(item, page, preview) {
   button.type = 'button';
   button.title = item.tile.blind ? item.tile.name : tabCaption(item.tile);
   button.setAttribute('aria-label', `Move ${item.tile.name}`);
-  const art = item.tile.proxy ? element('div', 'proxy-art', item.tile.proxy) : element('img');
+  let art = item.tile.proxy ? element('div', 'proxy-art', item.tile.proxy) : element('img');
   if (!item.tile.proxy) {
     art.alt = '';
     art.draggable = false;
     art.src = artworkSource(item.tile);
+    if(item.tile.originalBase) art=previewStrips(item.tile,art.src);
   }
   if (item.rotated) {
     art.classList.add('rotated');
@@ -199,4 +200,23 @@ function moveStandee(item,source,dest,pos) {
   state.sheetPage=state.pages.indexOf(dest);
   refreshReprints();
   message(displaced.length ? 'Repositioned '+displaced.length+' standee(s).':'');
+}
+
+function previewStrips(tile,src) {
+  const frame=element('span','strip-frame');
+  for(const [start,length,at,width] of standeeStrips(tile)) {
+    const strip=element('span');
+    strip.style.left=100*at/(80+tile.base)+'%';
+    strip.style.width=100*width/(80+tile.base)+'%';
+    strip.style.height=4000/tile.baseWidth+'%';
+    const img=element('img');
+    img.alt='';
+    img.draggable=false;
+    img.src=src;
+    img.style.width=100*(80+tile.originalBase)/length+'%';
+    img.style.left=-100*start/length+'%';
+    strip.append(img);
+    frame.append(strip);
+  }
+  return frame;
 }

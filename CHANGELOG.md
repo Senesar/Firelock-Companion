@@ -4,6 +4,10 @@
 
 Added saved map copies, reusable terrain stamps and editable polygon points. Named copies travel in Companion backups.
 
+## Booklet bases
+
+Added opt-in 40 × 40 and 50 × 100 mm bases, with matched faction blinds, consistent keys and automatic fold lines. The original catalog is unchanged.
+
 ## Volley calculator
 
 Added second strength, Shaped Charge target selection, Air-Filling pins, strengthless hits, fresh squad depletion and volley reset. Automatic kills no longer consume dice. Added Air-Filling and Small Arm references.
