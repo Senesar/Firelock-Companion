@@ -26,6 +26,10 @@ function initializeMaps() {
   let previousUnit=1;
   field(panel,'units','Units','in',['in','mm']).addEventListener('change',()=>{
     for(const k of Object.keys(geometry)) fields[k].value=rounded(Number(fields[k].value)*metric()/previousUnit);
+    for(const axis of ['x','y']) {
+      const input=control('vertex-'+axis);
+      if(input.value!=='') input.value=rounded(Number(input.value)*metric()/previousUnit);
+    }
     previousUnit=metric();
     render();
   });
@@ -217,6 +221,8 @@ function initializeMaps() {
     say(message);
   });
   function drawPreview() {
+    traceControls();
+    if(tracing) return previewTrace();
     let guides=previewGuides(m,selected,control('map-grid').checked,ruler);
     if(m.scenario&&control('entry-preview').checked)
       guides+=entryPreview(m,Number(control('entry-choice').value),control('entry-x').valueAsNumber,control('entry-y').valueAsNumber,readReference());
@@ -285,7 +291,7 @@ function initializeMaps() {
     for(const k in dimensions) next[k]=rounded(number(k)/metric());
     commit(next);
   });
-  control('map-layers').addEventListener('change',event=>{selected=Number(event.target.value);render();});
+  control('map-layers').addEventListener('change',event=>{tracing=null;selected=Number(event.target.value);render();});
   for(const key of ['add','edit','copy','delete']) on(key,()=>{
     const items=m.items.slice();
     const old=items[selected];
@@ -327,16 +333,56 @@ function initializeMaps() {
     const rect=picture.getBoundingClientRect(), size=mapSize(m);
     return [(event.clientX-rect.left)*size.w/rect.width-size.left,(event.clientY-rect.top)*size.h/rect.height-size.top];
   }
+  function traceControls() {
+    control('trace-entry').hidden=!tracing;
+    control('map-trace').disabled=Boolean(tracing);
+    control('map-finish').disabled=!tracing||tracing.length<3;
+    control('map-back').disabled=!tracing?.length;
+    control('map-cancel').disabled=!tracing;
+    if(!tracing) {
+      control('vertex-x').value=control('vertex-y').value='';
+      control('trace-progress').textContent='';
+    }
+  }
+  // Pointer input snaps to the table grid. Typed survey points must keep
+  // their exact position even when the grid is coarser than the feature.
+  function appendPoint(p) {
+    if(!tracing) return;
+    const report=control('trace-progress');
+    if(tracing.length>=256) {report.textContent='Maximum 256 points.';return;}
+    if(!p.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=(i?m.height:m.width))) {
+      report.textContent='Enter both coordinates within the playable table.';
+      return;
+    }
+    if(String(tracing.at(-1))===String(p)) {
+      report.textContent='This point matches the previous point.';
+      return;
+    }
+    tracing.push(p);
+    previewTrace();
+    return true;
+  }
+  on('add-point',()=>{
+    if(appendPoint(['x','y'].map(axis=>control('vertex-'+axis).valueAsNumber/metric()))) {
+      control('vertex-x').value=control('vertex-y').value='';
+      control('vertex-x').focus();
+    }
+  });
   function previewTrace() {
+    traceControls();
     const {left,top}=mapSize(m);
     const points=tracing.map(([x,y])=>[left+x,top+y].join(',')).join(' ');
     const path='<polyline stroke="#b32223" stroke-width=".16" stroke-linecap="round" fill="none" points="'+points+'"/>';
     const dots=tracing.map(([x,y])=>'<circle cx="'+(left+x)+'" cy="'+(top+y)+'" r=".2" fill="#b32223"/>').join('');
     const svg=mapSvg(mapVariant(m,side()),background.src()).replace('</svg>',path+dots+'</svg>');
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    say(tracing.length+' points · Tap around the boundary, then finish.');
+    const last=tracing.at(-1);
+    const unit=fields.units.value;
+    const position=last?' · Last X, Y: '+last.map(v=>rounded(v*metric())).join(', ')+' '+unit:'';
+    const area=tracing.length>=3?' · Area '+rounded(polygonArea(tracing)*metric()**2)+' '+unit+'²':'';
+    control('trace-progress').textContent=tracing.length+' points'+position+area;
   }
-  on('trace',()=>{control('entry-preview').checked=false;control('map-brush').checked=false;control('map-measure').checked=false;selected=-1;tracing=[];previewTrace();});
+  on('trace',()=>{control('entry-preview').checked=false;control('map-brush').checked=false;control('map-measure').checked=false;tracing=[];say('');previewTrace();control('vertex-x').focus();});
   on('back',()=>{if(tracing){tracing.pop();previewTrace();}});
   on('cancel',()=>{tracing=null;render();say('Trace cleared.');});
   on('finish',()=>{
@@ -350,10 +396,8 @@ function initializeMaps() {
   picture.addEventListener('pointerdown',event=>{
     const [x,y]=point(event);
     if(tracing) {
-      if(tracing.length>=256) return say('Maximum 256 points.');
       const p=[Math.max(0,Math.min(m.width,snap(x))),Math.max(0,Math.min(m.height,snap(y)))];
-      if(String(tracing.at(-1))!==String(p)) tracing.push(p);
-      return previewTrace();
+      return appendPoint(p);
     }
     if(m.scenario&&control('entry-preview').checked) {
       // Touching a thin edge is difficult. Snap within eight screen pixels.

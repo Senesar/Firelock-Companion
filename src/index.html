@@ -186,6 +186,15 @@
 <button class="button" id="map-back">Remove point</button>
 <button class="button" id="map-finish">Finish polygon</button>
 <button class="button" id="map-cancel">Cancel trace</button></div>
+<div id="trace-entry" hidden>
+<p>Enter exact coordinates from the northwest corner in the selected table units. Taps use the snap grid. Finish closes the polygon.</p>
+<div class="map-fields">
+<label>Trace X from west<input id="vertex-x" type="number" min="0" step="any"></label>
+<label>Trace Y from north<input id="vertex-y" type="number" min="0" step="any"></label>
+<button class="button" id="map-add-point">Add point</button>
+</div>
+<p id="trace-progress" role="status"></p>
+</div>
 <p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
 <p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
 <label>Group <select id="entry-choice"></select></label>

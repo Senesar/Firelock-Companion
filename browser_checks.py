@@ -418,6 +418,31 @@ PROBE = """
     referenceControls(measuredTable,true);
     assert(control('entry-from').value==='','stale deployment reference');
     control('map-new').click();
+    control('map-trace').click();
+    const traceAt=(x,y)=>{
+      control('vertex-x').value=x;
+      control('vertex-y').value=y;
+      control('map-add-point').click();
+    };
+    traceAt('',3);
+    assert(control('trace-progress').textContent.includes('within'),'empty trace coordinate');
+    traceAt(2.125,3);
+    traceAt(2.125,3);
+    assert(control('trace-progress').textContent.includes('matches'),'duplicate trace');
+    traceAt(6.125,3);
+    traceAt(6.125,7);
+    assert(control('trace-progress').textContent.includes('Area 8 '),'trace area');
+    const tableUnits=control('map-controls').querySelector('select');
+    tableUnits.value='mm';tableUnits.dispatchEvent(new Event('change'));
+    assert(control('trace-progress').textContent.includes('5161.28 mm'),'metric area');
+    tableUnits.value='in';tableUnits.dispatchEvent(new Event('change'));
+    control('map-back').click();
+    assert(control('map-finish').disabled,'short polygon');
+    traceAt(6.125,7);
+    control('map-finish').click();
+    const drawn=JSON.parse(readPreference(mapStorage)).items[0];
+    assert(drawn.x===4.125&&drawn.vertices.length===3&&control('trace-entry').hidden,'exact trace');
+    control('map-undo').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{
         for(let n=0;n<seconds*10;n++) {

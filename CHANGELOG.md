@@ -1,5 +1,9 @@
 # Change history
 
+## Coordinate tracing
+
+Enter polygon points from a keyboard, review the last position and area, and remove the last point before finishing.
+
 ## Accessible kill chart
 
 Added labeled strength and toughness selectors, a highlighted cell and an unmodified target readout. Use in volley transfers the grades and focuses the strength control.
