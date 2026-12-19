@@ -1,5 +1,9 @@
 # Change history
 
+## Scenario scoring
+
+Added weighted Zarój zones, Hunting the Beast road totals and Manoel’s Gang Pennant and command checks. Results remain player-confirmed.
+
 ## Objective checks
 
 Record Hackensack crossings, Hill 9 summit control or Ghent garrisons in the Objective Phase. The assistant flags possible wins without changing VP or ending play.

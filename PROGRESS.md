@@ -1,5 +1,7 @@
 # Development handoff
 
+Scenario scoring on feature/scenario-scoring after PR 17. Run python verify.py. Public reports only. Road totals require Save road totals. Other victory routes and final results remain manual. No deployment.
+
 Objective checks on feature/objective-checks after PR 16. Run python verify.py. Hackensack, Hill 9 and Ghent use public reports. Missing reports break streaks. TACOM losses, VP and results remain manual. No deployment.
 
 Reinforcement prompts on feature/reinforcements after PR 15. Run python verify.py. Tabchak and Zarój use public event input and manual dice. Existing saves without a mission ID retain manual notes. Other scenarios remain manual. No deployment.
