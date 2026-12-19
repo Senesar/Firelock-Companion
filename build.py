@@ -28,6 +28,27 @@ def unique(values, description):
     return seen
 
 
+def add_immortals(tiles, profiles, purchases):
+    """FM 100-1-AP p. 28. Inherit equipment and both art choices from the base team."""
+    originals = {t['id']: t for t in tiles}
+    for option in purchases:
+        base = originals[option['base']]
+        team = profiles[base['faction']]
+        card = team[base['name']]
+        name = option['name']
+        if name in team or not re.search(r'Q\d+', card['stats']):
+            raise ValueError(f'Invalid Immortal purchase {name}')
+        stats = re.sub(r'Q(\d+)', lambda m: 'Q'+str(int(m[1])+1), card['stats'], count=1)
+        traits, *equipment = card['lines']
+        if 'mandate' in option:
+            # Kin Lam replaces the Political Officers rating. It is still not a TACOM.
+            traits = traits.replace('Mandate (3)', f"Mandate ({option['mandate']})")
+        team[name] = dict(card, stats=stats, tags=card['tags']+['Fearless', 'Immortals'],
+                          lines=[traits+', Fearless, Immortals', *equipment],
+                          source=card['source']+' + PDF p. 28')
+        tiles.append(dict(base, id=base['id']+'-RN', name=name, points=option['points']))
+
+
 def catalog(version, spec):
     # Dataset prefixes keep historical files stable when another release ships.
     if not re.fullmatch(r'\d+\.\d+\.\d+', version) or tuple(map(int, version.split('.'))) < (0, 9, 8):
@@ -59,6 +80,8 @@ def catalog(version, spec):
                 if not tile.get('proxy') and not (variant.get('artUrl') and variant.get('thumbUrl')):
                     raise ValueError(f'Missing artwork: {tile["id"]}')
             tiles.append(tile)
+    if 'immortals' in spec:
+        add_immortals(tiles, profiles, read_data(spec['immortals']))
     ids = unique((tile['id'] for tile in tiles), 'unit ID')
     presets = dataset('presets')
     unique((preset['id'] for preset in presets), 'scenario ID')

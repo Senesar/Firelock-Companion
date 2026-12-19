@@ -85,6 +85,13 @@ def audit(folder):
                 else:
                     errors.append((name, 'card line', line))
         print(f'{faction}: {len(profiles)} profiles')
+    # The alternate card inherits its audited equipment. Check its purchase
+    # separately because the base page does not contain the upgrade price.
+    page = books['FM 100-1-AP'][27].get_text()
+    for option in json.loads((DATA / 'immortals-098.json').read_text(encoding='utf8')):
+        lines = [line for line in page.splitlines() if line.startswith(option['name']+' - ')]
+        if len(lines) != 1 or not lines[0].strip().endswith(f" {option['points']} pts"):
+            errors.append((option['name'], 'Immortal price'))
     for item in reviewed:
         print('Manual comparison:', *item)
     for item in errors:
