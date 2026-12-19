@@ -76,6 +76,14 @@ Undo and redo cover the latest 100 table actions. Clocks, setup and private edit
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
+### Private command tracking
+
+Choose Private view and Show my orders. Teammates share balances. In Advanced mode mark casualties before advancing to Support. The opening preview uses living units with numeric C ratings. On first entering Support the app allocates fresh pools. Unspent tokens expire. Reopening the same round preserves its spending.
+
+Use Mission or Close-in fire in Support and Move or Pass in Maneuver. Withdrawing a mission does not refund it. Advancing a phase or passing the device never charges tokens. Resolve eligibility and TACOM activation at the table. Use Correct remaining for manual totals, missing ratings and unusual units. Undo and redo inside the dialog affect only the chosen pool. Public Undo controls table events independently. Older mid-round saves need initialization and a check of already spent tokens.
+
+Tabchak separates Blue commands until and after insertion. At Zarój record arrivals and mark only deployed Node Teams lost. At Manoel report cleared shot-callers and the Man-at-Arms status. At Hunting the Beast keep an exited Razorback-MC alive. Bauza counts Maneuver team turns and leaves Fire unlimited. Keep exported saves and backups private because they include balances.
+
 ## Map Workshop
 
 Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.

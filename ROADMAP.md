@@ -10,7 +10,7 @@ Each item is a proposed PR. Keep existing manual controls available. Do not requ
 
 - [x] **Hackensack guided setup.** Six optional checks, saved progress and side-specific handouts behind the pass-device screen. See [guided setup](src/guided-setup.js).
 - [x] **Eight additional guides and private briefings.** Each preset has its own deployment sequence, saved checklist and side summaries. Browser probes check player handoff, teammate access and dismissal. Physical checks remain under Every release.
-- [ ] **Command tokens.** Verify the sources of each pool, allocation timing and exceptions. Test split commands at Tabchak, reserves at Zarój and Manoel’s last command token. Allow manual corrections and undo.
+- [x] **Command tokens.** Private Support allocations, spending, corrections and independent undo in [command tracking](src/command.js). Tests cover the nine preset totals and scenario exceptions. Verify unusual army rules during the faction audit.
 - [ ] **Scheduled missions.** Record the call, due phase and time to target. Test withdrawal, round rollover, reload and duplicate reminders. Keep dice and fire decisions with players.
 - [ ] **Session library.** Name, duplicate, archive and reopen separate games. Preserve the existing game and checkpoint on upgrade. Test interrupted writes and private exports.
 - [ ] **Game Night and teaching views.** Build on existing fullscreen and Guided modes. Keep round, phase, active player and scores readable at a distance. Test rotating the tablet, hiding private details and returning from a rules lookup.

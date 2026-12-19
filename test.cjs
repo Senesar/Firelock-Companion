@@ -413,6 +413,52 @@ async function runTests() {
       }
     }
     assert(!validSetup('ghent',{setupDone:['barge']}));
+    const expectedPools={hackensack:[3,3],hill9:[7,7],dowager:[12,9],ghent:[3,2],beast:[4,3],
+      tabchak:[7,8,0],zaroj:[12,13],manoel:[9,9],bauza:[4,4]};
+    for(const [id,expected] of Object.entries(expectedPools)) {
+      const preset=byPreset.get(id),table=newBattle(preset,[]);
+      for(const [team,key] of ['blue','gray'].entries()) {
+        for(const [unitId,n] of Object.entries(preset[key].units)) {
+          for(let i=0;i<n;i++) table.units.push({team,id:unitId,lost:false});
+        }
+      }
+      assert.deepEqual(commandAllocation(table),expected,id);
+      if(id==='tabchak') {
+        table.board.insertion='deployed';
+        assert.deepEqual(commandAllocation(table),[7,8,5]);
+      }
+      if(id==='zaroj') {
+        table.board.arrivals=[1,4];
+        assert.deepEqual(commandAllocation(table),[14,13]);
+        table.units.find(u=>byId.get(u.id).name==='Node Team').lost=true;
+        assert.deepEqual(commandAllocation(table),[12,13]);
+        table.board.arrivals=[1,2,3,4];
+        assert.deepEqual(commandAllocation(table),[16,13]);
+      }
+      if(id==='manoel') {
+        table.board.step=3;
+        startCommandRound(table);
+        table.board.gang={cleared:3,destroyed:false,consumed:0};
+        assert.equal(commandLoss(table,table.commandRounds[0],0),9);
+        assert.equal(commandAllocation(table)[0],1);
+        table.board.gang.destroyed=true;
+        assert.equal(commandAllocation(table)[0],0);
+      }
+    }
+    const poolGame=newBattle(byPreset.get('manoel'),[]);
+    poolGame.board.step=3;
+    startCommandRound(poolGame);
+    const pool=poolGame.commandRounds[0].pools[0];
+    assert(recordCommand(pool,8));
+    assert(!recordCommand(pool,-1));
+    startCommandRound(poolGame);
+    assert.equal(pool.values[pool.index],8);
+    poolGame.board.round++;
+    startCommandRound(poolGame);
+    assert.equal(poolGame.commandRounds[1].pools[0].values[0],9);
+    assert.equal(parseBattle(JSON.stringify(poolGame)).commandRounds.length,2);
+    pool.index=99;
+    assert.throws(()=>parseBattle(JSON.stringify(poolGame)));
     const tutorial=newBattle(byPreset.get('hackensack'),[]);
     installBattle(tutorial);
     assert(!validSetup('hackensack',{setupDone:['table','table']}));

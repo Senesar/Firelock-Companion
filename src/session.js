@@ -51,6 +51,7 @@ function changeBoard(event,changes) {
   if(battle.past.length>100) battle.past.shift();
   battle.future=[];
   battle.board={...battle.board,...changes,event};
+  if(battle.board.step===3) startCommandRound(battle);
   if(battle.board.result) runningSince=null;
   persistBattle();
 }
@@ -86,7 +87,7 @@ function parseBattle(raw) {
     [x.objectives,x.reserves,x.event,x.result].every(str);
   const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
     Number.isInteger(u.pins)&&u.pins>=0&&u.pins<=6&&typeof u.lost==='boolean'&&typeof u.revealed==='boolean';
-  if(b?.schema!==1||b.version!==game.version||!str(b.title)||!str(b.table)||!seats(b.names,str)||!pair(b.orders,str)||
+  if(b?.schema!==1||!validCommandRounds(b)||b.version!==game.version||!str(b.title)||!str(b.table)||!seats(b.names,str)||!pair(b.orders,str)||
     !list(b.brief,str,40)||!seats(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
     !['Standard','Guided','Advanced'].includes(b.mode)||typeof b.clocks!=='boolean'||
     !Number.isInteger(b.limit)||b.limit<0||b.limit>999||!board(b.board)||!list(b.past,board,100)||!list(b.future,board,100)) invalid();

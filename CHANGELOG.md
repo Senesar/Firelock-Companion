@@ -1,5 +1,9 @@
 # Change history
 
+## Private command pools
+
+Added per-round command allocation at Support, spending and private corrections with undo and redo. Tabchak, Zarój, Manoel and Bauza use scenario rules. Existing games remain readable.
+
 ## Guided setup for every preset
 
 Added eight deployment guides and sixteen side briefings. Scripted deployments skip the deployment dice panel. Bauza uses fixed Blue initiative. Existing Hackensack progress keys remain compatible.
