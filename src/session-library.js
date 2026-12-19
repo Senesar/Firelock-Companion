@@ -14,9 +14,17 @@ function validateSessions(records) {
   return records;
 }
 
+function matchesSession(item,query,progress) {
+  const game=item.game;
+  if(progress&&progress!==(game.board.result?'finished':'open')) return false;
+  const term=query.trim().toLowerCase();
+  return !term||[item.name,game.title,...game.names].some(value=>value.toLowerCase().includes(term));
+}
+
 function initializeSessions() {
   const panel=control('saved-sessions'),status=control('library-status');
   const name=control('session-name');
+  const search=control('session-search'),progress=control('session-progress');
   let raw,records;
   function read() {
     raw=readStored('firelock.'+libraryKey);
@@ -37,13 +45,24 @@ function initializeSessions() {
   }
   function render() {
     panel.replaceChildren();
+    const shown=records.filter(item=>matchesSession(item,search.value,progress.value));
+    if(!shown.length&&records.length) panel.append(element('p','','No matching sessions.'));
     for(const archived of [false,true]) {
-      const group=records.filter(item=>item.archived===archived);
+      const group=shown.filter(item=>item.archived===archived);
       if(!group.length) continue;
       panel.append(element('h3','',archived?'Archived':'Saved sessions'));
       for(const item of group.slice().reverse()) {
         const row=element('div','battle-row');
         row.append(element('strong','',item.name+' · Round '+item.game.board.round+' · '+new Date(item.saved).toLocaleString()));
+        row.append(element('span','',item.game.title+' · '+(item.game.board.result||'In progress')));
+        if(item.game.board.result) {
+          const recap=element('details','unit-details');
+          recap.append(element('summary','','Review result'));
+          recap.addEventListener('toggle',()=>{
+            if(recap.open&&recap.children.length===1) recap.append(postgameSummary(item.game));
+          });
+          row.append(recap);
+        }
         battleButton(row,'Open copy',async()=>{
           if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.')) return;
           const value=JSON.stringify(item.game);
@@ -61,6 +80,8 @@ function initializeSessions() {
   }
   try {read();render();}
   catch {status.textContent='Library unavailable. Existing data preserved.';return;}
+  search.addEventListener('input',render);
+  progress.addEventListener('change',render);
   control('save-session').addEventListener('click',()=>{
     if(!battle) {status.textContent='Open a game first.';return;}
     settleClock();copy(battle);

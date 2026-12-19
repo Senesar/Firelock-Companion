@@ -50,6 +50,7 @@ function passDevice(team) {
     const refreshLinks=battle.mode==='Advanced'?privateLogistics(dialog,battle,team):()=>{};
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
       p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
+    rosterHandoff(dialog,battle,team,teammates);
     for(const u of battle.units) {
       if(u.team!==team) continue;
       const tile=byId.get(u.id);

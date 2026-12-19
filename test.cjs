@@ -640,9 +640,14 @@ async function runTests() {
   changeBoard('Next',advanceBoard(battle.board));
   assert.equal(battle.board.round,2);
   assert.equal(battle.board.step,2);
+  assert.equal(battle.roundScores.length,1);
+  assert(publicRecap(battle).includes('End of round 1'));
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,roundScores:[{round:1,scores:[1]}]})));
   rewindBoard();
   assert.equal(battle.board.round,1);
+  assert(!publicRecap(battle).includes('End of round 1'));
   rewindBoard(true);
+  assert(publicRecap(battle).includes('End of round 1'));
   assert.deepEqual(battle.elapsed,[2000,0]);
   assert.equal(battle.board.round,2);
   control('checkpoint').click();
@@ -906,6 +911,9 @@ async function runTests() {
     recordCommand(p,1);
     assert.equal(p.calls.length,0);
     const row={name:'One',saved:Date.now(),archived:false,game:fire};
+    assert(matchesSession(row,'ONE','open'));
+    assert(!matchesSession(row,'ONE','finished'));
+    assert(!matchesSession(row,'Hidden orders',''));
     assert.throws(()=>validateSessions([row,row]));
     assert.throws(()=>validateSessions([{...row,game:{}}]));
     const oldWrite=localStorage.setItem;

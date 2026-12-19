@@ -116,6 +116,8 @@ function publicRecap(table) {
   return [table.title,table.table,'Result · '+b.result,
     'Round '+b.round+' · '+battleSteps[b.step][0],
     'BLUFOR '+b.scores[0]+' VP · GRAYFOR '+b.scores[1]+' VP',
+    ...(table.roundScores||[]).filter(row=>row.round<b.round).map(row=>
+      'End of round '+row.round+' · BLUFOR '+row.scores[0]+' · GRAYFOR '+row.scores[1]),
     b.objectives&&'Objectives · '+b.objectives,
     'Time played · '+clockText(table.elapsed.reduce((sum,time)=>sum+time,0)),
     ...[0,1].map(side=>teamTitle(side)+' · '+table.names.filter((_,i)=>playerSide(table,i)===side).join(', '))
@@ -141,6 +143,13 @@ function postgameSummary(table) {
       output.focus();output.select();
       status.textContent='Text selected. Use your device’s Copy command.';
     }
+  });
+  battleButton(box,'Download summary',()=>{
+    const link=element('a');
+    link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+    link.download='Firelock-Result-'+new Date().toISOString().replace(/[.:]/g,'-')+'.txt';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   });
   box.append(status);
   return box;

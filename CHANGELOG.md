@@ -1,5 +1,9 @@
 # Change history
 
+## Session review
+
+Added searchable sessions, score history, downloadable public results and confirmed whole-roster transfers between teammates during setup.
+
 ## Defensive rules
 
 Fixed second Strength selection in the browser. Added voluntary Protection confirmations, Kraken depletion, Immortals saves, faction references, Tercio counts and Tyranny and Leviathan warnings.

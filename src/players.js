@@ -165,3 +165,40 @@ function playerImport(dialog,owner) {
   accept.disabled=true;
   dialog.append(box);
 }
+
+// Reassign an entire private roster without splitting transport chains.
+// Keep the sender's player seat, clock and initiative position unchanged.
+function rosterHandoff(dialog,table,owner,teammates) {
+  const units=table.units.filter(u=>u.team===owner);
+  if(!units.length||!teammates.length||table.board.step!==0||table.board.result) return;
+  const box=element('details','unit-details');
+  box.append(element('summary','','Transfer my roster'),
+    element('p','','Transfers all pieces, including blind IDs and private unit notes. Your player seat stays at the table.'));
+  const choices=teammates.map(p=>(p.i+1)+' · '+p.name);
+  const select=battleField(box,'Recipient',choices[0],()=>{pending=null;prompt.textContent='';},choices);
+  const prompt=element('p','');
+  prompt.setAttribute('role','status');
+  let pending=null;
+  battleButton(box,'Transfer all pieces',()=>{
+    if(battle!==table||!dialog.open||table.board.step!==0||table.board.result) return;
+    const to=teammates[choices.indexOf(select.value)];
+    if(!to||playerSide(table,to.i)!==playerSide(table,owner)) return;
+    if(pending!==to) {
+      pending=to;
+      prompt.textContent='Press again to give '+units.length+' pieces to '+to.name+'.';
+      return;
+    }
+    const next={...table,units:table.units.map(u=>u.team===owner?{...u,team:to.i}:u)};
+    settleClock();
+    if(!savePreference(battleKey,JSON.stringify(next))) {
+      prompt.textContent='Could not save. No pieces moved.';
+      pending=null;
+      return;
+    }
+    table.units=next.units;
+    hideOrders();showSession();
+    control('battle-status').textContent='Roster transferred to '+to.name+'.';
+  });
+  box.append(prompt);
+  dialog.append(box);
+}

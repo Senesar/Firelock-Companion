@@ -191,3 +191,9 @@ For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario
 ### Defensive rolls
 
 Select Protection only for the eligible dice in one activation. For Active, enter the 6+ confirmation first. Decoy uses the original hit threshold. Confirm each hit once. Enter Immortals saves after all kill dice. Each ++ hit permits only one save. The calculator does not spend charges or change the private game roster.
+
+### Reviewing a game
+
+Record the result and save a named snapshot. In Session library, filter by Finished and select Review result to copy or download a text recap without loading the private save. Search matches a session name, scenario or player. Scores are recorded when leaving Objective and show the last 1,000 completed rounds. Older saves have no retrospective score records.
+
+During setup, open Private view and choose Transfer my roster. Select a teammate and confirm with a second press. All your pieces and private unit notes move together. Your seat and clock stay in place.
