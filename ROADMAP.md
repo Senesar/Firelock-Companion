@@ -65,6 +65,7 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 - [x] Public board undo and redo, save, checkpoint, export and restore. Private edits and clocks are outside board undo.
 - [x] All nine presets have objective prompts. Hackensack, Hill 9 and Ghent track control. Zarój, Hunting the Beast and Manoel’s Gang check totals. Dowager, Bauza and Tabchak track mission events. Tabchak and Zarój include reinforcement prompts.
 - [x] Optional TACOM checks, passenger and towing relationships, Support reminders and a public postgame summary.
+- [x] Search completed sessions, review score history, export a public result and transfer an entire roster to a teammate during setup.
 - [ ] Test a complete game with printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
 
 ## 10.0 — Map Workshop

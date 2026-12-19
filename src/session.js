@@ -47,6 +47,14 @@ function persistBattle() {
 }
 function changeBoard(event,changes) {
   settleClock();
+  // A single score ledger survives the 100-action history cap. Undo hides
+  // later scores for redo. A new branch discards those later scores.
+  if(battle.roundScores) battle.roundScores=battle.roundScores.filter(row=>row.round<battle.board.round);
+  if(changes.round>battle.board.round) {
+    const ledger=battle.roundScores??=[];
+    ledger.push({round:battle.board.round,scores:[...battle.board.scores]});
+    if(ledger.length>1000) ledger.shift();
+  }
   battle.past.push(battle.board);
   if(battle.past.length>100) battle.past.shift();
   battle.future=[];
@@ -91,6 +99,8 @@ function parseBattle(raw) {
     !list(b.brief,str,40)||!seats(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
     !['Standard','Guided','Advanced'].includes(b.mode)||typeof b.clocks!=='boolean'||
     !Number.isInteger(b.limit)||b.limit<0||b.limit>999||!board(b.board)||!list(b.past,board,100)||!list(b.future,board,100)) invalid();
+  if(b.roundScores!==undefined&&(!list(b.roundScores,row=>row&&Number.isSafeInteger(row.round)&&row.round>0&&
+    pair(row.scores,Number.isSafeInteger),1000)||b.roundScores.some((row,i)=>i&&row.round<=b.roundScores[i-1].round))) invalid();
   if(b.units.some(u=>u.link!==undefined||u.calledRound!==undefined)) transportIndex(b.units);
   return b;
 }

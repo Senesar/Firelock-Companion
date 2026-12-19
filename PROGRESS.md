@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #33](https://github.com/Senesar/Firelock-Companion/pull/33) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #34](https://github.com/Senesar/Firelock-Companion/pull/34) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Session review
+
+Snapshots can be searched and filtered by completion. Public recaps use completed round scores recorded from this build onward. Whole roster transfers require confirmation during setup and retain the original seat and clock.
 
 ## Defensive rules
 

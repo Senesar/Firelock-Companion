@@ -169,7 +169,10 @@ PROBE = """
       assert(dialog.textContent.includes('Seats '),'passenger report');
       const saved=parseBattle(readPreference(battleKey));
       assert(saved.units[0].link.key===saved.units[1].key,'linked save');
-      button(dialog,'Hide and return').click();
+      button(dialog,'Transfer all pieces').click();
+      assert(battle.units.every(u=>u.team===2),'handoff before confirmation');
+      button(dialog,'Transfer all pieces').click();
+      assert(!dialog.open&&battle.units.every(u=>u.team===0)&&battle.units[0].link.key===battle.units[1].key,'linked roster handoff');
       assert(!panel.textContent.includes('Seats ')&&!dialog.textContent,'transport privacy');
       passDevice(0);
       button(dialog,'Show my orders').click();
@@ -217,6 +220,14 @@ PROBE = """
       showSession();
       const summary=panel.querySelector('[aria-label="Public game summary"]');
       assert(summary.value.includes('Draw')&&!summary.value.includes('Private test')&&!summary.value.includes('P3-01'),'public result');
+      control('session-name').value='Final review';
+      control('save-session').click();
+      control('session-progress').value='finished';
+      control('session-progress').dispatchEvent(new Event('change'));
+      assert(sessions.textContent.includes('Final review')&&!sessions.textContent.includes('Mid-fire'),'game progress filter');
+      sessions.querySelector('details').open=true;
+      for(let i=0;i<40&&!sessions.querySelector('textarea');i++) await new Promise(done=>setTimeout(done,25));
+      assert(sessions.querySelector('textarea').value===summary.value,'saved recap differs');
       swapBackup();
       sessionStorage.setItem('backup-probe','recovered');
       location.reload();
