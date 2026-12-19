@@ -25,7 +25,7 @@ function tickBattle() {
   if(!battle) return;
   const times=[...battle.elapsed];
   if(runningSince!==null) times[battle.board.active]+=Math.max(0,Date.now()-runningSince);
-  control('elapsed').textContent=clockText(times[0]+times[1])+(battle.clocks?' · '+times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · '):'');
+  control('elapsed').textContent=clockText(times.reduce((sum,n)=>sum+n,0))+(battle.clocks?' · '+times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · '):'');
 }
 function hideOrders() {
   const dialog=control('orders');
@@ -38,7 +38,10 @@ function passDevice(team) {
   battleButton(dialog,'Hide and return',hideOrders);
   const reveal=battleButton(dialog,'Show my orders',()=>{
     reveal.remove();
-    dialog.append(element('p','',battle.orders[team]||'No private orders.'));
+    dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
+    if(battle.board.step===0&&!battle.board.result) playerImport(dialog,team);
+    const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
+      p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
     for(const u of battle.units) {
       if(u.team!==team) continue;
       const tile=byId.get(u.id);
@@ -59,6 +62,13 @@ function passDevice(team) {
         battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();},['In play','Casualty']);
         battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
       }
+      if(battle.board.step===0&&!battle.board.result) for(const player of teammates) {
+        battleButton(card,'Assign to '+player.name,()=>{
+          u.team=player.i;
+          persistBattle(); hideOrders(); showSession();
+          control('battle-status').textContent='Piece assigned to '+player.name+'.';
+        });
+      }
       dialog.append(card);
     }
   },true);
@@ -71,7 +81,7 @@ function showSession() {
   for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
   control('battle-live').hidden=!battle;
   if(!battle) {
-    panel.append(element('p','','Start with the current Army Builder list or choose a scenario. An unassigned army goes to BLUFOR.'));
+    panel.append(element('p','','Choose a scenario or open New game and saves to start a table. A single unassigned army goes to BLUFOR.'));
     return;
   }
   const b=battle.board;
@@ -82,9 +92,10 @@ function showSession() {
   banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
     element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
     element('strong','',b.result||battle.names[b.active]+' active'),
-    element('p','','Initiative · '+battle.names[b.first]+'   /   Next · '+battleSteps[next.step][0]));
+    element('p','','Initiative · '+playerOrder(b).map(i=>battle.names[i]).join(' → ')+'   /   Next · '+battleSteps[next.step][0]));
   if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
   panel.append(banner);
+  if(b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(b.step>=2 && b.step<8 && battle.brief.length) {
     const briefing=element('details','unit-details');
     briefing.append(element('summary','','Scenario briefing'));
@@ -109,7 +120,7 @@ function showSession() {
     runningSince=runningSince===null?Date.now():null;
     persistBattle(); showSession();
   }).disabled=Boolean(b.result);
-  battleButton(actions,'Pass turn',()=>act('Pass turn',{active:1-b.active})).disabled=Boolean(b.result);
+  battleButton(actions,'Pass turn',()=>act('Pass turn',{active:nextPlayer(b)})).disabled=Boolean(b.result);
   battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
     act(battleSteps[next.step][0],next);
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
@@ -121,13 +132,18 @@ function showSession() {
   const sides=element('div','battle-sides');
   battle.names.forEach((name,i)=>{
     const side=element('section',i===b.active?'acting':'');
-    side.append(element('h3','',name+' · '+b.scores[i]+' VP'));
+    const team=playerSide(battle,i);
+    const label=battle.names.length>2?name+' · '+teamTitle(team):name;
+    side.append(element('h3','',label+' · '+b.scores[team]+' VP'));
     for(const n of [-1,1]) battleButton(side,n>0?'+1 VP':'−1 VP',()=>{
       const scores=b.scores.slice();
-      scores[i]+=n;
-      act(name+' score '+scores[i],{scores});
+      scores[team]+=n;
+      act(name+' score '+scores[team],{scores});
     });
-    battleButton(side,'Set initiative',()=>act(name+' initiative',{first:i,active:i}));
+    battleButton(side,'Set initiative',()=>{
+      const order=[i,...playerOrder(b).filter(id=>id!==i)];
+      act(name+' initiative',{first:i,active:i,order});
+    });
     battleButton(side,'Private view',()=>passDevice(i));
     for(const u of battle.units) if(u.team===i&&u.revealed) side.append(element('p','',u.key+' · '+byId.get(u.id).name));
     sides.append(side);
@@ -147,9 +163,10 @@ function showSession() {
   setup.open=b.step===0;
   setup.append(element('summary','','Table and players'));
   battleField(setup,'Mode',battle.mode,v=>{battle.mode=v; persistBattle(); showSession();},['Standard','Guided','Advanced']);
-  battle.names.forEach((name,i)=>battleField(setup,i?'GRAYFOR':'BLUFOR',name,v=>{
+  battle.names.forEach((name,i)=>battleField(setup,teamTitle(playerSide(battle,i))+' · '+(i+1),name,v=>{
     battle.names[i]=v.trim()||name; persistBattle(); showSession();
   }));
+  playerSetup(battle,setup);
   battleField(setup,'Map / table',battle.table,v=>{battle.table=v; persistBattle(); showSession();});
   battleField(setup,'Round limit (0 = none)',battle.limit,v=>{
     if(Number.isInteger(+v)&&+v>=0&&+v<=999) battle.limit=+v;
@@ -179,6 +196,10 @@ function initializeDashboard() {
     try {battle=parseBattle(saved);}
     catch {status.textContent='Saved table could not be restored.';}
   }
+  control('empty-table').addEventListener('click',async()=>{
+    if(battle&&!await confirmAction('Replace the current table with an empty game?')) return;
+    installBattle(newBattle(null,[]));
+  });
   control('new-table').addEventListener('click',async()=>{
     if(battle&&!await confirmAction('Replace this table with the current builder list?')) return;
     installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));

@@ -1,5 +1,9 @@
 # Change history
 
+## Multiplayer Game Assistant
+
+Added individual initiative and clocks within two teams, shared scoring, private army imports, teammate transfers and empty-table setup. Existing two-player sessions remain compatible.
+
 ## Navigation and accessibility
 
 Added compact workspace navigation, current game and map links on Home, and responsive layout checks. Fixed duplicate profile search controls and kept filters behind the in-game roster reveal.

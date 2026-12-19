@@ -28,3 +28,7 @@ workshop.js builds the derived print selection without changing saved units. Eac
 ## Edition storage
 
 The first generation uses the historical localStorage keys. The edition pointer records the active and previous prefixes. Restores validate the complete package, write only whitelisted keys to a fresh prefix and commit by changing the pointer last. Readers capture the prefix at startup. Writers reject a changed pointer so a stale pagehide event cannot change the recovery set. Only the edition selector and restore pointers bypass this routing. Add new persistent records to backupKeys and checkBackup together.
+
+## Multiplayer sessions
+
+The first two player indices retain the original Blue and Gray assignments. Optional teams maps each player index to a side. The existing unit.team field indexes the owning player. Scores and orders remain two-element arrays indexed by side. Each board snapshot may carry an initiative permutation. Older two-player records infer it from first. Validate the live board, history and redo stack together.

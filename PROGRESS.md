@@ -1,5 +1,7 @@
 # Development handoff
 
+Multiplayer follow-up on feature/multiplayer after PR 12. Run python verify.py. Extra players share team orders and points with separate clocks and roster ownership. Imported forces use local IDs. Scenario trigger automation and physical testing remain open. No deployment.
+
 Tablet review on feature/tablet-review from merged PR 11. Run python verify.py. The hosted cache probe now exercises phone, tablet and desktop widths and synthetic touch. Verify on physical tablets before release. No deployment.
 
 Backup and recovery on feature/backups from merged PR 10. Run python verify.py. Storage tests cover validation, revisions, checkpoints, interrupted restores and stale writes. Browser checks restore and switch back across reloads. No deployment. Keep physical tablet tests and cross-edition migrations open.
@@ -14,7 +16,7 @@ Hosted offline access on feature/offline-web from merged PR 9. Run python verify
 
 10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data.
 
-9.4 on feature/v9-assistant based on merged PR 4. Run python verify.py. No deployment. The assistant supports two sides with manual scenario adjudication. Individual multiplayer initiative, automated scenario triggers and separate opponent list imports remain open. Verify fullscreen, privacy, clock persistence and speech in a real browser.
+9.4 on feature/v9-assistant based on merged PR 4. Run python verify.py. No deployment. The assistant supports two sides with manual scenario adjudication. Automated scenario triggers remain open. Verify fullscreen, privacy, clock persistence and speech in a real browser.
 
 Both builds share combat, reference and mission modules. The index covers selected core rules and links to existing army profiles. Remaining work includes faction-specific exceptions, additional special abilities, any supplied errata and scenario-specific private instructions. Reunión still lacks a verified separate profile. Maps are manual references only. Confirm with real browsers and printers. Keep the 9.2 physical calibration and tablet checks open.
 Netlify is configured to use the existing Python build and serve only the extracted web package from `dist/netlify`. The offline and source ZIPs stay outside the publish directory.

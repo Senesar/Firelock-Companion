@@ -66,7 +66,7 @@ In Scenarios, copy a preset into the editor or enter two army lists. Save create
 
 ## Game Assistant
 
-Start a scenario or open New game and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn changes the active side, while Next advances the phase. Victory checks and point awards are manual.
+Start a scenario or open New game and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. Victory checks and point awards are manual.
 
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
 
@@ -123,3 +123,11 @@ Choose **Check backup** to validate a file and preview its contents. **Restore a
 ### Shared screens
 
 Use the workspace selector on narrow screens. Home links back to the current game and saved map. In Rules Reference during a game, select Show builder list before searching profiles. Returning to Rules Reference hides the list again. Keep the device with the game runner when viewing private information.
+
+### Multiplayer tables
+
+Choose Game Assistant → New game and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
+
+Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army Builder. Save a checkpoint before making private changes.
+
+Enter physical initiative results in the order panel. Only tied players roll again. Set initiative moves a player to the front for manual corrections or scenario exceptions. Advancing to another phase restores the first player. Finish tie resolution before changing the dashboard. Unsubmitted rolls are temporary.

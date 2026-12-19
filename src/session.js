@@ -72,13 +72,20 @@ function parseBattle(raw) {
   const list=(a,test,max=2)=>Array.isArray(a)&&a.length<=max&&a.every(test);
   const pair=(a,test)=>list(a,test)&&a.length===2;
   const side=v=>v===0||v===1;
+  const count=b?.names?.length;
+  const seat=v=>Number.isInteger(v)&&v>=0&&v<count;
+  const seats=(values,test)=>list(values,test,count)&&values.length===count;
+  if(!Number.isInteger(count)||count<2||count>64) invalid();
+  if(b.teams===undefined?count!==2:(!seats(b.teams,side)||b.teams[0]!==0||b.teams[1]!==1)) invalid();
+  const orderOK=x=>x.order===undefined?count===2:
+    seats(x.order,seat)&&x.order[0]===x.first&&new Set(x.order).size===count;
   const board=x=>x&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
-    Number.isSafeInteger(x.round)&&x.round>0&&side(x.active)&&side(x.first)&&pair(x.scores,Number.isSafeInteger)&&
+    Number.isSafeInteger(x.round)&&x.round>0&&seat(x.active)&&seat(x.first)&&orderOK(x)&&pair(x.scores,Number.isSafeInteger)&&
     [x.objectives,x.reserves,x.event,x.result].every(str);
-  const unit=u=>u&&byId.has(u.id)&&side(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
+  const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
     Number.isInteger(u.pins)&&u.pins>=0&&u.pins<=6&&typeof u.lost==='boolean'&&typeof u.revealed==='boolean';
-  if(b?.schema!==1||b.version!==game.version||!str(b.title)||!str(b.table)||!pair(b.names,str)||!pair(b.orders,str)||
-    !list(b.brief,str,40)||!pair(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
+  if(b?.schema!==1||b.version!==game.version||!str(b.title)||!str(b.table)||!seats(b.names,str)||!pair(b.orders,str)||
+    !list(b.brief,str,40)||!seats(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
     !['Standard','Guided','Advanced'].includes(b.mode)||typeof b.clocks!=='boolean'||
     !Number.isInteger(b.limit)||b.limit<0||b.limit>999||!board(b.board)||!list(b.past,board,100)||!list(b.future,board,100)) invalid();
   return b;

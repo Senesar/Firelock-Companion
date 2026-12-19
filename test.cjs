@@ -17,10 +17,10 @@ class ElementStub {
   add(item) { this.append(item); }
   replaceChildren(...items) { this.children = items; }
   showModal() { this.open=true; }
-  close() { this.open=false; }
+  close() { this.open=false; this.onClose?.(); }
   remove() {}
   setAttribute() {}
-  addEventListener(type, callback) { this[type] = callback; }
+  addEventListener(type, callback) { this[type==='close'?'onClose':type] = callback; }
   focus() {}
   querySelector() { return null; }
 }
@@ -330,6 +330,63 @@ async function runTests() {
   control('checkpoint').click();
   assert.deepEqual(parseBattle(readPreference(checkpointKey)),battle);
   assert.equal(clockText(3723000),'01:02:03');
+  const oldGame=JSON.parse(JSON.stringify(battle));
+  const seatsGame=newBattle(mission,four);
+  addPlayer(seatsGame,0,'Second Blue');
+  addPlayer(seatsGame,1,'Second Gray');
+  assert.deepEqual(seatsGame.teams,[0,1,0,1]);
+  assert.throws(()=>addPlayer(seatsGame,0,'Second Blue'));
+  const tie=resolveInitiative([[0,1,2,3]],[4,3,3,2]);
+  assert.deepEqual(tie,[[0],[1,2],[3]]);
+  const retie=resolveInitiative(tie,[null,6,6,null]);
+  assert.deepEqual(retie,tie);
+  assert.throws(()=>resolveInitiative(retie,[0,7,6]));
+  const ordered=resolveInitiative(retie,[null,4,6,null]).flat();
+  assert.deepEqual(ordered,[0,2,1,3]);
+  const unchanged=armySnapshot();
+  const importText='2 '+infantry.id;
+  const imported=playerArmy(seatsGame,3,importText);
+  assert.equal(imported.units.length,6);
+  assert.equal(seatsGame.units.length,4);
+  assert.throws(()=>playerArmy(seatsGame,3,'1 blue:'+infantry.id+'\n1 gray:'+infantry.id));
+  assert.deepEqual(armySnapshot(),unchanged);
+  seatsGame.units=imported.units;
+  installBattle(seatsGame);
+  const dialogNode=control('orders');
+  passDevice(0);
+  dialogNode.children[2].click();
+  const unitCard=dialogNode.children.find(e=>e.children?.some(button=>button.textContent==='Assign to Second Blue'));
+  unitCard.children.find(button=>button.textContent==='Assign to Second Blue').click();
+  assert.equal(battle.units.filter(u=>u.team===2).length,1);
+  assert(!dialogNode.open);
+  passDevice(2);
+  dialogNode.children[2].click();
+  assert(visible(dialogNode).includes('Hidden orders'));
+  assert(!visible(dialogNode).includes('P4-01'));
+  hideOrders();
+  passDevice(3);
+  dialogNode.children[2].click();
+  assert(!visible(dialogNode).includes('Hidden orders'));
+  assert(visible(dialogNode).includes('P4-01'));
+  hideOrders();
+  changeBoard('Rolls',{order:ordered,first:0,active:0});
+  for(const n of [2,1,3,0,2]) {
+    changeBoard('Pass',{active:nextPlayer(battle.board)});
+    assert.equal(battle.board.active,n);
+  }
+  runningSince=100;
+  settleClock(1100);
+  runningSince=null;
+  assert.deepEqual(battle.elapsed,[0,0,1000,0]);
+  changeBoard('Advance',advanceBoard(battle.board));
+  assert.equal(battle.board.active,0);
+  rewindBoard();
+  assert.equal(battle.board.active,2);
+  assert.deepEqual(parseBattle(JSON.stringify(battle)),battle);
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,board:{...battle.board,order:[0,1,1,3]}})));
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,teams:[0,1,1,4]})));
+  assert.deepEqual(parseBattle(JSON.stringify(oldGame)),oldGame);
+  installBattle(oldGame);
   const table=blankMap();
   const tree={type:'Forest',w:6,d:4,x:8,y:6,angle:30,opacity:.8,h:2,side:'Public',label:'A & B',locked:false,oval:true};
   table.items=[tree,{...tree,side:'Gray',label:'Secret entrance'}];
