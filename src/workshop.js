@@ -19,7 +19,9 @@ function completeBlinds(pieces, missing) {
   const output = pieces.slice();
   for (const {key, force, count} of counts.values()) {
     if (count <= 0) continue;
-    const blind = matchingBlind.get(key);
+    // No 50 × 100 artwork exists. Extend the same faction's long blind.
+    const source = key.endsWith('/100') && matchingBlind.get(key.slice(0,-3)+'60');
+    const blind = source ? resizeStandee(source,50,100) : matchingBlind.get(key);
     if (!blind) {
       missing.add('No faction blind for ' + key);
       continue;
@@ -87,6 +89,11 @@ function tokenQuantity(id) {
 
 function rebuildComponents(pieces) {
   const missing = new Set();
+  if(checked('booklet-bases')) {
+    pieces=pieces.map(bookletStandee);
+    const count=pieces.filter(t=>t.originalBase).length;
+    if(count) missing.add(count+' booklet bases · fold guides included');
+  }
   const enabled = Object.fromEntries(markerTypes.map(name => [name,checked('auto-' + name)]));
   const next = recommendMarkers(pieces,enabled,missing);
   const changed = next.size !== suggestions.size || [...next].some(([id,n]) => suggestions.get(id) !== n);
@@ -167,6 +174,7 @@ function initializeWorkshop() {
     refreshExportButtons();
   };
   for (const type of markerTypes) control('auto-'+type).onchange = refresh;
+  control('booklet-bases').onchange=repackRoster;
   control('equal-blinds').onchange = repackRoster;
   control('reset-markers').onclick = () => {
     for (const id of adjustedTokens) tokenCounts.delete(id);

@@ -8,6 +8,10 @@
 
 Named copies and terrain stamps use an edition-specific backup record. Projects contain private layers. Stamps omit labels and groups. Polygon edits use table coordinates and rebuild the outline. Imported references remain separate.
 
+## Print footprints
+
+Optional booklet dimensions affect ten profiles, their automatic blinds and matching marker suggestions. Verify printed sizes and folds physically. Missing exact wreck artwork is reported.
+
 ## Volley calculator
 
 FM 1-8X PDF pp. 36–39, 49, 76 and 80 cover second strength, pin limits, depletion and Shaped Charge. Variable strength still needs separate rolls. Volley results do not modify saved battles.

@@ -202,6 +202,12 @@ PROBE = """
       return;
     }
     assert(document.documentElement.dataset.theme==='dark'&&!battle,'recovery after reload');
+    const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
+    const resized=bookletStandee(ship);
+    const frame=previewStrips(resized,artworkSource(resized));
+    assert(frame.children.length===3,"print face and two tabs");
+    await frame.querySelector("img").decode();
+    assert(resized.base===100 && ship.base===60,"catalog copy preserved");
     location.hash = '#maps';
     showView();
     assert(!document.getElementById('maps').hidden,'routing');

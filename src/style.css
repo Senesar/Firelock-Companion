@@ -396,3 +396,7 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
   .night-points .button { flex:1 1 4rem }
   .night-mode #session>.battle-row .button { flex:1 1 7rem }
 }
+
+.strip-frame { display:block; width:100%; height:100%; position:relative; outline:1px solid #666; pointer-events:none; }
+.strip-frame > span { position:absolute; overflow:hidden; top:50%; transform:translateY(-50%); }
+.strip-frame img { position:absolute; top:0; max-width:none; }

@@ -123,6 +123,27 @@ async function runTests() {
   assert(named('Baronial Tenant').profile.lines.includes('Hi-10 1.8-lber Grenade Launcher'));
   assert(footprintWarning(named('VN/V.67 “WEST WIND”')).includes('50 × 100'));
   assert(!footprintWarning(named('TRAP TEAM')));
+  const conflicts=catalog.filter(t=>footprintWarning(t));
+  assert.equal(new Set(conflicts.map(t=>t.name)).size,10);
+  const corrected=conflicts.map(bookletStandee);
+  assert(corrected.every(t=>!footprintWarning(t)&&t.originalBase===60));
+  const bigShip=corrected.find(t=>t.base===100);
+  assert.deepEqual(standeeStrips(bigShip),[[0,30,0,50],[30,80,50,80],[110,30,130,50]]);
+  assert.equal(bigShip.h,50*pointsPerMm);
+  const printCopies=completeBlinds(corrected,new Set());
+  assert.equal(printCopies.length,corrected.length*2);
+  for(const paper of ['a4','letter']) {
+    const sheets=PaperLayouts.arrange(printCopies,paper,'auto',paper==='letter');
+    const rows=makeKeyRows(sheets);
+    assert.equal(rows.length,corrected.length);
+    assert(rows.every(r=>r.blindPosition));
+    for(const sheet of sheets) for(const slot of sheet.slots) {
+      assert(PaperLayouts.canPlace(sheet,slot,slot));
+      assert.equal(slot.rotated?slot.h:slot.w,(80+slot.tile.base)*pointsPerMm);
+    }
+    const adjustedPdf=await PDFLib.PDFDocument.load(await makeStandeePdf(sheets,{paper,includeKey:true}));
+    assert(adjustedPdf.getPageCount()>sheets.length);
+  }
   for(const tile of catalog.filter(t=>!t.blind)) {
     if(tile.id==='ALL-SCN-REUNION') continue;
     assert(tile.profile?.source.includes('PDF p.'),tile.id);
