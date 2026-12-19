@@ -1,5 +1,7 @@
 # Development handoff
 
+Objective checks on feature/objective-checks after PR 16. Run python verify.py. Hackensack, Hill 9 and Ghent use public reports. Missing reports break streaks. TACOM losses, VP and results remain manual. No deployment.
+
 Reinforcement prompts on feature/reinforcements after PR 15. Run python verify.py. Tabchak and Zarój use public event input and manual dice. Existing saves without a mission ID retain manual notes. Other scenarios remain manual. No deployment.
 
 Multiplayer follow-up on feature/multiplayer after PR 12. Run python verify.py. Extra players share team orders and points with separate clocks and roster ownership. Imported forces use local IDs. Scenario trigger automation and physical testing remain open. No deployment.
