@@ -225,3 +225,7 @@ Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit na
 ### Keyboard placement
 
 In Print Workshop, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
+
+### Keyboard play
+
+After a score or turn change, focus stays on the action you used. When Undo or Redo runs out of history, focus switches to the reverse action. The public status message includes the round, phase, active player or result, and both scores.

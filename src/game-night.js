@@ -46,7 +46,6 @@ function showGameNight(panel,table,next,act) {
   const b=table.board;
   const current=playerSide(table,b.active);
   const phase=element('div','night-phase');
-  phase.setAttribute('aria-live','polite');
   phase.append(element('span','','Round '+b.round+(table.limit?' / '+table.limit:'')),
     element('h2','',battleSteps[b.step][0]),
     element('span','',b.result?'Finished':'Next · '+battleSteps[next.step][0]));
@@ -63,7 +62,7 @@ function showGameNight(panel,table,next,act) {
     const buttons=element('div','night-points');
     for(const delta of [-1,1]) {
       const label=delta>0?'+1 VP':'−1 VP';
-      const button=battleButton(buttons,label,()=>{
+      const button=tableButton(buttons,'night-'+team+'-'+delta,label,()=>{
         const updated=b.scores.slice();
         updated[team]+=delta;
         act(name+' score '+updated[team],{scores:updated});

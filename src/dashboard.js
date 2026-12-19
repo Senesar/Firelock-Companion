@@ -130,19 +130,43 @@ function passDevice(team) {
   dialog.showModal();
 }
 
+// A board update replaces the session DOM. Restore keyboard focus by action
+// and seat, never by player name or a label that changes with the phase.
+function tableButton(parent,key,label,action,primary=false) {
+  const button=battleButton(parent,label,()=>{
+    const focused=document.activeElement===button;
+    action();
+    const board=battle.board;
+    const turn=board.result||battle.names[board.active]+' active';
+    control('table-feedback').textContent=[
+      'Round '+board.round,battleSteps[board.step][0],turn,
+      ...board.scores.map((points,i)=>teamTitle(i)+' '+points+' VP'),
+      key==='clock'?(runningSince===null?'Clock paused':'Clock running'):''
+    ].filter(Boolean).join(' · ');
+    if(!focused) return;
+    const find=id=>control('session').querySelector('[data-table-action="'+id+'"]');
+    let target=find(key);
+    // The last undo or redo disables itself. Offer the reverse action.
+    if(target?.disabled&&(key==='undo'||key==='redo')) target=find(key==='undo'?'redo':'undo');
+    target?.focus();
+  },primary);
+  button.dataset.tableAction=key;
+  return button;
+}
+
 function tableActions(panel,b,next,act) {
   const actions=element('div','battle-row');
-  battleButton(actions,runningSince===null?'Resume clock':'Pause',()=>{
+  tableButton(actions,'clock',runningSince===null?'Resume clock':'Pause',()=>{
     settleClock();
     runningSince=runningSince===null?Date.now():null;
     persistBattle(); showSession();
   }).disabled=Boolean(b.result);
-  battleButton(actions,'Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
-  battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
+  tableButton(actions,'pass','Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
+  tableButton(actions,'advance','Next · '+battleSteps[next.step][0],()=>{
     act(battleSteps[next.step][0],next);
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
   },true).disabled=Boolean(b.result);
-  for(const redo of [false,true]) battleButton(actions,redo?'Redo':'Undo',()=>{
+  for(const redo of [false,true]) tableButton(actions,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
     rewindBoard(redo); showSession();
   }).disabled=!(redo?battle.future:battle.past).length;
   panel.append(actions);
@@ -150,6 +174,7 @@ function tableActions(panel,b,next,act) {
 
 function showSession() {
   const panel=control('session');
+  control('table-feedback').textContent='';
   panel.replaceChildren();
   for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
   control('battle-live').hidden=!battle;
@@ -216,16 +241,22 @@ function showSession() {
     const team=playerSide(battle,i);
     const label=battle.names.length>2?name+' · '+teamTitle(team):name;
     side.append(element('h3','',label+' · '+b.scores[team]+' VP'));
-    for(const n of [-1,1]) battleButton(side,n>0?'+1 VP':'−1 VP',()=>{
-      const scores=b.scores.slice();
-      scores[team]+=n;
-      act(name+' score '+scores[team],{scores});
-    });
-    if(!fixedInitiative||team===0) battleButton(side,'Set initiative',()=>{
+    const seatLabel=label+' · Seat '+(i+1);
+    for(const n of [-1,1]) {
+      const change=n>0?'+1 VP':'−1 VP';
+      tableButton(side,'score-'+i+'-'+n,change,()=>{
+        const scores=b.scores.slice();
+        scores[team]+=n;
+        act(name+' score '+scores[team],{scores});
+      }).setAttribute('aria-label',change+' · '+seatLabel);
+    }
+    if(!fixedInitiative||team===0) tableButton(side,'initiative-'+i,'Set initiative',()=>{
       const order=[i,...playerOrder(b).filter(id=>id!==i)];
       act(name+' initiative',{first:i,active:i,order});
-    });
-    battleButton(side,'Private view',()=>passDevice(i));
+    }).setAttribute('aria-label','Set initiative · '+seatLabel);
+    const orders=battleButton(side,'Private view',()=>passDevice(i));
+    orders.setAttribute('aria-label','Private view · '+seatLabel);
+    orders.setAttribute('aria-haspopup','dialog');
     for(const u of battle.units) if(u.team===i&&u.revealed) side.append(element('p','',u.key+' · '+byId.get(u.id).name));
     sides.append(side);
   });
