@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #54](https://github.com/Senesar/Firelock-Companion/pull/54) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #55](https://github.com/Senesar/Firelock-Companion/pull/55) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Preview contrast
+
+The empty sheet had white text on white paper in high contrast mode. Use dark text and darker margin guides in all themes. Check computed colors in both browser builds.
 
 ## Tablet text scaling
 
@@ -146,7 +150,7 @@ Check remaining organizational restrictions, diagram-only limits and physical pr
 
 ## Evidence and limits
 
-[PR #54 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50549034945) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
+[PR #55 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50549723482) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
 
 All nine presets provide prompts. Players still resolve dice, movement, TACOM losses and final results. Private views prevent accidental disclosure on a shared device. Backups and game exports can contain both sides’ information. Imported armies use local IDs. Check printed blind assignments manually.
 

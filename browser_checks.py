@@ -400,6 +400,32 @@ PROBE = """
     assert(document.activeElement===armyRow('gray').querySelector('.quantity-input'),'opposing row focus');
     removeOne('gray').click();
     assert(document.activeElement===control('edit-army'),'empty print roster focus');
+    // Compare rendered sRGB colors, including theme overrides on white paper.
+    function luminance(color) {
+      const [r,g,b]=color.match(/[0-9.]+/g).slice(0,3).map(value=>{
+        const channel=Number(value)/255;
+        return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
+      });
+      return .2126*r+.7152*g+.0722*b;
+    }
+    function contrast(foreground,background) {
+      const a=luminance(foreground),b=luminance(background);
+      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    }
+    const currentTheme=document.documentElement.dataset.theme;
+    for(const theme of ['light','dark','contrast']) {
+      document.documentElement.dataset.theme=theme;
+      const css=selector=>getComputedStyle(document.querySelector(selector));
+      const paper=css('#paper-preview').backgroundColor;
+      assert(contrast(css('.blank-paper').color,paper)>=4.5,theme+' blank paper text');
+      assert(contrast(css('.print-boundary').borderTopColor,paper)>=3,theme+' margin guide');
+      for(const selector of ['#edit-army','#find-open','#version','#catalog-next']) {
+        const style=css(selector);
+        assert(contrast(style.color,style.backgroundColor)>=4.5,theme+' control '+selector);
+      }
+      assert(contrast(css('#nav-home').color,css('.routes').backgroundColor)>=4.5,theme+' workspace link');
+    }
+    document.documentElement.dataset.theme=currentTheme;
     state.roster=originalRoster;
     repackRoster();
     renderRoster();

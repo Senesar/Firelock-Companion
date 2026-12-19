@@ -1,5 +1,9 @@
 # Change history
 
+## Print preview readability
+
+Make empty-sheet text and margin guides visible in every theme. Use a light focus outline on the dark top bar. Exported files are unchanged.
+
 ## Larger tablet text
 
 Give standee and token quantities space to grow with the font. Keep pagination below the workspace bar when text size changes.
