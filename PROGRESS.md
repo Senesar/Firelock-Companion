@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #35](https://github.com/Senesar/Firelock-Companion/pull/35) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #36](https://github.com/Senesar/Firelock-Companion/pull/36) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Workspace lookup
+
+Find uses public profiles and published scenario briefs only. The shared 12-character build identifier in Settings fingerprints source, styles, packaged scripts and game data. It is independent of Git. Verify touch targets on hardware.
 
 ## Army folders
 

@@ -25,6 +25,7 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 
 - [x] Separate app and rules versions, edition-aware saves, navigation, narrow-screen workspace selector and home shortcuts.
 - [x] Dark, daylight and high-contrast themes, reduced motion, scenario and unofficial expansion filters off by default.
+- [x] Skip to workspace, public quick lookup, touch control sizing and build identification.
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 

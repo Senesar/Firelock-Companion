@@ -243,6 +243,15 @@ PROBE = """
     control('army-text').value='2 FED_INF_PLT-1';
     control('check-army').click();
     assert(control('list-feedback').textContent.includes('2 pieces'),'roster check');
+    const previousHash=location.hash;
+    control('find-open').click();
+    assert(document.activeElement===control('find-text'),'lookup focus');
+    control('find-text').value='air-filling';
+    control('find-text').dispatchEvent(new Event('input'));
+    assert(control('find-results').textContent.includes('Air-Filling'),'lookup results');
+    control('find-close').click();
+    assert(location.hash===previousHash,'lookup navigated');
+    assert(/Build [a-f0-9]{12}/.test(control('build-info').textContent),'package identifier');
     const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
     const resized=bookletStandee(ship);
     const frame=previewStrips(resized,artworkSource(resized));
@@ -370,6 +379,12 @@ PROBE = """
         for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
           go(route);
           const root=doc.documentElement;
+          if(route==='home') {
+            byId('find-open').click();
+            const lookup=byId('quick-find');
+            assert(lookup.open&&lookup.scrollWidth<=lookup.clientWidth+2,'lookup overflow '+width);
+            byId('find-close').click();
+          }
           if(route==='assistant') {
             const points=byId('session').querySelectorAll('.night-points button');
             assert(points.length===4&&[...points].every(el=>el.getBoundingClientRect().height>=44),'score targets '+width);

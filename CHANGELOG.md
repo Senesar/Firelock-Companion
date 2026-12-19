@@ -1,5 +1,9 @@
 # Change history
 
+## Workspace navigation
+
+Added public catalog and rule lookup, keyboard navigation, larger touch controls and a common source identifier for both distributions.
+
 ## Army library
 
 Search names and folders, move revision histories, check pasted armies before import and share through the device. Detect changes from other tabs before writing.

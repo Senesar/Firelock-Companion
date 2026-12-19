@@ -129,6 +129,7 @@ control('condensed').checked=false;
 control('expansion').onchange=updateExpansion;
 control('condensed').onchange=repackRoster;
 initializeInterface();
+initializeQuickFind();
 updateExpansion();
 
 const officialArt=control('official-art');
