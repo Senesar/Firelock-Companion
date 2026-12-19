@@ -213,6 +213,14 @@ async function runTests() {
   activeTags.clear();
 
   const sample = {...armySnapshot(),side:'gray',roster:{'blue:FED_INF_PLT-1':2,'gray:FED_INF_PLT-1':3}};
+  const qrArmy={...armySnapshot(),preset:'',roster:Object.fromEntries(catalog.slice(0,90).map(t=>[t.id,10]))};
+  const qrText=armyQRText(qrArmy);
+  assert.deepEqual(Object.fromEntries(parseArmy(qrText).roster),qrArmy.roster);
+  const qrMatrix=armyQRMatrix(qrText);
+  assert(qrMatrix.every(row=>row.length===qrMatrix.length&&row.every(cell=>typeof cell==='boolean')));
+  assert.throws(()=>armyQRText({...qrArmy,roster:{}}),/Add units/);
+  assert.throws(()=>armyQRText({...qrArmy,roster:Object.fromEntries(catalog.map(t=>[t.id,1]))}),/too large/);
+  assert.deepEqual(Object.fromEntries(parseArmy(armyQRText(sample)).roster),sample.roster);
   for (const encoded of [armyText(sample),JSON.stringify(sample)]) {
     const decoded = parseArmy(encoded);
     assert.deepEqual(Object.fromEntries(decoded.roster),sample.roster);

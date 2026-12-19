@@ -181,6 +181,7 @@ function initializeLists() {
     const pieces=[...record.roster.values()].reduce((n,count)=>n+count,0);
     feedback.textContent=pieces+' pieces · '+record.roster.size+' entries · current army unchanged.';
   });
+  action('army-qr',initializeArmyQR());
   action('share-army',async()=>{
     const value=armyText(armySnapshot());
     if(navigator.share) {

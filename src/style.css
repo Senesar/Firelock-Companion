@@ -421,3 +421,6 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
   .stepper { min-width:48px }
   input:not([type=checkbox]), textarea, select { font-size:max(16px,1rem) }
 }
+
+#army-qr-dialog { width:min(94vw,46rem); max-width:94vw }
+#army-qr-image { display:block; width:100%; height:auto; image-rendering:pixelated; }

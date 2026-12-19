@@ -289,6 +289,17 @@ PROBE = """
     control('army-text').value='2 FED_INF_PLT-1';
     control('check-army').click();
     assert(control('list-feedback').textContent.includes('2 pieces'),'roster check');
+    const originalRoster=state.roster;
+    state.roster=new Map([['FED_INF_PLT-1',2]]);
+    control('army-qr').click();
+    const qrDialog=control('army-qr-dialog'),qrCanvas=control('army-qr-image');
+    assert(qrDialog.open&&qrCanvas.width>300,'QR display');
+    const qrPixels=qrCanvas.getContext('2d');
+    assert(qrPixels.getImageData(0,0,1,1).data[0]===255&&qrPixels.getImageData(25,25,1,1).data[0]===0,'QR quiet zone');
+    control('army-qr-close').click();
+    for(let n=0;n<30&&qrCanvas.width;n++) await new Promise(done=>setTimeout(done,25));
+    assert(!qrDialog.open&&!qrCanvas.width,'QR cleanup');
+    state.roster=originalRoster;
     const previousHash=location.hash;
     control('find-open').click();
     assert(document.activeElement===control('find-text'),'lookup focus');
