@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #43](https://github.com/Senesar/Firelock-Companion/pull/43) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #44](https://github.com/Senesar/Firelock-Companion/pull/44) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Coordinate tracing
+
+Typed polygon points use the active table units and bypass snapping. Pointer input still snaps. Area describes the closed outline.
 
 ## Chart lookup
 

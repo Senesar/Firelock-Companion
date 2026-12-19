@@ -233,3 +233,7 @@ After a score or turn change, focus stays on the action you used. When Undo or R
 ### Checking a kill roll
 
 In Rules Reference, choose **Chart strength** and **Chart toughness** to read the base result without editing the volley. **Use in volley** and tapping a chart cell both transfer the grades and set second strength to **Same**. Check the adjusted threshold in the volley calculator.
+
+### Drawing a polygon by measurement
+
+Choose **Trace polygon**. Enter X from the west and Y from the north in the current table units, then select **Add point**. Typed positions bypass the snap grid. Tap the map to mix in snapped points. **Finish polygon** joins the last point to the first.

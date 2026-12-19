@@ -84,6 +84,7 @@ Evidence in [editor](src/map-editor.js), [vector import](src/map-vector.js), [de
 - [x] Plotter and tiled PDFs, SVG, playable-area PNG, registration marks and scale check.
 - [x] Display entry geometry where specified and support infiltration marks from any edge or opposing pair.
 - [x] Test measured road entries, Dowager river limits and Tabchak structure exclusion using temporary player measurements.
+- [x] Enter exact polygon coordinates in inches or millimeters and report area during tracing.
 - [ ] Validate terrain footprints, diagram-only deployment restrictions and official scenario layouts. Keep unsupported PDF shapes available for tracing.
 - [x] Reusable terrain stamps, polygon point editing and multiple named map snapshots.
 - [ ] Test Tabletop Simulator import and scale with a real exported map.
