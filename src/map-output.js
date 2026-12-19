@@ -74,15 +74,18 @@ async function mapPdf(m,paper,background) {
   }
   return tiled.save();
 }
+function mapPixels(m) {
+  const scale=Math.min(150,8192/Math.max(m.width,m.height),Math.sqrt(32000000/(m.width*m.height)));
+  return [Math.round(m.width*scale),Math.round(m.height*scale)];
+}
 async function mapPng(m,background) {
   const canvas=document.createElement('canvas'),image=new Image();
   const {w,h,left,top}=mapSize(m);
-  const scale=Math.min(150,8192/Math.max(m.width,m.height),Math.sqrt(32000000/(m.width*m.height)));
-  canvas.width=Math.round(m.width*scale);
-  canvas.height=Math.round(m.height*scale);
+  [canvas.width,canvas.height]=mapPixels(m);
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(m,background));
   await image.decode();
-  canvas.getContext('2d').drawImage(image,-left*scale,-top*scale,w*scale,h*scale);
+  const sx=canvas.width/m.width,sy=canvas.height/m.height;
+  canvas.getContext('2d').drawImage(image,-left*sx,-top*sy,w*sx,h*sy);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Reduce the map dimensions.'))));
 }
 

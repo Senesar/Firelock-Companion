@@ -1,5 +1,9 @@
 # Change history
 
+## Print review
+
+Added standee clearance checks, numbered alignment proofs for ID and token stock, and map export dimensions. ID labels and proofs share the same coordinates.
+
 ## Workspace navigation
 
 Added public catalog and rule lookup, keyboard navigation, larger touch controls and a common source identifier for both distributions.

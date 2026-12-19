@@ -261,6 +261,9 @@ PROBE = """
     location.hash = '#maps';
     showView();
     assert(!document.getElementById('maps').hidden,'routing');
+    control('map-format').value='Letter';
+    control('map-format').dispatchEvent(new Event('change'));
+    assert(control('map-output-review').textContent.includes('56 sheets'),'map print review');
     // Synthetic page verifies the crop and rotation without uploading rulebooks.
     const sampleBook=await PDFLib.PDFDocument.create();
     const samplePage=sampleBook.addPage([612,792]);

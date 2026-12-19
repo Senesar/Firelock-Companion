@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #36](https://github.com/Senesar/Firelock-Companion/pull/36) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #37](https://github.com/Senesar/Firelock-Companion/pull/37) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Print review
+
+The workshop checks placement and generates plain-paper label proofs. Map output reports export dimensions or tile counts. Verification checks artwork proportions, not subject identity or physical printer alignment.
 
 ## Workspace lookup
 

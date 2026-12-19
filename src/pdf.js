@@ -157,8 +157,8 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
   const pairGap = 1.2 * ptPerMm;
   const rowGap = .6 * ptPerMm;
   const pairsPerPage = 90;
-  const stockWidth = 189;
-  const stockHeight = 72;
+  const positions = labelPositions(tokenStock["5160"]);
+  const {w:stockWidth,h:stockHeight} = positions[0];
   const pairWidth = unitWidth + pairGap + idWidth;
   const stockInsetX = (stockWidth - pairWidth) / 2;
   const stockInsetY = (stockHeight - 3 * labelHeight - 2 * rowGap) / 2;
@@ -178,8 +178,7 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
     rows.slice(first, start + pairsPerPage-skipped).forEach(({ id, tile }, i) => {
       const index = first+i+skipped-start;
       const stock = Math.floor(index / 3);
-      const stockX = 13.5 + (stock % 3) * 198;
-      const stockY = height - 36 - (Math.floor(stock / 3) + 1) * stockHeight;
+      const {x:stockX,y:stockY} = positions[stock];
       const x = stockX + stockInsetX;
       const y = stockY + stockInsetY + (2 - index % 3) * (labelHeight + rowGap);
       const affiliation = tile.force?.name || tile.faction;

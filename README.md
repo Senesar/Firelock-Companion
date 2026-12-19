@@ -205,3 +205,7 @@ Enter a folder when saving a new army. Move to folder moves the selected army wi
 ### Quick lookup
 
 Use Find or press / outside a text field to look up public rules, weapon profiles or published scenarios. Close the dialog with Escape to return to your place. The lookup follows the scenario unit and Antipodes filters. Settings shows the shared build identifier for troubleshooting across the web and offline packages.
+
+### Checking print alignment
+
+Under **Print checks and label alignment**, select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
