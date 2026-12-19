@@ -38,6 +38,8 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 
 - [x] Check preview annotations and representative workspace controls against their rendered backgrounds in all themes.
 
+- [x] Check the private exit after revealing orders and scrolling through a long roster. Test cleanup on page hide.
+
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 

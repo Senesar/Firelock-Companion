@@ -119,6 +119,12 @@ PROBE = """
       installBattle(largeTable);
       passDevice(0);
       button(dialog,'Show my orders').click();
+      const exitOrders=button(dialog,'Hide and return');
+      assert(document.activeElement===exitOrders,'lost focus after private reveal');
+      dialog.scrollTop=dialog.scrollHeight;
+      const exitRect=exitOrders.getBoundingClientRect();
+      assert(dialog.scrollTop>0&&document.elementFromPoint(exitRect.left+12,exitRect.top+12)===exitOrders,'private exit unreachable');
+      dialog.scrollTop=0;
       const privateCards=()=>dialog.querySelectorAll('.private-pieces details');
       assert(privateCards().length===40&&dialog.textContent.includes('duplicate blind IDs'),'large private list');
       button(dialog,'Next pieces').click();
@@ -129,6 +135,11 @@ PROBE = """
       assert(privateCards().length===1&&privateCards()[0].textContent.includes('P1-999'),'search beyond page');
       button(dialog,'Hide and return').click();
       assert(!dialog.textContent&&!panel.textContent.includes('SHARED-MARK'),'large roster privacy');
+      passDevice(0);
+      assert(!dialog.textContent.includes('SHARED-MARK')&&document.activeElement===button(dialog,'Hide and return'),'reopened private view');
+      button(dialog,'Show my orders').click();
+      window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+      assert(!dialog.open&&!dialog.textContent,'private content retained on page hide');
       const commandTest=newBattle(byPreset.get('manoel'),[]);
       addPlayer(commandTest,0,'Second Blue');
       commandTest.board.step=2;
