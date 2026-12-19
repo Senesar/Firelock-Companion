@@ -362,6 +362,10 @@ async function runTests() {
     assert(pdf.getTitle().includes(game.version));
   }
   // Digest of all 1,024 target numbers sampled from the supplied color chart.
+  assert.match(chartResult("8","1"),/automatic double/);
+  assert.match(chartResult("4","1"),/1\+ \(automatic/);
+  assert.match(chartResult("1-","1+"),/5\+/);
+  assert.match(chartResult("1","30"),/impossible/);
   const matrix=grades.map(s=>grades.map(t=>killNumber(s,t)).join('')).join('');
   assert.equal(require('node:crypto').createHash('sha256').update(matrix).digest('hex'),'2fd4ee416004dbbcd27927184dc49547e9f36091f705ef2eb447ab79ba5cba54');
   const shot={strength:'4',toughness:'2',accuracy:4,pins:0,cover:0,ignore:0};

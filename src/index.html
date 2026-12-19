@@ -118,7 +118,15 @@
 <label>Physical dice in order (hits, confirmations, kills, Immortals) <input id="rolls" placeholder="4 6 2"></label>
 <button class="button primary" id="physical">Resolve dice</button> <button class="button" id="digital">Roll digitally</button>
 <p id="resolution" role="status"></p><p>Enter target pins after evasion. Skip automatic rolls. Choose None for weapons without strength. Clear Fresh infantry squad after depletion and select Infantry target for the remaining team.</p></section>
-<section class="panel"><h2>Kill roll and modifier tables</h2><p>Select a cell to set strength and toughness above. Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></section>
+<section class="panel"><h2>Kill roll and modifier tables</h2>
+<p>Choose grades to check the base roll. Applying them or tapping a chart cell sets both strength values to the selected strength and keeps other volley modifiers.</p>
+<div class="army-fields">
+<label>Chart strength<select id="chart-strength"></select></label>
+<label>Chart toughness<select id="chart-toughness"></select></label>
+<button class="button" id="chart-apply">Use in volley</button>
+</div>
+<p id="chart-result" role="status" aria-atomic="true"></p>
+<p>Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><div class="chart-frame"><span id="chart-cursor" aria-hidden="true"></span><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></div></section>
 <section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
 <h1>Map Workshop</h1>

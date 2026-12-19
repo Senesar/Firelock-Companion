@@ -229,3 +229,7 @@ In Print Workshop, tab to a standee. Arrow keys move it in small steps. Hold Shi
 ### Keyboard play
 
 After a score or turn change, focus stays on the action you used. When Undo or Redo runs out of history, focus switches to the reverse action. The public status message includes the round, phase, active player or result, and both scores.
+
+### Checking a kill roll
+
+In Rules Reference, choose **Chart strength** and **Chart toughness** to read the base result without editing the volley. **Use in volley** and tapping a chart cell both transfer the grades and set second strength to **Same**. Check the adjusted threshold in the volley calculator.

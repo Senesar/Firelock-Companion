@@ -1,5 +1,9 @@
 # Change history
 
+## Accessible kill chart
+
+Added labeled strength and toughness selectors, a highlighted cell and an unmodified target readout. Use in volley transfers the grades and focuses the strength control.
+
 ## Table controls
 
 Added player and seat labels to repeated controls, retained keyboard focus after public board updates and added a public status announcement in both table views.

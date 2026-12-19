@@ -67,6 +67,46 @@ function resolveAttack(targets, count, pins, dice) {
     added:removed ? 0 : Math.max(0,Math.min(limit-pins,earned)),used:index};
 }
 
+// The printed chart and its cursor share the source image coordinate system.
+// Keep browsing separate from the current volley until the player applies it.
+function chartResult(strength,toughness) {
+  const target=killNumber(strength,toughness);
+  const description=target===0?'++ (automatic double kill)':target===1?'1+ (automatic)':
+    target===7?'7+ (impossible)':target+'+';
+  return 'Strength '+strength+' vs toughness '+toughness+' · '+description+' before modifiers';
+}
+
+function initializeChart(apply) {
+  const strength=control('chart-strength'),toughness=control('chart-toughness');
+  const cursor=control('chart-cursor');
+  const width=1266,height=929,left=73,top=39,cellWidth=37,cellHeight=20;
+  function preview() {
+    const row=grades.indexOf(strength.value),col=grades.indexOf(toughness.value);
+    cursor.style.left=(left+col*cellWidth)*100/width+'%';
+    cursor.style.top=(top+row*cellHeight)*100/height+'%';
+    control('chart-result').textContent=chartResult(strength.value,toughness.value);
+  }
+  for(const field of [strength,toughness]) {
+    for(const grade of grades) field.add(new Option(grade,grade));
+    field.value='1';
+    field.addEventListener('change',preview);
+  }
+  cursor.style.width=cellWidth*100/width+'%';
+  cursor.style.height=cellHeight*100/height+'%';
+  preview();
+  control('chart-apply').addEventListener('click',()=>apply(strength.value,toughness.value));
+  control('kill-image').addEventListener('click',event=>{
+    const rect=event.currentTarget.getBoundingClientRect();
+    const col=Math.floor(((event.clientX-rect.left)*width/rect.width-left)/cellWidth);
+    const row=Math.floor(((event.clientY-rect.top)*height/rect.height-top)/cellHeight);
+    if(!grades[col]||!grades[row]) return;
+    strength.value=grades[row];
+    toughness.value=grades[col];
+    preview();
+    apply(strength.value,toughness.value);
+  });
+}
+
 function initializeCombat() {
   const form=control('attack'), fields={};
   function field(key,title,options) {
@@ -132,17 +172,13 @@ function initializeCombat() {
   });
   form.addEventListener('change',()=>calculate());
   for(const mode of ['physical','digital']) control(mode).addEventListener('click',()=>calculate(mode));
-  // Normalize the supplied chart's cell bounds independently of its display size.
-  control('kill-image').addEventListener('click',event=>{
-    const rect=event.currentTarget.getBoundingClientRect();
-    const col=Math.floor(((event.clientX-rect.left)*1266/rect.width-73)/37);
-    const row=Math.floor(((event.clientY-rect.top)*929/rect.height-39)/20);
-    if(!grades[col] || !grades[row]) return;
-    fields.strength.value=grades[row];
+  initializeChart((strength,toughness)=>{
+    fields.strength.value=strength;
     fields.second.value='Same';
-    fields.toughness.value=grades[col];
+    fields.toughness.value=toughness;
+    fields.strength.focus({preventScroll:true});
     calculate();
-    form.scrollIntoView({block:'center'});
+    fields.strength.scrollIntoView({block:'center'});
   });
   calculate();
 }
