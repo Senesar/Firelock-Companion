@@ -1,5 +1,9 @@
 # Change history
 
+## Volley calculator
+
+Added second strength, Shaped Charge target selection, Air-Filling pins, strengthless hits, fresh squad depletion and volley reset. Automatic kills no longer consume dice. Added Air-Filling and Small Arm references.
+
 ## Faction and rules audit
 
 Restored the Baronial Tenant launcher heading. Added a repeatable PDF audit, Mandate and Sergeant at Arms command logic, War Wagon hauling estimates, Cuttle and deputy reminders, linked faction rules and footprint warnings. Catalog IDs, prices and print geometry remain unchanged.

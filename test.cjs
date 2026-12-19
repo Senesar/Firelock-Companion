@@ -272,6 +272,24 @@ async function runTests() {
   assert.equal(combatTargets({...shot,scoped:true,blind:true}).hit,4);
   assert.equal(combatTargets({...shot,shaped:true,toughness:'1'}).double,true);
   assert.equal(combatTargets({...shot,cover:6}).kill,6);
+  // FM 1-8X pp. 36–39, 49, 76 and 80
+  const volley=options=>combatTargets({...shot,second:'8',...options});
+  assert.equal(volley({half:true}).strength,'8');
+  assert.equal(volley({half:true,shaped:true}).strength,'4');
+  assert.equal(volley({shaped:true,squad:true}).strength,'8');
+  assert.equal(volley({shaped:true,infantry:true,desant:true}).strength,'4');
+  assert.equal(resolveAttack(volley({filling:true}),2,0,[1,2]).added,4);
+  assert.equal(resolveAttack(volley({filling:true,toughness:'16'}),1,0,[1]).added,1);
+  const effect=resolveAttack(volley({strength:'None',half:true,filling:true}),2,0,[1,6]);
+  assert.equal(effect.added,0);
+  assert.equal(effect.confirmed,1);
+  assert.equal(effect.used,2);
+  const fresh=volley({squad:true,accuracy:0,half:true});
+  assert.equal(resolveAttack(fresh,1,0,[]).added,3);
+  assert.equal(resolveAttack(fresh,1,5,[]).added,1);
+  assert.equal(resolveAttack(fresh,2,0,[]).removed,true);
+  assert.equal(resolveAttack(volley({squad:true,strength:'16'}),1,0,[4]).removed,true);
+  assert.equal(resolveAttack(volley({strength:'16',cover:1}),1,0,[4,1]).kills,0);
   const airShot=combatTargets({...shot,air:true});
   assert.equal(resolveAttack(airShot,1,0,[5,1]).added,3);
   assert.throws(()=>resolveAttack(airShot,1,0,[5]),/confirmation/);

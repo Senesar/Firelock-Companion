@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #25](https://github.com/Senesar/Firelock-Companion/pull/25) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #26](https://github.com/Senesar/Firelock-Companion/pull/26) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Volley calculator
+
+FM 1-8X PDF pp. 36–39, 49, 76 and 80 cover second strength, pin limits, depletion and Shaped Charge. Variable strength still needs separate rolls. Volley results do not modify saved battles.
 
 ## Guided setup
 

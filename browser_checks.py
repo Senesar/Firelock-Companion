@@ -166,6 +166,16 @@ PROBE = """
       button(dialog,'Show my orders').click();
       assert(dialog.textContent.includes('Private test'),'handoff before rules');
       location.hash='#reference';showView();
+      control('attack-filling').click();
+      control('rolls').value='1';
+      control('physical').click();
+      assert(control('resolution').textContent.includes('+2 pins'),'Air-Filling miss');
+      control('attack-squad').click();
+      control('rolls').value='6 6';
+      control('physical').click();
+      assert(control('resolution').textContent.includes('squad depleted'),'first squad kill');
+      control('clear-volley').click();
+      assert(!control('attack-squad').checked && !control('resolution').textContent,'reset volley');
       assert(!dialog.open&&!dialog.textContent,'orders survived navigation');
       control('return-table').click();showView();
       control('game-night').click();
