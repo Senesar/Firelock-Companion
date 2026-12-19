@@ -3,7 +3,7 @@
 const backupKeys={
   roster:storageKey, armies:'firelock.armies.'+game.version, collection:'firelock.'+collectionKey,
   scenarios:'firelock.'+missionStore, map:'firelock.'+mapStorage, mapCheckpoint:'firelock.'+mapStorage+'.previous',
-  game:'firelock.'+battleKey, gameCheckpoint:'firelock.'+checkpointKey,
+  sessions:'firelock.'+libraryKey, game:'firelock.'+battleKey, gameCheckpoint:'firelock.'+checkpointKey,
   favorites:'firelock.'+game.version+'.favorites', recent:'firelock.'+game.version+'.recent',
   printers:'firelock.printers',theme:'firelock.theme',scale:'firelock.scale',motion:'firelock.motion'
 };
@@ -52,6 +52,7 @@ function checkBackup(data) {
     }
   }
   for(const key of ['map','mapCheckpoint']) if(key in records) validateMap(records[key]);
+  if('sessions' in records) validateSessions(records.sessions);
   for(const key of ['game','gameCheckpoint']) if(key in records) parseBattle(JSON.stringify(records[key]));
   for(const key of ['favorites','recent']) if(key in records)
     requireValid(Array.isArray(records[key])&&records[key].every(s=>typeof s==='string'&&Object.hasOwn(details.rules,s)),key);
@@ -98,7 +99,7 @@ function backupSummary(data) {
   const revisions=(r.armies||[]).reduce((sum,a)=>sum+a.history.length,0);
   return [new Date(data.created).toLocaleString(),'Rules '+data.version,count+' roster pieces',
     (r.armies?.length||0)+' armies ('+revisions+' revisions)',(r.scenarios?.length||0)+' custom scenarios',
-    r.map?'Map saved':'No map',r.game?'Game saved':'No game',(r.printers?.length||0)+' printer profiles'].join(' · ');
+    r.map?'Map saved':'No map',r.game?'Game saved':'No game',(r.sessions?.length||0)+' named sessions',(r.printers?.length||0)+' printer profiles'].join(' · ');
 }
 
 function stageBackup(data,location=saveLocation,store=localStorage) {

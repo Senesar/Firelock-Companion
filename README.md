@@ -84,6 +84,18 @@ Use Mission or Close-in fire in Support and Move or Pass in Maneuver. Withdrawin
 
 Tabchak separates Blue commands until and after insertion. At Zarój record arrivals and mark only deployed Node Teams lost. At Manoel report cleared shot-callers and the Man-at-Arms status. At Hunting the Beast keep an exited Razorback-MC alive. Bauza counts Maneuver team turns and leaves Fire unlimited. Keep exported saves and backups private because they include balances.
 
+### Mission schedule
+
+During Support open Private view, enter a mission and caller beside the correct pool and press Mission −1 once. A blank name spends a token without scheduling. Add the target after declaration. Withdraw keeps the charge. Undoing the payment removes the linked call. Calls remain visible to teammates only in the private view. Check TACOM eligibility and resolve dice at the table.
+
+During Fire open the caller’s private view on their turn, enter the effective time to target and select Fire mission. Track attack records other delayed weapons without spending command. Pass turn once per player turn. Only the incoming player’s existing timers advance. A zero lands immediately. Resolve remaining attacks in landing order before Maneuver. Equal times are simultaneous. The app does not resolve damage or move unfinished attacks into another round. Reopen attack corrects a resolution independently of public turn undo.
+
+### Session library
+
+Use Game Assistant → Session library to save a named private snapshot. Enter another name before Duplicate. Open copy replaces the working table after confirmation and starts paused. Save further progress under a new name. Archive hides a snapshot from the active list. Unarchive or permanently delete it from the archived list. The working game and checkpoint remain separate.
+
+The private edition backup includes all snapshots and their schedules. Export private save includes only the working game. Keep both files with the game runner. A full browser store can prevent new snapshots. Export before removing archived games.
+
 ## Map Workshop
 
 Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.

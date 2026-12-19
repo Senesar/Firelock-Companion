@@ -1,0 +1,68 @@
+// Named snapshots never alias the live game or its checkpoint. One storage
+// write commits the whole catalog. Retain the previous view on failed writes.
+const libraryKey=battleKey+'.sessions';
+function validateSessions(records) {
+  if(!Array.isArray(records)) throw Error('Invalid session library.');
+  const names=new Set();
+  for(const item of records) {
+    if(typeof item?.name!=='string'||!item.name.trim()||item.name.length>80||names.has(item.name)||
+      typeof item.archived!=='boolean'||!Number.isSafeInteger(item.saved)||!Number.isFinite(new Date(item.saved).getTime()))
+      throw Error('Invalid session record.');
+    names.add(item.name);
+    parseBattle(JSON.stringify(item.game));
+  }
+  return records;
+}
+
+function initializeSessions() {
+  const panel=control('saved-sessions'),status=control('library-status');
+  const name=control('session-name');
+  let raw,records;
+  function read() {
+    raw=readStored('firelock.'+libraryKey);
+    records=validateSessions(JSON.parse(raw??'[]'));
+  }
+  function commit(next) {
+    try {
+      if(readStored('firelock.'+libraryKey)!==raw) throw Error('Library changed. Reload before editing.');
+      const value=JSON.stringify(validateSessions(next));
+      if(!savePreference(libraryKey,value)) throw Error('Save failed. Existing sessions retained.');
+      raw=value;records=next;name.value='';render();status.textContent='Library saved.';
+    } catch(error) {status.textContent=error.message;}
+  }
+  function copy(game) {
+    const title=name.value.trim();
+    if(!title||records.some(item=>item.name===title)) {status.textContent='Enter a new, unique session name.';return;}
+    commit([...records,{name:title,saved:Date.now(),archived:false,game:parseBattle(JSON.stringify(game))}]);
+  }
+  function render() {
+    panel.replaceChildren();
+    for(const archived of [false,true]) {
+      const group=records.filter(item=>item.archived===archived);
+      if(!group.length) continue;
+      panel.append(element('h3','',archived?'Archived':'Saved sessions'));
+      for(const item of group.slice().reverse()) {
+        const row=element('div','battle-row');
+        row.append(element('strong','',item.name+' · Round '+item.game.board.round+' · '+new Date(item.saved).toLocaleString()));
+        battleButton(row,'Open copy',async()=>{
+          if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.')) return;
+          const value=JSON.stringify(item.game);
+          if(!savePreference(battleKey,value)) {status.textContent='Cannot open. Current game retained.';return;}
+          installBattle(parseBattle(value));status.textContent='Opened '+item.name+' with clocks paused.';
+        });
+        battleButton(row,'Duplicate',()=>copy(item.game));
+        battleButton(row,archived?'Unarchive':'Archive',()=>commit(records.map(r=>r===item?{...r,archived:!archived}:r)));
+        if(archived) battleButton(row,'Delete',async()=>{
+          if(await confirmAction('Permanently remove '+item.name+' from this library?')) commit(records.filter(r=>r!==item));
+        });
+        panel.append(row);
+      }
+    }
+  }
+  try {read();render();}
+  catch {status.textContent='Library unavailable. Existing data preserved.';return;}
+  control('save-session').addEventListener('click',()=>{
+    if(!battle) {status.textContent='Open a game first.';return;}
+    settleClock();copy(battle);
+  });
+}

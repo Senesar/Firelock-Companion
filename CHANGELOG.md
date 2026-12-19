@@ -1,5 +1,9 @@
 # Change history
 
+## Session library and mission scheduling
+
+Save separate games, duplicate and archive snapshots, and reopen them paused. Track private mission calls with command payments, withdrawals, Fire reminders and delayed attacks. Full edition backups now include the session library.
+
 ## Private command pools
 
 Added per-round command allocation at Support, spending and private corrections with undo and redo. Tabchak, Zarój, Manoel and Bauza use scenario rules. Existing games remain readable.

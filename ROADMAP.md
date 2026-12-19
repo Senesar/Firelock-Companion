@@ -11,8 +11,8 @@ Each item is a proposed PR. Keep existing manual controls available. Do not requ
 - [x] **Hackensack guided setup.** Six optional checks, saved progress and side-specific handouts behind the pass-device screen. See [guided setup](src/guided-setup.js).
 - [x] **Eight additional guides and private briefings.** Each preset has its own deployment sequence, saved checklist and side summaries. Browser probes check player handoff, teammate access and dismissal. Physical checks remain under Every release.
 - [x] **Command tokens.** Private Support allocations, spending, corrections and independent undo in [command tracking](src/command.js). Tests cover the nine preset totals and scenario exceptions. Verify unusual army rules during the faction audit.
-- [ ] **Scheduled missions.** Record the call, due phase and time to target. Test withdrawal, round rollover, reload and duplicate reminders. Keep dice and fire decisions with players.
-- [ ] **Session library.** Name, duplicate, archive and reopen separate games. Preserve the existing game and checkpoint on upgrade. Test interrupted writes and private exports.
+- [x] **Scheduled missions.** Private named calls linked to command expenditure, targets, withdrawals, per-player Fire timers and phase reminders. Resolve physical attacks manually.
+- [x] **Session library.** Named snapshots, duplicate, archive, reopen and private backup restore. Separate working game and checkpoint. Failed-write tests preserve prior snapshots.
 - [ ] **Game Night and teaching views.** Build on existing fullscreen and Guided modes. Keep round, phase, active player and scores readable at a distance. Test rotating the tablet, hiding private details and returning from a rules lookup.
 - [ ] **Rules and faction audit.** Record a source and edition for each cost, ability, weapon and exception. Add regression cases for corrections and list unresolved conflicts in GAME_DATA.md. Verify each earlier feature against relevant sources as it is built.
 

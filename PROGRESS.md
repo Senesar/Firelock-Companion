@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-[PR #22](https://github.com/Senesar/Firelock-Companion/pull/22) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #23](https://github.com/Senesar/Firelock-Companion/pull/23) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
 ## Guided setup
 
@@ -12,9 +12,13 @@ All nine presets have optional setup checks and private handout summaries. The e
 
 feature/command-pools adds team balances, independent private history and scenario exceptions. FM 1-8X pp. 33–34 and 42 govern refresh and spending. Compare presets with FM 1-8X-2 handouts and demo p. 5. Manual corrections cover missing C ratings and unusual modifications. Verify on a physical tablet.
 
+## Combined session and mission work
+
+feature/session-missions adds named snapshots, edition backup support and a private schedule. Calls attach to command transactions. Fire timers count subsequent owner turns under FM 1-8X pp. 38–39. Public history stores turn counts only. Names, targets and outcomes stay private. Qualifying TACOMs, end-of-Fire resolution and physical dice remain player decisions.
+
 ## Next change
 
-Scheduled missions. Keep calls and withdrawals consistent with the private command ledger. Do not double-charge when entering a mission or refund withdrawals. Test due phases, rollovers, reload and duplicate reminders.
+Game Night and teaching views. Check readability at a distance and protect private data during navigation, handoff and return from rules lookup. Keep hardware tests open.
 
 ## Evidence and limits
 
