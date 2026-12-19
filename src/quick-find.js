@@ -71,10 +71,5 @@ function initializeQuickFind() {
     event.preventDefault();
     open();
   });
-  control('skip-workspace').onclick=()=>{
-    const view=control('route-picker').value;
-    const root=control(view==='print'?'builder':view);
-    root.tabIndex=-1;
-    root.focus();
-  };
+  control('skip-workspace').onclick=focusWorkspace;
 }

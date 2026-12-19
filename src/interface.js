@@ -16,10 +16,32 @@ function renderHome() {
   control('home-map-link').textContent=map?'Resume map':'Open editor';
 }
 
+// Print shares the builder's mounted region. Give it the active workspace
+// name even when Game Night hides the heading or the compact nav is in use.
+function workspaceRoot(view) {
+  return control(view==='print'?'builder':view);
+}
+function focusWorkspace() {
+  const root=workspaceRoot(control('route-picker').value);
+  root.focus({preventScroll:true});
+  root.scrollIntoView?.({block:'start'});
+}
+
+// A linked rule can only receive focus once Reference is visible.
+let pendingRuleFocus=false;
+function openRuleSearch() {
+  pendingRuleFocus=location.hash!=='#reference';
+  if(pendingRuleFocus) location.hash='#reference';
+  else control('lookup').focus();
+}
+
 function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
   control('route-picker').value=view;
+  const root=workspaceRoot(view);
+  root.tabIndex=-1;
+  root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
   if(view==='assistant') showSession();
   else hideOrders();
@@ -122,6 +144,13 @@ function initializeInterface() {
     }
   };
   control('reference-download').onclick = () => downloadPdf('reference');
-  window.addEventListener('hashchange', showView);
+  window.addEventListener('hashchange',()=>{
+    showView();
+    const focusRule=pendingRuleFocus&&location.hash==='#reference';
+    pendingRuleFocus=false;
+    if(focusRule) control('lookup').focus();
+    else if(location.hash==='#sheet-panel') control('sheet-panel').focus();
+    else workspaceRoot(picker.value).focus({preventScroll:true});
+  });
   showView();
 }

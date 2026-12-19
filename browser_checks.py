@@ -359,6 +359,27 @@ PROBE = """
     control('find-close').click();
     assert(location.hash===previousHash,'lookup navigated');
     assert(/Build [a-f0-9]{12}/.test(control('build-info').textContent),'package identifier');
+    // Use native hash changes, including the two routes sharing one main.
+    async function visitWorkspace(hash) {
+      if(location.hash===hash) return;
+      const changed=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
+      location.hash=hash;
+      await changed;
+    }
+    await visitWorkspace('#sheet-panel');
+    assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
+    for(const name of routes) {
+      await visitWorkspace('#'+name);
+      const main=control(name==='print'?'builder':name);
+      assert(document.activeElement===main&&main.getAttribute('aria-label')===control('nav-'+name).textContent,'workspace focus '+name);
+      control('find-open').focus();
+      control('skip-workspace').click();
+      assert(document.activeElement===main,'skip focus '+name);
+    }
+    const enteredRules=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
+    openRuleSearch();
+    await enteredRules;
+    assert(document.activeElement===control('lookup'),'linked rule focus');
     const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
     const resized=bookletStandee(ship);
     const frame=previewStrips(resized,artworkSource(resized));
