@@ -1,5 +1,9 @@
 # Change history
 
+## Large rosters and maps
+
+Paged the private roster and kept full-list lookup. Added regression tests for the 10,000-piece limit and private terrain filtering at 500 layers.
+
 ## Transport checks
 
 Corrected exterior rider and Pack Mules seat counts, hitched Cuttle capacity, restricted passengers and Sandshell vehicle costs. Added tow chain and aircraft reminders.

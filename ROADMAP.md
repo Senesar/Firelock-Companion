@@ -75,6 +75,7 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 - [x] Optional TACOM checks, passenger and towing relationships, Support reminders and a public postgame summary.
 - [x] Search completed sessions, review score history, export a public result and transfer an entire roster to a teammate during setup.
 - [x] Match new sessions to paired print IDs, search the private roster and check duplicate IDs and player transfers in browser tests.
+- [x] Limit the displayed private unit cards to 40 while searching all owned pieces. Exercise full-sized army imports and map exports.
 - [ ] Test a complete game with printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
 
 ## 10.0 — Map Workshop
