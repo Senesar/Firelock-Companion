@@ -55,7 +55,7 @@ function validCommandRounds(table) {
     entry&&Number.isSafeInteger(entry.round)&&entry.round>0&&
     Number.isInteger(entry.cleared)&&entry.cleared>=0&&entry.cleared<=3&&
     Array.isArray(entry.pools)&&entry.pools.length===size&&entry.pools.every(pool=>
-      pool&&Array.isArray(pool.values)&&pool.values.length<=101&&
+      pool&&Array.isArray(pool.values)&&validCalls(pool,table.names.length)&&pool.values.length<=101&&
       Number.isInteger(pool.index)&&pool.index>=0&&pool.index<pool.values.length&&
       pool.values.every(n=>Number.isSafeInteger(n)&&n>=0)))&&
     new Set(rounds.map(entry=>entry.round)).size===rounds.length;
@@ -70,9 +70,13 @@ function commandLoss(table,entry,i) {
 
 function recordCommand(pool,value) {
   if(!Number.isSafeInteger(value)||value<0) return false;
+  if(pool.calls) pool.calls=pool.calls.filter(c=>c.at<=pool.index);
   pool.values=pool.values.slice(0,pool.index+1);
   pool.values.push(value);
-  if(pool.values.length>101) pool.values.shift();
+  if(pool.values.length>101) {
+    pool.values.shift();
+    for(const call of pool.calls||[]) call.at=Math.max(0,call.at-1);
+  }
   pool.index=pool.values.length-1;
   return true;
 }
@@ -110,8 +114,13 @@ function showCommand(dialog,table,seat) {
       const update=()=>{persistBattle();draw();};
       if(demo?b.step===5:[3,5].includes(b.step)) {
         const actions=demo?['Spend team turn']:b.step===3?['Mission','Close-in fire']:['Move','Pass'];
+        const field=b.step===3?missionField(row):null;
         for(const action of actions) battleButton(row,action+' −1',()=>{
-          if(left&&recordCommand(pool,left-1+loss)) update();
+          const name=action==='Mission'?field.value.trim():'';
+          if(name&&pool.calls?.length>=200) {status.textContent='Schedule full.';return;}
+          if(!left||!recordCommand(pool,left-1+loss)) return;
+          if(name) (pool.calls??=[]).push({name,owner:seat,at:pool.index,state:'called',delay:0,start:0});
+          update();
         }).disabled=!left;
       }
       battleButton(row,'Undo '+label,()=>{pool.index--;update();}).disabled=!pool.index;
@@ -131,6 +140,7 @@ function showCommand(dialog,table,seat) {
     }
     box.append(element('p','',demo?'Fire team turns are unlimited. Maneuver uses living TACOMs counted at Support.':
       'Spend once per mission, close-in fire, move or paid pass. Withdrawal does not refund a token. Unused tokens expire each round.'));
+    showFireSchedule(box,table,entry,side,seat,draw);
     if(id==='beast'&&!side) box.append(element('p','','Keep an exited Razorback-MC in play for command.'));
     if(id==='zaroj'&&!side) box.append(element('p','','Only arrivals 1–3 add command. Mark casualties on deployed Node Teams only.'));
     if(!demo) box.append(element('p','','Check living TACOMs before Support. Correct totals for unlisted ratings or special rules.'));

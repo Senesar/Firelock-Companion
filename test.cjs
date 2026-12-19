@@ -717,6 +717,38 @@ async function runTests() {
     } finally {global.fetch=oldFetch;}
   } else assert(!html.includes('rel="manifest"'));
   global.crypto ||= require('node:crypto').webcrypto;
+  {
+    const fire=newBattle(null,[]);
+    fire.board.step=4;
+    const attack={start:0,delay:2,owner:0};
+    for(const expected of [2,1,1,0]) {
+      Object.assign(fire.board,passTurnPatch(fire.board));
+      assert.equal(turnsLeft(attack,fire.board),expected);
+    }
+    assert.equal(advanceBoard({...fire.board,step:8}).fireTurns,undefined);
+    const p={index:1,values:[3,2],calls:[{at:1,name:'Support',owner:0,start:0,delay:1,state:'called'}]};
+    assert(validCalls(p,2));
+    assert(!validCalls(p,0));
+    p.index=0;
+    recordCommand(p,1);
+    assert.equal(p.calls.length,0);
+    const row={name:'One',saved:Date.now(),archived:false,game:fire};
+    assert.throws(()=>validateSessions([row,row]));
+    assert.throws(()=>validateSessions([{...row,game:{}}]));
+    const oldWrite=localStorage.setItem;
+    const checkpoint=readPreference(checkpointKey);
+    control('session-name').value='First save';
+    control('save-session').click();
+    const original=readPreference(libraryKey);
+    assert.equal(JSON.parse(original).length,1);
+    localStorage.setItem=()=>{throw Error('quota');};
+    try {
+      control('session-name').value='Second save';
+      control('save-session').click();
+      assert.equal(readPreference(libraryKey),original);
+      assert.equal(readPreference(checkpointKey),checkpoint);
+    } finally {localStorage.setItem=oldWrite;}
+  }
   const example=captureBackup();
   example.records.theme='contrast';
   example.records.armies=[{name:'Recovery army',history:[{date:Date.now(),army:{...armySnapshot(),preset:'custom-0'}}]}];
@@ -726,6 +758,7 @@ async function runTests() {
   assert(example.records.map);
   const encoded=await encodeBackup(example);
   const restored=await decodeBackup(encoded);
+  assert.equal(restored.records.sessions[0].name,"First save");
   assert.equal(restored.records.game.orders[0],'Hidden orders');
   assert.equal(restored.records.armies[0].history[0].army.preset,'custom-0');
   await assert.rejects(decodeBackup(encoded.replace('Recovery army','Edited army')),/Checksum/);

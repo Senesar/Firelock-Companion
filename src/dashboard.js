@@ -103,6 +103,9 @@ function showSession() {
   } else if(scriptedDeployment&&b.step===1) {
     banner.append(element('p','',briefings[battle.missionId][1]));
   } else if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
+  if(!b.result&&[3,4].includes(b.step)) banner.append(element('p','',b.step===3?
+    'Private view · Record calls and withdrawals before Fire.':
+    'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
   panel.append(banner);
   showSetupGuide(panel,battle);
   if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
@@ -134,7 +137,7 @@ function showSession() {
     runningSince=runningSince===null?Date.now():null;
     persistBattle(); showSession();
   }).disabled=Boolean(b.result);
-  battleButton(actions,'Pass turn',()=>act('Pass turn',{active:nextPlayer(b)})).disabled=Boolean(b.result);
+  battleButton(actions,'Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
   battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
     act(battleSteps[next.step][0],next);
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
@@ -204,6 +207,7 @@ function installBattle(next) {
   control('battle-status').textContent='Table loaded. Clock paused.';
 }
 function initializeDashboard() {
+  initializeSessions();
   const status=control('battle-status');
   const saved=readPreference(battleKey);
   if(saved) {
