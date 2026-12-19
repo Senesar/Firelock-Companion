@@ -8,6 +8,7 @@ function commandLabels(id) {
 function commandAllocation(table) {
   const {missionId:id,board:b}=table;
   const totals=commandLabels(id).map(()=>0);
+  const living=[[],[]];
   let nodes=0, lostNodes=0;
   for(const unit of table.units) {
     if(unit.lost) {
@@ -15,6 +16,7 @@ function commandAllocation(table) {
       continue;
     }
     const tile=byId.get(unit.id);
+    living[playerSide(table,unit.team)].push([tile,1]);
     const rating=Number(tile.profile?.stats?.match(/\bC(\d+)\b/)?.[1]);
     if(!rating) continue;
     const side=playerSide(table,unit.team);
@@ -25,6 +27,9 @@ function commandAllocation(table) {
     } else if(id==='zaroj'&&!side&&tile.name==='Node Team') nodes++;
     else totals[side]+=rating;
   }
+  if(id!=='bauza') living.forEach((units,side)=>{
+    totals[side]+=(mandateCommand(units)??0)+fallbackCommand(units);
+  });
   // FM 1-8X-2 pp. 47–50. Task units 1–3 each bring a C2 Node Team.
   // They share one catalog ID. Count surviving teams up to the arrival limit.
   if(id==='zaroj') totals[0]+=2*Math.min(nodes,Math.max(0,(b.arrivals||[]).filter(n=>n<=3).length-lostNodes));

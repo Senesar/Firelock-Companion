@@ -6,6 +6,11 @@ function ruleHistory(key) {
   } catch { return []; }
 }
 
+// Faction supplements carry their own edition and page reference.
+function ruleSource(page) {
+  return String(page).startsWith('FM ')?page:'FM 1-8X p. '+page;
+}
+
 function linkedRules(tile) {
   const text=[tile.name,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
   return Object.keys(details.rules).filter(name=>name.split(' · ').some(term=>
@@ -28,7 +33,7 @@ function renderRules() {
       savePreference(game.version+'.favorites',JSON.stringify(next));
       renderRules();
     });
-    item.append(element('summary','',name+' · FM 1-8X p. '+page),element('p','',body),star);
+    item.append(element('summary','',name+' · '+ruleSource(page)),element('p','',body),star);
     item.addEventListener('toggle',()=>{
       if(item.open) savePreference(game.version+'.recent',JSON.stringify([name,...ruleHistory('recent').filter(n=>n!==name)].slice(0,10)));
     });

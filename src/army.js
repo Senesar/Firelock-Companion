@@ -36,6 +36,7 @@ function analyzeForce(entries, cap, exceptions = false) {
   let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0;
   const costs = new Map(), factions = new Set(), tags = new Set(), warnings = [], notes = [];
   const towRatings = [], loads = [];
+  let wagons=0;
   for (const {tile,count} of groups.values()) {
     if (tile.profile?.tags.includes('Command') && !tile.profile.extraPrice) command += count;
   }
@@ -59,10 +60,15 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(tile.name + ' has no verified profile.');
       continue;
     }
+    const footprint=footprintWarning(tile);
+    if(footprint) warnings.push(footprint);
+    if(p.extraPrice&&tile.faction==='New Constitution Army'&&cost>0)
+      notes.push('Paid District Captain deputies cannot call missions. FM 100-2-AP p. 8.');
     for (const tag of p.tags) tags.add(tag);
     // Appendix A, PC and Tow. Count only rated interior seats and direct tows.
     const traits = p.lines.join(' ').split('This unit uses')[0];
     const pc = Number(traits.match(/\bPC\s*\((\d+)/)?.[1] || 0);
+    if(tile.name==='3/4 TONNE “CUTTLE”') notes.push('Cuttle · add one rear seat to its tower only while hitched. FM 100-3-AP p. 35.');
     seats += pc * count;
     squadSeats += Math.floor(pc / 2) * count;
     if (/^Inf\s*\(S\)/.test(p.stats)) squads += count;
@@ -74,8 +80,18 @@ function analyzeForce(entries, cap, exceptions = false) {
       // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
       const highest = Math.max(...toughness.split('/').map(v =>
         parseInt(v,10) + (v.endsWith('+') ? 0.25 : v.endsWith('-') ? -0.25 : 0)));
-      loads.push(...Array(count).fill(highest));
+      // FM 100-4-8X p. 29. A stationary War Wagon can extend a chain
+      // but never serves as its own tractor. Each wagon adds T3.
+      if(tile.faction==='Santagria'&&tile.name==='War Wagon') wagons+=count;
+      else loads.push(...Array(count).fill(highest));
     }
+  }
+  const units=Array.from(groups.values(),({tile,count})=>[tile,count]);
+  const mandate=mandateCommand(units);
+  if(mandate!==null) notes.push('Mandate · '+mandate+' command before fixed ratings. Equal values cancel unless protected by a Witness. FM 100-1-AP pp. 11, 70.');
+  if(fallbackCommand(units)) {
+    command++;
+    notes.push('One Sergeant at Arms acts as TACOM until another is present. FM 100-2-AP p. 23.');
   }
   if (total > cap) warnings.push('Limit exceeded by ' + (total-cap) + ' pts.');
   if (groups.size && exceptions) notes.push('Scenario mode · faction and TACOM checks are off.');
@@ -94,11 +110,18 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(seats + ' internal transport spaces · ' + short + ' infantry units without seats if all embark.');
     }
     towRatings.sort((a,b) => a-b);
-    let unmatched = 0;
+    let unmatched = 0, wagonSpace=0;
     for (const load of loads.sort((a,b) => b-a)) {
       const index = towRatings.findIndex(rating => rating >= load);
       if (index === -1) unmatched++;
-      else towRatings.splice(index,1);
+      else {
+        const [rating]=towRatings.splice(index,1);
+        wagonSpace+=Math.floor((rating-load)/3);
+      }
+    }
+    if(wagons) {
+      wagonSpace+=towRatings.reduce((n,rating)=>n+Math.floor(rating/3),0);
+      notes.push('War Wagon · '+Math.min(wagons,wagonSpace)+' of '+wagons+' fit by Tow rating in this allocation. Check chain order and clearance.');
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
   }
@@ -124,7 +147,7 @@ function renderAnalysis() {
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
     totals.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
     if (entries.length) {
-      messages.push(element('strong','',label + ' · ' + report.command + ' TACOMs' + (state.exceptions ? '' : ' / ' + report.slots)));
+      messages.push(element('strong','',label + ' · ' + report.command + ' TACOM slots filled' + (state.exceptions ? '' : ' / ' + report.slots)));
       for (const warning of report.warnings) messages.push(element('p','warning','Check · ' + warning));
       for (const note of report.notes) messages.push(element('p','',note));
     }
@@ -162,6 +185,8 @@ function profilePanel(tile) {
     panel.append(element('p','',tile.blind ? 'Concealment marker' : 'No verified manual profile.'));
     return panel;
   }
+  const footprint=footprintWarning(tile);
+  if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
     element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
   for(const name of linkedRules(tile)) {
