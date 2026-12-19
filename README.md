@@ -164,6 +164,10 @@ Use Private view → Show my orders → Import my army during setup. Load one fo
 
 Enter physical initiative results in the order panel. Only tied players roll again. Set initiative moves a player to the front for manual corrections or scenario exceptions. Advancing to another phase restores the first player. Finish tie resolution before changing the dashboard. Unsubmitted rolls are temporary.
 
+### Booklet base sizes
+
+Use booklet base sizes repacks the sheets for ten Antipodes profiles with explicit base exceptions. Enable Add Equal Blinds for matching sizes. Manually selected blinds retain their original footprints. Resized pieces include fold guides. The 50 × 100 mm pieces have a 5 mm white margin on each side of the artwork. Cut the outer border and print at 100%. Check the marker notices for missing wreck sizes.
+
 ### Saved maps and terrain stamps
 
 Apply edits first, then open Saved maps and terrain stamps. Save a named copy for each version you want to keep. Autosave updates the working map only. Opening a copy starts in Public view. Backups include saved copies and all private layers. Reference images stay separate.

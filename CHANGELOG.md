@@ -8,9 +8,17 @@ Added preview-only entry boundaries, tap checks and directional infiltration tic
 
 Added saved map copies, reusable terrain stamps and editable polygon points. Named copies travel in Companion backups.
 
+## Booklet bases
+
+Added opt-in 40 × 40 and 50 × 100 mm bases, with matched faction blinds, consistent keys and automatic fold lines. The original catalog is unchanged.
+
 ## Volley calculator
 
 Added second strength, Shaped Charge target selection, Air-Filling pins, strengthless hits, fresh squad depletion and volley reset. Automatic kills no longer consume dice. Added Air-Filling and Small Arm references.
+
+## Royal Navy purchases
+
+Added five separately priced Immortal teams and the Immortals reference. Each purchase keeps the base weapons and adds one Quality, Fearless and Immortals. Kin Lam uses Mandate (5).
 
 ## Faction and rules audit
 

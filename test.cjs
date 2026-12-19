@@ -113,6 +113,26 @@ async function runTests() {
   assert.equal(mandateCommand([[prefect,2],[witness,1]]),6);
   assert.equal(mandateCommand([[prefect,1],[named('ROYAL NAVY COMMANDANT'),1]]),5);
   const testPool=names=>commandAllocation({board:{},units:names.map(name=>({team:0,id:named(name).id}))})[0];
+  // FM 100-1-AP pp. 19–24, 28, 70 and 74. Base teams remain available.
+  const purchases=catalog.filter(t=>t.id.endsWith('-RN'));
+  assert.deepEqual(purchases.map(t=>t.points),[15,15,15,20,10]);
+  for(const t of purchases) {
+    const base=byId.get(t.id.slice(0,-3));
+    assert(t.antipodes && t.profile.tags.includes('Fearless') && t.profile.tags.includes('Immortals'));
+    assert(!base.profile.tags.includes('Immortals'));
+    assert.equal(t.profile.stats,base.profile.stats.replace(/Q(\d+)/,(_,q)=>'Q'+(Number(q)+1)));
+    assert.deepEqual(t.profile.lines.slice(1),base.profile.lines.slice(1));
+    assert.equal(t.artUrl,base.artUrl);
+    assert.equal(t.booklet.artUrl,base.booklet.artUrl);
+  }
+  const navyList={...armySnapshot(),roster:Object.fromEntries(purchases.map(t=>[t.id,1]))};
+  assert.deepEqual(Object.fromEntries(parseArmy(armyText(navyList)).roster),navyList.roster);
+  assert(purchases.every(t=>linkedRules(t).includes("Immortals")));
+  assert.equal(analyzeForce(purchases.map(t=>[t,1]),100).total,75);
+  assert.equal(analyzeForce([[named('KIN LAM IMMORTALS'),1]],100).command,0);
+  assert.equal(testPool(['KIN LAM IMMORTALS','MILITARY PREFECTS','MILITARY PREFECTS']),5);
+  assert.equal(testPool(['KIN LAM IMMORTALS','ROYAL NAVY COMMANDANT']),0);
+  assert.equal(testPool(['KIN LAM IMMORTALS','INNER COURT WITNESS','MILITARY PREFECTS']),3);
   assert.equal(testPool(['MILITARY PREFECTS','RELAY TEAM']),4);
   assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
   assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
@@ -123,6 +143,27 @@ async function runTests() {
   assert(named('Baronial Tenant').profile.lines.includes('Hi-10 1.8-lber Grenade Launcher'));
   assert(footprintWarning(named('VN/V.67 “WEST WIND”')).includes('50 × 100'));
   assert(!footprintWarning(named('TRAP TEAM')));
+  const conflicts=catalog.filter(t=>footprintWarning(t));
+  assert.equal(new Set(conflicts.map(t=>t.name)).size,10);
+  const corrected=conflicts.map(bookletStandee);
+  assert(corrected.every(t=>!footprintWarning(t)&&t.originalBase===60));
+  const bigShip=corrected.find(t=>t.base===100);
+  assert.deepEqual(standeeStrips(bigShip),[[0,30,0,50],[30,80,50,80],[110,30,130,50]]);
+  assert.equal(bigShip.h,50*pointsPerMm);
+  const printCopies=completeBlinds(corrected,new Set());
+  assert.equal(printCopies.length,corrected.length*2);
+  for(const paper of ['a4','letter']) {
+    const sheets=PaperLayouts.arrange(printCopies,paper,'auto',paper==='letter');
+    const rows=makeKeyRows(sheets);
+    assert.equal(rows.length,corrected.length);
+    assert(rows.every(r=>r.blindPosition));
+    for(const sheet of sheets) for(const slot of sheet.slots) {
+      assert(PaperLayouts.canPlace(sheet,slot,slot));
+      assert.equal(slot.rotated?slot.h:slot.w,(80+slot.tile.base)*pointsPerMm);
+    }
+    const adjustedPdf=await PDFLib.PDFDocument.load(await makeStandeePdf(sheets,{paper,includeKey:true}));
+    assert(adjustedPdf.getPageCount()>sheets.length);
+  }
   for(const tile of catalog.filter(t=>!t.blind)) {
     if(tile.id==='ALL-SCN-REUNION') continue;
     assert(tile.profile?.source.includes('PDF p.'),tile.id);

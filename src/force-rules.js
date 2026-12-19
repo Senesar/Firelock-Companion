@@ -34,9 +34,33 @@ function fallbackCommand(entries) {
   return Number(sergeant);
 }
 
-function footprintWarning(tile) {
+function unitBase(tile) {
   // Restrict matches to the unit's own base. Trap Team describes a marker.
-  const size=tile.profile?.lines.join(' ').match(/uses a (\d+)x(\d+)mm (?:infantry )?base/i);
-  if(!size||Number(size[1])===40&&Number(size[2])===tile.base) return '';
+  return tile.profile?.lines.join(' ').match(/uses a (\d+)x(\d+)mm (?:infantry )?base/i);
+}
+function footprintWarning(tile) {
+  const size=unitBase(tile);
+  if(!size||Number(size[1])===(tile.baseWidth||40)&&Number(size[2])===tile.base) return '';
   return tile.name+' · manual '+size[1]+' × '+size[2]+' mm, standee 40 × '+tile.base+' mm. Check the base before printing.';
+}
+
+// The folded base is the sum of two tabs. Keep both upright faces 40 mm
+// high and apply overrides to print copies only, never to saved roster IDs.
+function resizeStandee(tile,baseWidth,base) {
+  if(base===tile.base && baseWidth===(tile.baseWidth||40)) return tile;
+  return {...tile,originalBase:tile.originalBase??tile.base,baseWidth,base,
+    w:(80+base)*pointsPerMm,h:baseWidth*pointsPerMm};
+}
+
+function bookletStandee(tile) {
+  const match=unitBase(tile);
+  if(!match || !['40x40','50x100'].includes(match[1]+'x'+match[2])) return tile;
+  return resizeStandee(tile,Number(match[1]),Number(match[2]));
+}
+
+// Share source and destination strips between the preview and PDF. Only the
+// tabs change length. The wider ship base has a 5 mm gutter on each side.
+function standeeStrips(tile) {
+  const from=tile.originalBase/2,to=tile.base/2;
+  return [[0,from,0,to],[from,80,to,80],[from+80,from,to+80,to]];
 }

@@ -226,8 +226,15 @@ function initializeMaps() {
   control('entry-preview').addEventListener('change',()=>{
     tracing=null;drag=null;ruler=null;
     control('map-brush').checked=control('map-measure').checked=false;
-    drawPreview();
-    inspectEntry();
+    if(control('entry-preview').checked) inspectEntry();
+    else drawPreview();
+  });
+  // A collapsed panel must not silently intercept terrain gestures.
+  control('deployment-panel').addEventListener('toggle',event=>{
+    if(!event.target.open && control('entry-preview').checked) {
+      control('entry-preview').checked=false;
+      drawPreview();
+    }
   });
   for(const id of ['entry-x','entry-y','entry-choice']) control(id).addEventListener('input',inspectEntry);
   on('scenario',async()=>{

@@ -1,0 +1,7 @@
+[
+  {"base":"AP-I-19-0","name":"ROYAL NAVY G.M.G. TEAM","points":15},
+  {"base":"AP-I-20-0","name":"ROYAL NAVY M.G. TEAM","points":15},
+  {"base":"AP-I-21-0","name":"ROYAL NAVY R.R. TEAM","points":15},
+  {"base":"AP-I-22-0","name":"ROYAL NAVY MANPADS TEAM","points":20},
+  {"base":"AP-I-24-0","name":"KIN LAM IMMORTALS","points":10,"mandate":5}
+]

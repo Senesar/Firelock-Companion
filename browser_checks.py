@@ -202,6 +202,12 @@ PROBE = """
       return;
     }
     assert(document.documentElement.dataset.theme==='dark'&&!battle,'recovery after reload');
+    const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
+    const resized=bookletStandee(ship);
+    const frame=previewStrips(resized,artworkSource(resized));
+    assert(frame.children.length===3,"print face and two tabs");
+    await frame.querySelector("img").decode();
+    assert(resized.base===100 && ship.base===60,"catalog copy preserved");
     location.hash = '#maps';
     showView();
     assert(!document.getElementById('maps').hidden,'routing');
@@ -246,12 +252,16 @@ PROBE = """
     for(let i=0;i<100 && control('deployment-panel').hidden;i++)
       await new Promise(done=>setTimeout(done,25));
     const savedTable=readPreference(mapStorage);
+    control('deployment-panel').open=true;
     control('entry-choice').value='2';
     control('entry-y').value='16';
     control('entry-preview').click();
     assert(control('entry-result').textContent.startsWith('Within'),'entry distance');
     assert(decodeURIComponent(control('map-preview').src).includes('#962354'),'entry highlight');
     assert(readPreference(mapStorage)===savedTable,'entry guide changed project');
+    control('deployment-panel').open=false;
+    for(let i=0;i<40&&control('entry-preview').checked;i++) await new Promise(done=>setTimeout(done,25));
+    assert(!control('entry-preview').checked,'entry guide remained active');
     control('map-new').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{
