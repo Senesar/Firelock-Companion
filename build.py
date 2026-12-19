@@ -121,7 +121,7 @@ def write_entry(archive, name, content):
     archive.writestr(info, content)
 
 
-def build(out):
+def build(out, *, offline=False):
     game = read_data('game')
     editions = {key: catalog(key, spec) for key, spec in game['rulesets'].items()}
     if game['version'] not in editions:
@@ -136,7 +136,7 @@ def build(out):
             raise ValueError(f'Artwork checksum mismatch: {path}')
     out.mkdir(parents=True, exist_ok=True)
     base = 'Firelock_Builder_v' + game['builder'].replace('.', '_')
-    renderer = dict(renderer_files())
+    renderer = dict(renderer_files(offline=offline))
     modules = ''.join(f'<script type="application/octet-stream" id="renderer-{name}">'
                       + base64.b64encode(content).decode('ascii') + '</script>'
                       for name, content in renderer.items())
@@ -179,7 +179,9 @@ def build(out):
         for folder in ('src', 'vendor', 'data'):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
-        for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'README.md', 'test.cjs']:
+        for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'test.cjs', 'browser_checks.py',
+                             'README.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
+                             'ARCHITECTURE.md', 'SCOPE.md', 'TESTING.md', 'GAME_DATA.md']:
             write_entry(archive, path, (ROOT / path).read_bytes())
     print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')
 
@@ -187,4 +189,6 @@ def build(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=ROOT / 'dist')
-    build(parser.parse_args().out)
+    parser.add_argument('--offline', action='store_true', help='Require the bundled PDF renderer cache without downloading')
+    args = parser.parse_args()
+    build(args.out, offline=args.offline)

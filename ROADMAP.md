@@ -1,6 +1,6 @@
 # Firelock Companion development queue
 
-Reviewed against [develop after PR #19](https://github.com/Senesar/Firelock-Companion/tree/3de5432f4b8601c66157482697f0b6c8ee2f7116). App 10.0 targets Firelock 0.9.8. Milestone numbers group features, not release approvals. See the [original design scope](SCOPE.md) for detailed requirements and [handoff](PROGRESS.md) for the current starting point.
+Track changes on [develop](https://github.com/Senesar/Firelock-Companion/tree/develop). App 10.0 targets Firelock 0.9.8. Milestone numbers group features, not release approvals. See the [original design scope](SCOPE.md) for detailed requirements and [handoff](PROGRESS.md) for the current starting point.
 
 Checked means present in source. Open means unfinished or awaiting the specified evidence. A browser pass alone cannot establish rules accuracy, physical scale or usability on hardware. Update the relevant items with each focused PR. Keep proposed additions distinct from original requirements.
 
@@ -97,6 +97,7 @@ See [verification procedures](TESTING.md), [browser probes](browser_checks.py) a
 - [ ] Run python verify.py and record browser passes and skips separately. Exercise saved lists, privacy, connection loss, recovery and representative large maps and armies.
 - [ ] On a physical tablet, test install, offline restart, touch, speech, wake lock, fullscreen and shared-device handoff. Record device, OS and browser versions.
 - [ ] Print at actual size on Letter, A4 and Avery 5160. Measure 40 × 40 and 40 × 60 mm bases, label drift and folds. Check cutter alignment, tiled seams and plotter scale. A standard 72 × 48 inch field needs 74 × 50 inches including default margins.
+- [x] Rebuild the extracted source ZIP offline and compare all three archives byte for byte on the same toolchain.
 - [ ] Verify upgrade recovery, release notes, troubleshooting and package parity before promotion to main. Record unresolved issues and evidence in PROGRESS.md.
 
 ## Withheld
