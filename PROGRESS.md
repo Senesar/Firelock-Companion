@@ -2,15 +2,19 @@
 
 ## Current baseline
 
-[PR #21](https://github.com/Senesar/Firelock-Companion/pull/21) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #22](https://github.com/Senesar/Firelock-Companion/pull/22) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
 ## Guided setup
 
 All nine presets have optional setup checks and private handout summaries. The eight additions use FM 1-8X-2 PDF pp. 14–25, 28–44 and 46–55, plus FM 1-8X-1 pp. 2–5. Handouts remain outside saves. Only completed step keys are persisted. Keep keys stable within each scenario. Physical tablet handoff remains unverified.
 
+## Private command tracking
+
+feature/command-pools adds team balances, independent private history and scenario exceptions. FM 1-8X pp. 33–34 and 42 govern refresh and spending. Compare presets with FM 1-8X-2 handouts and demo p. 5. Manual corrections cover missing C ratings and unusual modifications. Verify on a physical tablet.
+
 ## Next change
 
-Implement command token allocation, expenditure and correction against the supplied manuals. Keep Tabchak pools separate, handle Zarój reserves and Manoel’s shot-callers, and preserve Bauza’s team turns. Verify undo, reload and hidden information.
+Scheduled missions. Keep calls and withdrawals consistent with the private command ledger. Do not double-charge when entering a mission or refund withdrawals. Test due phases, rollovers, reload and duplicate reminders.
 
 ## Evidence and limits
 

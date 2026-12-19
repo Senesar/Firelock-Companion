@@ -79,6 +79,30 @@ PROBE = """
           assert(!dialog.textContent&&pair.every(item=>!panel.textContent.includes(item[2])),id+' disclosure');
         }
       }
+      const commandTest=newBattle(byPreset.get('manoel'),[]);
+      addPlayer(commandTest,0,'Second Blue');
+      commandTest.board.step=2;
+      installBattle(commandTest);
+      button(panel,'Next · Support').click();
+      const historySize=battle.past.length;
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      button(dialog,'Mission −1').click();
+      assert(dialog.textContent.includes('Blue · 8 remaining'),'mission expenditure');
+      button(dialog,'Undo Blue').click();
+      assert(dialog.textContent.includes('Blue · 9 remaining'),'undo command');
+      button(dialog,'Redo Blue').click();
+      button(dialog,'Hide and return').click();
+      assert(!panel.textContent.includes('8 remaining')&&battle.past.length===historySize,'command history leaked');
+      installBattle(parseBattle(readPreference(battleKey)));
+      passDevice(2);
+      button(dialog,'Show my orders').click();
+      assert(dialog.textContent.includes('Blue · 8 remaining'),'shared command restore');
+      button(dialog,'Hide and return').click();
+      passDevice(1);
+      button(dialog,'Show my orders').click();
+      assert(!dialog.textContent.includes('Blue · 8 remaining'),'other side command leaked');
+      button(dialog,'Hide and return').click();
       installBattle(originalTable);
       const roll=values=>{
         const submit=button(panel,'Resolve rolls');

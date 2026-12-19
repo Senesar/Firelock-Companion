@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'army', 'lists', 'catalog',
-           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'players', 'reinforcements', 'objectives', 'guided-setup', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
+           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'players', 'command', 'reinforcements', 'objectives', 'guided-setup', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
 
 
 def read_data(name):
