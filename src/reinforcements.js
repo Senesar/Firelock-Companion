@@ -23,8 +23,8 @@ function showReinforcements(panel,session,act) {
     box.append(element('strong','','D’anthes’ insertion · FM 1-8X-2 p. 43'));
     if(!b.insertion) {
       const triggers=row();
-      for(const trigger of ['First BLUFOR TACOM lost','Intelligence taken']) {
-        battleButton(triggers,trigger,()=>act(trigger,{insertion:'pending'}));
+      for(const trigger of b.step===8?['First BLUFOR TACOM lost']:['First BLUFOR TACOM lost','Intelligence taken']) {
+        battleButton(triggers,trigger,()=>act(trigger,trigger==='Intelligence taken'?{insertion:'pending',intelligence:'taken'}:{insertion:'pending'}));
       }
     } else {
       note('At the end of the Objective Phase, deploy the entire Escuadron identified from the north or west. Make a standard move without Paradrop. Finish outside close combat.');
@@ -61,4 +61,32 @@ function showReinforcements(panel,session,act) {
     }
   }
   if(box.children.length) panel.append(box);
+}
+
+// FM 1-8X-2 pp. 43–44. Players choose the search order and roll at the table.
+// Only count removed tokens. The physical map identifies the remaining sites.
+function validSearch(id,b) {
+  return (b.failedSearches===undefined||(id==='tabchak'&&Number.isInteger(b.failedSearches)&&
+    b.failedSearches>=0&&b.failedSearches<=5)) &&
+    (b.intelligence===undefined||(id==='tabchak'&&b.insertion!==undefined&&
+      ['taken','exited'].includes(b.intelligence)));
+}
+function showSearch(panel,session,act) {
+  const b=session.board;
+  if(session.missionId!=='tabchak'||b.result||b.step<2||(!b.intelligence&&b.step!==8)) return;
+  const box=element('section','unit-details');
+  box.append(element('strong','','Intelligence briefcase · FM 1-8X-2 pp. 43–44'));
+  if(b.intelligence==='exited') {
+    box.append(element('p','','Confirm Gray victory by extraction.'));
+  } else if(b.intelligence==='taken') {
+    box.append(element('p','','Remove the other objective tokens. Blue loses low-profile. Gray must leave through the south or east edge with the briefcase.'));
+    battleButton(box,'Carrier exited south or east',()=>act('Briefcase extracted',{intelligence:'exited'}));
+  } else {
+    const misses=b.failedSearches||0;
+    box.append(element('p','','Gray chooses a garrisoned objective building. '+(6-misses)+' remaining. '+
+      (misses===5?'The last search succeeds automatically.':'Roll '+(6-misses)+'+ on a D6. Remove the token on a miss.')));
+    if(misses<5) battleButton(box,'Search failed',()=>act('Search failed · '+(misses+1),{failedSearches:misses+1}));
+    battleButton(box,'Briefcase found',()=>act('Intelligence taken',{intelligence:'taken',insertion:b.insertion||'pending'}));
+  }
+  panel.append(box);
 }
