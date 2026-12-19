@@ -1,6 +1,9 @@
-// FM 1-8X-2 pp. 13, 19, 33. Public control reports are independent of VP
+// FM 1-8X-2 pp. 13, 19, 33, 49. Public control reports are independent of VP
 // and private roster losses. Only players can declare the final result.
+// Zone ownership and the presence of BLUFOR units for tripwires are separate.
+const zarojWeights=[2,2,1,1,1,3];
 const controlSites=new Map([
+  ['zaroj',['North 1 · 2 VP','North 2 · 2 VP','Middle 1 · 1 VP','Middle 2 · 1 VP','Middle 3 · 1 VP','South · 3 VP']],
   ['hackensack',['Hauer Bridge','Rutger’s Isle','Cornfield shallows']],
   ['hill9',['Uncontested infantry inside the Height 3 summit']],
   ['ghent',['BLUFOR garrison in either objective building']]
@@ -28,6 +31,12 @@ function controlOutcome(id,board) {
   const report=board.controlReport;
   if(!report||report.includes('')) return 'Record each objective to check control.';
   if(board.round>battleLimits[id]) return 'Past the scenario round limit. Review the result manually.';
+  if(id==='zaroj') {
+    const total=side=>report.reduce((sum,value,i)=>sum+(side===value?zarojWeights[i]:0),0);
+    const blue=total('Blue'),gray=total('Gray');
+    return 'Zone VP · Blue '+blue+' · Gray '+gray+
+      (board.round===9?' · Confirm '+(blue>gray?'Blue':'Gray')+' victory.':'');
+  }
   if(id==='hackensack') {
     const count=side=>report.filter(value=>value===side).length;
     const blue=count('Blue'),gray=count('Gray');
@@ -73,5 +82,73 @@ function showObjectiveCheck(panel,session,act) {
   const status=element('p','',controlOutcome(id,b));
   status.setAttribute('role','status');
   box.append(status);
+  panel.append(box);
+}
+
+// FM 1-8X-2 pp. 39 and 55. Store cumulative public totals in the board so
+// undo, checkpoints and replay use the same figures as the players saw.
+function validMissionTotals(id,b) {
+  const {roadPoints,gang}=b;
+  const count=(value,max)=>Number.isInteger(value)&&value>=0&&value<=max;
+  return (roadPoints===undefined||(id==='beast'&&Array.isArray(roadPoints)&&roadPoints.length===2&&
+    roadPoints.every(n=>n===null||count(n,Number.MAX_SAFE_INTEGER)))) &&
+    (gang===undefined||(id==='manoel'&&gang&&count(gang.consumed,7)&&
+      count(gang.cleared,3)&&typeof gang.destroyed==='boolean'));
+}
+
+function roadOutcome(b) {
+  const [exited,alive]=b.roadPoints||[];
+  if(b.round!==8) return 'Compare the totals at the end of round eight.';
+  if(exited==null||alive==null) return 'Enter both totals, including any zeroes.';
+  return 'Confirm '+(exited>alive?'Blue':'Gray')+' victory.'+(exited===alive?' Gray wins ties.':'');
+}
+
+function gangOutcome(b,gang) {
+  if(gang.cleared===3&&gang.destroyed) return 'All shot-callers cleared and Man-at-Arms destroyed. Confirm Gray victory.';
+  if(gang.consumed>=4) return 'Four or more Pennants consumed. Confirm Gray victory.';
+  if(b.round===5&&b.step===8) return 'Confirm Blue victory if the defenders survived through round five.';
+  return gang.cleared===3?'The surviving Man-at-Arms provides one command token in Support.':'';
+}
+
+function showMissionTotals(panel,session,act) {
+  const {missionId:id,board:b}=session;
+  if(b.result||b.step<2||b.round>battleLimits[id]) return;
+  const box=element('section','unit-details');
+  const row=element('div','battle-row');
+  const status=element('p','');
+  status.setAttribute('role','status');
+  if(id==='beast'&&b.step===8) {
+    box.append(element('strong','','Eastern road exits · FM 1-8X-2 p. 39'),
+      element('p','','Count units that ended movement at a marked exit and remain in full base contact with the edge at round end. An exited Razorback-MC still generates command tokens.'));
+    const totals=b.roadPoints||[null,null];
+    // Apply both fields together to avoid a dashboard refresh between inputs.
+    const inputs=['Blue points exited so far','Gray points still alive'].map((label,i)=>{
+      const field=battleField(row,label,totals[i]??'',()=>{});
+      field.inputMode='numeric';
+      return field;
+    });
+    battleButton(row,'Save road totals',()=>{
+      const values=inputs.map(field=>String(field.value).trim());
+      if(values.some(v=>v!==''&&(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v))))) {
+        status.textContent='Use nonnegative whole points or leave an unknown total blank.';
+        return;
+      }
+      const roadPoints=values.map(v=>v===''?null:Number(v));
+      act('Road totals · '+roadPoints.map(n=>n??'unknown').join(' / '),{roadPoints});
+    });
+    status.textContent=roadOutcome(b);
+  } else if(id==='manoel'&&[3,8].includes(b.step)) {
+    const gang=b.gang||{consumed:0,cleared:0,destroyed:false};
+    box.append(element('strong','','Manoel’s Gang · FM 1-8X-2 p. 55'),
+      element('p','',(7-gang.consumed)+' Pennants remaining. Count only Pennants consumed during Support.'));
+    for(const [key,title,max] of [['consumed','Pennants consumed',7],['cleared','Shot-callers cleared',3]]) {
+      battleField(row,title,String(gang[key]),value=>act(title+' · '+value,{gang:{...gang,[key]:Number(value)}}),
+        Array.from({length:max+1},(_,i)=>String(i)));
+    }
+    battleButton(row,gang.destroyed?'Restore Man-at-Arms':'Mark Man-at-Arms destroyed',()=>
+      act(gang.destroyed?'Man-at-Arms restored':'Man-at-Arms destroyed',{gang:{...gang,destroyed:!gang.destroyed}}));
+    status.textContent=gangOutcome(b,gang);
+  } else return;
+  box.append(row,status);
   panel.append(box);
 }
