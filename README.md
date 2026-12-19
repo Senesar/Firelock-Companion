@@ -213,3 +213,7 @@ Under **Print checks and label alignment**, select **Check selection** after mov
 ### Measured deployment guides
 
 Open **Check deployment entry** on a scenario map. Use the marked road or river limits from your table. Enter inches from the west for horizontal edges or from the north for the west edge. Tabchak uses the selected Gray entry point to show a 28-inch exclusion for Blue group 1. Verify the nearest point of the structure. The guide stays out of exports.
+
+### Sinh Lam Ta command
+
+The army builder and private command panel show contributions from Mandate separately from fixed ratings. For a living Witness with protected TACOMs and a higher surviving Mandate, confirm the combined estimate before Support. Use the private correction control if the table rules differently.

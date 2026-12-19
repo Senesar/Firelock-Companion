@@ -1,6 +1,6 @@
 // FM 100-1-AP pp. 8–13, 24–25, 70, 74. Mandate is separate from
 // printed C ratings. Political Officers compete but do not fill TACOM slots.
-function mandateCommand(entries) {
+function mandateBreakdown(entries) {
   const levels=new Map();
   let witness=false,protectedTokens=0;
   for(const [tile,count] of entries) {
@@ -19,7 +19,26 @@ function mandateCommand(entries) {
     if(count!==1||witness&&value<=9) continue;
     highest=Math.max(highest,value);
   }
-  return highest+(witness?protectedTokens:0);
+  const protectedTotal=witness?protectedTokens:0;
+  const cancelled=[...levels].filter(([value,count])=>count>1&&(!witness||value>=9))
+    .map(([value])=>value).sort((a,b)=>b-a);
+  return {highest,protectedTotal,cancelled,witness,total:highest+protectedTotal};
+}
+
+function mandateCommand(entries) {
+  return mandateBreakdown(entries)?.total??null;
+}
+
+function mandateSummary(result) {
+  const {highest,protectedTotal,cancelled,witness,total}=result;
+  const lines=['Mandate · '+total+' command before fixed ratings.'];
+  if(cancelled.length) lines.push('Duplicate values cancelled: '+cancelled.join(', ')+'.');
+  if(highest) lines.push('Highest contributing value: '+highest+'.');
+  if(witness) lines.push('Witness contributes 0. Protected TACOMs below 9 contribute '+protectedTotal+'.');
+  // The booklet gives the two rules separately without a combined example.
+  if(highest>9&&protectedTotal) lines.push('Mixed fleet: this estimate adds both contributions. Confirm before Support.');
+  lines.push('FM 100-1-AP pp. 11, 70, 74.');
+  return lines.join(' ');
 }
 
 // FM 100-2-AP p. 23. A single Sergeant can take over when no TACOM
