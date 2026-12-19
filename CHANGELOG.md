@@ -1,5 +1,9 @@
 # Change history
 
+## Keyboard placement
+
+Added cross-sheet shortcuts, copy numbers and focus retention in Print Workshop. Nudging a piece reports its position and clears the previous print check.
+
 ## Printed blind lookup
 
 New games separate the printed ID from the sheet and cutout position. Private orders support roster search and flag duplicate blind IDs. Existing assignments stay intact.
