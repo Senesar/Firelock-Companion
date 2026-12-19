@@ -478,6 +478,27 @@ async function runTests() {
   const visible=node=>[node.textContent,...(node.children||[]).map(visible)].join(' ');
   assert(!visible(control('session')).includes('Hidden orders'));
   assert(!visible(control('session')).includes(infantry.name));
+  {
+    const beforeNight=JSON.stringify(battle);
+    control('game-night').click();
+    control('teach-game').click();
+    assert(!visible(control('session')).includes('Hidden orders'));
+    assert(!visible(control('session')).includes('Private view'));
+    assert(!visible(control('session')).includes(infantry.name));
+    for(const preset of presets) {
+      const lesson=newBattle(preset,[]);
+      for(let step=0;step<battleSteps.length;step++) {
+        lesson.board.step=step;
+        const text=visible(teachPhase(lesson));
+        assert(text.includes(teachingQuestions[step]));
+        assert(text.includes('FM 1-8X'));
+        if(preset.id==='bauza'&&step===2) assert(text.includes('Skip the roll'));
+      }
+    }
+    control('teach-game').click();
+    control('game-night').click();
+    assert.equal(JSON.stringify(battle),beforeNight);
+  }
   passDevice(0);
   assert(!visible(control('orders')).includes('Hidden orders'));
   control('orders').children[2].click();

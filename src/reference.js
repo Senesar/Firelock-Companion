@@ -40,6 +40,15 @@ function renderRules() {
 
 let builderProfilesVisible=false;
 function renderReference() {
+  control('return-table').hidden=!battle;
+  if(gameNight&&battle) {
+    control('army-cards').replaceChildren();
+    control('profile-filter').hidden=true;
+    control('profile-search').value='';
+    builderProfilesVisible=false;
+    renderRules();
+    return;
+  }
   renderRules();
   builderProfilesVisible=!battle;
   control('profile-filter').hidden=!builderProfilesVisible;

@@ -61,7 +61,11 @@
 <main class="shell page" id="assistant" hidden>
 <h1>Game Assistant</h1>
 <div id="battle-live" hidden>
-<div class="battle-row"><strong id="elapsed"></strong>
+<div class="battle-row table-tools">
+<button type="button" class="button" id="game-night" aria-pressed="false">Game Night</button>
+<button type="button" class="button" id="teach-game" aria-pressed="false">Teaching</button>
+<button type="button" class="button" id="night-rules">Rules</button>
+<strong id="elapsed"></strong>
 <button class="button" id="table-full">Toggle fullscreen</button>
 <button class="button" id="keep-awake">Keep awake</button>
 <label class="export-option"><input type="checkbox" id="announce">Announce phases</label></div>
@@ -86,6 +90,7 @@
 <button class="button" id="save-session">Save snapshot</button></div>
 <p id="library-status" role="status"></p><div id="saved-sessions"></div></details></main>
 <main class="shell page" id="reference" hidden><h1>Rules Reference</h1>
+<a id="return-table" class="button primary" href="#assistant" hidden>Return to table</a>
 <section class="panel"><h2>Field manual</h2>
 <label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>
 <label>Show <select id="rule-filter"><option>All</option><option>Favorites</option><option>Recent</option></select></label>

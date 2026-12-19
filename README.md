@@ -76,6 +76,14 @@ Undo and redo cover the latest 100 table actions. Clocks, setup and private edit
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
+### Game Night and Teaching
+
+Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Use Pass turn for the next player and Next for the next phase. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.
+
+Teaching adds a short explanation, a question for the table and a manual reference. Use it with or without Game Night. Rules opens the reference and exits table fullscreen if needed. Return to table keeps the display choice. Toggle fullscreen again to resume presentation.
+
+Choose Exit Game Night to resolve scenario events, enter initiative or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
+
 ### Private command tracking
 
 Choose Private view and Show my orders. Teammates share balances. In Advanced mode mark casualties before advancing to Support. The opening preview uses living units with numeric C ratings. On first entering Support the app allocates fresh pools. Unspent tokens expire. Reopening the same round preserves its spending.

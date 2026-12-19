@@ -25,7 +25,11 @@ function tickBattle() {
   if(!battle) return;
   const times=[...battle.elapsed];
   if(runningSince!==null) times[battle.board.active]+=Math.max(0,Date.now()-runningSince);
-  control('elapsed').textContent=clockText(times.reduce((sum,n)=>sum+n,0))+(battle.clocks?' · '+times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · '):'');
+  const total=clockText(times.reduce((sum,n)=>sum+n,0));
+  const paused=gameNight&&runningSince===null?'Paused · ':'';
+  const playerTimes=gameNight?'Active '+clockText(times[battle.board.active]):
+    times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · ');
+  control('elapsed').textContent=paused+total+(battle.clocks?' · '+playerTimes:'');
 }
 function hideOrders() {
   const dialog=control('orders');
@@ -77,11 +81,33 @@ function passDevice(team) {
   dialog.showModal();
 }
 
+function tableActions(panel,b,next,act) {
+  const actions=element('div','battle-row');
+  battleButton(actions,runningSince===null?'Resume clock':'Pause',()=>{
+    settleClock();
+    runningSince=runningSince===null?Date.now():null;
+    persistBattle(); showSession();
+  }).disabled=Boolean(b.result);
+  battleButton(actions,'Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
+  battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
+    act(battleSteps[next.step][0],next);
+    if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
+  },true).disabled=Boolean(b.result);
+  for(const redo of [false,true]) battleButton(actions,redo?'Redo':'Undo',()=>{
+    rewindBoard(redo); showSession();
+  }).disabled=!(redo?battle.future:battle.past).length;
+  panel.append(actions);
+}
+
 function showSession() {
   const panel=control('session');
   panel.replaceChildren();
   for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
   control('battle-live').hidden=!battle;
+  control('assistant').classList.toggle('night-mode',Boolean(battle&&gameNight));
+  control('game-night').textContent=gameNight?'Exit Game Night':'Game Night';
+  control('game-night').setAttribute('aria-pressed',String(gameNight));
+  control('teach-game').setAttribute('aria-pressed',String(teaching));
   if(!battle) {
     panel.append(element('p','','Choose a scenario or open New game and saves to start a table. A single unassigned army goes to BLUFOR.'));
     return;
@@ -90,6 +116,8 @@ function showSession() {
   const [phase,page,guide]=battleSteps[b.step];
   const next=advanceBoard(b);
   function act(event,patch) {changeBoard(event,patch); showSession();}
+  if(gameNight) return showGameNight(panel,battle,next,act);
+  if(teaching&&!b.result) panel.append(teachPhase(battle));
   const banner=element('div','battle-banner');
   banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
     element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
@@ -98,11 +126,11 @@ function showSession() {
   const fixedInitiative=battle.missionId==='bauza';
   const scriptedDeployment=openingPlans.has(battle.missionId)&&
     !openingPlans.get(battle.missionId).some(([key])=>key==='deploymentRoll');
-  if(fixedInitiative&&b.step<=2) {
+  if(!teaching&&fixedInitiative&&b.step<=2) {
     banner.append(element('p','','Gray deploys first. Blue always has initiative. Use team turns under FM 1-8X-1 p. 5.'));
-  } else if(scriptedDeployment&&b.step===1) {
+  } else if(!teaching&&scriptedDeployment&&b.step===1) {
     banner.append(element('p','',briefings[battle.missionId][1]));
-  } else if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
+  } else if(!teaching&&(battle.mode==='Guided'||b.step<3)) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
   if(!b.result&&[3,4].includes(b.step)) banner.append(element('p','',b.step===3?
     'Private view · Record calls and withdrawals before Fire.':
     'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
@@ -131,21 +159,7 @@ function showSession() {
   showReinforcements(panel,battle,act);
   showObjectiveCheck(panel,battle,act);
   showMissionTotals(panel,battle,act);
-  const actions=element('div','battle-row');
-  battleButton(actions,runningSince===null?'Resume clock':'Pause',()=>{
-    settleClock();
-    runningSince=runningSince===null?Date.now():null;
-    persistBattle(); showSession();
-  }).disabled=Boolean(b.result);
-  battleButton(actions,'Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
-  battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
-    act(battleSteps[next.step][0],next);
-    if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
-  },true).disabled=Boolean(b.result);
-  for(const redo of [false,true]) battleButton(actions,redo?'Redo':'Undo',()=>{
-    rewindBoard(redo); showSession();
-  }).disabled=!(redo?battle.future:battle.past).length;
-  panel.append(actions);
+  tableActions(panel,b,next,act);
   const sides=element('div','battle-sides');
   battle.names.forEach((name,i)=>{
     const side=element('section',i===b.active?'acting':'');
@@ -201,6 +215,7 @@ function showSession() {
 function installBattle(next) {
   hideOrders();
   runningSince=null;
+  gameNight=false;
   battle=next;
   persistBattle();
   showSession();
@@ -208,6 +223,7 @@ function installBattle(next) {
 }
 function initializeDashboard() {
   initializeSessions();
+  initializeGameNight();
   const status=control('battle-status');
   const saved=readPreference(battleKey);
   if(saved) {

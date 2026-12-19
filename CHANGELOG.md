@@ -1,5 +1,9 @@
 # Change history
 
+## Game Night and Teaching
+
+Added a shared scoreboard with team scoring, player turns and optional teaching questions. Rules lookup returns to the same view. The display excludes private orders, command balances, rosters and mission schedules.
+
 ## Session library and mission scheduling
 
 Save separate games, duplicate and archive snapshots, and reopen them paused. Track private mission calls with command payments, withdrawals, Fire reminders and delayed attacks. Full edition backups now include the session library.
