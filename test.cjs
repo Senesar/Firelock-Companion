@@ -246,6 +246,19 @@ async function runTests() {
 
   const sample = {...armySnapshot(),side:'gray',roster:{'blue:FED_INF_PLT-1':2,'gray:FED_INF_PLT-1':3}};
   const qrArmy={...armySnapshot(),preset:'',roster:Object.fromEntries(catalog.slice(0,90).map(t=>[t.id,10]))};
+  // Use distinct catalog groups so the per-unit cap and table cap are
+  // independently exercised without creating a 10,000-piece PDF.
+  const largeRosterTiles=groups.map(([,variants])=>variants[0]).filter(tile=>!tile.blind).slice(0,11);
+  const limitArmy={...armySnapshot(),preset:'',roster:Object.fromEntries(
+    largeRosterTiles.map((tile,index)=>[tile.id,index<10?999:10]))};
+  const limitTable=newBattle(null,[]);
+  limitTable.units=playerArmy(limitTable,0,armyText(limitArmy)).units;
+  assert.equal(limitTable.units.length,10000);
+  assert.equal(new Set(limitTable.units.map(unit=>unit.key)).size,10000);
+  assert.equal(parseBattle(JSON.stringify(limitTable)).units.length,10000);
+  assert.throws(()=>playerArmy(limitTable,1,'1 FED_INF_PLT-1'),/10,000/);
+  limitArmy.roster[largeRosterTiles[10].id]++;
+  assert.throws(()=>parseArmy(armyText(limitArmy)),/10,000/);
   const qrText=armyQRText(qrArmy);
   assert.deepEqual(Object.fromEntries(parseArmy(qrText).roster),qrArmy.roster);
   const qrMatrix=armyQRMatrix(qrText);
@@ -809,7 +822,7 @@ async function runTests() {
   const dialogNode=control('orders');
   passDevice(0);
   dialogNode.children[2].click();
-  const unitCard=dialogNode.children.find(e=>e.children?.some(button=>button.textContent==='Assign to Second Blue'));
+  const unitCard=dialogNode.children.find(e=>e.className==='private-pieces').children.find(e=>e.children?.some(button=>button.textContent==='Assign to Second Blue'));
   unitCard.children.find(button=>button.textContent==='Assign to Second Blue').click();
   assert.equal(battle.units.filter(u=>u.team===2).length,1);
   assert(!dialogNode.open);
@@ -843,6 +856,18 @@ async function runTests() {
   installBattle(oldGame);
   const table=blankMap();
   const tree={type:'Forest',w:6,d:4,x:8,y:6,angle:30,opacity:.8,h:2,side:'Public',label:'A & B',locked:false,oval:true};
+  const denseMap=validateMap({...blankMap(),items:Array.from({length:500},(_,i)=>({
+    ...tree,x:2+i%25*2.75,y:2+Math.floor(i/25)*2.25,w:2,d:1.5,oval:false,
+    side:i%5?'Public':'Gray',label:i%5?'Forest '+i:'Private '+i
+  }))});
+  assert.throws(()=>validateMap({...denseMap,items:[...denseMap.items,tree]}));
+  const publicMap=mapVariant(denseMap,'Public');
+  assert.equal(publicMap.items.length,400);
+  const denseSvg=mapSvg(publicMap);
+  assert(!denseSvg.includes('Private'));
+  assert.deepEqual(await readMapFile({name:'large.svg',text:async()=>denseSvg}),publicMap);
+  const densePdf=await mapPdf(publicMap,'Plotter');
+  assert.deepEqual(await readMapFile({name:'large.pdf',arrayBuffer:async()=>densePdf}),publicMap);
   table.items=[tree,{...tree,side:'Gray',label:'Secret entrance'}];
   validateMap(table);
   assert.throws(()=>validateMap({...table,items:[{...tree,x:0}]}));

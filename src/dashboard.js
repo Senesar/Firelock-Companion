@@ -36,45 +36,60 @@ function hideOrders() {
   if(dialog.open) dialog.close();
   dialog.replaceChildren();
 }
-// Keep the index inside the open player's dialog. Never index an opponent's
-// cards or persist a search term on the shared device.
-function privateRosterSearch(dialog) {
+// Search the entire seat but build only one page of controls. Retain cards
+// that still match so that editing a blind ID does not reset an open card.
+function privateRosterSearch(dialog,units,makeCard) {
+  if(!units.length) return;
   const box=element('section','unit-details');
   const field=battleField(box,'Find my unit or blind','',()=>{});
   field.type='search';
   field.autocomplete='off';
-  const status=element('p');
+  const status=element('p'),list=element('div','private-pieces');
   status.setAttribute('role','status');
   box.append(status);
-  dialog.append(box);
-  const cards=[];
+  const size=40;
+  let start=0;
+  const previous=battleButton(box,'Previous pieces',()=>{start-=size;refresh();});
+  const next=battleButton(box,'Next pieces',()=>{start+=size;refresh();});
+  dialog.append(box,list);
+  const entries=units.map(unit=>({unit,title:unit.key+' · '+byId.get(unit.id).name}));
+  let mounted=new Map();
   function refresh() {
     const query=field.value.trim().toLowerCase();
-    let visible=0;
-    const ids=new Set(),duplicates=new Set();
-    for(const {unit,card,summary,title} of cards) {
-      const blind=unit.blind.trim();
-      const id=blind.toLowerCase();
+    const matches=[],ids=new Set(),duplicates=new Set();
+    for(const entry of entries) {
+      const {unit,title}=entry;
+      const id=unit.blind.trim().toLowerCase();
       if(id&&ids.has(id)) duplicates.add(id);
       ids.add(id);
-      summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'');
-      card.hidden=!!query&&![title,blind,unit.blindPosition||''].some(text=>text.toLowerCase().includes(query));
-      if(!card.hidden) visible++;
+      if(!query||[title,id,unit.blindPosition||''].some(text=>text.toLowerCase().includes(query))) matches.push(entry);
     }
-    status.textContent=visible+' of '+cards.length+' pieces'+
+    if(start>=matches.length) start=Math.max(0,Math.floor((matches.length-1)/size)*size);
+    const current=new Map();
+    for(const entry of matches.slice(start,start+size)) {
+      const {unit,title}=entry;
+      const view=mounted.get(unit)||makeCard(unit,refresh);
+      const blind=unit.blind.trim();
+      view.summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'');
+      current.set(unit,view);
+    }
+    // Avoid detaching focused controls when only a summary changed.
+    const old=[...mounted.keys()];
+    if(old.length!==current.size||[...current.keys()].some((unit,i)=>unit!==old[i]))
+      list.replaceChildren(...Array.from(current.values(),view=>view.card));
+    mounted=current;
+    const focused=document.activeElement;
+    previous.hidden=next.hidden=matches.length<=size;
+    previous.disabled=start===0;
+    next.disabled=start+size>=matches.length;
+    if(focused===next&&next.disabled) previous.focus();
+    if(focused===previous&&previous.disabled) next.focus();
+    const range=matches.length>size?(start+1)+'–'+(start+current.size)+' of ':'';
+    status.textContent=range+matches.length+' matches · '+units.length+' pieces'+
       (duplicates.size?' · Check duplicate blind IDs: '+[...duplicates].join(', '):'');
   }
-  field.addEventListener('input',refresh);
-  return {
-    add(unit,card,summary,title) {cards.push({unit,card,summary,title});},
-    refresh,
-    mount() {
-      box.hidden=!cards.length;
-      if(cards.length) {
-        refresh();
-      }
-    }
-  };
+  field.addEventListener('input',()=>{start=0;refresh();});
+  refresh();
 }
 
 function passDevice(team) {
@@ -92,13 +107,10 @@ function passDevice(team) {
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
       p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
     rosterHandoff(dialog,battle,team,teammates);
-    const search=privateRosterSearch(dialog);
-    for(const u of battle.units) {
-      if(u.team!==team) continue;
+    privateRosterSearch(dialog,battle.units.filter(u=>u.team===team),(u,refresh)=>{
       const tile=byId.get(u.id);
       const card=element('details','unit-details');
       const summary=element('summary');
-      search.add(u,card,summary,u.key+' · '+tile.name);
       card.append(summary,
         element('p','',[tile.faction,tile.profile?.stats,...(tile.profile?.lines||[])].filter(Boolean).join(' · ')));
       if(u.blindPosition) card.append(element('p','','Printed blind · sheet / cutout '+u.blindPosition));
@@ -111,7 +123,7 @@ function passDevice(team) {
       if(battle.mode==='Advanced') {
         const phase=battle.board.round+'/'+battle.board.step;
         for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
-          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind') search.refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
+          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind') refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
         }
         battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();refreshLinks();},['In play','Casualty']);
         battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
@@ -123,9 +135,8 @@ function passDevice(team) {
           control('battle-status').textContent=count+' piece(s) assigned to '+player.name+'.';
         });
       }
-      dialog.append(card);
-    }
-    search.mount();
+      return {card,summary};
+    });
   },true);
   dialog.showModal();
 }

@@ -35,3 +35,7 @@ Multiplayer checks cover distinct player clocks, turn order, repeated ties, shar
 ## Offline rebuild check
 
 After the browser tests, verification extracts the source archive into a fresh temporary directory and runs `python build.py --offline`. This mode refuses to download missing renderer files. The verifier compares SHA-256 digests for all three ZIPs built on the same toolchain. Different compression library versions can produce different archives. If a cache file is missing, check that the hidden .pdfjs directory was extracted.
+
+## Large projects
+
+The simulated suite loads 10,000 pieces into a session, verifies unique IDs and saved-game recovery, and rejects a further piece. A 500-piece map with 100 private entries round-trips the 400 public entries through SVG and plotter PDF. Browser checks use 999 units to exercise pagination, duplicate warnings and search on the last page. No physical tablet timing is implied.

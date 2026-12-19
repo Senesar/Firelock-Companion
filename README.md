@@ -178,6 +178,8 @@ For a published scenario table, open Check deployment entry and turn on the entr
 
 ### Private logistics and results
 
+Private view shows up to 40 unit cards per page. **Find my unit or blind** searches your entire roster. The duplicate warning checks all your pages.
+
 In Advanced mode open Private view, Show my orders, then Transport and TACOM checks. Choose two pieces from your own roster and select Embark or Hitch. Detach removes the selected passenger or vehicle from its parent. Assigning a linked piece to a teammate during setup transfers the entire group. Existing transport notes remain independent.
 
 The army estimate assumes interior spaces are available to infantry. In the private view, link a passenger using a Cuttle seat to the towing unit. Link a vehicle aboard Sandshell directly to the ship. The report applies these changes as you assign pieces.

@@ -34,7 +34,7 @@ Run `python audit_profiles.py /path/to/manuals` with PyMuPDF installed in the de
 | FM 3-AP, Amphora | Unofficial 0.9.7 | 1 |
 | FM 100-2-AP, New Constitution | Unofficial 0.9.7 | 43 |
 
-The supplied set yielded 314 profiles with zero unexpected mismatches after corrections. All 609 non-blind rows resolve except ALL-SCN-REUNION. We found no independent Reunión profile. Its 25-point scenario row remains unverified. Do not substitute Don based on a shared designation.
+The supplied set yielded 314 profiles with zero unexpected mismatches after corrections. The current catalog adds five derived Royal Navy profiles for 319 profiles total. Of 614 non-blind entries, 613 resolve. The remaining 16 catalog entries are blinds. The unresolved entry is ALL-SCN-REUNION. We found no independent Reunión profile. Its 25-point scenario row remains unverified. Do not substitute Don based on a shared designation.
 
 Manual comparisons covered the Baronial Tenant’s alternate traits and replacement rifle (FM 100-4-8X p. 66), the Tormenta clearing summary and Nail restrictions (FM 1-8X-2 pp. 50 and 25), and Amphora restrictions (FM 3-AP). Restored the missing Hi-10 launcher heading on the Baronial Tenant. The six Federal command variants use p. 10 prices, +1 Quality, C4 and Brigade in addition to the cited hull card. No price changes were necessary.
 

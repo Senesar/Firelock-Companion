@@ -79,6 +79,23 @@ PROBE = """
           assert(!dialog.textContent&&pair.every(item=>!panel.textContent.includes(item[2])),id+' disclosure');
         }
       }
+      const largeTable=newBattle(null,[]);
+      largeTable.units=playerArmy(largeTable,0,'999 FED_INF_PLT-1').units;
+      largeTable.units[0].blind='shared-mark';
+      largeTable.units[998].blind='SHARED-MARK';
+      installBattle(largeTable);
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      const privateCards=()=>dialog.querySelectorAll('.private-pieces details');
+      assert(privateCards().length===40&&dialog.textContent.includes('duplicate blind IDs'),'large private list');
+      button(dialog,'Next pieces').click();
+      assert(privateCards()[0].textContent.includes('P1-41'),'roster page');
+      const filterPieces=dialog.querySelector('.unit-details input[type=search]');
+      filterPieces.value='P1-999';
+      filterPieces.dispatchEvent(new Event('input'));
+      assert(privateCards().length===1&&privateCards()[0].textContent.includes('P1-999'),'search beyond page');
+      button(dialog,'Hide and return').click();
+      assert(!dialog.textContent&&!panel.textContent.includes('SHARED-MARK'),'large roster privacy');
       const commandTest=newBattle(byPreset.get('manoel'),[]);
       addPlayer(commandTest,0,'Second Blue');
       commandTest.board.step=2;
@@ -187,7 +204,7 @@ PROBE = """
       const lookup=fieldFor('Find my unit');
       lookup.value='AZURE-42';
       lookup.dispatchEvent(new Event('input'));
-      assert(!blindFields[0].closest('details').hidden&&blindFields[1].closest('details').hidden,'blind search');
+      assert(blindFields[0].isConnected&&!blindFields[1].isConnected,'blind search');
       assert(!dialog.textContent.includes('duplicate blind IDs')&&!panel.textContent.includes('Azure-42'),'blind privacy');
       const saved=parseBattle(readPreference(battleKey));
       assert(saved.units[0].link.key===saved.units[1].key,'linked save');
