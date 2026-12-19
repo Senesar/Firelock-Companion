@@ -97,12 +97,14 @@
 <p>Selected FM 1-8X summaries and clarifications. No separate errata loaded.</p>
 <div id="results"></div></section>
 <section class="panel"><h2>Resolve a volley</h2>
-<p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 77–81 and 88.</p>
+<p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 76–81 and 88.</p>
+<p>Second strength applies at half range. For Shaped Charge it applies only against infantry unless desanting. Fresh squad and desanting both imply infantry. For variable strength, resolve each hit separately and roll strength for Air-Filling misses too.</p>
 <div id="attack"></div>
+<button class="button" id="clear-volley">Reset volley</button>
 <h3 id="threshold" aria-live="polite"></h3>
 <label>Physical dice in order (hits, confirmations, kills) <input id="rolls" placeholder="4 6 2"></label>
 <button class="button primary" id="physical">Resolve dice</button> <button class="button" id="digital">Roll digitally</button>
-<p id="resolution" role="status"></p><p>Enter target pins after evasion. Apply squad depletion separately. Add three pins for the first kill on a fresh squad. Skip pin results for weapons without strength.</p></section>
+<p id="resolution" role="status"></p><p>Enter target pins after evasion. Skip automatic rolls. Choose None for weapons without strength. Clear Fresh infantry squad after depletion and select Infantry target for the remaining team.</p></section>
 <section class="panel"><h2>Kill roll and modifier tables</h2><p>Select a cell to set strength and toughness above. Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></section>
 <section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>

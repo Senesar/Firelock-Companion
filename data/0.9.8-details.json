@@ -2,6 +2,14 @@
   "weapons": {},
   "abilities": {},
   "rules": {
+    "Air-Filling": [
+      "FM 1-8X · 0.9.8 pp. 37, 76",
+      "Misses give two pins when a kill is possible. Roll variable strength on misses too. A 7+ kill gives one pin per miss with a two-pin ceiling. Weapons without strength give no pins."
+    ],
+    "Small Arm": [
+      "FM 1-8X · 0.9.8 p. 80",
+      "Fire into any arc. While embarked, use stationary accuracy in the Fire Phase or close combat."
+    ],
     "Mandate": [
       "FM 100-1-AP · 0.9.8 pp. 11, 70",
       "Use the highest surviving Mandate after matching values cancel. A living Inner Court Witness generates nothing itself and protects Mandates under 9. Those TACOMs each generate their value."
