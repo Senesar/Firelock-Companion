@@ -79,6 +79,7 @@ function initializeMaps() {
       fields.locked.value='Free';
     }
     deploymentPanel(m);
+    referenceControls(m);
     background.sync();
     drawPreview();
     const preset=byPreset.get(m.scenario);
@@ -112,6 +113,7 @@ function initializeMaps() {
     if(past.length>50) past.shift();
     future=[];
     tracing=null; ruler=null;
+    if(index===-1) referenceControls(m,true);
     m=next;
     selected=index;
     save();
@@ -217,7 +219,7 @@ function initializeMaps() {
   function drawPreview() {
     let guides=previewGuides(m,selected,control('map-grid').checked,ruler);
     if(m.scenario&&control('entry-preview').checked)
-      guides+=entryPreview(m,Number(control('entry-choice').value),control('entry-x').valueAsNumber,control('entry-y').valueAsNumber);
+      guides+=entryPreview(m,Number(control('entry-choice').value),control('entry-x').valueAsNumber,control('entry-y').valueAsNumber,readReference());
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(mapVariant(m,side()),background.src()).replace('</svg>',guides+'</svg>'));
   }
   function inspectEntry() {
@@ -225,7 +227,7 @@ function initializeMaps() {
     const x=control('entry-x').value,y=control('entry-y').value;
     const warning=missionGuides[m.scenario][0]===m.width+' × '+m.height?'':'Custom dimensions. ';
     control('entry-result').textContent=x===''||y===''?'Enter both coordinates.':
-      warning+checkEntry(m,Number(control('entry-choice').value),Number(x),Number(y));
+      warning+checkEntry(m,Number(control('entry-choice').value),Number(x),Number(y),readReference());
     if(control('entry-preview').checked) drawPreview();
   }
   on('entry',inspectEntry);
@@ -242,7 +244,15 @@ function initializeMaps() {
       drawPreview();
     }
   });
-  for(const id of ['entry-x','entry-y','entry-choice']) control(id).addEventListener('input',inspectEntry);
+  for(const id of ['entry-choice','entry-west']) control(id).addEventListener('input',()=>{
+    if(id==='entry-choice') referenceControls(m,true);
+    else {
+      control('entry-from').value=control('entry-to').value='';
+      referenceControls(m);
+    }
+    inspectEntry();
+  });
+  for(const id of ['entry-x','entry-y','entry-from','entry-to']) control(id).addEventListener('input',inspectEntry);
   on('scenario',async()=>{
     const preset=selectedPreset()?.preset;
     if(!preset) return;
@@ -304,6 +314,7 @@ function initializeMaps() {
     if(!from.length) return;
     (redo?past:future).push(m);
     tracing=null; ruler=null;
+    referenceControls(m,true);
     m=from.pop(); selected=-1; save();
   });
   on('new',()=>commit(blankMap()));

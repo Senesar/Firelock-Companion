@@ -180,8 +180,14 @@
 <p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
 <p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
 <label>Group <select id="entry-choice"></select></label>
+<div id="entry-reference" hidden>
+<label id="entry-switch"><input type="checkbox" id="entry-west">Use west road</label>
+<p id="entry-help"></p>
+<div class="map-fields"><label>First position <input type="number" min="0" step="any" id="entry-from"></label>
+<label id="entry-end">Second position <input type="number" min="0" step="any" id="entry-to"></label></div>
+<p>Measurements are temporary. Check each road separately.</p></div>
 <label class="export-option"><input type="checkbox" id="entry-preview">Show entry guide and tap to check points</label>
-<p>Pink marks the known boundary. The circle shows your test point. Diagram-only restrictions require the scenario sheet. These guides stay out of exports.</p>
+<p>Pink marks the boundary or exclusion area. The circle shows your test point. Diagram-only restrictions require the scenario sheet. These guides stay out of exports.</p>
 <div class="map-fields"><label>X from west <input id="entry-x" type="number" step="any"></label>
 <label>Y from north <input id="entry-y" type="number" step="any"></label></div>
 <button class="button" id="map-entry">Check point</button>

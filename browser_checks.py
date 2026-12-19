@@ -337,6 +337,14 @@ PROBE = """
     control('deployment-panel').open=false;
     for(let i=0;i<40&&control('entry-preview').checked;i++) await new Promise(done=>setTimeout(done,25));
     assert(!control('entry-preview').checked,'entry guide remained active');
+    const measuredTable=scenarioTable(byPreset.get('tabchak'));
+    deploymentPanel(measuredTable);
+    referenceControls(measuredTable,true);
+    assert(!control('entry-reference').hidden&&control('entry-end').hidden,'deployment point fields');
+    control('entry-from').value='20';
+    assert(checkEntry(measuredTable,0,20,44,readReference()).startsWith('Inside'),'exclusion radius');
+    referenceControls(measuredTable,true);
+    assert(control('entry-from').value==='','stale deployment reference');
     control('map-new').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{

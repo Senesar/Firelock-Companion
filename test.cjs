@@ -904,6 +904,19 @@ async function runTests() {
   assert.match(entry('manoel',1,44,0),/^Within/);
   assert.match(entry('manoel',1,44,1),/^Outside/);
   assert.match(entry('bauza',0,22,20.1),/^Outside/);
+  const measuredEntry=(id,i,x,y,from,to,west=false)=>checkEntry(scenarioTable(byPreset.get(id)),i,x,y,{from,to,west});
+  assert.match(measuredEntry('dowager',1,14,48,24,20),/^Within/);
+  assert.match(measuredEntry('dowager',1,30.01,48,24,20),/^Outside/);
+  assert.match(measuredEntry('dowager',1,22,47,20,24),/^Outside/);
+  assert.match(measuredEntry('tabchak',0,32,44,32),/^Inside/);
+  assert.match(measuredEntry('tabchak',0,32,43.99,32),/^Outside/);
+  assert.match(measuredEntry('tabchak',2,32,72,32,32),/^Within/);
+  assert.match(measuredEntry('beast',1,5,0,4,6),/^Within/);
+  assert.match(measuredEntry('beast',1,0,5,4,6,true),/^Within/);
+  assert.match(measuredEntry('manoel',3,0,5,4,6,true),/^Within/);
+  assert.match(measuredEntry('manoel',3,0,5,4,49,true),/^Diagram/);
+  assert.match(entry('beast',1,5,0),/^Diagram/);
+  assert(entryPreview(scenarioTable(byPreset.get('tabchak')),0,3,4,{from:0}).includes('r="28"'));
   assert.match(entry('zaroj',1,45,32),/^Diagram/);
   assert.throws(()=>validateMap({...blankMap(),scenario:'__proto__'}));
   if(filename.endsWith('index.html')) {
