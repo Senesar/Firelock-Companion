@@ -59,6 +59,11 @@ for (const [, attributes, script] of html.matchAll(/<script([^>]*)>([^]*?)<\/scr
 
 async function runTests() {
   assert(versions.includes('0.9.8'));
+  assert.equal(findPublicEntries('west wind','Units',false,true).length,0);
+  assert(findPublicEntries('west wind','Units',true,true).some(r=>r.title.includes('WEST WIND')));
+  assert(findPublicEntries('hackensack','Scenarios',false,false).some(r=>r.title.toLowerCase().includes('hackensack')));
+  assert(findPublicEntries('air-filling','Rules',false,false).length);
+  assert.equal(findPublicEntries('Hidden orders','',true,true).length,0);
   assert.equal(game.version, library.defaultVersion);
   assert.equal(control('expansion').checked, false);
   assert.equal(control('show-scenario').checked, false);

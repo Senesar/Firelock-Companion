@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'force-rules', 'army', 'lists', 'catalog',
-           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'logistics', 'players', 'fire-schedule', 'session-library', 'command', 'reinforcements', 'objectives', 'guided-setup', 'game-night', 'dashboard', 'map-model', 'map-output', 'map-import', 'book-pages', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
+           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'quick-find', 'combat', 'reference', 'missions', 'session', 'logistics', 'players', 'fire-schedule', 'session-library', 'command', 'reinforcements', 'objectives', 'guided-setup', 'game-night', 'dashboard', 'map-model', 'map-output', 'map-import', 'book-pages', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
 
 
 def read_data(name):
@@ -148,6 +148,8 @@ def build(out):
                   data=f'<script type="application/json" id="standee-data">{payload}</script>',
                   scripts=modules+'\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
     template = (SRC / 'index.html').read_text('utf8')
+    # Identify the same sources in both packages without requiring a Git checkout.
+    fields['fingerprint'] = hashlib.sha256((template+fields['styles']+fields['scripts']+payload).encode()).hexdigest()[:12]
 
     def render(assets, hosted=False):
         fields['revision'] = 'OFFLINE_BUILD_ID' if hosted else ''

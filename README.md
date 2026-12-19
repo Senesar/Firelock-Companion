@@ -201,3 +201,7 @@ During setup, open Private view and choose Transfer my roster. Select a teammate
 ### Army folders and sharing
 
 Enter a folder when saving a new army. Move to folder moves the selected army with its entire history. Leave the folder empty to unfile it. Names remain unique across folders. Check text validates pasted data without replacing your roster. Share army opens the device share menu where supported. Copy or download JSON for larger lists or when sharing is unavailable.
+
+### Quick lookup
+
+Use Find or press / outside a text field to look up public rules, weapon profiles or published scenarios. Close the dialog with Escape to return to your place. The lookup follows the scenario unit and Antipodes filters. Settings shows the shared build identifier for troubleshooting across the web and offline packages.
