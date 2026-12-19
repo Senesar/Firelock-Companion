@@ -96,7 +96,18 @@ function applyAppearance() {
   root.dataset.reduced = String(control('motion').checked);
 }
 
+// Font scaling and a wrapped workspace selector can change the sticky bar
+// height without a window resize. Keep sheet and catalog controls below it.
+function trackNavigationHeight() {
+  if(typeof ResizeObserver==='undefined') return;
+  const bar=document.querySelector('.routes');
+  const measure=()=>document.documentElement.style.setProperty('--nav-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
+  measure();
+  new ResizeObserver(measure).observe(bar,{box:'border-box'});
+}
+
 function initializeInterface() {
+  trackNavigationHeight();
   const picker=control('route-picker');
   for(const route of routes) picker.add(new Option(control('nav-'+route).textContent,route));
   picker.addEventListener('change',()=>{location.hash='#'+picker.value;});

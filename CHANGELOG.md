@@ -1,5 +1,9 @@
 # Change history
 
+## Larger tablet text
+
+Give standee and token quantities space to grow with the font. Keep pagination below the workspace bar when text size changes.
+
 ## Army list controls
 
 Distinguish identical units on opposing sides and keep keyboard focus on visible controls after deleting or clearing units.

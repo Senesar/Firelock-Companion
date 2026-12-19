@@ -578,13 +578,22 @@ PROBE = """
       byId('game-night').click();
       byId('teach-game').click();
       assert(byId('session').querySelector('.night-team'),'offline scoreboard');
-      for(const [width,height,scale] of [[390,844,100],[768,1024,130],[1024,768,100],[1440,900,100]]) {
+      for(const [width,height,scale] of [[390,844,100],[768,1024,130],[768,1024,200],[1024,768,150],[1024,768,100],[1440,900,100]]) {
         frame.style.width=width+'px';
         frame.style.height=height+'px';
         doc.documentElement.style.fontSize=scale+'%';
         for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
           go(route);
           const root=doc.documentElement;
+          if(route==='builder') {
+            const bar=doc.querySelector('.routes');
+            await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
+            const field=byId('catalog').querySelector('.quantity-input');
+            const probe=doc.createElement('canvas').getContext('2d');
+            const style=view.getComputedStyle(field);
+            probe.font=style.fontSize+' '+style.fontFamily;
+            assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
+          }
           if(route==='home') {
             byId('find-open').click();
             const lookup=byId('quick-find');
@@ -599,7 +608,7 @@ PROBE = """
           if(root.scrollWidth>root.clientWidth+2) {
             const offender=[...doc.querySelectorAll('main:not([hidden]) *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+2)
               .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];
-            failures.push(width+' '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
+            failures.push(width+' '+scale+'% '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
           }
           assert(byId('route-picker').value===route,'workspace selection');
           if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');

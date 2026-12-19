@@ -1,5 +1,7 @@
 # Verification
 
+At 768 × 1024 with 200% root text and 1024 × 768 with 150%, check the sticky navigation offset, quantity width and page overflow. Repeat with device font scaling during tablet review.
+
 Add the same unit to both sides. In Print Workshop reduce one side to zero and check that focus moves to a quantity field. After the final removal verify Edit army receives focus.
 
 Check Tab after changing workspaces, jumping to sheets or following a linked rule. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
