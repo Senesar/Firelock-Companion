@@ -1,5 +1,9 @@
 # Change history
 
+## Objective checks
+
+Record Hackensack crossings, Hill 9 summit control or Ghent garrisons in the Objective Phase. The assistant flags possible wins without changing VP or ending play.
+
 ## Scenario reinforcements
 
 New Tabchak games track the first insertion trigger. Zarój tracks Suture-60 arrivals, computes the Objective Phase dice pool and prompts for final reserves and aircraft. Undo and saved games preserve the public record.
