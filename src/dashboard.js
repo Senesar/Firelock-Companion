@@ -38,6 +38,7 @@ function passDevice(team) {
   battleButton(dialog,'Hide and return',hideOrders);
   const reveal=battleButton(dialog,'Show my orders',()=>{
     reveal.remove();
+    showPrivateHandout(dialog,battle,team);
     dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
     if(battle.board.step===0&&!battle.board.result) playerImport(dialog,team);
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
@@ -95,6 +96,7 @@ function showSession() {
     element('p','','Initiative · '+playerOrder(b).map(i=>battle.names[i]).join(' → ')+'   /   Next · '+battleSteps[next.step][0]));
   if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
   panel.append(banner);
+  showSetupGuide(panel,battle);
   if(b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(b.step>=2 && b.step<8 && battle.brief.length) {
     const briefing=element('details','unit-details');

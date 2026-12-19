@@ -81,7 +81,7 @@ function parseBattle(raw) {
   const orderOK=x=>x.order===undefined?count===2:
     seats(x.order,seat)&&x.order[0]===x.first&&new Set(x.order).size===count;
   if(b.missionId!==undefined&&b.missionId!==""&&!presets.some(p=>p.id===b.missionId)) invalid();
-  const board=x=>x&&validReinforcements(x)&&validSearch(b.missionId,x)&&validControl(b.missionId,x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
+  const board=x=>x&&validSetup(b.missionId,x)&&validReinforcements(x)&&validSearch(b.missionId,x)&&validControl(b.missionId,x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
     Number.isSafeInteger(x.round)&&x.round>0&&seat(x.active)&&seat(x.first)&&orderOK(x)&&pair(x.scores,Number.isSafeInteger)&&
     [x.objectives,x.reserves,x.event,x.result].every(str);
   const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&

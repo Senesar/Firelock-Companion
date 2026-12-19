@@ -23,7 +23,9 @@ PROBE = """
       const copy=captureBackup();
       copy.records.theme='contrast';
       copy.records.map={...blankMap(),title:'Recovery test'};
-      copy.records.game=newBattle(null,[]);
+      copy.records.game=newBattle(byPreset.get('hackensack'),[]);
+      copy.records.game.mode='Guided';
+      copy.records.game.board.setupDone=['table'];
       copy.records.game.orders[0]='Private test';
       addPlayer(copy.records.game,0,'Blue teammate');
       const data=await decodeBackup(await encodeBackup(copy));
@@ -42,6 +44,20 @@ PROBE = """
       showView();
       const button=(parent,title)=>[...parent.querySelectorAll('button')].find(b=>b.textContent===title);
       const panel=control('session'), dialog=control('orders');
+      assert(button(panel,'Done · Table'),'setup progress after reload');
+      button(panel,'Mark done · Terrain').click();
+      assert(battle.board.setupDone.join()==='table,terrain','skip forces');
+      button(panel,'Done · Terrain').click();
+      assert(battle.board.setupDone.join()==='table','correct setup');
+      for(const seat of [0,1,2]) {
+        passDevice(seat);
+        assert(!/T[/]A-[23]/.test(dialog.textContent),'briefing before handoff');
+        button(dialog,'Show my orders').click();
+        assert(dialog.textContent.includes(seat===1?'T/A-3':'T/A-2'),'missing handout');
+        assert(!dialog.textContent.includes(seat===1?'T/A-2':'T/A-3'),'wrong handout');
+        button(dialog,'Hide and return').click();
+        assert(!dialog.textContent&&!/T[/]A-[23]/.test(panel.textContent),'briefing left visible');
+      }
       const roll=values=>{
         const submit=button(panel,'Resolve rolls');
         const dice=submit.parentElement.querySelectorAll('select');
