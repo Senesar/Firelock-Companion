@@ -61,6 +61,7 @@ Evidence in [reference](src/reference.js), [combat](src/combat.js) and [mission 
 - [x] Searchable selected rules, profile links, recent entries, bookmarks, interactive kill table and common combat modifiers.
 - [x] Nine preset briefings, scenario launch, editable custom packages and optional private notes.
 - [x] Resolve Protection, Kraken and Immortals in the calculator. Link faction references and warn on Leviathan towing.
+- [x] Link exterior riders, embarkation, hitching, airborne tow, watercraft and eight faction entries to searchable and printed references.
 - [ ] Expand definitions, faction mechanics, special abilities, printed references and supplied errata. Resolve the missing separate Reunión profile only with a verified source.
 - [x] Local private handouts for nine presets and ten booklet map pages for the first five Compendium scenarios.
 - [ ] Associate separately supplied map files for the remaining four scenarios.

@@ -1,14 +1,15 @@
+const foldLookup=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
 // Index only public catalog information. Do not index chosen quantities,
 // current forces, private notes, saved armies or custom scenarios.
 function findPublicEntries(query,category,expanded,scenario) {
-  const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const terms=fold(query.trim()).split(/\s+/);
+  const terms=foldLookup(query.trim()).split(/\s+/);
   if(!terms[0]) return [];
   const results=[];
   function add(kind,title,lines) {
     if(category&&category!==kind) return;
-    const heading=fold(title);
-    const haystack=heading+' '+fold(lines.join(' '));
+    const heading=foldLookup(title);
+    const haystack=heading+' '+foldLookup(lines.join(' '));
     if(!terms.every(term=>haystack.includes(term))) return;
     const rank=heading===terms.join(' ')?0:heading.startsWith(terms[0])?1:terms.every(t=>heading.includes(t))?2:3;
     results.push({kind,title,lines,rank});
