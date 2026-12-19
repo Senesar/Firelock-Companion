@@ -54,7 +54,7 @@ function mapVariant(m,side) {
     ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{}),...(group?{group}:{})}));
   return clean;
 }
-function mapScene(m) {
+function mapScene(m,background) {
   const {w,h,left,top}=mapSize(m), shapes=[];
   function rect(x,y,width,height,color) {
     shapes.push({points:[[x,y],[x+width,y],[x+width,y+height],[x,y+height]],color,opacity:1});
@@ -69,6 +69,7 @@ function mapScene(m) {
     text(left+.2,top+m.height+m.zone/2,'BLUE');
   }
   rect(left,top,m.width,m.height,terrainTypes.Plains.color);
+  if(background) shapes.push({background,x:left,y:top});
   for(const o of m.items) {
     shapes.push({points:mapVertices(o).map(([x,y])=>[left+x,top+y]),color:terrainTypes[o.type].color,opacity:o.opacity});
     const title=o.label||o.type+(o.h?' H'+o.h:'');

@@ -224,6 +224,28 @@ PROBE = """
     location.hash = '#maps';
     showView();
     assert(!document.getElementById('maps').hidden,'routing');
+    // Synthetic page verifies the crop and rotation without uploading rulebooks.
+    const sampleBook=await PDFLib.PDFDocument.create();
+    const samplePage=sampleBook.addPage([612,792]);
+    samplePage.drawRectangle({x:0,y:0,width:612,height:396,color:PDFLib.rgb(1,0,0)});
+    const bytesForCrop=await sampleBook.save();
+    let rejected=false;
+    try {await bookletImage(new File([bytesForCrop],'other.pdf'),false,1);}
+    catch {rejected=true;}
+    assert(rejected,'incorrect edition accepted');
+    const crop=await renderBookletImage(bytesForCrop,1,mapPlates.ghent[0],'West');
+    const previewCrop=new Image();
+    previewCrop.src=crop;
+    await previewCrop.decode();
+    assert(previewCrop.width===1350&&previewCrop.height===1800,'half map dimensions');
+    const pixel=document.createElement('canvas').getContext('2d');
+    pixel.drawImage(previewCrop,0,0,1,1);
+    const rgbSample=pixel.getImageData(0,0,1,1).data;
+    assert(rgbSample[0]>240&&rgbSample[1]<20,'western half rotation');
+    const croppedMap=scenarioTable(byPreset.get('ghent'));
+    const proof=await PDFLib.PDFDocument.load(await mapPdf(croppedMap,'Plotter',crop));
+    assert(proof.getPage(0).getWidth()===38*72&&!proof.getSubject().includes('jpeg'),'physical map width and clean project');
+    assert(mapSvg(croppedMap,crop).includes('<image '),'map image missing');
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
       '<g transform="translate(10 5)" fill="#66945b"><rect width="10" height="10"/>' +
       '<path d="M10 10 Q20 0 30 10 L30 25 Z"/></g></svg>';

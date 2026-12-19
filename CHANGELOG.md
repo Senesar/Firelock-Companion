@@ -1,5 +1,9 @@
 # Change history
 
+## Scenario booklets
+
+Original private handouts can be opened from local booklets. Five scenarios support printable buildable and canonical backgrounds, with selectable halves for Ghent.
+
 ## Game Assistant
 
 Added private passenger and tow assignments, group transfers, capacity warnings, TACOM call checks and Support reminders. Finished games have a copyable public summary.

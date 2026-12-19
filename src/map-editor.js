@@ -5,6 +5,7 @@ function initializeMaps() {
   const status=control('map-message'), fields={};
   const say=s=>{status.textContent=s;};
   const traceTools=initializeTracing(()=>mapSize(m));
+  const background=scenarioBackground(()=>m,drawPreview);
   const side=()=>fields.view.value;
   const metric=()=>fields.units.value==='mm'?25.4:1;
   const rounded=n=>Math.round(n*10000)/10000;
@@ -75,6 +76,7 @@ function initializeMaps() {
       fields.locked.value='Free';
     }
     deploymentPanel(m);
+    background.sync();
     drawPreview();
     const preset=byPreset.get(m.scenario);
     control('map-guide').textContent=preset?missionLines(preset).at(-1)+
@@ -182,6 +184,7 @@ function initializeMaps() {
           fields.view.value='Public';
           control('trace-visible').checked=false;
           control('map-brush').checked=false;
+          background.clear();
           commit(entry.map);
         } else {
           const piece=terrainStamp(entry.piece,number('x')/metric(),number('y')/metric(),side());
@@ -212,7 +215,7 @@ function initializeMaps() {
     let guides=previewGuides(m,selected,control('map-grid').checked,ruler);
     if(m.scenario&&control('entry-preview').checked)
       guides+=entryPreview(m,Number(control('entry-choice').value),control('entry-x').valueAsNumber,control('entry-y').valueAsNumber);
-    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(mapVariant(m,side())).replace('</svg>',guides+'</svg>'));
+    picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(mapVariant(m,side()),background.src()).replace('</svg>',guides+'</svg>'));
   }
   function inspectEntry() {
     if(!m.scenario) return;
@@ -243,7 +246,9 @@ function initializeMaps() {
     if(m.items.length&&!await confirmAction('Start a blank scenario table? Undo recovers the current map.')) return;
     fields.view.value='Public';
     control('trace-clear').click();
+    background.clear();
     commit(scenarioTable(preset));
+    control("plate-panel").open=!control("plate-panel").hidden;
     fields.x.value=rounded(m.width*metric()/2);
     fields.y.value=rounded(m.height*metric()/2);
     location.hash='#maps';
@@ -313,7 +318,7 @@ function initializeMaps() {
     const points=tracing.map(([x,y])=>[left+x,top+y].join(',')).join(' ');
     const path='<polyline stroke="#b32223" stroke-width=".16" stroke-linecap="round" fill="none" points="'+points+'"/>';
     const dots=tracing.map(([x,y])=>'<circle cx="'+(left+x)+'" cy="'+(top+y)+'" r=".2" fill="#b32223"/>').join('');
-    const svg=mapSvg(mapVariant(m,side())).replace('</svg>',path+dots+'</svg>');
+    const svg=mapSvg(mapVariant(m,side()),background.src()).replace('</svg>',path+dots+'</svg>');
     picture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     say(tracing.length+' points · Tap around the boundary, then finish.');
   }
@@ -402,14 +407,14 @@ function initializeMaps() {
     const file=event.target.files[0];
     event.target.value='';
     if(!file) return;
-    try {const next=await readMapFile(file); fields.view.value='Public';commit(next);}
+    try {const next=await readMapFile(file); background.clear(); fields.view.value='Public';commit(next);}
     catch(error) {say(error.message);}
   });
   on('export',async()=>{
     const format=control('map-format').value;
     const view=side(), project=format==='Project', target=project?m:mapVariant(m,view);
     const ext=project?'json':format==='SVG'?'svg':format==='PNG'?'png':'pdf';
-    const bytes=project?JSON.stringify(target):ext==='svg'?mapSvg(target):ext==='png'?await mapPng(target):format==='Legend'?await mapLegend(target):await mapPdf(target,format);
+    const bytes=project?JSON.stringify(target):ext==='svg'?mapSvg(target,background.src()):ext==='png'?await mapPng(target,background.src()):format==='Legend'?await mapLegend(target):await mapPdf(target,format,background.src());
     const link=element('a');
     link.href=URL.createObjectURL(new Blob([bytes],{type:({pdf:'application/pdf',svg:'image/svg+xml',png:'image/png',json:'application/json'})[ext]}));
     link.download='Firelock-'+target.title.replace(/[^a-z0-9_-]/gi,'_')+'-r'+target.revision+'-'+(project?'PRIVATE':view)+'-'+format+'.'+ext;

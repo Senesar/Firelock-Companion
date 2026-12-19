@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #29](https://github.com/Senesar/Firelock-Companion/pull/29) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #32](https://github.com/Senesar/Firelock-Companion/pull/32) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Scenario booklets
+
+Private handout pages verified for all nine presets. The first five Compendium scenarios have two rotated raster maps each. Ghent needs a manual half choice. Reference PDFs remain on the device. Browser tests use synthetic PDFs for rotation and scale.
 
 ## Private logistics and results
 

@@ -126,6 +126,12 @@
 <button class="button primary" id="map-apply">Apply dimensions</button>
 <button class="button" id="map-new">New 6 × 4 ft table</button>
 </details>
+<details class="panel" id="plate-panel" hidden><summary>Scenario map from your booklet</summary>
+<p>Choose the original FM 1-8X-2 Scenario Compendium PDF. The map prints under your editable terrain on plotter and tiled pages. SVG and PNG also include it. The map is a raster image. Reattach the booklet after opening a saved project or importing an export.</p>
+<label>Layout <select id="plate-layout"><option>Buildable</option><option>Canonical</option></select></label>
+<label id="plate-side" hidden>Playable half <select id="plate-half"><option>West</option><option>East</option></select></label>
+<label>Compendium PDF <input type="file" id="plate-file" accept=".pdf"></label>
+<button class="button" id="plate-clear">Remove map image</button><p id="plate-status" role="status"></p></details>
 <details class="panel"><summary>Trace a reference or convert a PDF</summary>
 <p>Load a local image or PDF page, then place terrain over it. The reference keeps its aspect ratio and stays out of saved projects and map exports. Save the source page separately as SVG below.</p>
 <label>Reference file <input id="trace-file" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf"></label>
@@ -219,7 +225,7 @@
         <p class="preset-details" id="preset-details"></p>
 <button class="button" id="print-mission">Load for printing</button>
 <button class="button primary" id="start-mission">Start scenario</button>
-<button class="button" id="map-scenario">Create blank scenario table</button>
+<button class="button" id="map-scenario">Open scenario table</button>
 <div id="mission-summary"></div></section>
 <section class="panel"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
