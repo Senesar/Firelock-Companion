@@ -122,6 +122,7 @@ control('clear-roster').addEventListener('click', async () => {
   renderCatalog();
   saveState();
   message('Army list cleared.');
+  focusEmptyRoster();
 });
 
 control('expansion').checked=false;

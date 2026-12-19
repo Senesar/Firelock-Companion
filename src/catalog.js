@@ -75,30 +75,41 @@ function setQuantity(tile, side, input) {
   return count;
 }
 
+function focusEmptyRoster() {
+  control(control('unit-browser').hidden ? 'edit-army' : 'search').focus();
+}
+
 function quantityControl(tile, side, inRoster = false) {
   const wrap = element('div', 'quantity');
   const minus = element('button', 'stepper', '−');
   const plus = element('button', 'stepper', '+');
   const input = element('input', 'quantity-input');
+  const identity = [tile.name, tile.faction, sideLabel(side)].filter(Boolean).join(' · ');
   minus.type = plus.type = 'button';
-  minus.setAttribute('aria-label', `Remove one ${tile.name}`);
-  plus.setAttribute('aria-label', `Add one ${tile.name}`);
+  minus.setAttribute('aria-label', `Remove one ${identity}`);
+  plus.setAttribute('aria-label', `Add one ${identity}`);
   input.type = 'number';
   input.min = 0;
   input.max = maxQuantity;
   input.step = 1;
   input.setAttribute('inputmode', 'numeric');
-  input.setAttribute('aria-label', `Quantity of ${tile.name}`);
+  input.setAttribute('aria-label', `Quantity of ${identity}`);
   input.value = groupQuantity(tile, side);
   input.dataset.group = tile.groupId;
   input.dataset.side = side;
   function update(value, focusTarget) {
+    const list = control('roster-items');
+    const position = inRoster ? [...list.children].indexOf(wrap.parentElement) : -1;
     const count = setQuantity(tile, side, value);
     input.value = count;
     if (!inRoster) return;
-    const next = [...control('roster-items').children].find(row => row.dataset.group === tile.groupId && row.dataset.side === side);
-    if (!next) control('search').focus();
-    else next.querySelector(focusTarget).focus();
+    const rows = [...list.querySelectorAll('.roster-row')];
+    const same = rows.find(row => row.dataset.group === tile.groupId && row.dataset.side === side);
+    if (same) return same.querySelector(focusTarget).focus();
+    // Avoid landing on another force's minus button after a deletion.
+    const adjacent = rows[position] || rows.at(-1);
+    if (adjacent) adjacent.querySelector('.quantity-input').focus();
+    else focusEmptyRoster();
   }
   input.addEventListener('change', () => update(input.value, '.quantity-input'));
   input.addEventListener('keydown', event => { if (event.key === 'Enter') input.blur(); });

@@ -1,5 +1,7 @@
 # Verification
 
+Add the same unit to both sides. In Print Workshop reduce one side to zero and check that focus moves to a quantity field. After the final removal verify Edit army receives focus.
+
 Check Tab after changing workspaces, jumping to sheets or following a linked rule. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
 
 The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
