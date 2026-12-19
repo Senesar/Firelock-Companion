@@ -62,7 +62,7 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 - [x] Standard, Guided and Advanced modes, two teams, individual initiative and clocks, pass-device views, imported rosters, transfers and phase controls.
 - [x] Public board undo and redo, save, checkpoint, export and restore. Private edits and clocks are outside board undo.
 - [x] All nine presets have objective prompts. Hackensack, Hill 9 and Ghent track control. Zarój, Hunting the Beast and Manoel’s Gang check totals. Dowager, Bauza and Tabchak track mission events. Tabchak and Zarój include reinforcement prompts.
-- [ ] Complete the ordered assistant work above. Add optional TACOM checks, passenger and towing relationships, applicable reset reminders and a public postgame summary.
+- [x] Optional TACOM checks, passenger and towing relationships, Support reminders and a public postgame summary.
 - [ ] Test a complete game with printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
 
 ## 10.0 — Map Workshop

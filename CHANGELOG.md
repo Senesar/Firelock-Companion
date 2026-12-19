@@ -1,5 +1,9 @@
 # Change history
 
+## Game Assistant
+
+Added private passenger and tow assignments, group transfers, capacity warnings, TACOM call checks and Support reminders. Finished games have a copyable public summary.
+
 ## Deployment guides
 
 Added preview-only entry boundaries, tap checks and directional infiltration ticks. Old maps retain north and south marks.
