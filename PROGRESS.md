@@ -4,14 +4,13 @@
 
 [PR #19](https://github.com/Senesar/Firelock-Companion/pull/19) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
+## Guided setup
+
+The Hackensack pilot on feature/hackensack-guide follows PR #20. Shared steps use FM 1-8X-2 T/A-4 through T/A-6 and the opening sequence in FM 1-8X pp. 31–32. T/A-2 and T/A-3 summaries appear only after accepting the handoff. Tests cover both sides, an extra teammate, reload, corrections and privacy. Physical tablet handoff remains unverified.
+
 ## Next change
 
-Branch from current develop for guided setup and private scenario instructions. Begin with Hackensack. Inspect src/missions.js, src/session.js, src/dashboard.js, src/players.js and the supplied scenario handouts. Preserve the existing Standard flow, custom notes and sessions without a mission ID.
-
-- [ ] Separate shared setup steps from each side’s verified handout. Keep the two handouts out of public briefings and public printouts.
-- [ ] Allow skipping, correcting and resuming setup without duplicating units or restarting initiative.
-- [ ] Test both sides, an additional teammate, a reload and a pass-device handoff. Check that private content disappears on hide and does not enter public history.
-- [ ] Extend to the other eight scenarios only after verifying their source material. Document missing instructions without guessing.
+Extend the guide to Hill 9 using its own handouts. Preserve the Standard flow, custom notes and sessions without a mission ID. Check each side against the supplied source before expanding to other presets. Keep public instructions separate from private summaries and test that a dismissed handoff leaves no visible orders.
 
 ## Evidence and limits
 

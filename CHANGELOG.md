@@ -1,5 +1,9 @@
 # Change history
 
+## Hackensack guided setup
+
+Added a resumable six-step checklist and private summaries for both sides. Teammates share their side’s handout. Custom notes remain separate.
+
 ## Roadmap reconciliation
 
 Separated the original design scope from the implementation checklist. Replaced the historical handoff with the current baseline, verification limits and next guided setup work. No runtime changes.

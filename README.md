@@ -66,6 +66,10 @@ In Scenarios, copy a preset into the editor or enter two army lists. Save create
 
 ## Game Assistant
 
+For Hackensack, choose Guided under Table and players. Mark the six optional checks as you go. Tap again to correct one. The checklist stays available through first-round Initiative. Submit dice before changing the checklist. Deployment and round one use separate rolls. Checking a step never rolls dice, moves pieces or advances the phase.
+
+In any mode, choose Private view beside a player, pass the device, then select Show my orders for that side’s Hackensack handout summary. Choose Hide and return before passing it back.
+
 Start a scenario or open New game and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. All nine presets offer objective prompts. Players confirm the result and award points manually.
 
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.

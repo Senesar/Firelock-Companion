@@ -8,7 +8,8 @@ Checked means present in source. Open means unfinished or awaiting the specified
 
 Each item is a proposed PR. Keep existing manual controls available. Do not require players to record every action.
 
-- [ ] **Guided setup and private briefings.** Start with Hackensack. Walk through table, forces, terrain, deployment and first initiative. Save progress. Show sourced instructions only after the correct player accepts the device. Test handoff, reload, dismissal and public output before extending to the other eight presets.
+- [x] **Hackensack guided setup.** Six optional checks, saved progress and side-specific handouts behind the pass-device screen. See [guided setup](src/guided-setup.js).
+- [ ] **Extend guided setup and private briefings** to the other eight scenarios. Verify each handout, special deployment and initiative exception. Test player handoff, reload, dismissal and public output.
 - [ ] **Command tokens.** Verify the sources of each pool, allocation timing and exceptions. Test split commands at Tabchak, reserves at Zarój and Manoel’s last command token. Allow manual corrections and undo.
 - [ ] **Scheduled missions.** Record the call, due phase and time to target. Test withdrawal, round rollover, reload and duplicate reminders. Keep dice and fire decisions with players.
 - [ ] **Session library.** Name, duplicate, archive and reopen separate games. Preserve the existing game and checkpoint on upgrade. Test interrupted writes and private exports.

@@ -396,6 +396,19 @@ async function runTests() {
     clickPrompt('Confirm insertion');
     clickPrompt('Briefcase found');
     assert.equal(battle.board.insertion,'deployed');
+    const tutorial=newBattle(byPreset.get('hackensack'),[]);
+    installBattle(tutorial);
+    assert(!validSetup('hackensack',{setupDone:['table','table']}));
+    assert(!validSetup('hackensack',{setupDone:['unknown']}));
+    assert(!validSetup('',{setupDone:['table']}));
+    tutorial.mode='Guided';
+    showSession();
+    clickPrompt('Mark done · Table');
+    clickPrompt('Mark done · Terrain');
+    assert.deepEqual(parseBattle(JSON.stringify(battle)).board.setupDone,['table','terrain']);
+    rewindBoard();
+    assert.deepEqual(battle.board.setupDone,['table']);
+    assert(!/T\/A-[23]/.test(JSON.stringify(battle)));
   }
   assert.equal(gameSave.units.length,4);
   installBattle(gameSave);
