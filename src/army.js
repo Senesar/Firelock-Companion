@@ -87,6 +87,14 @@ function analyzeForce(entries, cap, exceptions = false) {
     }
   }
   const units=Array.from(groups.values(),({tile,count})=>[tile,count]);
+  // Advisory only. A player can deploy eligible pieces individually.
+  const eligible=units.filter(([t])=>t.profile?.stats.startsWith('Inf')&&t.profile.tags.includes('Tercio'))
+    .reduce((sum,[,n])=>sum+n,0);
+  if(eligible) notes.push('Tercio · '+eligible+' eligible infantry, up to '+Math.floor(eligible/3)+' complete formations at deployment. FM 100-4-8X p. 72.');
+  const hama=units.filter(([t])=>t.faction==='Hama Tyrannies');
+  if(hama.some(([t])=>t.profile?.lines.join(' ').includes('Scallywag'))&&
+     !hama.some(([t])=>/Tyranny\s*\(/.test(t.profile?.lines.join(' '))))
+    notes.push('Scallywags without a Tyranny radius. Check independent movement and spotting. FM 100-3-AP p. 66.');
   const mandate=mandateCommand(units);
   if(mandate!==null) notes.push('Mandate · '+mandate+' command before fixed ratings. Equal values cancel unless protected by a Witness. FM 100-1-AP pp. 11, 70.');
   if(fallbackCommand(units)) {

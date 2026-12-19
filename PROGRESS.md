@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #32](https://github.com/Senesar/Firelock-Companion/pull/32) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #33](https://github.com/Senesar/Firelock-Companion/pull/33) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Defensive rules
+
+The volley calculator preserves second Strength grades and resolves selected Protection, Kraken and Immortals effects. Check eligibility, remaining protection charges and exceptional pin effects manually. FM 1-8X pp. 13, 38, 71, 77 and FM 100-1-AP p. 70.
 
 ## Scenario booklets
 

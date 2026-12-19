@@ -10,6 +10,38 @@
       "FM 1-8X · 0.9.8 p. 80",
       "Fire into any arc. While embarked, use stationary accuracy in the Fire Phase or close combat."
     ],
+    "Active Protection · Decoy Protection": [
+      "FM 1-8X pp. 13, 38, 71, 77",
+      "Spend a charge before kills. Active applies to one Slow Round or Guided Missile hit at 6+. Decoy applies to all eligible Radar AA or Guided Missile hits at the original target number. Never confirm twice. Exclude Radius attacks and carriers with desanting infantry. Landed aircraft cannot use Decoy."
+    ],
+    "Kraken": [
+      "FM 100-1-AP · 0.9.8 p. 70",
+      "This vehicle depletes like an infantry squad. Keep vehicle modifiers when resolving its first kill."
+    ],
+    "Leviathan": [
+      "FM 100-4-8X p. 72",
+      "Each kill adds a marker and destroys a chosen non-Small Arm weapon and its benefits. Remove the unit at the listed number of kills. It cannot be towed. Check the helicopter confirmation exception."
+    ],
+    "Tercio": [
+      "FM 100-4-8X pp. 72–73",
+      "Deploy three eligible infantry in a triangle in full base contact. Formation is unavailable mid-game. Cap pins at twelve. Lose one inch per two pins and one Accuracy per four. Divide pins evenly when disbanding during Upkeep."
+    ],
+    "Rygonet": [
+      "FM 100-3-8X p. 70",
+      "Both Rygolic units must be in the listed radius. A lender spends its action. The recipient immediately resolves it and may receive up to two actions per phase. Each received move costs one command."
+    ],
+    "Infiltrator": [
+      "FM 100-2-8X p. 69",
+      "Before standard deployment, alternate infiltrators within 16 inches of their deployment edge in occluding or infantry ambush terrain. They receive no subsequent deployment move. Check scenario overrides."
+    ],
+    "Tyranny · Scallywag": [
+      "FM 100-3-AP pp. 66–67",
+      "Check the Tyranny radius before Maneuver. Scallywags neither give nor receive shared spotting. Support dictates may pass through smoke and do not require stationary fire."
+    ],
+    "Fearless": [
+      "FM 1-8X p. 72",
+      "Pins do not reduce this infantry unit’s movement. Keep tracking them for other effects."
+    ],
     "Immortals": [
       "FM 100-1-AP · 0.9.8 pp. 28, 70",
       "Roll a D6 when killed. A 6 prevents the kill or depletion, including a lost carrier or aircraft. Against ++ only one of the two kills can be prevented. Royal Navy variants already include their Quality increase."
