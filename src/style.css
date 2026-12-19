@@ -203,7 +203,10 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 .roster-row, .work-panel { border-color:var(--line); }
 .pagination { top:62px; flex-wrap:wrap; }
 #sheet-panel { scroll-margin-top:68px; }
-#kill-image { display:block; margin-top:16px; width:100%; max-width:1266px; }
+.chart-frame { position:relative; margin-top:16px; max-width:1266px; }
+#chart-cursor { position:absolute; pointer-events:none; outline:2px solid black; box-shadow:0 0 0 4px white; }
+#chart-result { font-weight:bold; }
+#kill-image { display:block; width:100%; }
 #builder.printing { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:start; gap:16px; }
 .printing .intro { grid-column:1/-1; padding-bottom:0; }
 .printing .workspace { display:block; }

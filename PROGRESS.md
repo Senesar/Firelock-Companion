@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #42](https://github.com/Senesar/Firelock-Companion/pull/42) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #43](https://github.com/Senesar/Firelock-Companion/pull/43) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Chart lookup
+
+The chart selectors preview unmodified rolls independently of the volley. Both pointer and keyboard paths use the existing grade order and apply the same reset of secondary strength. Physical screen-reader verification remains open.
 
 ## Table controls
 

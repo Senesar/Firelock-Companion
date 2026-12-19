@@ -201,6 +201,22 @@ PROBE = """
       assert(dialog.textContent.includes('Private test'),'handoff before rules');
       assert(dialog.textContent.includes('Azure-42')&&!fieldFor('Find my unit').value,'blind handoff or search reset');
       location.hash='#reference';showView();
+      const chooseGrade=(id,grade)=>{
+        control(id).value=grade;
+        control(id).dispatchEvent(new Event('change'));
+      };
+      chooseGrade('attack-second','4');
+      chooseGrade('chart-strength','8');
+      chooseGrade('chart-toughness','1');
+      assert(control('chart-result').textContent.includes('++')&&control('attack-second').value==='4','chart preview changed volley');
+      control('chart-apply').click();
+      assert(document.activeElement===control('attack-strength')&&control('attack-strength').value==='8'&&control('attack-second').value==='Same'&&control('attack-toughness').value==='1','chart application');
+      const chart=control('kill-image');
+      await chart.decode();
+      const bounds=chart.getBoundingClientRect();
+      chart.dispatchEvent(new MouseEvent('click',{clientX:bounds.left+bounds.width*1239/1266,clientY:bounds.top+bounds.height*49/929}));
+      assert(control('chart-result').textContent.includes('7+')&&control('attack-toughness').value==='30'&&control('attack-strength').value==='1-','chart pointer mapping');
+      control('clear-volley').click();
       control('attack-filling').click();
       control('rolls').value='1';
       control('physical').click();
