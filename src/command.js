@@ -86,6 +86,14 @@ function recordCommand(pool,value) {
   return true;
 }
 
+// Recalculate for the viewing team only. The Support snapshot and spent
+// tokens remain unchanged when a casualty changes the next allocation.
+function livingMandate(table,side) {
+  const entries=table.units.filter(unit=>!unit.lost&&playerSide(table,unit.team)===side)
+    .map(unit=>[byId.get(unit.id),1]);
+  return mandateBreakdown(entries);
+}
+
 function showCommand(dialog,table,seat) {
   const {board:b,missionId:id}=table;
   const demo=id==='bauza';
@@ -145,6 +153,8 @@ function showCommand(dialog,table,seat) {
     }
     box.append(element('p','',demo?'Fire team turns are unlimited. Maneuver uses living TACOMs counted at Support.':
       'Spend once per mission, close-in fire, move or paid pass. Withdrawal does not refund a token. Unused tokens expire each round.'));
+    const mandate=!demo&&livingMandate(table,side);
+    if(mandate) box.append(element('p','','Living units now · '+mandateSummary(mandate)));
     showFireSchedule(box,table,entry,side,seat,draw);
     if(id==='beast'&&!side) box.append(element('p','','Keep an exited Razorback-MC in play for command.'));
     if(id==='zaroj'&&!side) box.append(element('p','','Only arrivals 1–3 add command. Mark casualties on deployed Node Teams only.'));

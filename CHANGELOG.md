@@ -1,5 +1,9 @@
 # Change history
 
+## Mandate breakdown
+
+Show the components of the Sinh Lam Ta command estimate and flag mixed fleets for manual confirmation. Keep the current living estimate separate from the saved Support allocation.
+
 ## Deployment measurements
 
 Added measured road and river guides and a clipped Tabchak exclusion circle. Missing measurements prompt a diagram check.

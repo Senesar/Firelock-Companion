@@ -95,8 +95,8 @@ function analyzeForce(entries, cap, exceptions = false) {
   if(hama.some(([t])=>t.profile?.lines.join(' ').includes('Scallywag'))&&
      !hama.some(([t])=>/Tyranny\s*\(/.test(t.profile?.lines.join(' '))))
     notes.push('Scallywags without a Tyranny radius. Check independent movement and spotting. FM 100-3-AP p. 66.');
-  const mandate=mandateCommand(units);
-  if(mandate!==null) notes.push('Mandate · '+mandate+' command before fixed ratings. Equal values cancel unless protected by a Witness. FM 100-1-AP pp. 11, 70.');
+  const mandate=mandateBreakdown(units);
+  if(mandate) notes.push(mandateSummary(mandate));
   if(fallbackCommand(units)) {
     command++;
     notes.push('One Sergeant at Arms acts as TACOM until another is present. FM 100-2-AP p. 23.');

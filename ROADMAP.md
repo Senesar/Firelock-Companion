@@ -16,6 +16,7 @@ Each item is a proposed PR. Keep existing manual controls available. Do not requ
 - [x] **Game Night and teaching views.** Shared scoreboard, independent phase lessons and rules return. Browser probes cover compact, portrait, landscape and desktop widths. Check physical rotation and viewing distance under Every release.
 - [x] **Profile and price audit.** Checked 314 cited profiles against the supplied PDFs. See [evidence and exceptions](GAME_DATA.md) for variant rulings, unresolved profiles and base conflicts.
 - [x] Five Royal Navy purchases, source prices, equipment and Kin Lam Mandate interactions.
+- [x] Explain Mandate components and test Witness losses, duplicates, teammates and opposing fleets.
 - [ ] Confirm unusual mixed fleets with higher Mandate and a Witness.
 - [x] Extend volley resolution for second strength, Air-Filling, strengthless weapons and squad depletion with sourced tests.
 

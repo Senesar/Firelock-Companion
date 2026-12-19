@@ -139,6 +139,21 @@ async function runTests() {
   assert.equal(testPool(['KIN LAM IMMORTALS','ROYAL NAVY COMMANDANT']),0);
   assert.equal(testPool(['KIN LAM IMMORTALS','INNER COURT WITNESS','MILITARY PREFECTS']),3);
   assert.equal(testPool(['MILITARY PREFECTS','RELAY TEAM']),4);
+  const westWind=named('VN/V.67 “WEST WIND”'),grandRiver=named('TYPE 91 KT “GRAND RIVER”');
+  const mixedFleet=[[westWind,1],[witness,1],[prefect,2],[named('POLITICAL OFFICERS'),1],[grandRiver,1]];
+  assert.deepEqual(mandateBreakdown(mixedFleet),{highest:18,protectedTotal:6,cancelled:[9],witness:true,total:24});
+  assert(analyzeForce(mixedFleet,500).notes.some(note=>note.includes('Confirm before Support')));
+  assert.equal(mandateCommand([...mixedFleet,[westWind,1]]),6);
+  assert.equal(mandateCommand([[grandRiver,1],[witness,1]]),0);
+  const fleetTable={teams:[0,1,0],board:{},units:[westWind,witness,prefect,prefect,grandRiver]
+    .map((tile,i)=>({id:tile.id,team:[0,2,0,2,1][i]}))};
+  assert.equal(livingMandate(fleetTable,1).total,9);
+  assert.equal(livingMandate(fleetTable,0).total,24);
+  fleetTable.units[1].lost=true;
+  assert.equal(livingMandate(fleetTable,0).total,18);
+  assert.deepEqual(commandAllocation(fleetTable),[18,9]);
+  fleetTable.units[0].lost=true;
+  assert.equal(livingMandate(fleetTable,0).total,0);
   assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
   assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
   assert.equal(testPool(['DISTRICT CAPTAIN','SERGEANT AT ARMS']),2);
