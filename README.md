@@ -217,3 +217,7 @@ Open **Check deployment entry** on a scenario map. Use the marked road or river 
 ### Sinh Lam Ta command
 
 The army builder and private command panel show contributions from Mandate separately from fixed ratings. For a living Witness with protected TACOMs and a higher surviving Mandate, confirm the combined estimate before Support. Use the private correction control if the table rules differently.
+
+### Finding a blind during play
+
+Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit name or sheet / cutout position. New games built from paired sheets use the unit ID printed on the blind. Older saves keep their original entries. In Advanced mode, edit **Blind ID** to match a physical label. Duplicate warnings apply to your own pieces.

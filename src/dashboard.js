@@ -36,6 +36,47 @@ function hideOrders() {
   if(dialog.open) dialog.close();
   dialog.replaceChildren();
 }
+// Keep the index inside the open player's dialog. Never index an opponent's
+// cards or persist a search term on the shared device.
+function privateRosterSearch(dialog) {
+  const box=element('section','unit-details');
+  const field=battleField(box,'Find my unit or blind','',()=>{});
+  field.type='search';
+  field.autocomplete='off';
+  const status=element('p');
+  status.setAttribute('role','status');
+  box.append(status);
+  dialog.append(box);
+  const cards=[];
+  function refresh() {
+    const query=field.value.trim().toLowerCase();
+    let visible=0;
+    const ids=new Set(),duplicates=new Set();
+    for(const {unit,card,summary,title} of cards) {
+      const blind=unit.blind.trim();
+      const id=blind.toLowerCase();
+      if(id&&ids.has(id)) duplicates.add(id);
+      ids.add(id);
+      summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'');
+      card.hidden=!!query&&![title,blind,unit.blindPosition||''].some(text=>text.toLowerCase().includes(query));
+      if(!card.hidden) visible++;
+    }
+    status.textContent=visible+' of '+cards.length+' pieces'+
+      (duplicates.size?' · Check duplicate blind IDs: '+[...duplicates].join(', '):'');
+  }
+  field.addEventListener('input',refresh);
+  return {
+    add(unit,card,summary,title) {cards.push({unit,card,summary,title});},
+    refresh,
+    mount() {
+      box.hidden=!cards.length;
+      if(cards.length) {
+        refresh();
+      }
+    }
+  };
+}
+
 function passDevice(team) {
   const dialog=control('orders');
   dialog.replaceChildren(element('h2','','Pass to '+battle.names[team]));
@@ -51,12 +92,16 @@ function passDevice(team) {
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
       p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
     rosterHandoff(dialog,battle,team,teammates);
+    const search=privateRosterSearch(dialog);
     for(const u of battle.units) {
       if(u.team!==team) continue;
       const tile=byId.get(u.id);
       const card=element('details','unit-details');
-      card.append(element('summary','',u.key+' · '+tile.name+(u.blind?' · blind '+u.blind:'')),
+      const summary=element('summary');
+      search.add(u,card,summary,u.key+' · '+tile.name);
+      card.append(summary,
         element('p','',[tile.faction,tile.profile?.stats,...(tile.profile?.lines||[])].filter(Boolean).join(' · ')));
+      if(u.blindPosition) card.append(element('p','','Printed blind · sheet / cutout '+u.blindPosition));
       const disclose=battleButton(card,u.revealed?'Conceal':'Reveal on dashboard',()=>{
         u.revealed=!u.revealed;
         disclose.textContent=u.revealed?'Conceal':'Reveal on dashboard';
@@ -66,7 +111,7 @@ function passDevice(team) {
       if(battle.mode==='Advanced') {
         const phase=battle.board.round+'/'+battle.board.step;
         for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
-          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();},key==='pins'?[0,1,2,3,4,5,6]:null);
+          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind') search.refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
         }
         battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();refreshLinks();},['In play','Casualty']);
         battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
@@ -80,6 +125,7 @@ function passDevice(team) {
       }
       dialog.append(card);
     }
+    search.mount();
   },true);
   dialog.showModal();
 }

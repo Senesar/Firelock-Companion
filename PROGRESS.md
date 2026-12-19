@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #39](https://github.com/Senesar/Firelock-Companion/pull/39) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #40](https://github.com/Senesar/Firelock-Companion/pull/40) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Private blind lookup
+
+New games use paired key IDs and retain cutout positions separately. Older games retain their original Blind ID field, which may contain a sheet position. Duplicate checks stay within one seat.
 
 ## Mandate breakdown
 
