@@ -2,9 +2,9 @@
 
 data/game.json contains the application version, rules version and faction registry. Files named after lowercase hyphenated faction names hold the unit records. Read README.md for fields and conventions. Keep permanent identifiers stable. Never infer purchase costs from zero-price scenario allocations. Record printed purchase cost separately from applied army cost.
 
-Keep the original 1,760 assets in art/ unchanged. Run python prepare.py before building. For new JPEGs use the first 24 hexadecimal characters of the SHA-256 digest as the stem. Place the file in assets/ and explicitly stage that file with git add -f assets/NAME.jpg. The baseline restore leaves additional files alone. Update the corresponding JSON reference and record origin, artist, rights, rules version and official or alternate status.
+Keep the original 1,760 assets in art/ unchanged. In a Git checkout, run python prepare.py before building. The source ZIP already contains expanded assets. For new JPEGs use the first 24 hexadecimal characters of the SHA-256 digest as the stem. Place the file in assets/ and explicitly stage that file with git add -f assets/NAME.jpg. The baseline restore leaves additional files alone. Update the corresponding JSON reference and record origin, artist, rights, rules version and official or alternate status.
 
-For v9, distinguish source-sheet entries from logical units. Plan versioned records for categories, weapons, abilities, command allowances, transport, required markers, scenario exceptions and terrain. Record source book and page. Distinguish missing data from zero. Preserve historical booklet labels. Check ambiguity about free commandos versus commanders against the source materials. Add fixtures per rules version before enabling calculations.
+Distinguish source-sheet entries from logical units. Use versioned records for categories, weapons, abilities, command allowances, transport, required markers, scenario exceptions and terrain. Record source book and page. Distinguish missing data from zero. Preserve historical booklet labels. Check ambiguity about free commandos versus commanders against the source materials. Add fixtures per rules version before enabling calculations.
 
 ## 9.0 registry
 
@@ -44,3 +44,12 @@ Manual comparisons covered the Baronial Tenant’s alternate traits and replacem
 - FM 100-1-AP pp. 11, 24–25, 70, 74. Duplicate Mandates cancel before selecting the highest. A Witness contributes zero and protects lower TACOMs. The implementation adds protected TACOM values to a higher surviving Mandate if present. Confirm unusual mixed fleets manually. Relay Teams contribute their fixed C1 independently. The five p. 28 purchases derive from the p. 19–22 and 24 teams via data/immortals-098.json. R.R. maps to the anti-tank Stovepipe Team with its recoilless launcher. Kin Lam replaces Mandate (3) with (5) and remains outside TACOM slots per p. 74. These five purchases reuse the base artwork. The audit checks their prices separately.
 - FM 100-2-AP pp. 8, 23. Deputies cannot call missions. One Sergeant at Arms can substitute in the absence of other TACOMs. Players verify caller eligibility. Scenario constraints, deployment, optional variants and inferred role tags still need judgment.
 - Booklet dimensions available through Use booklet base sizes. Cuttle, Ziphid, Helot, Zizit, Osuang, Osuang-II and Kappa specify 40 × 40 mm. West Wind, Sandshell and Guiding Light specify 50 × 100 mm. Their catalog footprints remain 40 × 60 mm. The builder flags these discrepancies. Automatic blinds, cut geometry and printed keys follow the chosen bases. Verify physical scale and folds before making these the default.
+
+### Embarkation and tow exceptions
+
+- FM 1-8X, Appendix A, PC and Tow. Count rated compartments separately from exterior riders. Count a squad as two spaces. Sum each towed vehicle’s highest facing through a chain. Aircraft cannot form chains.
+- FM 100-4-8X pp. 15, 29–30, 38. Mounted Serjeants cannot embark. A War Wagon has unlimited intermediate Tow capacity but no movement. Miséricorde and Vauban list exterior limits only.
+- FM 100-3-AP (0.9.7) pp. 15, 20, 35. Prizehounds cannot embark. Pack Mules take two spaces. A live hitched Cuttle adds one rear space to the towing unit. Players resolve damage to the occupants.
+- FM 100-1-AP pp. 43, 47. Basket carries exterior riders. Sandshell can embark non-watercraft vehicles at four spaces each. Its vehicle allowance is applied to actual private links. Army analysis estimates availability before vehicles are assigned.
+
+Eligibility warnings are advisory. Players determine contact, movement history, hitch order, disembarkation arcs and aircraft state.

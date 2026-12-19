@@ -59,7 +59,7 @@ function transportReport(units) {
   const {children,order}=transportIndex(units), loads=new Map(), lines=[];
   const profile=u=>byId.get(u.id).profile;
   for(const u of order) {
-    const p=profile(u), traits=p?.lines.join(' ')||'';
+    const p=profile(u), traits=transportTraits(byId.get(u.id));
     const riders=children.get(u).filter(v=>v.link.kind==='Inside');
     const tows=children.get(u).filter(v=>v.link.kind==='Tow');
     const arc=p?.stats.match(/\bT([0-9+\-/]+)/)?.[1];
@@ -68,18 +68,41 @@ function transportReport(units) {
     loads.set(u,own+load);
     if(!children.get(u).length) continue;
     const parts=[u.key+' '+byId.get(u.id).name];
+    // FM 100-3-AP p. 35. The extra space belongs to the towing unit.
+    const rearSeat=!u.lost&&tows.some(v=>!v.lost&&transportTraits(byId.get(v.id)).cuttle);
+    if(rearSeat) parts.push('Cuttle adds one rear seat. Resolve a kill on its occupants if destroyed.');
     if(riders.length) {
-      const capacity=Number(traits.match(/\bPC\s*\((\d+)/)?.[1]);
-      const seats=riders.reduce((n,v)=>n+(/^Inf\s*\(S\)/.test(profile(v)?.stats)?2:1),0);
+      const capacity=traits.seats+Number(rearSeat);
+      let seats=0,invalid=false;
+      for(const rider of riders) {
+        const passenger=transportTraits(byId.get(rider.id)),p=profile(rider);
+        // FM 100-1-AP p. 47. Only non-watercraft vehicles use this allowance.
+        if(traits.sandshell&&p?.stats.startsWith('Vec')&&!p.lines.join(' ').includes('Watercraft')) {
+          seats+=4;
+          parts.push(rider.key+' · vehicle uses four spaces');
+        } else {
+          seats+=passenger.spaces;
+          if(passenger.barred) parts.push(rider.key+' cannot embark · '+p.source);
+          if(passenger.barred||!p?.stats.startsWith('Inf')) invalid=true;
+        }
+      }
+      if(traits.cuttle) parts.push('Assign the passenger to the towing unit.');
       parts.push('Inside '+riders.map(v=>v.key).join(', '),'Seats '+seats+' / '+(capacity||'?'));
-      if(!capacity||seats>capacity||riders.some(v=>!profile(v)?.stats.startsWith('Inf'))) parts.push('Check passenger eligibility and capacity');
+      if(!capacity||seats>capacity||invalid) parts.push('Check passenger eligibility and capacity');
     }
     if(tows.some(v=>profile(v)?.lines.join(' ').includes('Leviathan'))) parts.push('Leviathans cannot be towed · FM 100-4-8X p. 72');
     if(tows.length) {
-      const rating=Number(traits.match(/\bTow\s*\((\d+)/)?.[1]);
-      parts.push('Tow '+tows.map(v=>v.key).join(', '),'Chain load '+(Number.isFinite(load)?load:'?')+' / '+(rating||'?'));
-      if(!rating||!Number.isFinite(load)||load>rating||tows.length>1||tows.some(v=>!/^Vec|^Air/.test(profile(v)?.stats))) parts.push('Check hitch and Tow rating');
-      if(p?.stats.startsWith('Air')||tows.some(v=>profile(v)?.stats.startsWith('Air'))) parts.push('Check aircraft restrictions');
+      const rating=traits.tow;
+      const limit=rating===Infinity?'∞':rating||'?';
+      parts.push('Tow '+tows.map(v=>v.key).join(', '),'Chain load '+(Number.isFinite(load)?load:'?')+' / '+limit);
+      if(!rating||!Number.isFinite(load)||load>rating||tows.length>1||tows.some(v=>!/^(Vec|Air)/.test(profile(v)?.stats))) parts.push('Check hitch and Tow rating');
+      if(rating===Infinity&&u.link?.kind!=='Tow') parts.push('Stationary link needs a towing unit to move.');
+      if(p?.stats.startsWith('Air')) {
+        parts.push('Hitch and unhitch airborne. No landing while towing.');
+        if(u.link?.kind==='Tow'||tows.some(v=>children.get(v).some(child=>child.link.kind==='Tow')))
+          parts.push('Aircraft cannot form tow chains.');
+      }
+      if(tows.some(v=>profile(v)?.stats.startsWith('Air'))) parts.push('Only landed aircraft can be towed.');
     }
     if(u.lost||children.get(u).some(v=>v.lost)) parts.push('Casualty linked. Resolve survivors and detach manually');
     lines.push(parts.join(' · '));

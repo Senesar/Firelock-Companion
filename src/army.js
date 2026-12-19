@@ -33,7 +33,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     group.count += count;
     groups.set(tile.groupId, group);
   }
-  let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0;
+  let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0, ineligible = 0;
   const costs = new Map(), factions = new Set(), tags = new Set(), warnings = [], notes = [];
   const towRatings = [], loads = [];
   let wagons=0;
@@ -66,15 +66,20 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push('Paid District Captain deputies cannot call missions. FM 100-2-AP p. 8.');
     for (const tag of p.tags) tags.add(tag);
     // Appendix A, PC and Tow. Count only rated interior seats and direct tows.
-    const traits = p.lines.join(' ').split('This unit uses')[0];
-    const pc = Number(traits.match(/\bPC\s*\((\d+)/)?.[1] || 0);
-    if(tile.name==='3/4 TONNE “CUTTLE”') notes.push('Cuttle · add one rear seat to its tower only while hitched. FM 100-3-AP p. 35.');
+    const {seats:pc,spaces,tow,cuttle,mules,sandshell,barred}=transportTraits(tile);
+    if(cuttle) notes.push('Cuttle · add one rear seat to its tower only while hitched. '+p.source);
+    if(mules) notes.push('Pack Mules · two spaces per team. Cannot desant. '+p.source);
+    if(barred) notes.push(tile.name+' cannot embark or desant. '+p.source);
+    if(sandshell) notes.push('Sandshell · subtract four spaces per embarked non-watercraft vehicle. '+p.source);
     seats += pc * count;
     squadSeats += Math.floor(pc / 2) * count;
-    if (/^Inf\s*\(S\)/.test(p.stats)) squads += count;
-    else if (p.stats.startsWith('Inf')) teams += count;
-    const tow = Number(traits.match(/\bTow\s*\((\d+)/)?.[1]);
-    if (tow) towRatings.push(...Array(count).fill(tow));
+    if (p.stats.startsWith('Inf')) {
+      if(barred) ineligible+=count;
+      else if(spaces===2) squads+=count;
+      else teams+=count;
+    }
+    // Stationary unbounded links can extend an existing chain only.
+    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill(tow));
     const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
     if (toughness && /TOWED/.test(p.role)) {
       // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
@@ -111,11 +116,12 @@ function analyzeForce(entries, cap, exceptions = false) {
   if (groups.size) {
     const missing = ['Anti-air','Anti-tank','Reconnaissance'].filter(tag => !tags.has(tag));
     if (missing.length) notes.push('No matching role tags · ' + missing.join(', '));
-    if (!teams && !squads) notes.push('No identified infantry. Check objective requirements.');
-    if (teams || squads) {
+    if (!teams && !squads && !ineligible) notes.push('No identified infantry. Check objective requirements.');
+    if (teams || squads || ineligible) {
       const fit = Math.min(squadSeats,squads);
-      const short = squads-fit + Math.max(0,teams-(seats-fit*2));
-      notes.push(seats + ' internal transport spaces · ' + short + ' infantry units without seats if all embark.');
+      const short = ineligible+squads-fit + Math.max(0,teams-(seats-fit*2));
+      notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
+        short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
     towRatings.sort((a,b) => a-b);
     let unmatched = 0, wagonSpace=0;

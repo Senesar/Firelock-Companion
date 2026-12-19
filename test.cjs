@@ -199,6 +199,38 @@ async function runTests() {
     assert(Number.isInteger(tile.points)&&tile.points>=0,tile.id);
   }
   const wagon=named('War Wagon'),tractor=named('Steam Tractor');
+  const packMules=named('PACK MULES'),cuttle=named('3/4 TONNE “CUTTLE”');
+  for(const tile of [packMules,cuttle,named('CK-B “BASKET”'),named('“Vauban”'),named('CB.76 “Miséricorde”')]) {
+    assert.equal(transportTraits(tile).seats,0,tile.name);
+  }
+  assert.equal(transportTraits(packMules).spaces,2);
+  assert(analyzeForce([[packMules,1],[tractor,1]],100).notes.some(n=>n.includes('1 internal transport space · 1 infantry')));
+  const train=[tractor,wagon,wagon].map((tile,i)=>({team:0,key:String(i),id:tile.id}));
+  setTransport(train,train[1],'0','Tow');
+  setTransport(train,train[2],'1','Tow');
+  const trainReport=transportReport(train).join(' ');
+  assert(trainReport.includes('Chain load 6 / 16')&&trainReport.includes('Chain load 3 / ∞'));
+  assert(!trainReport.includes('Check hitch'));
+  train[0].id=named('HzN-22 “Hugag”').id;
+  assert(transportReport(train).join(' ').includes('Aircraft cannot form tow chains'));
+  train[0].id=tractor.id;
+  train[1].id=cuttle.id;
+  train[2].id=packMules.id;
+  setTransport(train,train[2],'0','Inside');
+  assert(transportReport(train).join(' ').includes('Seats 2 / 2'));
+  train[1].lost=true;
+  assert(transportReport(train).join(' ').includes('Seats 2 / 1'));
+  const boat=named('VN/E.11 “SANDSHELL”');
+  const aboard=tile=>transportReport([{id:boat.id,key:'A',team:0},
+    {id:tile.id,key:'B',team:0,link:{kind:'Inside',key:'A'}}]).join(' ');
+  assert(aboard(tractor).includes('Seats 4 / 12'));
+  assert(!aboard(tractor).includes('Check passenger'));
+  assert(aboard(named('CK-B “BASKET”')).includes('Check passenger'));
+  for(const passenger of [named('Mounted Serjeants'),named('PRIZEHOUNDS')]) {
+    assert(aboard(passenger).includes('cannot embark'));
+    const analysis=analyzeForce([[boat,1],[passenger,1]],200);
+    assert(analysis.notes.some(n=>n.includes('1 infantry unit without seats')));
+  }
   assert(analyzeForce([[wagon,1]],100).notes.some(n=>n.includes('0 of 1 fit')));
   assert(analyzeForce([[tractor,1],[wagon,6]],100).notes.some(n=>n.includes('5 of 6 fit')));
   assert(analyzeForce([[tractor,1],[wagon,5],[named('Field Gun'),1]],100).notes.some(n=>n.includes('4 of 5 fit')));

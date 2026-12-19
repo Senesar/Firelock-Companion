@@ -1,8 +1,12 @@
 # Development handoff
 
-## Current baseline
+## Last verified base before this change
 
-[PR #46](https://github.com/Senesar/Firelock-Companion/pull/46) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #47](https://github.com/Senesar/Firelock-Companion/pull/47) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Transport checks
+
+The builder and private logistics report use shared transport traits. See GAME_DATA.md for special capacities, exterior riders, hitch rules and manual checks.
 
 ## Package verification
 
@@ -110,11 +114,11 @@ feature/rules-audit checked 314 logical profiles and catalog prices. Read GAME_D
 
 ## Next change
 
-Review transport exceptions, remaining diagram-only limits and physical print scale. Keep manual rulings available for unusual fleets and indirect attacks.
+Check remaining organizational restrictions, diagram-only limits and physical print scale. Keep manual rulings available for unusual fleets and indirect attacks.
 
 ## Evidence and limits
 
-[PR #46 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50546387617) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
+[PR #47 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50546728662) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
 
 All nine presets provide prompts. Players still resolve dice, movement, TACOM losses and final results. Private views prevent accidental disclosure on a shared device. Backups and game exports can contain both sides’ information. Imported armies use local IDs. Check printed blind assignments manually.
 

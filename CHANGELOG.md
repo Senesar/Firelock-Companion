@@ -1,5 +1,9 @@
 # Change history
 
+## Transport checks
+
+Corrected exterior rider and Pack Mules seat counts, hitched Cuttle capacity, restricted passengers and Sandshell vehicle costs. Added tow chain and aircraft reminders.
+
 ## Package verification
 
 Packaged the project documentation and checked local links. Added an offline build flag and automatic rebuild checks for all three release archives.
