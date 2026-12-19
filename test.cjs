@@ -688,6 +688,16 @@ async function runTests() {
   const outline=[[2,2],[8,2],[8,4],[4,4],[4,8],[2,8]];
   const traced={...tree,...tracedShape(outline)};
   assert.deepEqual(mapVertices(traced),outline);
+  const free={...traced,locked:false};
+  const extra=editBoundary(free,0,'insert',[5,1]);
+  assert.equal(polygonArea(mapVertices(extra)),23);
+  assert.deepEqual(mapVertices(editBoundary(extra,1,'remove')),outline);
+  assert.throws(()=>editBoundary(free,0,'move',[9,3]),/cross/);
+  assert.throws(()=>editBoundary({...free,locked:true},1,'remove'),/unlocked/);
+  const stamp=terrainStamp({...free,label:'Private',group:'Secret'},12,15,'Public');
+  assert.equal(stamp.label+stamp.group,'');
+  assert.equal(validateWorkshop([{kind:'Stamp',name:'Wood',piece:stamp}]).length,1);
+  assert.throws(()=>validateWorkshop([{kind:'Project',name:'Test',map:{}}]));
   assert.equal(polygonArea(outline),20);
   assert(polygonContains(outline,3,6));
   assert(!polygonContains(outline,6,6));

@@ -224,6 +224,22 @@ PROBE = """
     assert(JSON.parse(readPreference(mapStorage)).items.length===2,'vector import');
     document.getElementById('map-undo').click();
     assert(JSON.parse(readPreference(mapStorage)).items.length===0,'batch undo');
+    control('map-redo').click();
+    control('map-layers').value='0';
+    control('map-layers').dispatchEvent(new Event('change'));
+    const beforePoints=JSON.parse(readPreference(mapStorage)).items[0].vertices.length;
+    control('map-remove-point').click();
+    assert(JSON.parse(readPreference(mapStorage)).items[0].vertices.length===beforePoints-1,'edit imported polygon');
+    control('work-name').value='Forest';
+    control('map-save-stamp').click();
+    control('map-use').click();
+    assert(JSON.parse(readPreference(mapStorage)).items.length===3,'place workshop stamp');
+    control('work-name').value='Table';
+    control('map-save-project').click();
+    control('map-new').click();
+    control('map-use').click();
+    assert(JSON.parse(readPreference(mapStorage)).items.length===3,'open map copy');
+    control('map-new').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{
         for(let n=0;n<seconds*10;n++) {

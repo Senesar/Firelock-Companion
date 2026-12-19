@@ -86,3 +86,48 @@ function previewGuides(m,index,grid,line) {
     '" y2="'+(top+line.end.y)+'" stroke="#b51d48" stroke-width=".15" stroke-linecap="round"/>';
   return svg;
 }
+
+// Edit in table coordinates so rotated outlines keep every untouched point.
+// Rebuild the bounding box only after the new outline passes validation.
+function editBoundary(piece,index,action,point) {
+  if(!piece?.vertices || piece.locked) throw Error('Select an unlocked polygon.');
+  const points=mapVertices(piece);
+  if(!Number.isInteger(index)||!points[index]) throw Error('Select a point.');
+  if(action==='remove') points.splice(index,1);
+  else if(action==='insert') points.splice(index+1,0,point);
+  else points[index]=point;
+  if(points.length<3||points.length>256) throw Error('Use 3–256 points.');
+  const turn=([x,y],[a,b],[c,d])=>(a-x)*(d-y)-(b-y)*(c-x);
+  const overlap=(a,b,c,d)=>Math.max(Math.min(a,b),Math.min(c,d))<=Math.min(Math.max(a,b),Math.max(c,d))+1e-8;
+  for(let i=0;i<points.length;i++) {
+    const a=points[i],b=points[(i+1)%points.length];
+    if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6) throw Error('Separate adjacent points.');
+    for(let j=i+2;j<points.length;j++) {
+      if(!i && j===points.length-1) continue;
+      const c=points[j],d=points[(j+1)%points.length];
+      if(a.every((v,k)=>overlap(v,b[k],c[k],d[k])) &&
+        turn(a,b,c)*turn(a,b,d)<=0 && turn(c,d,a)*turn(c,d,b)<=0)
+        throw Error('Polygon edges cannot cross.');
+    }
+  }
+  return {...piece,...tracedShape(points)};
+}
+
+// Copy geometry only. Labels, ownership and group identifiers stay on the source map.
+function terrainStamp(piece,x,y,side) {
+  const {type,h,w,d,angle,opacity,oval,vertices}=piece;
+  return {type,h,w,d,angle,opacity,oval,vertices,x,y,side,label:'',group:'',locked:false};
+}
+
+function validateWorkshop(entries) {
+  if(!Array.isArray(entries)) throw Error('Invalid workshop library.');
+  for(const entry of entries) {
+    if(typeof entry?.name!=='string'||!entry.name.trim()||entry.name.length>80)
+      throw Error('Use a name of 1–80 characters.');
+    if(entry.kind==='Project') validateMap(entry.map);
+    else if(entry.kind==='Stamp' && entry.piece)
+      validateMap({...blankMap(),width:144,height:144,items:[entry.piece]});
+    else throw Error('Unknown workshop entry.');
+  }
+  return entries;
+}

@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #26](https://github.com/Senesar/Firelock-Companion/pull/26) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #27](https://github.com/Senesar/Firelock-Companion/pull/27) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Map library
+
+Named copies and terrain stamps use an edition-specific backup record. Projects contain private layers. Stamps omit labels and groups. Polygon edits use table coordinates and rebuild the outline. Imported references remain separate.
 
 ## Volley calculator
 
