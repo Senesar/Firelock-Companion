@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #37](https://github.com/Senesar/Firelock-Companion/pull/37) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #38](https://github.com/Senesar/Firelock-Companion/pull/38) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Deployment measurements
+
+Use temporary diagram measurements for Dowager, Tabchak, Hunting the Beast and Manoel’s Gang. Verify the source position and full footprint manually. Curved corridors and village boundaries remain manual.
 
 ## Print review
 

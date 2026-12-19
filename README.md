@@ -209,3 +209,7 @@ Use Find or press / outside a text field to look up public rules, weapon profile
 ### Checking print alignment
 
 Under **Print checks and label alignment**, select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
+
+### Measured deployment guides
+
+Open **Check deployment entry** on a scenario map. Use the marked road or river limits from your table. Enter inches from the west for horizontal edges or from the north for the west edge. Tabchak uses the selected Gray entry point to show a 28-inch exclusion for Blue group 1. Verify the nearest point of the structure. The guide stays out of exports.

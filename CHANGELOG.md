@@ -1,5 +1,9 @@
 # Change history
 
+## Deployment measurements
+
+Added measured road and river guides and a clipped Tabchak exclusion circle. Missing measurements prompt a diagram check.
+
 ## Print review
 
 Added standee clearance checks, numbered alignment proofs for ID and token stock, and map export dimensions. ID labels and proofs share the same coordinates.
