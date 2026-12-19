@@ -2,7 +2,11 @@
 
 ## Current baseline
 
-[PR #40](https://github.com/Senesar/Firelock-Companion/pull/40) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #41](https://github.com/Senesar/Firelock-Companion/pull/41) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Keyboard placement
+
+The preview uses the same placement routine for keyboard transfers and page drops. Verify screen-reader announcements and physical keyboard behavior on tablets.
 
 ## Private blind lookup
 
