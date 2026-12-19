@@ -113,6 +113,26 @@ async function runTests() {
   assert.equal(mandateCommand([[prefect,2],[witness,1]]),6);
   assert.equal(mandateCommand([[prefect,1],[named('ROYAL NAVY COMMANDANT'),1]]),5);
   const testPool=names=>commandAllocation({board:{},units:names.map(name=>({team:0,id:named(name).id}))})[0];
+  // FM 100-1-AP pp. 19–24, 28, 70 and 74. Base teams remain available.
+  const purchases=catalog.filter(t=>t.id.endsWith('-RN'));
+  assert.deepEqual(purchases.map(t=>t.points),[15,15,15,20,10]);
+  for(const t of purchases) {
+    const base=byId.get(t.id.slice(0,-3));
+    assert(t.antipodes && t.profile.tags.includes('Fearless') && t.profile.tags.includes('Immortals'));
+    assert(!base.profile.tags.includes('Immortals'));
+    assert.equal(t.profile.stats,base.profile.stats.replace(/Q(\d+)/,(_,q)=>'Q'+(Number(q)+1)));
+    assert.deepEqual(t.profile.lines.slice(1),base.profile.lines.slice(1));
+    assert.equal(t.artUrl,base.artUrl);
+    assert.equal(t.booklet.artUrl,base.booklet.artUrl);
+  }
+  const navyList={...armySnapshot(),roster:Object.fromEntries(purchases.map(t=>[t.id,1]))};
+  assert.deepEqual(Object.fromEntries(parseArmy(armyText(navyList)).roster),navyList.roster);
+  assert(purchases.every(t=>linkedRules(t).includes("Immortals")));
+  assert.equal(analyzeForce(purchases.map(t=>[t,1]),100).total,75);
+  assert.equal(analyzeForce([[named('KIN LAM IMMORTALS'),1]],100).command,0);
+  assert.equal(testPool(['KIN LAM IMMORTALS','MILITARY PREFECTS','MILITARY PREFECTS']),5);
+  assert.equal(testPool(['KIN LAM IMMORTALS','ROYAL NAVY COMMANDANT']),0);
+  assert.equal(testPool(['KIN LAM IMMORTALS','INNER COURT WITNESS','MILITARY PREFECTS']),3);
   assert.equal(testPool(['MILITARY PREFECTS','RELAY TEAM']),4);
   assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
   assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);

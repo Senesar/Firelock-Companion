@@ -12,6 +12,10 @@ Added opt-in 40 × 40 and 50 × 100 mm bases, with matched faction blinds, consi
 
 Added second strength, Shaped Charge target selection, Air-Filling pins, strengthless hits, fresh squad depletion and volley reset. Automatic kills no longer consume dice. Added Air-Filling and Small Arm references.
 
+## Royal Navy purchases
+
+Added five separately priced Immortal teams and the Immortals reference. Each purchase keeps the base weapons and adds one Quality, Fearless and Immortals. Kin Lam uses Mandate (5).
+
 ## Faction and rules audit
 
 Restored the Baronial Tenant launcher heading. Added a repeatable PDF audit, Mandate and Sergeant at Arms command logic, War Wagon hauling estimates, Cuttle and deputy reminders, linked faction rules and footprint warnings. Catalog IDs, prices and print geometry remain unchanged.
