@@ -174,7 +174,8 @@ function tableActions(panel,b,next,act) {
   }).disabled=Boolean(b.result);
   tableButton(actions,'pass','Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
   tableButton(actions,'advance','Next · '+battleSteps[next.step][0],()=>{
-    act(battleSteps[next.step][0],next);
+    // Notes can change without redrawing the controls. Advance the live board.
+    act(battleSteps[next.step][0],advanceBoard(battle.board));
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
   },true).disabled=Boolean(b.result);
   for(const redo of [false,true]) tableButton(actions,redo?'redo':'undo',redo?'Redo':'Undo',()=>{

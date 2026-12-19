@@ -1,5 +1,9 @@
 # Change history
 
+## Round transitions and checkpoint recovery
+
+Fixed stale control reports, reinforcement checks and Fire counters carrying into a new round. Preserve late note edits. Include current public control selections in postgame summaries.
+
 ## Transport reference
 
 Added 13 transport and faction notes with source pages, accent-insensitive manual search and a reminder when a ground unit tows a watercraft.

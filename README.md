@@ -86,6 +86,8 @@ Teaching adds a short explanation, a question for the table and a manual referen
 
 Choose Exit Game Night to resolve scenario events, enter initiative or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
 
+At the next round, control selections, Fire turn counters and tripwire checks reset. Objective and reinforcement notes remain. When a game ends in the Objective Phase, the public summary includes the current control selections. Check older saves against the table if a previous version carried selections forward.
+
 ### Private command tracking
 
 Choose Private view and Show my orders. Teammates share balances. In Advanced mode mark casualties before advancing to Support. The opening preview uses living units with numeric C ratings. On first entering Support the app allocates fresh pools. Unspent tokens expire. Reopening the same round preserves its spending.
