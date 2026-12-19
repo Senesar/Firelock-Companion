@@ -197,3 +197,7 @@ Select Protection only for the eligible dice in one activation. For Active, ente
 Record the result and save a named snapshot. In Session library, filter by Finished and select Review result to copy or download a text recap without loading the private save. Search matches a session name, scenario or player. Scores are recorded when leaving Objective and show the last 1,000 completed rounds. Older saves have no retrospective score records.
 
 During setup, open Private view and choose Transfer my roster. Select a teammate and confirm with a second press. All your pieces and private unit notes move together. Your seat and clock stay in place.
+
+### Army folders and sharing
+
+Enter a folder when saving a new army. Move to folder moves the selected army with its entire history. Leave the folder empty to unfile it. Names remain unique across folders. Check text validates pasted data without replacing your roster. Share army opens the device share menu where supported. Copy or download JSON for larger lists or when sharing is unavailable.
