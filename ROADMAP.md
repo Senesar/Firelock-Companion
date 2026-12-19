@@ -32,6 +32,8 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 - [x] Provide a keyboard and large-control alternative to tapping individual kill chart cells.
 - [x] Test focus and accessible workspace names across all eight routes, including the shared print and army region.
 
+- [x] Label roster controls by force and test removal of the same unit across opposing sides.
+
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 

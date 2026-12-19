@@ -1,5 +1,9 @@
 # Change history
 
+## Army list controls
+
+Distinguish identical units on opposing sides and keep keyboard focus on visible controls after deleting or clearing units.
+
 ## Keyboard navigation
 
 Name and focus the active workspace, distinguish Print from Army Builder and focus rule search after navigation.
