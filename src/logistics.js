@@ -93,6 +93,9 @@ function transportReport(units) {
     if(tows.some(v=>profile(v)?.lines.join(' ').includes('Leviathan'))) parts.push('Leviathans cannot be towed · FM 100-4-8X p. 72');
     if(tows.length) {
       const rating=traits.tow;
+      if(!p?.stats.startsWith('Air')&&!p?.lines.join(' ').includes('Watercraft')&&
+         tows.some(v=>profile(v)?.lines.join(' ').includes('Watercraft')))
+        parts.push('Watercraft require a watercraft or aircraft to tow them · FM 1-8X p. 75');
       const limit=rating===Infinity?'∞':rating||'?';
       parts.push('Tow '+tows.map(v=>v.key).join(', '),'Chain load '+(Number.isFinite(load)?load:'?')+' / '+limit);
       if(!rating||!Number.isFinite(load)||load>rating||tows.length>1||tows.some(v=>!/^(Vec|Air)/.test(profile(v)?.stats))) parts.push('Check hitch and Tow rating');

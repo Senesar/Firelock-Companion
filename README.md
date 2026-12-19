@@ -60,6 +60,8 @@ Print the calibration square first. Adjust printer offsets in millimeters, then 
 
 ## Rules and scenarios
 
+Search Rules Reference by name or phrase. Accents are optional. Unit reference pages include related field notes for carrying infantry, hitching vehicles and special transport rules. Check the cited edition for exceptions.
+
 In Rules Reference, select a chart cell or enter S and T. Use physical dice in hit, confirmation and kill order. Skip automatic rolls. Select Fresh infantry squad only until the first kill. Enter variable strength separately for each hit and each Air-Filling miss. Reset volley clears all modifiers. Resolve different weapons and rear hits separately. The assistant covers common modifiers. Check the cited manual for special cases.
 
 In Scenarios, copy a preset into the editor or enter two army lists. Save creates a new local entry. Export to text creates a portable package for the same edition. Private notes are omitted unless selected. Local storage is shared by users of the same browser profile and is not encrypted. Maps are references to separate files. Start scenario loads the selected forces and opens the briefing.

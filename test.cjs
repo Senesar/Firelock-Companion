@@ -221,6 +221,13 @@ async function runTests() {
   train[1].lost=true;
   assert(transportReport(train).join(' ').includes('Seats 2 / 1'));
   const boat=named('VN/E.11 “SANDSHELL”');
+  assert(linkedRules(cuttle).includes('Cuttle'));
+  assert(linkedRules(tractor).includes('Hitching · tow chains'));
+  assert(linkedRules(boat).includes('Embarkation · disembarkation'));
+  assert(linkedRules(named('HzN-22 “Hugag”')).includes('Towing aircraft · airborne tow'));
+  assert(findPublicEntries('misericorde','Rules',true,true).some(r=>r.title==='Miséricorde'));
+  assert(transportReport([{id:tractor.id,key:'A',team:0},
+    {id:named('CK-B “BASKET”').id,key:'B',team:0,link:{key:'A',kind:'Tow'}}]).join(' ').includes('Watercraft require'));
   const aboard=tile=>transportReport([{id:boat.id,key:'A',team:0},
     {id:tile.id,key:'B',team:0,link:{kind:'Inside',key:'A'}}]).join(' ');
   assert(aboard(tractor).includes('Seats 4 / 12'));

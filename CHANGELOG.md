@@ -1,5 +1,9 @@
 # Change history
 
+## Transport reference
+
+Added 13 transport and faction notes with source pages, accent-insensitive manual search and a reminder when a ground unit tows a watercraft.
+
 ## Large rosters and maps
 
 Paged the private roster and kept full-list lookup. Added regression tests for the 10,000-piece limit and private terrain filtering at 500 layers.

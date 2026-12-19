@@ -53,3 +53,7 @@ Manual comparisons covered the Baronial Tenant’s alternate traits and replacem
 - FM 100-1-AP pp. 43, 47. Basket carries exterior riders. Sandshell can embark non-watercraft vehicles at four spaces each. Its vehicle allowance is applied to actual private links. Army analysis estimates availability before vehicles are assigned.
 
 Eligibility warnings are advisory. Players determine contact, movement history, hitch order, disembarkation arcs and aircraft state.
+
+### Transport field notes
+
+The rules index cites FM 1-8X pp. 41 and 44 for exterior riders and pp. 74–75 for passenger compartments, hitches, aircraft and watercraft. The profile-specific entries use the booklet editions listed above. The same rule keys drive saved favorites, quick lookup and printed field notes. Preserve keys when revising the text.

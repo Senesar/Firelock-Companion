@@ -13,19 +13,27 @@ function ruleSource(page) {
 
 function linkedRules(tile) {
   const text=[tile.name,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
-  return Object.keys(details.rules).filter(name=>name.split(' · ').some(term=>
+  const stats=tile.profile?.stats||'';
+  const related=new Set();
+  if(stats.startsWith('Vec')) related.add('Desanting · exterior riders');
+  if(transportTraits(tile).seats) related.add('Embarkation · disembarkation');
+  if(/\btow\s*\(/.test(text)) {
+    related.add('Hitching · tow chains');
+    if(stats.startsWith('Air')) related.add('Towing aircraft · airborne tow');
+  }
+  return Object.keys(details.rules).filter(name=>related.has(name)||name.split(' · ').some(term=>
     new RegExp('\\b'+term.toLowerCase()+'\\b').test(text)));
 }
 
 function renderRules() {
-  const output=control('results'), search=control('lookup').value.trim().toLowerCase();
+  const output=control('results'), search=foldLookup(control('lookup').value.trim());
   const favorites=ruleHistory('favorites');
   const filter=control('rule-filter').value;
   const names=filter==='Recent' ? ruleHistory('recent') : filter==='Favorites' ? favorites : Object.keys(details.rules);
   output.replaceChildren();
   for(const name of names) {
     const [page,body]=details.rules[name];
-    if(![name,page,body].join(' ').toLowerCase().includes(search)) continue;
+    if(!foldLookup([name,page,body].join(' ')).includes(search)) continue;
     const item=element('details','unit-details');
     const star=element('button','button small',favorites.includes(name)?'Remove favorite':'Save favorite');
     star.addEventListener('click',()=>{
@@ -38,7 +46,7 @@ function renderRules() {
       if(item.open) savePreference(game.version+'.recent',JSON.stringify([name,...ruleHistory('recent').filter(n=>n!==name)].slice(0,10)));
     });
     output.append(item);
-    item.open=search===name.toLowerCase();
+    item.open=search===foldLookup(name);
   }
   if(!output.children.length) output.append(element('p','','No matching entries.'));
 }

@@ -86,6 +86,58 @@
       "75",
       "Add the highest toughness of each towed unit when checking the chain against X."
     ],
+    "Desanting · exterior riders": [
+      "FM 1-8X pp. 41, 44",
+      "A vehicle normally carries two teams or one squad outside. Aircraft cannot carry exterior riders. Place infantry in full base contact, set it aside and mark the vehicle. Hits also strike riders. The vehicle normally cannot fire with riders aboard. If all riders are dummies it can fire and removes them."
+    ],
+    "Embarkation · disembarkation": [
+      "FM 1-8X pp. 44, 74",
+      "Embarking or disembarking uses the infantry move and a separate command token. A carrier can move before its passengers disembark. Infantry cannot board and leave in one round. Use the listed exit arcs for interior passengers. Aircraft must land first."
+    ],
+    "Hitching · tow chains": [
+      "75",
+      "Bring the rear of the towing unit into base contact with the front or rear of the load. Hitch or unhitch once during movement. A unit cannot do both in one round. Check previous movement and stationary fire. Carriages have a movement exception. Each intermediate link needs Tow."
+    ],
+    "Towing aircraft · airborne tow": [
+      "75",
+      "Aircraft hitch and unhitch while airborne. They cannot form chains, land with a load or unhitch and land in the same turn. Treat an airborne load as an aircraft for targeting. A landed aircraft can be towed like a vehicle."
+    ],
+    "Watercraft": [
+      "75",
+      "Move and unhitch only onto swamps, shallow water or deep water. Double movement in deep water. Only another watercraft or an aircraft may tow a watercraft."
+    ],
+    "Cuttle": [
+      "FM 100-3-AP · 0.9.7 p. 35",
+      "While hitched, the trailer gives its towing unit one extra rear passenger space. If the trailer is destroyed, occupants of that space suffer a kill. The Cuttle may fire all weapons under tow."
+    ],
+    "Pack Mules": [
+      "FM 100-3-AP · 0.9.7 p. 20",
+      "Pack Mules cannot desant. Allow two interior spaces when embarking them."
+    ],
+    "Prizehounds": [
+      "FM 100-3-AP · 0.9.7 p. 15",
+      "Prizehounds cannot embark, desant or sprint."
+    ],
+    "Mounted Serjeants": [
+      "FM 100-4-8X p. 15",
+      "Mounted Serjeants cannot embark or desant. They become Height 1 when gone to ground."
+    ],
+    "Sandshell": [
+      "FM 100-1-AP · 0.9.8 p. 47",
+      "Each embarked non-watercraft vehicle uses four of the twelve interior spaces. Treat those vehicles as teams while aboard."
+    ],
+    "Basket": [
+      "FM 100-1-AP · 0.9.8 p. 43",
+      "Basket carries up to six team spaces of exterior riders. The barge has no movement of its own. Check Watercraft before hitching."
+    ],
+    "Miséricorde": [
+      "FM 100-4-8X p. 30",
+      "Miséricorde can carry three team spaces of exterior riders and can fire while carrying them."
+    ],
+    "Vauban": [
+      "FM 100-4-8X p. 38",
+      "Vauban can carry up to four team spaces of exterior riders."
+    ],
     "Accuracy · LOS": [
       "36",
       "Check target class, line of sight, firing arc, edge distance and ammunition. Use moving or stationary accuracy. Stationary fire prevents later maneuver. XX cannot fire. ++ hits automatically. Roll one D6 per die. Spotted targets at half range normally lower the hit number by one."
