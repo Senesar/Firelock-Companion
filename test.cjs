@@ -346,6 +346,7 @@ async function runTests() {
       }
     }
   }
+  let tutorialSheets;
   for (const preset of presets) {
     control('preset').value = preset.id;
     control('preset-side').value = 'both';
@@ -356,6 +357,12 @@ async function runTests() {
     const total = forces.flatMap(force => Object.values(force.units)).reduce((a, b) => a + b, 0);
     checkPages(state.pages, total);
     assert.equal(makeKeyRows(state.pages).length, total);
+    if(preset.id==='hackensack') {
+      control('equal-blinds').checked=true;
+      repackRoster();
+      tutorialSheets=state.pages;
+      control('equal-blinds').checked=false;
+    }
   }
   state.roster.clear();
   control('expansion').checked = true;
@@ -680,6 +687,73 @@ async function runTests() {
     assert.equal(parseBattle(JSON.stringify(poolGame)).commandRounds.length,2);
     pool.index=99;
     assert.throws(()=>parseBattle(JSON.stringify(poolGame)));
+    // Exercise the printed setup through the sixth Objective Phase. All
+    // outcomes and corrections are entered fixtures, never adjudicated dice.
+    const tutorialGame=newBattle(byPreset.get('hackensack'),tutorialSheets);
+    const labels=makeKeyRows(tutorialSheets).filter(row=>!row.tile.blind);
+    assert(labels.length&&labels.every(row=>row.blindPosition));
+    const packetBytes=await makeStandeePdf(tutorialSheets,{includeKey:true,options:{privateKey:true,roster:true,instructions:'hackensack'}});
+    assert((await PDFLib.PDFDocument.load(packetBytes)).getPageCount()>tutorialSheets.length);
+    const printed=labels.map(row=>[row.id,row.blindPosition,row.tile.id]);
+    assert.equal(new Set(labels.map(row=>row.id)).size,labels.length);
+    addPlayer(tutorialGame,0,'Blue partner');
+    const recipient=tutorialGame.units.find(unit=>unit.team===0);
+    transferGroup(tutorialGame,recipient,2);
+    recipient.notes='Concealed memo';
+    tutorialGame.orders[1]='Secret instruction';
+    tutorialGame.mode='Guided';
+    installBattle(tutorialGame);
+    changeBoard('Checked setup',{setupDone:hackensackSteps.map(step=>step[0])});
+    for(let round=1;round<=6;round++) {
+      while(battle.board.step!==8) {
+        changeBoard('Advance',advanceBoard(battle.board));
+        if(battle.board.step===3) {
+          const pools=battle.commandRounds.at(-1).pools;
+          assert.deepEqual(pools.map(pool=>pool.values[0]),[3,3]);
+          assert(recordCommand(pools[0],2));
+        }
+        if(battle.board.step===4) changeBoard('Pass turn',passTurnPatch(battle.board));
+      }
+      assert.equal(battle.board.round,round);
+      changeBoard('Control',{controlReport:['Blue','Gray','None']});
+      if(round===3) {
+        control('checkpoint').click();
+        installBattle(parseBattle(readPreference(checkpointKey)));
+        assert.equal(battle.units.find(unit=>unit.key===recipient.key).team,2);
+        assert.equal(battle.commandRounds[2].pools[0].index,1);
+      }
+      if(round<6) {
+        changeBoard('Next round',advanceBoard(battle.board));
+        assert.equal(battle.board.controlReport,undefined);
+        assert.equal(battle.board.fireTurns,undefined);
+        assert.equal(parseBattle(readPreference(battleKey)).board.round,round+1);
+        if(round===1) {
+          const legacy=JSON.parse(readPreference(battleKey));
+          legacy.board.controlReport=['Blue','Gray','None'];
+          legacy.board.fireTurns=[0,1,0];
+          legacy.future=[{...legacy.board,step:3}];
+          const repaired=parseBattle(JSON.stringify(legacy));
+          assert.equal(repaired.board.controlReport,undefined);
+          assert.equal(repaired.board.fireTurns,undefined);
+          assert.equal(repaired.future[0].controlReport,undefined);
+          assert.deepEqual(repaired.past.at(-1).controlReport,['Blue','Gray','None']);
+          legacy.board.controlReport[0]='unknown';
+          assert.throws(()=>parseBattle(JSON.stringify(legacy)));
+        }
+      }
+    }
+    changeBoard('Correct control',{controlReport:['Blue','Gray','Blue']});
+    rewindBoard();
+    assert.equal(battle.board.controlReport[2],'None');
+    rewindBoard(true);
+    assert.match(controlOutcome('hackensack',battle.board),/Confirm Blue/);
+    changeBoard('Result',{result:'Blue victory'});
+    const recovered=parseBattle(readPreference(battleKey));
+    assert.deepEqual(recovered.units.map(u=>[u.blind,u.blindPosition,u.id]),printed);
+    assert.equal(recovered.roundScores.length,5);
+    const report=publicRecap(recovered);
+    assert(report.includes('Hauer Bridge · Blue')&&report.includes('Cornfield shallows · Blue'));
+    assert(!report.includes('Concealed memo')&&!report.includes('Secret instruction'));
     const tutorial=newBattle(byPreset.get('hackensack'),[]);
     installBattle(tutorial);
     assert(!validSetup('hackensack',{setupDone:['table','table']}));

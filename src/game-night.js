@@ -112,12 +112,18 @@ function initializeGameNight() {
 // working game, private logistics, player orders or command history here.
 function publicRecap(table) {
   const b=table.board;
+  // Only the public control selections for the current Objective Phase
+  // belong here. Never derive a result from private units or earlier rounds.
+  const sites=controlSites.get(table.missionId);
+  const controlLines=sites&&b.step===8&&b.controlReport?
+    sites.map((site,i)=>site+' · '+(b.controlReport[i]||'Unreported')):[];
   return [table.title,table.table,'Result · '+b.result,
     'Round '+b.round+' · '+battleSteps[b.step][0],
     'BLUFOR '+b.scores[0]+' VP · GRAYFOR '+b.scores[1]+' VP',
     ...(table.roundScores||[]).filter(row=>row.round<b.round).map(row=>
       'End of round '+row.round+' · BLUFOR '+row.scores[0]+' · GRAYFOR '+row.scores[1]),
     b.objectives&&'Objectives · '+b.objectives,
+    ...controlLines,
     'Time played · '+clockText(table.elapsed.reduce((sum,time)=>sum+time,0)),
     ...[0,1].map(side=>teamTitle(side)+' · '+table.names.filter((_,i)=>playerSide(table,i)===side).join(', '))
   ].filter(Boolean).join('\n');

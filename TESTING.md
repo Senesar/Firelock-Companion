@@ -39,3 +39,9 @@ After the browser tests, verification extracts the source archive into a fresh t
 ## Large projects
 
 The simulated suite loads 10,000 pieces into a session, verifies unique IDs and saved-game recovery, and rejects a further piece. A 500-piece map with 100 private entries round-trips the 400 public entries through SVG and plotter PDF. Browser checks use 999 units to exercise pagination, duplicate warnings and search on the last page. No physical tablet timing is implied.
+
+## Hackensack rehearsal
+
+The automated fixture creates a paired print packet, transfers a piece to a teammate, advances six rounds and restores a round-three checkpoint. It checks command allocations, final control corrections, print key identity and private text exclusion. Browser probes cover edits immediately before a round change, undo and redo.
+
+For the physical check, compare one unit and blind per faction with the printed key, pass the device between players, reload after an Objective Phase and compare the public summary against the recorded crossings. Record actual results separately.

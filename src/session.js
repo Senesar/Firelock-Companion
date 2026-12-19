@@ -58,7 +58,10 @@ function changeBoard(event,changes) {
   battle.past.push(battle.board);
   if(battle.past.length>100) battle.past.shift();
   battle.future=[];
-  battle.board={...battle.board,...changes,event};
+  // A round transition is a complete board. Merging it into the previous
+  // board would resurrect cleared control reports, fire turns and tripwires.
+  const rollover=battle.board.step===8&&changes.step===2&&changes.round===battle.board.round+1;
+  battle.board=rollover?{...changes,event}:{...battle.board,...changes,event};
   if(battle.board.step===3) startCommandRound(battle);
   if(battle.board.result) runningSince=null;
   persistBattle();
@@ -90,7 +93,17 @@ function parseBattle(raw) {
   const orderOK=x=>x.order===undefined?count===2:
     seats(x.order,seat)&&x.order[0]===x.first&&new Set(x.order).size===count;
   if(b.missionId!==undefined&&b.missionId!==""&&!presets.some(p=>p.id===b.missionId)) invalid();
-  const board=x=>x&&(x.fireTurns===undefined||seats(x.fireTurns,n=>Number.isSafeInteger(n)&&n>=0))&&validSetup(b.missionId,x)&&validReinforcements(x)&&validSearch(b.missionId,x)&&validControl(b.missionId,x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
+  // Earlier builds kept valid Objective reports on subsequent phases.
+  // Repair only that recognizable state on the parsed copy. Validate all
+  // values (including history and redo) before dropping stale round data.
+  function compatibleControl(x) {
+    if(x.round>1&&x.step>=2&&x.step<8&&x.controlReport!==undefined) {
+      if(!validControl(b.missionId,{...x,step:8})) return false;
+      delete x.controlReport;
+    }
+    return validControl(b.missionId,x);
+  }
+  const board=x=>x&&(x.fireTurns===undefined||seats(x.fireTurns,n=>Number.isSafeInteger(n)&&n>=0))&&validSetup(b.missionId,x)&&validReinforcements(x)&&validSearch(b.missionId,x)&&compatibleControl(x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
     Number.isSafeInteger(x.round)&&x.round>0&&seat(x.active)&&seat(x.first)&&orderOK(x)&&pair(x.scores,Number.isSafeInteger)&&
     [x.objectives,x.reserves,x.event,x.result].every(str);
   const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&(u.blindPosition===undefined||str(u.blindPosition))&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
@@ -102,5 +115,10 @@ function parseBattle(raw) {
   if(b.roundScores!==undefined&&(!list(b.roundScores,row=>row&&Number.isSafeInteger(row.round)&&row.round>0&&
     pair(row.scores,Number.isSafeInteger),1000)||b.roundScores.some((row,i)=>i&&row.round<=b.roundScores[i-1].round))) invalid();
   if(b.units.some(u=>u.link!==undefined||u.calledRound!==undefined)) transportIndex(b.units);
+  for(const snapshot of [b.board,...b.past,...b.future]) {
+    if(snapshot.round<=1||snapshot.step<2) continue;
+    if(snapshot.step<8) delete snapshot.tripwires;
+    if(snapshot.step<4) delete snapshot.fireTurns;
+  }
   return b;
 }

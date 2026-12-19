@@ -79,6 +79,22 @@ PROBE = """
           assert(!dialog.textContent&&pair.every(item=>!panel.textContent.includes(item[2])),id+' disclosure');
         }
       }
+      const endRound=newBattle(byPreset.get('hackensack'),[]);
+      endRound.board.step=8;
+      endRound.board.controlReport=['Gray','None','Blue'];
+      endRound.board.fireTurns=[2,3];
+      installBattle(endRound);
+      const objectiveNotes=[...panel.querySelectorAll('label')].find(el=>el.textContent.startsWith('Objective ownership')).querySelector('input');
+      objectiveNotes.value='Verify east crossing';
+      objectiveNotes.dispatchEvent(new Event('change'));
+      button(panel,'Next · Initiative').click();
+      const nextRound=parseBattle(readPreference(battleKey));
+      assert(nextRound.board.round===2&&!nextRound.board.controlReport&&!nextRound.board.fireTurns,'round fields survived');
+      assert(nextRound.board.objectives==='Verify east crossing','latest notes lost');
+      button(panel,'Undo').click();
+      assert(battle.board.controlReport[0]==='Gray','undo crossing control');
+      button(panel,'Redo').click();
+      assert(!battle.board.controlReport,'redo restored stale control');
       const largeTable=newBattle(null,[]);
       largeTable.units=playerArmy(largeTable,0,'999 FED_INF_PLT-1').units;
       largeTable.units[0].blind='shared-mark';
