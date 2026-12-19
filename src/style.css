@@ -67,8 +67,9 @@ select { min-height: 33px; }
 .sheet-options select { width: 100%; font-size: .8rem; }
 .preview-area { display: flex; justify-content: center; align-items: center; min-height: 170px; padding: 13px; border: 1px solid #d1dada; border-radius: 6px; background: #e9eeec; }
 .paper { position: relative; overflow: hidden; background: #fff; box-shadow: 0 2px 8px #122d3622; }
-.print-boundary { position: absolute; border: 1px dashed #d3dcdd; pointer-events: none; }
-.blank-paper { position: absolute; inset: 0; display: grid; place-items: center; font-size: .83rem; color: var(--muted); }
+/* The preview sheet stays white in every theme. Keep its annotations dark. */
+.print-boundary { position: absolute; border: 1px dashed #74837b; pointer-events: none; }
+.blank-paper { position: absolute; inset: 0; display: grid; place-items: center; font-size: .83rem; color: #263830; text-align:center; padding:1rem; }
 .placed { position: absolute; z-index: 1; appearance: none; border: 0; background: transparent; padding: 0; cursor: grab; touch-action: none; }
 .placed:hover, .placed:focus-visible { z-index: 2; outline: 2px solid #12606c; outline-offset: 1px; }
 .placed.moving { z-index: 3; cursor: grabbing; }
@@ -155,7 +156,7 @@ select { min-height: 33px; }
   --ink:#fff; --muted:#fff; --line:#fff; --heading:#ffed70;
   --action:#ffed70; --on-action:#000; --hover:#242424; --focus:#00ffff;
 }
-.topbar { background:#17231e; border-bottom:2px solid #c8a66a; }
+.topbar { --focus:#ffce79; background:#17231e; border-bottom:2px solid #c8a66a; }
 .topbar-inner { min-height:64px; height:auto; gap:8px; flex-wrap:wrap; padding-block:6px; }
 .brand { color:#fff; text-decoration:none; padding-block:13px; }
 .topbar .release { margin-right:auto; font-size:.85rem; }
