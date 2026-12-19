@@ -1,5 +1,7 @@
 # Verification
 
+Check Tab after changing workspaces, jumping to sheets or following a linked rule. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
+
 The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
 
 From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. No external packages are needed. Run python prepare.py then python build.py for a local build alone.

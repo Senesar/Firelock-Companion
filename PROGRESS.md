@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #51](https://github.com/Senesar/Firelock-Companion/pull/51) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #52](https://github.com/Senesar/Firelock-Companion/pull/52) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Workspace navigation
+
+The browser probe follows native hash changes across all eight workspaces and checks the print jump, Skip to workspace and linked rule search. Screen reader and physical keyboard review remain open.
 
 ## Game save recovery
 
@@ -134,7 +138,7 @@ Check remaining organizational restrictions, diagram-only limits and physical pr
 
 ## Evidence and limits
 
-[PR #51 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50547668167) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
+[PR #52 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50547941447) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
 
 All nine presets provide prompts. Players still resolve dice, movement, TACOM losses and final results. Private views prevent accidental disclosure on a shared device. Backups and game exports can contain both sides’ information. Imported armies use local IDs. Check printed blind assignments manually.
 

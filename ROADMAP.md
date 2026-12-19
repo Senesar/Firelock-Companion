@@ -30,6 +30,8 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 - [x] Move standees across sheets with the keyboard and retain focus on the moved copy.
 - [x] Restore focus for shared table actions and label repeated player controls by seat.
 - [x] Provide a keyboard and large-control alternative to tapping individual kill chart cells.
+- [x] Test focus and accessible workspace names across all eight routes, including the shared print and army region.
+
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 

@@ -1,5 +1,9 @@
 # Change history
 
+## Keyboard navigation
+
+Name and focus the active workspace, distinguish Print from Army Builder and focus rule search after navigation.
+
 ## Game save recovery
 
 Show failed autosaves in Game Assistant, allow retry and cancel update or rules reloads when saving fails.

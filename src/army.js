@@ -209,8 +209,7 @@ function profilePanel(tile) {
       control('lookup').value=name;
       control('rule-filter').value='All';
       renderRules();
-      location.hash='#reference';
-      control('lookup').focus();
+      openRuleSearch();
     });
     panel.append(link);
   }
