@@ -1146,11 +1146,18 @@ async function runTests() {
     assert.equal(JSON.parse(original).length,1);
     localStorage.setItem=()=>{throw Error('quota');};
     try {
+      const priorTable=readPreference(battleKey);
+      assert.equal(persistBattle(),false);
+      assert.equal(control('table-unsaved').hidden,false);
+      assert.equal(readPreference(battleKey),priorTable);
       control('session-name').value='Second save';
       control('save-session').click();
       assert.equal(readPreference(libraryKey),original);
       assert.equal(readPreference(checkpointKey),checkpoint);
     } finally {localStorage.setItem=oldWrite;}
+    control('retry-table').click();
+    assert.equal(control('table-unsaved').hidden,true);
+    assert.deepEqual(JSON.parse(readPreference(battleKey)),JSON.parse(JSON.stringify(battle)));
   }
   const example=captureBackup();
   example.records.theme='contrast';

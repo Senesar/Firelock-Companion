@@ -141,7 +141,10 @@ async function initializeOffline() {
   reload.addEventListener('click',async()=>{
     if(battle&&!battle.board.result) {
       if(!await confirmAction('Save the current table and reload? The clock will pause.')) return;
-      persistBattle();
+    }
+    if(battle&&!persistBattle()) {
+      say('Reload canceled. Export a private save from Game Assistant before leaving.');
+      return;
     }
     location.reload();
   });

@@ -74,6 +74,8 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 - [x] Public board undo and redo, save, checkpoint, export and restore. Private edits and clocks are outside board undo.
 - [x] All nine presets have objective prompts. Hackensack, Hill 9 and Ghent track control. Zarój, Hunting the Beast and Manoel’s Gang check totals. Dowager, Bauza and Tabchak track mission events. Tabchak and Zarój include reinforcement prompts.
 - [x] Optional TACOM checks, passenger and towing relationships, Support reminders and a public postgame summary.
+- [x] Warn when a live game cannot save and retry without losing edits.
+
 - [x] Search completed sessions, review score history, export a public result and transfer an entire roster to a teammate during setup.
 - [x] Match new sessions to paired print IDs, search the private roster and check duplicate IDs and player transfers in browser tests.
 - [x] Limit the displayed private unit cards to 40 while searching all owned pieces. Exercise full-sized army imports and map exports.

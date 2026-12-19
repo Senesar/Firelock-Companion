@@ -277,9 +277,9 @@ function showSession() {
   const fields=element('div','battle-row');
   for(const [key,title] of Object.entries({objectives:'Objective ownership',reserves:'Reinforcements',result:'Result'})) {
     battleField(fields,title,b[key],v=>{
-      changeBoard(title,{[key]:v});
+      const saved=changeBoard(title,{[key]:v});
       if(key==='result') showSession();
-      else {updateReminders(); statusLine.textContent=title+' saved.';}
+      else {updateReminders(); statusLine.textContent=title+(saved?' saved.':' updated in memory.');}
     });
   }
   panel.append(fields);
@@ -318,6 +318,9 @@ function initializeDashboard() {
   initializeSessions();
   initializeGameNight();
   const status=control('battle-status');
+  control('retry-table').addEventListener('click',()=>{
+    status.textContent=persistBattle()?'Table saved.':'Save failed. Export a private save.';
+  });
   const saved=readPreference(battleKey);
   if(saved) {
     try {battle=parseBattle(saved);}
@@ -349,6 +352,7 @@ function initializeDashboard() {
     if(file.size>12000000) {status.textContent='File exceeds 12 MB.'; return;}
     try {await restore(await file.text());} catch {status.textContent='Cannot read this file.';}
   });
+  control('rescue-table').addEventListener('click',()=>control('export-table').click());
   control('export-table').addEventListener('click',()=>{
     persistBattle();
     const link=element('a');

@@ -56,13 +56,13 @@ function confirmAction(question) {
   });
 }
 
-function savePreference(key, value) {
+function savePreference(key, value, showStorageNotice=true) {
   try {
     if(key==='version') localStorage.setItem('firelock.version',value);
     else writeStored('firelock.'+key,value);
     return true;
   } catch {
-    control('storage-note').hidden = false;
+    if(showStorageNotice) control('storage-note').hidden = false;
     return false;
   }
 }
@@ -86,6 +86,10 @@ function initializeInterface() {
     selector.value = game.version;
     if (!versions.includes(next) || next === game.version) return;
     if (!await confirmAction('Switch rules? This reloads the page. Token selections and manual placements will reset.')) return;
+    if(battle&&!persistBattle()) {
+      location.hash='#assistant';
+      return;
+    }
     if (savePreference('version', next)) location.reload();
   };
 

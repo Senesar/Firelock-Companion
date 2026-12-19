@@ -86,7 +86,24 @@ PROBE = """
       installBattle(endRound);
       const objectiveNotes=[...panel.querySelectorAll('label')].find(el=>el.textContent.startsWith('Objective ownership')).querySelector('input');
       objectiveNotes.value='Verify east crossing';
-      objectiveNotes.dispatchEvent(new Event('change'));
+      const priorTable=readPreference(battleKey);
+      const originalWrite=Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};
+        objectiveNotes.dispatchEvent(new Event('change'));
+        assert(!control('table-unsaved').hidden,'missing save warning');
+        const download=HTMLAnchorElement.prototype.click;
+        let rescue;
+        try {
+          HTMLAnchorElement.prototype.click=function(){rescue=this.href;};
+          control('rescue-table').click();
+        } finally {HTMLAnchorElement.prototype.click=download;}
+        assert(rescue?.startsWith('blob:'),'private save missing');
+        assert(readPreference(battleKey)===priorTable,'overwrote prior save');
+      } finally {Storage.prototype.setItem=originalWrite;}
+      control('retry-table').click();
+      assert(control('table-unsaved').hidden,'save warning after retry');
+      assert(parseBattle(readPreference(battleKey)).board.objectives===objectiveNotes.value,'retry lost notes');
       button(panel,'Next · Initiative').click();
       const nextRound=parseBattle(readPreference(battleKey));
       assert(nextRound.board.round===2&&!nextRound.board.controlReport&&!nextRound.board.fireTurns,'round fields survived');

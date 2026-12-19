@@ -43,7 +43,10 @@ function settleClock(now=Date.now()) {
 }
 function persistBattle() {
   settleClock();
-  savePreference(battleKey,JSON.stringify(battle));
+  // Keep the warning separate from transient phase and action feedback.
+  const saved=savePreference(battleKey,JSON.stringify(battle),false);
+  control('table-unsaved').hidden=saved;
+  return saved;
 }
 function changeBoard(event,changes) {
   settleClock();
@@ -64,7 +67,7 @@ function changeBoard(event,changes) {
   battle.board=rollover?{...changes,event}:{...battle.board,...changes,event};
   if(battle.board.step===3) startCommandRound(battle);
   if(battle.board.result) runningSince=null;
-  persistBattle();
+  return persistBattle();
 }
 function rewindBoard(redo=false) {
   const from=redo?battle.future:battle.past;

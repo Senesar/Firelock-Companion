@@ -1,5 +1,7 @@
 # Verification
 
+The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
+
 From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. No external packages are needed. Run python prepare.py then python build.py for a local build alone.
 
 For v8.7 verify 625 catalog rows, nine scenarios, both paper sizes, all orientations, both packing modes, movement, artwork selection, keys, labels, tokens and kill table. The original source ZIP SHA-256 was 2ac2725f1cb14c600ab2ffff8601509dbb538aeb66996201e13dcca616e342cf. Compare only the baseline checkout under equivalent tool versions.
