@@ -187,3 +187,7 @@ Seat totals use the printed profile. Resolve depletion, casualties, external rid
 Open Private view and reveal orders. Select the original 0.9.8 Scenario Compendium or, for Bauza, Group Demo Packet under Open original handout. Only the chosen side’s page is displayed. Closing Private view removes it. The exact PDF edition is checked locally to avoid displaying an unrelated page.
 
 For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario table, choose Buildable or Canonical, then load the original Compendium. Choose the playable half for Ghent. Map backgrounds are raster images at about 38 pixels per tabletop inch. Added terrain remains editable. Plotter, tiled, SVG and PNG exports include the background. Reattach it after loading a project or reimporting a map. Other scenarios can use the separate tracing tools.
+
+### Defensive rolls
+
+Select Protection only for the eligible dice in one activation. For Active, enter the 6+ confirmation first. Decoy uses the original hit threshold. Confirm each hit once. Enter Immortals saves after all kill dice. Each ++ hit permits only one save. The calculator does not spend charges or change the private game roster.

@@ -185,6 +185,14 @@ PROBE = """
       assert(control('resolution').textContent.includes('squad depleted'),'first squad kill');
       control('clear-volley').click();
       assert(!control('attack-squad').checked && !control('resolution').textContent,'reset volley');
+      control('attack-second').value='1+';
+      control('attack-half').click();
+      assert(control('threshold').textContent.includes('S1+'),'second grade preserved');
+      control('attack-immortals').click();
+      control('rolls').value='6 6 6';
+      control('physical').click();
+      assert(control('resolution').textContent.includes('1 prevented'),'Immortals save');
+      control('clear-volley').click();
       assert(!dialog.open&&!dialog.textContent,'orders survived navigation');
       control('return-table').click();showView();
       control('game-night').click();

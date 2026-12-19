@@ -74,6 +74,7 @@ function transportReport(units) {
       parts.push('Inside '+riders.map(v=>v.key).join(', '),'Seats '+seats+' / '+(capacity||'?'));
       if(!capacity||seats>capacity||riders.some(v=>!profile(v)?.stats.startsWith('Inf'))) parts.push('Check passenger eligibility and capacity');
     }
+    if(tows.some(v=>profile(v)?.lines.join(' ').includes('Leviathan'))) parts.push('Leviathans cannot be towed · FM 100-4-8X p. 72');
     if(tows.length) {
       const rating=Number(traits.match(/\bTow\s*\((\d+)/)?.[1]);
       parts.push('Tow '+tows.map(v=>v.key).join(', '),'Chain load '+(Number.isFinite(load)?load:'?')+' / '+(rating||'?'));

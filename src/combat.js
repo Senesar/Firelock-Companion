@@ -10,7 +10,7 @@ function killNumber(s,t) {
 function combatTargets(c) {
   // FM 1-8X pp. 36, 80. Shaped Charge uses the second value by target, regardless of range.
   const squad = Boolean(c.squad);
-  const infantry = c.infantry || squad || c.desant;
+  const infantry = !c.kraken && (c.infantry || squad || c.desant);
   const useSecond = c.shaped ? infantry && !c.desant : c.half;
   const strength = c.strength!=='None' && useSecond && grades.includes(c.second) ? c.second : c.strength;
   const base = strength==='None' ? null : killNumber(strength,c.toughness);
@@ -25,7 +25,8 @@ function combatTargets(c) {
   let hit = blind ? Math.max(c.accuracy,floor) : c.accuracy-Number(Boolean(bonus))+Number(Boolean(c.smoke && !(c.thermal && c.homing)));
   if (!blind && c.smoke && !c.pins) hit = Math.min(hit,6);
   return {hit:c.accuracy===0 ? 0 : Math.max(1,hit+penalty+(c.evasion||0)),kill,double:kill!==null && adjusted===0,
-    strength,squad,missPins:kill===null ? 0 : c.filling && kill!==7 ? 2 : 1,
+    strength,squad:squad||c.kraken,kraken:c.kraken,immortals:c.immortals,
+    active:c.protection==='Active',decoy:c.protection==='Decoy',missPins:kill===null ? 0 : c.filling && kill!==7 ? 2 : 1,
     confirm:hit>0 && c.accuracy!==0 && c.air && !c.radar && !c.tracking && !c.guided,cover};
 }
 
@@ -38,7 +39,11 @@ function resolveAttack(targets, count, pins, dice) {
   let hits=count;
   if (targets.hit) for(let i=0;i<count;i++) if(roll('hit')<targets.hit) misses++;
   hits-=misses;
-  if(targets.confirm) for(let i=0;i<hits;i++) if(roll('confirmation')<targets.hit) failed++;
+  // FM 1-8X pp. 38 and 71. Never require two confirmations of the same hit.
+  for(let i=0;i<hits;i++) {
+    const goal=targets.active&&i===0 ? 6 : targets.confirm||targets.decoy ? targets.hit : 0;
+    if(goal && roll('confirmation')<goal) failed++;
+  }
   const confirmed=hits-failed;
   // Strengthless effects stop at hits. Automatic kills consume no physical dice.
   if(targets.kill===null) return {confirmed,misses,failed,kills,used:index,added:0};
@@ -46,12 +51,19 @@ function resolveAttack(targets, count, pins, dice) {
     if(targets.kill===7 || targets.kill>1 && roll('kill')<targets.kill) failed++;
     else kills+=targets.double ? 2 : 1;
   }
+  // FM 100-1-AP p. 70. Each successful ++ attack permits only one save.
+  let saved=0;
+  if(targets.immortals) {
+    const attempts=kills/(targets.double?2:1);
+    for(let i=0;i<attempts;i++) if(roll('Immortals')===6) saved++;
+    kills-=saved;
+  }
   const limit=targets.kill===7 ? 2 : 6;
   // pp. 37, 39, 76. Only a surviving depleted squad needs the first-kill pins.
   const depleted=targets.squad && kills===1;
   const removed=targets.squad && kills>=2;
   const earned=misses*targets.missPins+3*failed+(depleted ? 3 : 0);
-  return {confirmed,kills,misses,failed,depleted,removed,
+  return {confirmed,kills,saved,misses,failed,depleted,removed,
     added:removed ? 0 : Math.max(0,Math.min(limit-pins,earned)),used:index};
 }
 
@@ -76,13 +88,23 @@ function initializeCombat() {
   field('count','Dice',Array.from({length:30},(_,i)=>i+1));
   for(const [key,title] of Object.entries({pins:'Attacker pins',target:'Target pins',cover:'Cover',ignore:'Other Ignore Cover'})) field(key,title,levels);
   field('evasion','Plane evasion applied',levels);
+  field('protection','Protection used',['None','Active','Decoy']);
+  field('immortals','Immortals');
+  field('kraken','Fresh Kraken');
   for(const [key,title] of Object.entries({blind:'Unspotted',half:'Half range',smoke:'Smoke',scoped:'Scoped',thermal:'Thermal sights',homing:'Homing',shaped:'Shaped charge',infantry:'Infantry target',squad:'Fresh infantry squad',desant:'Desanting infantry',filling:'Air-Filling',mclos:'MCLOS',indirect:'Indirect',guided:'Guided missile',plane:'Plane involved',air:'Ground vs airborne',radar:'Radar AA vs Air',tracking:'Tracking AA within 12″'})) field(key,title);
   function calculate(mode) {
     const c={};
     for(const [key,input] of Object.entries(fields)) c[key]=input.type==='checkbox' ? input.checked :
-      ['strength','toughness'].includes(key) ? input.value : Number(input.value);
+      ['strength','second','toughness','protection'].includes(key) ? input.value : Number(input.value);
+    if(c.kraken && (c.infantry||c.squad||c.desant||c.immortals)) {
+      control('threshold').textContent='Clear infantry traits before resolving a Kraken.';
+      control('resolution').textContent='';
+      control('rolls').value='';
+      return;
+    }
     const t=combatTargets(c);
-    control('threshold').textContent='Hit '+(t.hit?t.hit+'+':'automatic')+(t.confirm?' · confirm hits':'')+
+    control('threshold').textContent='Hit '+(t.hit?t.hit+'+':'automatic')+(t.active?' · confirm one hit at 6+':'')+
+      (t.confirm||t.decoy&&t.hit?' · confirm '+(t.active?'remaining ':'')+'hits at '+t.hit+'+':'')+
       (t.kill===null ? ' · no kill roll or pins' : ' · S'+t.strength+' · net cover '+t.cover+' · kill '+(t.kill===7?'7+ (impossible, pin ceiling 2)':(t.kill===1?'automatic':t.kill+'+')+(t.double?' (double)':''))+
       ' · '+t.missPins+' pin'+(t.missPins===1?'':'s')+' per miss');
     const result=control('resolution');
@@ -90,14 +112,14 @@ function initializeCombat() {
     const input=control('rolls');
     if(!mode) {input.value=''; return;}
     try {
-      const dice=mode==='digital' ? Array.from({length:c.count*3},()=>1+Math.floor(Math.random()*6)) :
+      const dice=mode==='digital' ? Array.from({length:c.count*4},()=>1+Math.floor(Math.random()*6)) :
         input.value.trim().split(/[ ,]+/).filter(Boolean).map(Number);
       if(dice.some(n=>!Number.isInteger(n)||n<1||n>6)) throw Error('Use D6 values 1 to 6.');
       const r=resolveAttack(t,c.count,c.target,dice);
       if(mode==='digital') input.value=dice.slice(0,r.used).join(' ');
       const outcome=t.kill===null ? 'resolve effect separately' :
-        r.kills+' kills · '+(r.removed ? 'squad removed' :
-          (r.depleted?'squad depleted · ':'')+'+'+r.added+' pins ('+(c.target+r.added)+' total)');
+        (r.saved?r.saved+' prevented · ':'')+r.kills+' kills · '+(r.removed ? (t.kraken?'Kraken removed':'squad removed') :
+          (r.depleted?(t.kraken?'Kraken depleted · ':'squad depleted · '):'')+'+'+r.added+' pins ('+(c.target+r.added)+' total)');
       result.textContent=r.misses+' missed · '+r.confirmed+' confirmed hits · '+outcome+' · '+r.used+' dice used';
     } catch(error) {result.textContent=error.message;}
   }

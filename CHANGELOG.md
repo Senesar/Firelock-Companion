@@ -1,5 +1,9 @@
 # Change history
 
+## Defensive rules
+
+Fixed second Strength selection in the browser. Added voluntary Protection confirmations, Kraken depletion, Immortals saves, faction references, Tercio counts and Tyranny and Leviathan warnings.
+
 ## Scenario booklets
 
 Original private handouts can be opened from local booklets. Five scenarios support printable buildable and canonical backgrounds, with selectable halves for Ghent.
