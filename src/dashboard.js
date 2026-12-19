@@ -114,6 +114,7 @@ function showSession() {
   }
   updateReminders();
   panel.append(reminders);
+  showReinforcements(panel,battle,act);
   const actions=element('div','battle-row');
   battleButton(actions,runningSince===null?'Resume clock':'Pause',()=>{
     settleClock();
