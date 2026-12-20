@@ -60,6 +60,13 @@ def archive_digest(path):
 
 def verify_rebuild(folder, prefix):
     """Catch missing files and accidental dependencies on the Git checkout."""
+    # README navigation uses plain English headings with unique anchors.
+    guide = (folder / 'README.md').read_text('utf8')
+    headings = re.findall(r'^#{1,6} (.+)$', guide, re.MULTILINE)
+    anchors = {re.sub(r'[^a-z0-9 -]', '', title.lower()).replace(' ', '-') for title in headings}
+    for anchor in re.findall(r'\]\(#([^)]+)\)', guide):
+        if anchor not in anchors:
+            raise ValueError(f'Missing README section: {anchor}')
     # Verify the documents players receive, including nested references.
     for doc in folder.glob('*.md'):
         for link in re.findall(r'\]\(([^)]+)\)', doc.read_text('utf8')):

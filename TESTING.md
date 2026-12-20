@@ -1,5 +1,9 @@
 # Verification
 
+From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. The first build retrieves pinned PDF.js files. Local browser checks can be skipped when executables are missing. Check the workflow logs for both Chrome and Firefox on each distribution. Run python prepare.py then python build.py for a local build alone.
+
+## Scenario editing and transfers
+
 Open two tabs and save a scenario in the second. The first must keep its draft without overwriting the second. Simulate full storage, then retry after freeing space. Confirm a single permanent entry.
 
 Give two devices different first custom scenarios. Transfer an army and check that the receiving device never selects its own first scenario. Test a local revision and a full backup separately.
@@ -8,6 +12,8 @@ Copy Hackensack and check round six in the resulting game. Edit the draft after 
 
 Build a roster containing both a main force and BLUFOR with different limits. Verify automatic and explicit copies, then try an empty source. Check the prior draft survives.
 
+## Army and command checks
+
 Mark a Node Team lost and restore it before Support. Check that the private preview changes immediately. After Support begins repeat with a draft mission. Preserve the pool and the draft.
 
 Check an S36 Paddle reference for Multi-Gun, Turret and Slow Round. Confirm all eleven equipment terms resolve to the cited core pages.
@@ -15,6 +21,8 @@ Check an S36 Paddle reference for Multi-Gun, Turret and Slow Round. Confirm all 
 With two allied Sergeants and no living allied TACOM, mark one caller in Support. Verify the other choice disappears until correction or the next round. Restore a friendly TACOM and check that neither Sergeant is offered.
 
 Filter to Owned and edit a positive quantity. Check that the card stays open. Set the last quantity to zero with Catalog options collapsed. Confirm the Collection selector becomes visible and focused. Repeat with the last favorite.
+
+## Navigation, accessibility and recovery
 
 Follow Next to the final sheet and Previous to the first. Confirm the enabled direction receives keyboard focus. Repeat for catalog pages and check the first row is in view.
 
@@ -30,7 +38,7 @@ Check Tab after changing workspaces, jumping to sheets or following a linked rul
 
 The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
 
-From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. No external packages are needed. Run python prepare.py then python build.py for a local build alone.
+## Regression coverage
 
 For v8.7 verify 625 catalog rows, nine scenarios, both paper sizes, all orientations, both packing modes, movement, artwork selection, keys, labels, tokens and kill table. The original source ZIP SHA-256 was 2ac2725f1cb14c600ab2ffff8601509dbb538aeb66996201e13dcca616e342cf. Compare only the baseline checkout under equivalent tool versions.
 
@@ -58,7 +66,7 @@ Hosted checks use a disposable profile, cache the full artwork set, then make th
 
 Backup fixtures exercise hidden orders, checkpoints, army revisions referencing incoming custom scenarios, invalid settings, schema and checksum errors, quota rollback, stale pointers and preservation of unrelated data. Browser probes reload after restore and again after switching back. Check real quota limits, file picker cancellation, download handling and a second open tab on target tablets.
 
-The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% text), 1024 × 768 and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
+The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% and 200% text), 1024 × 768 (100% and 150% text) and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
 
 Multiplayer checks cover distinct player clocks, turn order, repeated ties, shared team scores, side-isolated orders, individual roster imports, teammate transfers and compatibility with legacy saves. A three-player browser fixture exercises the dashboard and private import after a backup reload.
 
