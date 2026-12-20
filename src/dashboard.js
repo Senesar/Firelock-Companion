@@ -104,7 +104,7 @@ function passDevice(team) {
     hide.focus();
     reveal.remove();
     heading.textContent='Private view · '+battle.names[team];
-    showCommand(dialog,battle,team);
+    const refreshCommand=showCommand(dialog,battle,team);
     showPrivateHandout(dialog,battle,team);
     originalHandout(dialog,battle,team);
     dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
@@ -131,7 +131,12 @@ function passDevice(team) {
         for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
           battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind') refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
         }
-        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();refreshLinks();},['In play','Casualty']);
+        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{
+          u.lost=v==='Casualty';
+          persistBattle();
+          refreshLinks();
+          refreshCommand();
+        },['In play','Casualty']);
         battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
       }
       if(battle.board.step===0&&!battle.board.result) for(const player of teammates) {

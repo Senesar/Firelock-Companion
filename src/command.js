@@ -94,28 +94,68 @@ function livingMandate(table,side) {
   return mandateBreakdown(entries);
 }
 
+// Check command units separately from token totals. A Witness can lead
+// without generating tokens, while a Relay Team generates one without leading.
+function commandLossReminder(table,side) {
+  if(table.missionId||table.board.result) return '';
+  let lostLeader=false;
+  for(const unit of table.units) {
+    if(playerSide(table,unit.team)!==side) continue;
+    const tile=byId.get(unit.id);
+    if(!tile.profile?.tags.includes('Command')&&!isActingCandidate(tile)) continue;
+    if(!unit.lost) return '';
+    lostLeader=true;
+  }
+  if(!lostLeader) return '';
+  return 'No surviving TACOM recorded on this side. Check replacements and scenario exceptions at round end. Under standard rules losing all TACOMs means defeat, or a tie if neither side has one. FM 1-8X p. 20.';
+}
+
 function showCommand(dialog,table,seat) {
   const {board:b,missionId:id}=table;
   const demo=id==='bauza';
   const side=playerSide(table,seat);
   const labels=commandLabels(id);
-  const entry=table.commandRounds?.find(item=>item.round===b.round);
-  const totals=commandAllocation(table);
+  let entry=table.commandRounds?.find(item=>item.round===b.round);
+  const previews=new Map();
+  const live=element('div');
+  live.setAttribute('role','status');
+  // Update only derived text. Rebuilding the schedule loses draft mission
+  // names and must never reset a pool that has already reached Support.
+  const refreshLiving=()=>{
+    if(previews.size) {
+      const totals=commandAllocation(table);
+      for(const [i,node] of previews) node.textContent=labels[i]+' · '+totals[i];
+    }
+    live.replaceChildren();
+    const mandate=!demo&&livingMandate(table,side);
+    if(mandate) live.append(element('p','','Living units now · '+mandateSummary(mandate)));
+    const reminder=commandLossReminder(table,side);
+    if(reminder) live.append(element('p','',reminder));
+  };
   const box=element('section','unit-details');
   dialog.append(box);
   const draw=()=>{
     box.replaceChildren();
+    previews.clear();
     box.append(element('h3','',demo?'Maneuver team turns':'Private command · round '+b.round));
     if(!entry||b.step<3) {
       box.append(element('p','',b.step<3?'Allocation at Support · preview only':'Older save · verify remaining amounts before spending.'));
       if(b.step>=3&&!b.result) battleButton(box,'Initialize this round',()=>{
-        startCommandRound(table);persistBattle();box.remove();showCommand(dialog,table,seat);
+        startCommandRound(table);
+        entry=table.commandRounds.find(item=>item.round===b.round);
+        persistBattle();
+        draw();
       });
     }
     for(const [i,label] of labels.entries()) {
       if((i===1?1:0)!==side) continue;
       const pool=b.step>=3&&entry?.pools[i];
-      if(!pool) {box.append(element('p','',label+' · '+totals[i]));continue;}
+      if(!pool) {
+        const preview=element('p');
+        previews.set(i,preview);
+        box.append(preview);
+        continue;
+      }
       const loss=commandLoss(table,entry,i);
       const left=Math.max(0,pool.values[pool.index]-loss);
       const row=element('div','battle-row');
@@ -153,12 +193,13 @@ function showCommand(dialog,table,seat) {
     }
     box.append(element('p','',demo?'Fire team turns are unlimited. Maneuver uses living TACOMs counted at Support.':
       'Spend once per mission, close-in fire, move or paid pass. Withdrawal does not refund a token. Unused tokens expire each round.'));
-    const mandate=!demo&&livingMandate(table,side);
-    if(mandate) box.append(element('p','','Living units now · '+mandateSummary(mandate)));
+    box.append(live);
+    refreshLiving();
     showFireSchedule(box,table,entry,side,seat,draw);
     if(id==='beast'&&!side) box.append(element('p','','Keep an exited Razorback-MC in play for command.'));
     if(id==='zaroj'&&!side) box.append(element('p','','Only arrivals 1–3 add command. Mark casualties on deployed Node Teams only.'));
     if(!demo) box.append(element('p','','Check living TACOMs before Support. Correct totals for unlisted ratings or special rules.'));
   };
   draw();
+  return refreshLiving;
 }
