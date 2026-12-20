@@ -1,5 +1,7 @@
 # Verification
 
+Filter to Owned and edit a positive quantity. Check that the card stays open. Set the last quantity to zero with Catalog options collapsed. Confirm the Collection selector becomes visible and focused. Repeat with the last favorite.
+
 Follow Next to the final sheet and Previous to the first. Confirm the enabled direction receives keyboard focus. Repeat for catalog pages and check the first row is in view.
 
 Open a large private roster and scroll to the bottom. Verify Hide and return is reachable, then reopen the seat and check that orders remain concealed. Switch apps on a real tablet to confirm privacy on resume.

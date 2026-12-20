@@ -388,6 +388,40 @@ PROBE = """
       assert(previous.disabled&&document.activeElement===next,prefix+' first page focus');
     };
     checkPager('catalog');
+    {
+      const prior=collection;
+      const filter=control('collection');
+      const firstProfile=async()=>{
+        const box=control('catalog').querySelector('.unit-details');
+        const ready=new Promise(done=>box.addEventListener('toggle',done,{once:true}));
+        box.open=true;
+        await ready;
+        return box;
+      };
+      const group=control('catalog').querySelector('.quantity-input').dataset.group;
+      collection={favorite:[group],owned:{[group]:2},recent:[]};
+      filter.value='owned';
+      filter.onchange();
+      const profile=await firstProfile();
+      const owned=profile.querySelector('input[type=number]');
+      owned.focus();
+      owned.value='3';
+      owned.dispatchEvent(new Event('change'));
+      assert(profile.open&&document.activeElement===owned&&collection.owned[group]===3,'owned count closed profile');
+      filter.closest('details').open=false;
+      owned.value='0';
+      owned.dispatchEvent(new Event('change'));
+      assert(document.activeElement===filter&&!control('catalog').querySelector('.unit-card'),'empty owned focus');
+      filter.value='favorite';
+      filter.onchange();
+      const favoriteBox=await firstProfile();
+      [...favoriteBox.querySelectorAll('button')].find(b=>b.textContent==='Unfavorite').click();
+      assert(document.activeElement===filter&&!collection.favorite.length,'empty favorites focus');
+      collection=prior;
+      storeCollection();
+      filter.value='';
+      filter.onchange();
+    }
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
     for(const name of routes) {

@@ -1,5 +1,9 @@
 # Change history
 
+## Collection editing
+
+Keep open profiles during quantity edits and distinguish repeated profile controls by unit and faction. Move keyboard focus into comparisons.
+
 ## Page navigation
 
 Distinguish sheet and catalog navigation by name and retain keyboard focus at both ends.
