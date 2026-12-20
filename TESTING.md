@@ -1,5 +1,7 @@
 # Verification
 
+Open two tabs and save a scenario in the second. The first must keep its draft without overwriting the second. Simulate full storage, then retry after freeing space. Confirm a single permanent entry.
+
 Give two devices different first custom scenarios. Transfer an army and check that the receiving device never selects its own first scenario. Test a local revision and a full backup separately.
 
 Copy Hackensack and check round six in the resulting game. Edit the draft after export and verify the package clears. Paste an incoming package, edit the draft again and confirm the pasted text survives.

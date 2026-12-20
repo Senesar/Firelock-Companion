@@ -586,6 +586,35 @@ async function runTests() {
     assert.equal(copied.blue.cap,preset.blue.cap??preset.blue.points);
     assert.equal(copied.gray.cap,preset.gray.cap??preset.gray.points);
   }
+  {
+    const key='firelock.'+missionStore;
+    const before=readStored(key);
+    const other=JSON.stringify([...JSON.parse(before),draft]);
+    const selected=control('preset').value;
+    writeStored(key,other);
+    control('save-mission').click();
+    assert.match(control('mission-status').textContent,/Another tab/);
+    assert.equal(readStored(key),other);
+    assert.equal(control('preset').value,selected);
+    writeStored(key,before);
+    const write=localStorage.setItem;
+    try {
+      localStorage.setItem=()=>{throw Error('quota');};
+      control('save-mission').click();
+    } finally {localStorage.setItem=write;}
+    const temp=selectedPreset().preset;
+    assert(temp.sessionOnly);
+    const old=state.loadedPreset;
+    state.loadedPreset=temp.id;
+    assert.equal(armySnapshot().preset,'');
+    assert.equal(rosterSnapshot().loadedPreset,'');
+    state.loadedPreset=old;
+    assert.equal(readStored(key),before);
+    control('save-mission').click();
+    assert.equal(selectedPreset().preset.id,'custom-1');
+    assert.equal(JSON.parse(readStored(key)).length,2);
+    control('preset').value=selected;
+  }
   const gameSave=newBattle(mission,four);
   {
     const clickPrompt=label=>{
