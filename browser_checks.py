@@ -484,6 +484,23 @@ PROBE = """
       assert(draftField('GRAYFOR list').value.startsWith('3 FED_INF_PLT-1')&&draftField('GRAYFOR point limit').value==='145','explicit main force copy');
       state.roster=before;
       state.caps=caps;
+      const limit=draftField('Turn limit');
+      const packet=control('mission-json');
+      draftField('Scenario title').value='Round limits';
+      limit.value='6';
+      draftField('Private BLUFOR notes').value='Private test order';
+      control('export-mission').click();
+      assert(JSON.parse(packet.value).fields.rounds==='6'&&!packet.value.includes('Private test order'),'public export');
+      limit.value='1000';
+      limit.dispatchEvent(new Event('input'));
+      assert(!packet.value,'stale scenario export');
+      control('export-mission').click();
+      assert(!packet.value&&control('mission-status').textContent.includes('999'),'invalid round limit');
+      packet.value='Unsaved incoming package';
+      packet.dispatchEvent(new Event('input'));
+      limit.value='5';
+      limit.dispatchEvent(new Event('input'));
+      assert(packet.value==='Unsaved incoming package','pasted package lost');
     }
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
