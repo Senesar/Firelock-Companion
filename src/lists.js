@@ -4,8 +4,17 @@ function armySnapshot() {
     preset:state.loadedPreset, side:state.catalogSide, roster:Object.fromEntries(state.roster) };
 }
 
+// Custom scenario numbers are local array positions. On a different
+// device the same number may refer to unrelated private orders. Only local
+// revisions and full backups retain those links.
+function portableArmy(record) {
+  if(typeof record?.preset==='string'&&/^custom-\d+$/.test(record.preset))
+    return {...record,preset:''};
+  return record;
+}
+
 function armyText(snapshot) {
-  const {roster,...header} = snapshot;
+  const {roster,...header} = portableArmy(snapshot);
   return ['Firelock ' + JSON.stringify(header), ...Object.entries(roster).map(([key,count]) =>
     count + ' ' + key + ' # ' + rosterEntry(key).tile.name)].join('\n');
 }
@@ -35,7 +44,7 @@ function validateArmy(record,available=byPreset) {
 
 function parseArmy(text) {
   if (!text.trim() || text.length > 1000000) throw Error('Enter an army list under 1 MB.');
-  if (text.trimStart().startsWith('{')) return validateArmy(JSON.parse(text));
+  if (text.trimStart().startsWith('{')) return validateArmy(portableArmy(JSON.parse(text)));
   const lines = text.trim().split(/\r?\n/);
   const record = lines[0].startsWith('Firelock ') ? JSON.parse(lines.shift().slice(9)) :
     {...armySnapshot(),preset:'',side:'',exceptions:false};
@@ -49,7 +58,7 @@ function parseArmy(text) {
     roster.set(key,(roster.get(key)||0)+Number(count));
   }
   if (!roster.size && !text.trimStart().startsWith('Firelock ')) throw Error('No units found.');
-  return validateArmy({...record,roster:Object.fromEntries(roster)});
+  return validateArmy(portableArmy({...record,roster:Object.fromEntries(roster)}));
 }
 
 async function replaceArmy(record) {
@@ -201,7 +210,7 @@ function initializeLists() {
   action('import-army', () => replaceArmy(parseArmy(text.value)));
   action('army-file', () => {
     const link = element('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(armySnapshot(),null,2)],{type:'application/json'}));
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(portableArmy(armySnapshot()),null,2)],{type:'application/json'}));
     link.download = 'Firelock_' + game.version + '_' + Date.now() + '.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),30000);

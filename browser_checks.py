@@ -397,6 +397,11 @@ PROBE = """
     control('army-text').value='2 FED_INF_PLT-1';
     control('check-army').click();
     assert(control('list-feedback').textContent.includes('2 pieces'),'roster check');
+    const legacyArmy={...armySnapshot(),preset:'custom-99',roster:{'blue:FED_INF_PLT-1':2}};
+    control('army-text').value=JSON.stringify(legacyArmy);
+    control('check-army').click();
+    assert(control('list-feedback').textContent.includes('2 pieces'),'portable scenario army');
+    assert(!armyQRText(legacyArmy).includes('custom-99'),'device-specific QR link');
     const originalRoster=state.roster;
     state.roster=new Map([['FED_INF_PLT-1',2]]);
     control('army-qr').click();

@@ -1,5 +1,9 @@
 # Change history
 
+## Portable custom armies
+
+Avoid attaching another device’s private scenario to a transferred army. Enable roster-only QR sharing for custom games.
+
 ## Scenario round limits and exports
 
 Keep round limits when copying scenarios, validate edited limits and clear outdated generated packages without deleting pasted imports.
