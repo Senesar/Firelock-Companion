@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #72](https://github.com/Senesar/Firelock-Companion/pull/72) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #73](https://github.com/Senesar/Firelock-Companion/pull/73) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Private piece lookup
+
+[Tap to move](https://github.com/Senesar/Firelock-Companion/actions/runs/50663629398) passed on both builds. The existing six-round Hackensack simulation covers printed pairings, handoffs and overrides. The new private lookup checks exercise 999 pieces. A physical tabletop rehearsal is still due.
 
 ## Tap to move
 

@@ -127,7 +127,8 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 
 - [x] Provide a Hackensack walkthrough for preserving printed IDs. Verify in-app destinations and packaged README navigation.
 
-- [ ] Test a complete game with printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
+- [x] Simulate Hackensack through round six with generated blind IDs, roster transfers and manual corrections. Exercise private lookup across pages.
+- [ ] Test a complete game with physically printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
 
 ## 10.0 — Map Workshop
 

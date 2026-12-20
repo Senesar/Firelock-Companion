@@ -1,5 +1,9 @@
 # Verification
 
+## Private piece lookup
+
+Check duplicate IDs on different pages. Search 1/2 with 11 / 20 and 1 / 2 in the same roster. Reveal and conceal while filtering. Check the dashboard for private ID leakage. Pass the device to another player and verify that the search is cleared.
+
 ## Tap to move
 
 Select a piece, cancel and check the layout. Tap an occupied position and undo. Switch sheets with a piece selected, use Place on this sheet and undo. On hardware, scroll over pieces in tap mode and verify scrolling never places one.

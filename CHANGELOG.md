@@ -1,5 +1,9 @@
 # Change history
 
+## Private piece lookup
+
+Find a piece from the private toolbar. Search by compact sheet/cutout number and filter by duplicate blind IDs or whether a piece is revealed on the dashboard.
+
 ## Tap to move
 
 Print Workshop now supports moving a piece without dragging. Tap a destination or let the app position it on another sheet. Undo and Redo apply to either method.
