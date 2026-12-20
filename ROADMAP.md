@@ -82,6 +82,8 @@ Evidence in [reference](src/reference.js), [combat](src/combat.js) and [mission 
 
 - [ ] Expand definitions, faction mechanics, special abilities, printed references and supplied errata. Resolve the missing separate Reunión profile only with a verified source.
 - [x] Local private handouts for nine presets and ten booklet map pages for the first five Compendium scenarios.
+- [x] Copy one selected builder force and its own limit into each scenario side, including mixed rosters.
+
 - [ ] Associate separately supplied map files for the remaining four scenarios.
 
 ## 9.4 — Game Assistant

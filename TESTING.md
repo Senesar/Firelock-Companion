@@ -1,5 +1,7 @@
 # Verification
 
+Build a roster containing both a main force and BLUFOR with different limits. Verify automatic and explicit copies, then try an empty source. Check the prior draft survives.
+
 Mark a Node Team lost and restore it before Support. Check that the private preview changes immediately. After Support begins repeat with a draft mission. Preserve the pool and the draft.
 
 Check an S36 Paddle reference for Multi-Gun, Turret and Slow Round. Confirm all eleven equipment terms resolve to the cited core pages.

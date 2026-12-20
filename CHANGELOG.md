@@ -1,5 +1,9 @@
 # Change history
 
+## Scenario force selection
+
+Choose the source army for each side of a scenario. Preserve its point limit and prevent accidental combinations of the main force and named sides.
+
 ## Living command preview
 
 Update private command previews immediately on loss or restoration. Show a nonblocking end-of-round check after losing the last recorded leader outside published presets.
