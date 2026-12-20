@@ -1,5 +1,9 @@
 # Change history
 
+## Tablet setup
+
+Resume a game from the first Home card. Start directly from Print Workshop with the printed IDs or choose a new scenario with the destination explained. Settings shows offline download progress and retry. Map Workshop shows the active tool beside the canvas and protects unfinished polygons.
+
 ## Tablet play
 
 Read linked rules in unit profiles and use Rules & dice from Game Assistant. Keep core actions above long briefings and confirm the latest table action next to the controls.

@@ -39,14 +39,14 @@
     <ol>
       <li>In <a href="#scenarios">Scenarios</a>, choose Skirmish on the Hackensack, Both sides and Load for printing. Set up a 72 × 48 inch table using the Scenario Compendium, pages 11–13.</li>
       <li>Choose Prepare complete packet before arranging pieces. Download the PDF and print at actual size. Keep each side’s key private.</li>
-      <li>Keep this layout. In <a href="#assistant">Game Assistant</a>, open New game and saves and choose Start from builder to preserve printed blind IDs. Loading the scenario again repacks the sheets.</li>
+      <li>Choose Start with this layout to keep the printed blind IDs. Loading the scenario again repacks the sheets.</li>
       <li>Open Table and players. Choose Guided for setup or Advanced for private tracking. Use Hide and return before passing the device.</li>
     </ol>
     <p>Already have pieces and no need to match printed IDs? Choose Start scenario in Scenarios.</p>
   </details>
   <div class="desk">
     <section class="panel"><h2>Current army</h2><p id="resume"></p><div class="toggles" id="recent-armies"></div><a class="button primary" href="#builder">Open army</a></section>
-    <section class="panel"><h2>Game Assistant</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
+    <section class="panel" id="home-table"><h2>Game Assistant</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
     <section class="panel"><h2>Map Workshop</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
     <section class="panel"><h2>Scenario presets</h2><p>Choose both forces or prepare one side.</p><a class="button" href="#scenarios">Choose scenario</a></section>
     <section class="panel"><h2>Print Workshop</h2><p>Arrange standees, tokens and labels.</p><a class="button" href="#print">Prepare sheets</a></section>
@@ -57,6 +57,7 @@
 <section class="panel" id="pack-panel" hidden>
 <h2>Offline access</h2>
 <p id="pack-status" role="status">Checking browser storage…</p>
+<progress id="pack-progress" aria-label="Offline files saved" hidden></progress>
 <button class="button primary" id="pack-save" hidden>Save for offline use</button>
 <button class="button" id="pack-check" hidden>Check for updates</button>
 <button class="button" id="pack-reload" hidden>Reload saved build</button>
@@ -210,24 +211,6 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </details>
 <div class="map-work">
 <section class="panel">
-<div class="battle-row"><button class="button" id="map-undo">Undo</button><button class="button" id="map-redo">Redo</button>
-<label class="export-option"><input id="map-measure" type="checkbox">Sight ruler</label>
-<label class="export-option"><input id="map-grid" type="checkbox">Snap grid</label>
-<label class="export-option"><input id="map-brush" type="checkbox">Stamp terrain</label></div>
-<div class="battle-row">
-<button class="button" id="map-trace">Trace polygon</button>
-<button class="button" id="map-back">Remove point</button>
-<button class="button" id="map-finish">Finish polygon</button>
-<button class="button" id="map-cancel">Cancel trace</button></div>
-<div id="trace-entry" hidden>
-<p>Enter exact coordinates from the northwest corner in the selected table units. Taps use the snap grid. Finish closes the polygon.</p>
-<div class="map-fields">
-<label>Trace X from west<input id="vertex-x" type="number" min="0" step="any"></label>
-<label>Trace Y from north<input id="vertex-y" type="number" min="0" step="any"></label>
-<button class="button" id="map-add-point">Add point</button>
-</div>
-<p id="trace-progress" role="status"></p>
-</div>
 <p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
 <p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
 <label>Group <select id="entry-choice"></select></label>
@@ -244,10 +227,29 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button class="button" id="map-entry">Check point</button>
 <p id="entry-result" role="status"></p></details>
 <p id="map-size"></p>
+<div class="battle-row"><button class="button" id="map-undo">Undo</button><button class="button" id="map-redo">Redo</button>
+<label class="export-option"><input id="map-measure" type="checkbox">Sight ruler</label>
+<label class="export-option"><input id="map-grid" type="checkbox">Snap grid</label>
+<label class="export-option"><input id="map-brush" type="checkbox">Stamp terrain</label></div>
+<div class="battle-row">
+<button class="button" id="map-trace">Trace polygon</button>
+<button class="button" id="map-back">Remove point</button>
+<button class="button" id="map-finish">Finish polygon</button>
+<button class="button" id="map-cancel">Cancel trace</button></div>
+<div id="trace-entry" hidden>
+<details id="trace-coordinates"><summary>Enter exact coordinates</summary><p>Enter exact coordinates from the northwest corner in the selected table units. Taps use the snap grid. Finish closes the polygon.</p>
+<div class="map-fields">
+<label>Trace X from west<input id="vertex-x" type="number" min="0" step="any"></label>
+<label>Trace Y from north<input id="vertex-y" type="number" min="0" step="any"></label>
+<button class="button" id="map-add-point">Add point</button>
+</div></details>
+<p id="trace-progress" role="status"></p>
+</div>
+<p id="map-mode" role="status"></p>
 <div class="trace-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
 <img alt="" id="trace-image" hidden><span id="map-live-line" hidden></span></div>
 <p id="map-message" role="status"></p>
-<p>Tap empty ground to set a center. Drag a piece to move it. Use the layer list for overlapping pieces.</p>
+
 </section>
 <section class="panel">
 <label>Layer <select id="map-layers"></select></label>
@@ -263,9 +265,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button class="button" id="map-remove-point">Remove point</button>
 </details>
 <button class="button primary" id="map-add">Add terrain</button>
-<button class="button" id="map-edit">Apply edit</button>
+<span id="selection-actions" hidden><button class="button" id="map-edit">Apply edit</button>
 <button class="button" id="map-copy">Duplicate</button>
-<button class="button" id="map-delete">Delete</button>
+<button class="button" id="map-delete">Delete</button></span>
 <details><summary>Group and align terrain</summary>
 <p>Give pieces on the same side the same group name. Drag any member to move the group. Align to the selected piece.</p>
 <select id="group-action" aria-label="Group action"><option>Left</option><option>Right</option><option>Top</option><option>Bottom</option><option>Horizontal centers</option><option>Vertical centers</option><option>Duplicate</option><option>Ungroup</option></select>
@@ -289,13 +291,17 @@ Latest changes are only in memory. Keep this page open and use Export private sa
           <label class="preset-field">Force
             <select id="preset-side" disabled><option value="both">Both sides</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select>
           </label>
-          <button class="button small" id="load-preset" type="button" disabled>Load</button>
+
 
         </div>
-        <p class="preset-details" id="preset-details"></p>
-<button class="button" id="print-mission">Load for printing</button>
-<button class="button primary" id="start-mission">Start scenario</button>
-<button class="button" id="map-scenario">Open scenario table</button>
+        <p class="preset-details" role="status" id="preset-details"></p>
+<div class="scenario-actions">
+<button class="button" id="load-preset" type="button" disabled>Edit forces<small>Load the selected forces in Army Builder</small></button>
+<button class="button" id="print-mission">Load for printing<small>Arrange fresh sheets and include the briefing</small></button>
+<button class="button primary" id="start-mission">Start scenario<small>Start a new game with fresh assignments</small></button>
+<button class="button" id="map-scenario">Open scenario table<small>Set up the battlefield in Map Workshop</small></button>
+</div>
+<p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print Workshop</a>.</p>
 <div id="mission-summary"></div></section>
 <section class="panel"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
@@ -374,6 +380,12 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <label class="export-option"><input type="checkbox" id="equal-blinds">Add Equal Blinds</label>
         <button class="button" id="complete">Prepare complete packet</button>
       </div>
+      <div id="layout-start" hidden>
+        <button type="button" class="button" id="play-layout">Start with this layout</button>
+        <small>Use the entire army and its current blind IDs, including sheets outside a reprint.</small>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="sheet-helper" id="sheet-estimate" role="status"></p>
       <p id="component-note" class="sheet-helper"></p>
       <details class="print-tools"><summary>Packet contents</summary>
         <div class="toggles">
@@ -415,7 +427,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button class="button" id="svg">Cut SVG</button></div>
       </details>
       <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
-      <p class="sheet-helper" id="sheet-estimate" role="status"></p>
+
       <details class="print-tools"><summary>Print checks and label alignment</summary>
       <p>Check the current selection after changing placement or settings. Use plain paper for alignment proofs.</p>
       <div class="toggles"><button class="button" id="review-job">Check selection</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
@@ -444,7 +456,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <a class="button" href="#scenarios">Scenario presets</a>
                   <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>
       </div>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
+
     </aside>
   </div>
   <section hidden id="tokens" class="panel token-panel" aria-labelledby="tokens-title">

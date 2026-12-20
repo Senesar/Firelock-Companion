@@ -1,5 +1,9 @@
 # Verification
 
+## Tablet workflow
+
+Move a standee across sheets, start from Print Workshop and compare the table IDs with the key. Cancel a second start and confirm the original game remains. Check the Home card first in portrait and landscape. Interrupt a pack download and retry. Trace by tapping without raising the keyboard, inspect the point count, then finish or cancel and check Undo. Repeat with exact coordinates.
+
 From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. The first build retrieves pinned PDF.js files. Local browser checks can be skipped when executables are missing. Check the workflow logs for both Chrome and Firefox on each distribution. Run python prepare.py then python build.py for a local build alone.
 
 ## Scenario editing and transfers
