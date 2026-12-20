@@ -84,6 +84,8 @@ Evidence in [reference](src/reference.js), [combat](src/combat.js) and [mission 
 - [x] Local private handouts for nine presets and ten booklet map pages for the first five Compendium scenarios.
 - [x] Copy one selected builder force and its own limit into each scenario side, including mixed rosters.
 
+- [x] Check point and round limits after copying all nine scenarios. Invalidate generated exports after edits.
+
 - [ ] Associate separately supplied map files for the remaining four scenarios.
 
 ## 9.4 — Game Assistant

@@ -566,6 +566,10 @@ async function runTests() {
     control('edit-mission').click();
     control('export-mission').click();
     assert(control('mission-json').value, preset.title+' '+control('mission-status').textContent);
+    const copied=customMission(JSON.parse(control('mission-json').value));
+    assert.equal(newBattle(copied,[]).limit,newBattle(preset,[]).limit,preset.title);
+    assert.equal(copied.blue.cap,preset.blue.cap??preset.blue.points);
+    assert.equal(copied.gray.cap,preset.gray.cap??preset.gray.points);
   }
   const gameSave=newBattle(mission,four);
   {

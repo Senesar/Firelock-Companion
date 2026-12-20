@@ -1,5 +1,9 @@
 # Change history
 
+## Scenario round limits and exports
+
+Keep round limits when copying scenarios, validate edited limits and clear outdated generated packages without deleting pasted imports.
+
 ## Scenario force selection
 
 Choose the source army for each side of a scenario. Preserve its point limit and prevent accidental combinations of the main force and named sides.

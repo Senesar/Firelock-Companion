@@ -1,5 +1,7 @@
 # Verification
 
+Copy Hackensack and check round six in the resulting game. Edit the draft after export and verify the package clears. Paste an incoming package, edit the draft again and confirm the pasted text survives.
+
 Build a roster containing both a main force and BLUFOR with different limits. Verify automatic and explicit copies, then try an empty source. Check the prior draft survives.
 
 Mark a Node Team lost and restore it before Support. Check that the private preview changes immediately. After Support begins repeat with a draft mission. Preserve the pool and the draft.

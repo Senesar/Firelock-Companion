@@ -99,6 +99,16 @@ function draftForce(roster,caps,destination,source='auto') {
 
 function initializeMissions() {
   const fields={}, status=control('mission-status'), transfer=control('mission-json');
+  // Only discard packages generated from this draft. A pasted package
+  // may be the player's only copy and is independent of subsequent edits.
+  let generated=false;
+  function invalidateExport() {
+    if(!generated) return;
+    transfer.value='';
+    generated=false;
+    status.textContent='Draft changed. Export again for an updated package.';
+  }
+  transfer.addEventListener('input',()=>{generated=false;});
   const saved=[];
   let readable=true;
   function register(preset) {
@@ -115,6 +125,11 @@ function initializeMissions() {
     const wrapper=element('label','',label);
     const input=fields[key]=element('textarea');
     input.rows=['blue','gray'].includes(key)?5:2;
+    input.addEventListener('input',invalidateExport);
+    if(key==='rounds') {
+      input.inputMode='numeric';
+      input.placeholder='1–999 rounds, blank or 0 for no limit';
+    }
     if(key.endsWith('Cap')) input.value='100';
     wrapper.append(input);
     control('mission-fields').append(wrapper);
@@ -133,7 +148,7 @@ function initializeMissions() {
           const force=draftForce(state.roster,state.caps,key,source.value);
           fields[key+'Cap'].value=force.cap;
           input.value=force.text;
-          transfer.value='';
+          invalidateExport();
           status.textContent=force.label+' copied into '+sideTitles[key]+' with a '+force.cap+' point limit.';
         } catch(error) {status.textContent=error.message;}
       });
@@ -143,6 +158,7 @@ function initializeMissions() {
   }
   function fill(values) {
     for(const key of Object.keys(fields)) fields[key].value=String(values[key]??'');
+    generated=false;
     transfer.value='';
     control('share-orders').checked=false;
     status.textContent='Draft loaded. Save to add it to the selector.';
@@ -150,6 +166,7 @@ function initializeMissions() {
   control('link-table').addEventListener('click',()=>{
     try {
       const m=validateMap(JSON.parse(readPreference(mapStorage)));
+      invalidateExport();
       fields.map.value=m.title+' / r'+m.revision;
       fields.board.value=m.width+' × '+m.height+' inches';
       status.textContent='Map reference copied. Share the map separately.';
@@ -161,20 +178,29 @@ function initializeMissions() {
     if(preset.custom) return fill(preset.custom);
     const [board,,rules]=missionGuides[preset.id];
     const [,deployment,objectives]=briefings[preset.id];
-    const draft={title:preset.title,board,objectives,deployment,rules,blueCap:preset.blue.cap??preset.blue.points,grayCap:preset.gray.cap??preset.gray.points,map:missionLines(preset).at(-1)};
+    const draft={
+      title:preset.title,board,objectives,deployment,rules,rounds:battleLimits[preset.id]??'',
+      blueCap:preset.blue.cap??preset.blue.points,grayCap:preset.gray.cap??preset.gray.points,
+      map:missionLines(preset).at(-1)
+    };
     for(const side of ['blue','gray']) draft[side]=Object.entries(preset[side].units).map(([id,n])=>n+' '+id+' # '+byId.get(id).name).join('\n');
     fill(draft);
   });
-  control('share-orders').addEventListener('change',()=>{transfer.value='';});
+  control('share-orders').addEventListener('change',invalidateExport);
   for(const action of ['save','export','import']) control(action+'-mission').addEventListener('click',()=>{
     try {
       if(action==='import') return fill(customMission(JSON.parse(transfer.value)).custom);
       const values=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value]));
+      // Validate new edits here so older free-text briefing limits remain readable.
+      const rounds=values.rounds.trim();
+      if(rounds&&(!/^\d+$/.test(rounds)||Number(rounds)>999))
+        throw Error('Use a whole round limit from 0 to 999 or leave it blank. Put conditional endings in Objectives.');
       const preset=customMission(JSON.parse(scenarioText(values,true)));
       if(action==='export') {
         transfer.value=scenarioText(preset.custom,control('share-orders').checked);
+        generated=true;
         transfer.focus();
-        status.textContent='Package ready to copy.';
+        status.textContent=control('share-orders').checked?'Private package includes orders. Keep it with the game runner.':'Package ready to copy. Private orders omitted.';
         return;
       }
       const stored=readable && savePreference(missionStore,JSON.stringify([...saved,preset.custom]));
