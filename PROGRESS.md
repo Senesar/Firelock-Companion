@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #67](https://github.com/Senesar/Firelock-Companion/pull/67) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #69](https://github.com/Senesar/Firelock-Companion/pull/69) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Tablet setup
+
+The [browser checks for tablet play](https://github.com/Senesar/Firelock-Companion/actions/runs/50590777465) passed on both packages. This follow-up covers Home, Scenarios, Print Workshop, Settings and Map Workshop. Check touch placement and recovery on physical hardware before release.
 
 ## Tablet play
 

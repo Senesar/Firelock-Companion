@@ -25,6 +25,7 @@ function selectedTokens() {
 
 function refreshExportButtons() {
   const hasTokens = tokenGroups.some(([,items]) => items.some(t => tokenQuantity(t.id)));
+  control('layout-start').hidden=!state.pages.some(page=>page.slots.some(slot=>!slot.tile.blind));
   updateEstimate();
   control('include-tokens').disabled = !hasTokens;
   control('export-pdf').disabled = exporting || !(state.pages.length || state.includeKill || (state.includeTokens && hasTokens));

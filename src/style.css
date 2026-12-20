@@ -218,7 +218,7 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 .printing .workspace { display:block; }
 .printing .token-panel { margin-top:0; }
 .printing .roster a[href="#print"] { display:none; }
-#scenarios .roster-actions { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; }
+#scenarios .roster-actions { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
 .panel { container-type:inline-size; }
 @container (max-width:25rem) {
   .sheet-options, #scenarios .roster-actions, .catalog-grid { grid-template-columns:minmax(0,1fr); }
@@ -468,3 +468,14 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 .profile-rules summary { min-height:48px; text-transform:none; letter-spacing:normal; font-size:1rem; padding:.7rem .4rem }
 .profile-rules details { margin-inline-start:.5rem; border-top:1px solid var(--line) }
 .profile-rules details[open] { background:var(--surface); padding:.35rem }
+
+#home .resume-table { grid-column:1/-1; border-color:var(--action) }
+#home .resume-table p { font-size:1.1rem; font-weight:600 }
+#pack-progress { display:block; width:100%; height:1rem; accent-color:var(--action); margin-block:.75rem }
+.scenario-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.7rem }
+.scenario-actions .button { display:grid; justify-content:stretch; padding:.85rem; text-align:left; font-size:1rem }
+.scenario-actions small { font-weight:400; margin-top:.25rem; line-height:1.35 }
+#scenario-layout-hint a { color:var(--heading) }
+#layout-start { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; padding-block:.65rem; border-bottom:1px solid var(--line) }
+#layout-start small { flex:1 1 13rem; color:var(--muted); line-height:1.45 }
+#sheet-panel #status:not(:empty) { background:var(--surface); padding:.65rem; border-inline-start:3px solid var(--action); font-size:1rem }

@@ -103,15 +103,17 @@ function initializeMaps() {
     control('map-size').textContent='Revision '+m.revision+' · Plotter '+rounded(size.w)+' × '+rounded(size.h)+' in · '+counts.join(' / ')+
       (o?' · Area '+rounded((o.vertices?polygonArea(mapVertices(o)):o.w*o.d*(o.oval?Math.PI/4:1))*metric()**2)+' '+fields.units.value+'²':'');
     for(const key of ['edit','delete','copy']) control('map-'+key).disabled=!o;
-    control('map-undo').disabled=!past.length;
-    control('map-redo').disabled=!future.length;
+    control('selection-actions').hidden=!o;
+    control('map-undo').disabled=Boolean(tracing)||!past.length;
+    control('map-redo').disabled=Boolean(tracing)||!future.length;
     terrainHelp();
   }
   function save() {
     render();
     say(savePreference(mapStorage,JSON.stringify(m))?'Saved locally.':'Local storage unavailable. Export the project.');
   }
-  function commit(next,index=-1) {
+  function commit(next,index=-1,finishTrace=false) {
+    if(tracing&&!finishTrace) throw Error('Finish or cancel the polygon first.');
     validateMap(next);
     past.push(m);
     if(past.length>50) past.shift();
@@ -124,6 +126,8 @@ function initializeMaps() {
   }
   function on(key,fn) {
     control('map-'+key).addEventListener('click',async()=>{
+      if(tracing&&['apply','new','revision','restore','scenario','convert','use','add','edit','copy','delete','group','move-point','insert-point','remove-point'].includes(key))
+        return say('Finish or cancel the polygon first.');
       try {await fn();} catch(error) {say(error.message);}
     });
   }
@@ -334,6 +338,23 @@ function initializeMaps() {
     return [(event.clientX-rect.left)*size.w/rect.width-size.left,(event.clientY-rect.top)*size.h/rect.height-size.top];
   }
   function traceControls() {
+    // A draft lives outside history. Keep its coordinates until Finish or Cancel.
+    const drawing=Boolean(tracing);
+    fields.view.disabled=drawing;
+    for(const id of ['map-measure','map-brush','map-layers','entry-preview','map-file'])
+      control(id).disabled=drawing;
+    if(drawing) control('map-undo').disabled=control('map-redo').disabled=true;
+    for(const action of ['finish','back','cancel']) control('map-'+action).hidden=!drawing;
+    control('map-trace').hidden=drawing;
+    const piece=m.items[selected];
+    const hint=drawing?'Trace · Tap corners, then finish or cancel before changing tools.':
+      control('entry-preview').checked?'Deployment · Tap a point to check entry.':
+      control('map-measure').checked?'Sight ruler · Drag between two points.':
+      control('map-brush').checked?'Stamp · Tap to place terrain using the current settings.':
+      piece?'Selected · '+piece.type+' '+piece.label+(piece.locked?' (locked)':' · Drag to move.'):
+      'Select · Tap terrain to edit or empty ground to set a center. Use Layer for overlapping pieces.';
+    const mode=control('map-mode');
+    if(mode.textContent!==hint) mode.textContent=hint;
     control('trace-entry').hidden=!tracing;
     control('map-trace').disabled=Boolean(tracing);
     control('map-finish').disabled=!tracing||tracing.length<3;
@@ -382,7 +403,7 @@ function initializeMaps() {
     const area=tracing.length>=3?' · Area '+rounded(polygonArea(tracing)*metric()**2)+' '+unit+'²':'';
     control('trace-progress').textContent=tracing.length+' points'+position+area;
   }
-  on('trace',()=>{control('entry-preview').checked=false;control('map-brush').checked=false;control('map-measure').checked=false;tracing=[];say('');previewTrace();control('vertex-x').focus();});
+  on('trace',()=>{control('entry-preview').checked=false;control('map-brush').checked=false;control('map-measure').checked=false;tracing=[];say('');previewTrace();control('map-cancel').focus({preventScroll:true});});
   on('back',()=>{if(tracing){tracing.pop();previewTrace();}});
   on('cancel',()=>{tracing=null;render();say('Trace cleared.');});
   on('finish',()=>{
@@ -391,7 +412,7 @@ function initializeMaps() {
       side:fields.side.value,opacity:number('opacity'),locked:fields.locked.value==='Locked'};
     const next=validateMap({...m,items:[...m.items,o]});
     if(o.side!=='Public') fields.view.value=o.side;
-    commit(next,m.items.length);
+    commit(next,m.items.length,true);
   });
   picture.addEventListener('pointerdown',event=>{
     const [x,y]=point(event);

@@ -349,10 +349,15 @@ function initializeDashboard() {
     if(battle&&!await confirmAction('Replace the current table with an empty game?')) return;
     installBattle(newBattle(null,[]));
   });
-  control('new-table').addEventListener('click',async()=>{
+  // Preserve manual sheet order and blind pairing. Loading the preset
+  // again would generate a different layout and potentially different IDs.
+  async function startFromBuilder() {
     if(battle&&!await confirmAction('Replace this table with the current builder list?')) return;
     installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));
-  });
+    if(location.hash!=='#assistant') location.hash='#assistant';
+  }
+  control('new-table').addEventListener('click',startFromBuilder);
+  control('play-layout').addEventListener('click',startFromBuilder);
   control('checkpoint').addEventListener('click',()=>{
     persistBattle();
     status.textContent=savePreference(checkpointKey,JSON.stringify(battle))?'Checkpoint saved.':'Checkpoint unavailable.';

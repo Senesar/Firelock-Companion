@@ -625,6 +625,18 @@ PROBE = """
     assert(state.pages[0].slots.includes(firstSlot)&&state.pages.flatMap(p=>p.slots).length===24,'keyboard return');
     control('targets').children[1].click();
     assert(document.activeElement===control('targets').children[1],'lost sheet focus');
+    {
+      const prior=battle, arranged=state.pages;
+      const ids=makeKeyRows(arranged).map(row=>row.id);
+      battle=null;
+      control('play-layout').click();
+      assert(location.hash==='#assistant'&&state.pages===arranged&&battle.units.length===24&&
+        JSON.stringify(battle.units.map(u=>u.key))===JSON.stringify(ids),'start from arranged print layout');
+      renderHome();
+      assert(control('home-table').parentElement.firstElementChild===control('home-table'),'resume priority');
+      battle=prior;
+      renderHome();
+    }
     state.pages=oldSheets;
     state.sheetPage=oldIndex;
     refreshReprints();
@@ -718,6 +730,9 @@ PROBE = """
     assert(control('entry-from').value==='','stale deployment reference');
     control('map-new').click();
     control('map-trace').click();
+    assert(control('map-measure').disabled&&control('map-undo').disabled&&
+      !control('map-cancel').hidden&&control('map-mode').textContent.includes('Trace'),'draft controls');
+    control('trace-coordinates').open=true;
     const traceAt=(x,y)=>{
       control('vertex-x').value=x;
       control('vertex-y').value=y;
@@ -740,6 +755,7 @@ PROBE = """
     traceAt(6.125,7);
     control('map-finish').click();
     const drawn=JSON.parse(readPreference(mapStorage)).items[0];
+    assert(!control('map-measure').disabled&&control('map-cancel').hidden,'restore map tools');
     assert(drawn.x===4.125&&drawn.vertices.length===3&&control('trace-entry').hidden,'exact trace');
     control('map-undo').click();
     if(location.protocol==='http:') {
@@ -752,7 +768,9 @@ PROBE = """
       };
       await waitFor(()=>!control('pack-save').hidden&&navigator.serviceWorker.controller,30,'worker registration');
       control('pack-save').click();
+      assert(!control('pack-progress').hidden,'download progress');
       await waitFor(()=>!control('pack-save').disabled,180,'offline save');
+      assert(control('pack-progress').hidden,'download completion');
       assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
       const paths=JSON.parse(control('pack-files').textContent);
       const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
@@ -798,7 +816,7 @@ PROBE = """
           if(route==='home') {
             const guide=byId('first-game');
             guide.open=true;
-            assert(guide.textContent.includes('Start from builder')&&guide.scrollWidth<=guide.clientWidth+2,'first game guide '+width);
+            assert(guide.textContent.includes('Start with this layout')&&guide.scrollWidth<=guide.clientWidth+2,'first game guide '+width);
             for(const link of guide.querySelectorAll('a')) assert(byId(link.hash.slice(1)),'guide destination');
             guide.open=false;
             byId('find-open').click();

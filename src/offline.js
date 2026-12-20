@@ -59,6 +59,7 @@ async function initializeOffline() {
   const badge=control('pack-badge'), status=control('pack-status'), panel=control('pack-panel');
   const save=control('pack-save'), check=control('pack-check'), reload=control('pack-reload');
   panel.hidden=false;
+  const progress=control('pack-progress');
   const say=message=>{status.textContent=message;};
   if(!window.isSecureContext||!navigator.serviceWorker||!window.caches||!/^https?:$/.test(location.protocol)) {
     badge.textContent='Web only';
@@ -125,18 +126,26 @@ async function initializeOffline() {
   save.addEventListener('click',async()=>{
     if(busy) return;
     busy=save.disabled=check.disabled=remove.disabled=true;
+    progress.removeAttribute('value');
+    progress.hidden=false;
     say('Checking files…');
     try {
       const pack=await fetchPack();
       await savePack(cache,pack,url,(n,total)=>{
+        progress.max=total;
+        progress.value=n;
         if(n%10===0||n===total) say('Saving '+n+' of '+total+' files…');
       });
       displayState(true);
       reload.hidden=pack.revision===meta.content;
       say(reload.hidden?'Download complete. You can close and reopen the page offline.':'Update saved. Reload after play to switch builds.');
     } catch(error) {
+      save.textContent='Retry download';
       say('Save incomplete. '+error.message+' Previously verified artwork can be reused.');
-    } finally {busy=save.disabled=check.disabled=remove.disabled=false;}
+    } finally {
+      progress.hidden=true;
+      busy=save.disabled=check.disabled=remove.disabled=false;
+    }
   });
   reload.addEventListener('click',async()=>{
     if(battle&&!battle.board.result) {

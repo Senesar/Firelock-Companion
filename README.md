@@ -8,7 +8,7 @@ Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract
 
 1. In **Scenarios**, choose **Skirmish on the Hackensack**, **Both sides** and **Load for printing**. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
 2. In **Print Workshop**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
-3. Keep that layout open. In **Game Assistant**, open **New game and saves** and choose **Start from builder**. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
+3. Choose **Start with this layout** in Print Workshop. You can also use **Start from builder** under **New game and saves** in Game Assistant. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
 4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
 5. Use **Save checkpoint** before a break. **Export private save** creates a separate recovery file for the game runner. Check the crossings at the end of each round and review the result by round six.
 
