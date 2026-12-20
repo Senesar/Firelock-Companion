@@ -1,5 +1,9 @@
 # Change history
 
+## Living command preview
+
+Update private command previews immediately on loss or restoration. Show a nonblocking end-of-round check after losing the last recorded leader outside published presets.
+
 ## Equipment field notes
 
 Add ammunition, movement, protection, close combat and weapon mount guidance to search and army references.

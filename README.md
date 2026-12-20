@@ -100,7 +100,7 @@ At the next round, control selections, Fire turn counters and tripwire checks re
 
 ### Private command tracking
 
-Choose Private view and Show my orders. Teammates share balances. In Advanced mode mark casualties before advancing to Support. The opening preview uses living units with numeric C ratings. On first entering Support the app allocates fresh pools. Unspent tokens expire. Reopening the same round preserves its spending.
+Choose Private view and Show my orders. Teammates share balances. In Advanced mode mark casualties before advancing to Support. The preview updates as you mark casualties or restore units. It includes numeric C ratings, Mandate and acting command. Losing the last recorded TACOM triggers a private reminder in open and custom games. Check the scenario before declaring a result. On first entering Support the app allocates fresh pools. Unspent tokens expire. Reopening the same round preserves its spending.
 
 Use Mission or Close-in fire in Support and Move or Pass in Maneuver. Withdrawing a mission does not refund it. Advancing a phase or passing the device never charges tokens. Resolve eligibility and TACOM activation at the table. Use Correct remaining for manual totals, missing ratings and unusual units. Undo and redo inside the dialog affect only the chosen pool. Public Undo controls table events independently. Older mid-round saves need initialization and a check of already spent tokens.
 

@@ -1,5 +1,7 @@
 # Verification
 
+Mark a Node Team lost and restore it before Support. Check that the private preview changes immediately. After Support begins repeat with a draft mission. Preserve the pool and the draft.
+
 Check an S36 Paddle reference for Multi-Gun, Turret and Slow Round. Confirm all eleven equipment terms resolve to the cited core pages.
 
 With two allied Sergeants and no living allied TACOM, mark one caller in Support. Verify the other choice disappears until correction or the next round. Restore a friendly TACOM and check that neither Sergeant is offered.

@@ -98,6 +98,8 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 - [x] Match new sessions to paired print IDs, search the private roster and check duplicate IDs and player transfers in browser tests.
 - [x] Limit the displayed private unit cards to 40 while searching all owned pieces. Exercise full-sized army imports and map exports.
 - [x] Rehearse six rounds of Hackensack from paired print selection through handoff, checkpoint, control correction and public recap in automated tests.
+- [x] Refresh living command in private views without resetting Support spending or draft calls. Keep loss reminders off public screens.
+
 - [ ] Test a complete game with printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
 
 ## 10.0 — Map Workshop

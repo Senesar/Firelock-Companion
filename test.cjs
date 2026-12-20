@@ -154,6 +154,25 @@ async function runTests() {
   assert.deepEqual(commandAllocation(fleetTable),[18,9]);
   fleetTable.units[0].lost=true;
   assert.equal(livingMandate(fleetTable,0).total,0);
+  {
+    const lead={id:prefect.id,team:2,lost:true};
+    const relay={id:named('RELAY TEAM').id,team:0};
+    const other={id:captain.id,team:1};
+    const table={teams:[0,1,0],board:{},units:[lead,relay,other]};
+    assert(commandLossReminder(table,0).includes('round end'));
+    assert(!commandLossReminder(table,1));
+    lead.id=witness.id;
+    lead.lost=false;
+    assert(!commandLossReminder(table,0));
+    lead.lost=true;
+    table.missionId='hackensack';
+    assert(!commandLossReminder(table,0));
+    table.missionId='';
+    relay.id=named('SERGEANT AT ARMS').id;
+    assert(!commandLossReminder(table,0));
+    relay.lost=true;
+    assert(commandLossReminder(table,0));
+  }
   assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
   assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
   {
