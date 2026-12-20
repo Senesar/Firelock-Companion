@@ -640,6 +640,25 @@ PROBE = """
     control('placement-redo').focus();
     control('placement-redo').click();
     assert(geometry()===returned&&state.sheetPage===0&&document.activeElement===control('placement-undo'),'redo and focus');
+    control('tap-move').click();
+    placedButtons()[0].click();
+    assert(placedButtons()[0].getAttribute('aria-pressed')==='true'&&control('tap-place').disabled,'tap origin');
+    control('tap-cancel').click();
+    assert(geometry()===returned&&control('tap-tools').hidden,'cancel tap move');
+    placedButtons()[0].click();
+    placedButtons()[1].click();
+    assert(geometry()!==returned&&control('tap-tools').hidden,'tap occupied standee');
+    control('placement-undo').click();
+    assert(geometry()===returned,'undo tapped swap');
+    const tapped=state.pages[0].slots[0];
+    placedButtons()[0].click();
+    control('targets').children[1].click();
+    assert(!control('tap-place').disabled,'choose destination sheet');
+    control('tap-place').click();
+    assert(state.pages[1].slots.includes(tapped)&&state.pages.flatMap(p=>p.slots).length===24,'tap transfer');
+    control('placement-undo').click();
+    assert(geometry()===returned,'undo tap transfer');
+    control('tap-move').click();
     control('targets').children[1].click();
     assert(document.activeElement===control('targets').children[1],'lost sheet focus');
     {

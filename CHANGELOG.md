@@ -1,5 +1,9 @@
 # Change history
 
+## Tap to move
+
+Print Workshop now supports moving a piece without dragging. Tap a destination or let the app position it on another sheet. Undo and Redo apply to either method.
+
 ## Standee placement history
 
 Undo or redo manual standee moves beside the preview. Each step restores the full layout, including displaced standees. Repacking clears this history.

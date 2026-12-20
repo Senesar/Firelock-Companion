@@ -62,6 +62,10 @@ In Rules Reference, select a chart cell or enter S and T. Use physical dice in h
 
 In Scenarios, copy a preset into the editor or enter one army per side. Automatic copy uses the matching side or the main force when it is the only force. Select a specific source to copy a different force and its point limit. Use 1–999 rounds, or leave the limit blank for open play. Put conditional endings in Objectives. Editing the draft clears its generated package. Save creates a new local entry. If another tab has changed the library, export the draft before reloading. A session-only draft needs to be saved again or exported before closing. Export to text creates a portable package for the same edition. Private notes are omitted unless selected. Local storage is shared by users of the same browser profile and is not encrypted. Maps are references to separate files. Start scenario loads the selected forces and opens the briefing.
 
+### Tap to move
+
+Turn on **Tap to move** above the print preview. Select a standee and tap blank paper to center it there, or tap another piece to move it aside. Change sheets with the page controls and choose **Place on this sheet** for automatic positioning. Cancel move leaves the layout unchanged. Turn the option off to drag again.
+
 ### Standee placement history
 
 Use **Undo move** and **Redo move** beside the preview to recover up to 20 manual moves, including other pieces displaced by a drop. Moving between sheets resets reprint selection to the entire packet. Check the selection before downloading. Repacking, changing the roster or reloading clears move history.

@@ -80,6 +80,7 @@ function bindPager(prefix, pageKey, render) {
 }
 bindPager('catalog','catalogPage',renderCatalog);
 bindPager('sheet','sheetPage',renderSheet);
+initializeTapPlacement();
 control('placement-undo').onclick=()=>restorePlacement(false);
 control('placement-redo').onclick=()=>restorePlacement(true);
 control('repack').addEventListener('click', () => { repackRoster(); message('Standees repacked.'); });

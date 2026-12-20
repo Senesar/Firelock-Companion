@@ -498,3 +498,5 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 .placement-tools .button { min-height:48px; flex:1 1 7rem }
 #placement-status { flex:2 1 12rem; overflow-wrap:anywhere; line-height:1.4 }
 #placement-status:empty { display:none }
+.placed[aria-pressed] { touch-action:manipulation; cursor:pointer }
+.placed[aria-pressed="true"] { z-index:2; outline:4px solid #054f84; outline-offset:-4px; background:#d8edff }

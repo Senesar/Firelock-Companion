@@ -427,6 +427,14 @@ async function runTests() {
   repackRoster();
   const layoutSignature=()=>JSON.stringify(state.pages.map(page=>page.slots.map(s=>[s.tile.ordinal,s.x,s.y,s.w,s.h])));
   const originalLayout=layoutSignature();
+  {
+    const page=state.pages[0], piece=page.slots[0];
+    const rect={left:0,top:0,width:200,height:300,right:200,bottom:300};
+    const edge=placementPoint({clientX:200,clientY:300},rect,page,piece,0,0);
+    assert(edge.inside);
+    assert.equal(edge.x,page.width-PaperLayouts.margin-piece.w);
+    assert.equal(edge.y,page.height-PaperLayouts.bottomMargin-piece.h);
+  }
   const [first, second] = state.pages;
   moveStandee(first.slots[0], first, second, { x: 18, y: 18 });
   const displacedLayout=layoutSignature();

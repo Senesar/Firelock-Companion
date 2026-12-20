@@ -1,5 +1,9 @@
 # Verification
 
+## Tap to move
+
+Select a piece, cancel and check the layout. Tap an occupied position and undo. Switch sheets with a piece selected, use Place on this sheet and undo. On hardware, scroll over pieces in tap mode and verify scrolling never places one.
+
 ## Standee placement history
 
 Move a standee onto an occupied sheet and compare all positions before and after Undo and Redo. Confirm keyboard focus stays on an enabled control. Undo, move a different standee and verify Redo clears. Repack and check that both controls disable.

@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #71](https://github.com/Senesar/Firelock-Companion/pull/71) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #72](https://github.com/Senesar/Firelock-Companion/pull/72) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Tap to move
+
+The [placement history checks](https://github.com/Senesar/Firelock-Companion/actions/runs/50609981687) passed on both builds. Tap to move shares placement and history with dragging. Verify finger scrolling and placement on physical hardware.
 
 ## Standee placement history
 
