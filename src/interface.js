@@ -27,14 +27,6 @@ function focusWorkspace() {
   root.scrollIntoView?.({block:'start'});
 }
 
-// A linked rule can only receive focus once Reference is visible.
-let pendingRuleFocus=false;
-function openRuleSearch() {
-  pendingRuleFocus=location.hash!=='#reference';
-  if(pendingRuleFocus) location.hash='#reference';
-  else control('lookup').focus();
-}
-
 function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
@@ -157,10 +149,7 @@ function initializeInterface() {
   control('reference-download').onclick = () => downloadPdf('reference');
   window.addEventListener('hashchange',()=>{
     showView();
-    const focusRule=pendingRuleFocus&&location.hash==='#reference';
-    pendingRuleFocus=false;
-    if(focusRule) control('lookup').focus();
-    else if(location.hash==='#sheet-panel') control('sheet-panel').focus();
+    if(location.hash==='#sheet-panel') control('sheet-panel').focus();
     else workspaceRoot(picker.value).focus({preventScroll:true});
   });
   showView();

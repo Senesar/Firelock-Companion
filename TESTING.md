@@ -24,6 +24,8 @@ Filter to Owned and edit a positive quantity. Check that the card stays open. Se
 
 ## Navigation, accessibility and recovery
 
+At 768 × 1024 and 1024 × 768, try Rules & dice in a running game and in Game Night. Confirm Back to table stays reachable while scrolling, including with enlarged text. Switch from Kill table to Volley, then close and reopen. Check the applied grades and unchanged turn order. Verify that neither private orders nor the army appear. Test actual fullscreen, system Back and the on-screen keyboard on a tablet.
+
 Follow Next to the final sheet and Previous to the first. Confirm the enabled direction receives keyboard focus. Repeat for catalog pages and check the first row is in view.
 
 Open a large private roster and scroll to the bottom. Verify Hide and return is reachable, then reopen the seat and check that orders remain concealed. Switch apps on a real tablet to confirm privacy on resume.
@@ -34,7 +36,7 @@ At 768 × 1024 with 200% root text and 1024 × 768 with 150%, check the sticky n
 
 Add the same unit to both sides. In Print Workshop reduce one side to zero and check that focus moves to a quantity field. After the final removal verify Edit army receives focus.
 
-Check Tab after changing workspaces, jumping to sheets or following a linked rule. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
+Check Tab after changing workspaces, jumping to sheets or opening a rule inside a unit profile. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
 
 The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
 

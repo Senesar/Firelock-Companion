@@ -350,14 +350,27 @@ PROBE = """
       assert(panel.querySelectorAll('.night-team').length===2,'score per team');
       assert(!panel.textContent.includes('Private test')&&!button(panel,'Private view'),'public scoreboard');
       assert(panel.querySelector('.teach-question'),'teaching prompt');
-      control('night-rules').click();showView();
-      assert(!button(control('army-cards'),'Show builder list'),'public list reveal');
-      control('return-table').click();showView();
+      const tableTools=control('table-rules');
+      const oldHash=location.hash;
+      const oldBoard=JSON.stringify(battle.board);
+      control('night-rules').focus();
+      control('night-rules').click();
+      assert(tableTools.open&&location.hash===oldHash&&!tableTools.contains(control('army-cards')),'public rules isolation');
+      assert(!tableTools.textContent.includes('Private test'),'private data in table rules');
+      control('pick-chart').click();
+      control('chart-strength').value='3';
+      control('chart-apply').click();
+      assert(!control('volley').hidden&&control('attack-strength').value==='3','chart to volley');
+      control('pick-manual').click();
+      control('close-table-rules').click();
+      assert(document.activeElement===control('night-rules')&&JSON.stringify(battle.board)===oldBoard,'table return');
+      assert(control('reference').contains(control('volley'))&&!control('volley').hidden,'restore reference');
       assert(panel.querySelector('.night-player')&&panel.textContent.includes('Blue teammate'),'return to scoreboard');
       button(panel,'Pass turn').focus();
       button(panel,'Pass turn').click();
       assert(document.activeElement===button(panel,'Pass turn'),'night turn focus');
       assert(battle.board.active===1,'scoreboard pass');
+      assert(panel.querySelector('.action-receipt').textContent.includes('Pass turn'),'visible feedback');
       button(panel,'Undo').click();
       assert(battle.board.active===2,'scoreboard undo');
       const nightPoint=()=>button(panel.querySelectorAll('.night-team')[1],'+1 VP');
@@ -532,10 +545,15 @@ PROBE = """
       control('skip-workspace').click();
       assert(document.activeElement===main,'skip focus '+name);
     }
-    const enteredRules=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
-    openRuleSearch();
-    await enteredRules;
-    assert(document.activeElement===control('lookup'),'linked rule focus');
+    await visitWorkspace('#builder');
+    const card=control('catalog').querySelector('.unit-details');
+    const readyCard=new Promise(done=>card.addEventListener('toggle',done,{once:true}));
+    card.open=true;
+    await readyCard;
+    const inline=card.querySelector('.profile-rules');
+    inline.open=true;
+    inline.querySelector('details').querySelector('summary').click();
+    assert(inline.querySelector('details').open&&inline.querySelector('small').textContent.includes('FM ')&&location.hash==='#builder','inline unit rules');
     const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
     const resized=bookletStandee(ship);
     const frame=previewStrips(resized,artworkSource(resized));
@@ -792,6 +810,16 @@ PROBE = """
             const points=byId('session').querySelectorAll('.night-points button');
             assert(points.length===4&&[...points].every(el=>el.getBoundingClientRect().height>=44),'score targets '+width);
             assert(byId('session').querySelector('.teach-question'),'rotated teaching '+width);
+            byId('night-rules').click();
+            const tools=byId('table-rules'),body=byId('table-tool-body');
+            for(const tool of ['manual','volley','chart']) {
+              byId('pick-'+tool).click();
+              assert(!byId(tool).hidden&&body.scrollWidth<=body.clientWidth+2,'table tool overflow '+tool+' '+width+' '+scale);
+              body.scrollTop=body.scrollHeight;
+              const exit=byId('close-table-rules').getBoundingClientRect();
+              assert(exit.height>=44&&exit.top>=0&&exit.bottom<=height,'table tool exit '+width);
+            }
+            byId('close-table-rules').click();
           }
           if(root.scrollWidth>root.clientWidth+2) {
             const offender=[...doc.querySelectorAll('main:not([hidden]) *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+2)

@@ -4,6 +4,10 @@
 
 [PR #67](https://github.com/Senesar/Firelock-Companion/pull/67) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
+## Tablet play
+
+The [eight-workspace review](ROADMAP.md#tablet-workflow-review) prioritizes keeping the table visible. Profile rules expand inline. Game Assistant uses the same public rule and combat controls as Rules Reference, with a persistent exit. Check fullscreen and touch reach on physical tablets.
+
 ## Hackensack first game guide
 
 Home now includes a collapsible Hackensack walkthrough. The README groups tasks by workspace and links to printing, private play, maps, backup and builds. Verification checks packaged guide destinations. A physical game remains unverified.
@@ -62,7 +66,7 @@ Quantity controls now identify the force and faction. Removing a row moves focus
 
 ## Workspace navigation
 
-The browser probe follows native hash changes across all eight workspaces and checks the print jump, Skip to workspace and linked rule search. Screen reader and physical keyboard review remain open.
+The browser probe follows native hash changes across all eight workspaces and checks the print jump, Skip to workspace and inline profile rules. Screen reader and physical keyboard review remain open.
 
 ## Game save recovery
 

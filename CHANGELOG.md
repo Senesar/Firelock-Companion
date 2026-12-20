@@ -1,5 +1,9 @@
 # Change history
 
+## Tablet play
+
+Read linked rules in unit profiles and use Rules & dice from Game Assistant. Keep core actions above long briefings and confirm the latest table action next to the controls.
+
 ## Hackensack first game guide
 
 Add a first-game guide to Home, including how to start a game from the printed layout. Organize player and test documentation by task.

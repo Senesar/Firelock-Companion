@@ -100,3 +100,44 @@ function renderArmyCards() {
   }
   if(!seen.size) cards.append(element('p','',state.roster.size?'No matching profiles.':'Add units in Army Builder to see their profiles.'));
 }
+
+// Move the actual public controls so dice, grades and listeners stay intact.
+// Army profiles and private orders never enter the shared table dialog.
+function initializeTableRules() {
+  const dialog=control('table-rules'), tools=control('reference-tools');
+  const names=['manual','volley','chart'];
+  const body=control('table-tool-body');
+  function choose(name) {
+    for(const key of names) {
+      control(key).hidden=key!==name;
+      control('pick-'+key).setAttribute('aria-pressed',String(key===name));
+    }
+    if(name==='chart'&&!control('kill-image').src)
+      control('kill-image').src=artworkSource(resources.killTable);
+    body.scrollTop=0;
+  }
+  function restore() {
+    if(dialog.open||tools.parentElement!==body) return;
+    control('reference-dock').append(tools);
+    for(const key of names) control(key).hidden=false;
+  }
+  for(const name of names)
+    control('pick-'+name).addEventListener('click',()=>choose(name));
+  control('night-rules').addEventListener('click',()=>{
+    if(!battle||dialog.open) return;
+    hideOrders();
+    const {round,step}=battle.board;
+    control('table-rules-title').textContent='Round '+round+' · '+battleSteps[step][0];
+    renderRules();
+    body.append(tools);
+    choose(step===4||step===7?'volley':'manual');
+    dialog.showModal();
+  });
+  function dismiss() {
+    if(dialog.open) dialog.close();
+    restore();
+  }
+  control('close-table-rules').addEventListener('click',dismiss);
+  dialog.addEventListener('close',restore);
+  window.addEventListener('hashchange',dismiss);
+}

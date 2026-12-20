@@ -98,14 +98,7 @@ function initializeGameNight() {
     showSession();
     coach.focus();
   });
-  control('night-rules').addEventListener('click',async()=>{
-    hideOrders();
-    if(document.fullscreenElement===control('assistant')) {
-      try {await document.exitFullscreen();}
-      catch {control('battle-status').textContent='Exit fullscreen to open the reference.';return;}
-    }
-    location.hash='#reference';
-  });
+  initializeTableRules();
 }
 
 // Build the public recap from an explicit field list. Never serialize the
