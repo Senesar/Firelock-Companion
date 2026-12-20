@@ -1,5 +1,9 @@
 # Change history
 
+## Page navigation
+
+Distinguish sheet and catalog navigation by name and retain keyboard focus at both ends.
+
 ## Private orders
 
 Keep Hide and return available throughout private rosters and clear the dialog when leaving the page.

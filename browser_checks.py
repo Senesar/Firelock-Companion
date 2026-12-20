@@ -377,6 +377,17 @@ PROBE = """
       location.hash=hash;
       await changed;
     }
+    await visitWorkspace('#builder');
+    const checkPager=prefix=>{
+      const next=control(prefix+'-next'),previous=control(prefix+'-prev');
+      assert(previous.disabled&&!next.disabled,prefix+' initial buttons');
+      next.focus();
+      for(let i=0;i<100&&!next.disabled;i++) next.click();
+      assert(next.disabled&&document.activeElement===previous,prefix+' last page focus');
+      for(let i=0;i<100&&!previous.disabled;i++) previous.click();
+      assert(previous.disabled&&document.activeElement===next,prefix+' first page focus');
+    };
+    checkPager('catalog');
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
     for(const name of routes) {
@@ -446,6 +457,7 @@ PROBE = """
     state.pages=PaperLayouts.arrange(Array.from({length:24},(_,ordinal)=>({...printTile,ordinal})),'letter','portrait');
     state.sheetPage=0;
     renderSheet();
+    checkPager('sheet');
     const placedButtons=()=>control('paper-preview').querySelectorAll('.placed');
     const firstSlot=state.pages[0].slots[0];
     const pressSheet=key=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey:true,cancelable:true}));
