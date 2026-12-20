@@ -425,8 +425,21 @@ async function runTests() {
   assert.equal(control('extra-factions').children.length, expansion.length);
   for (const tile of catalog.filter(t => t.antipodes)) state.roster.set(tile.id, 1);
   repackRoster();
+  const layoutSignature=()=>JSON.stringify(state.pages.map(page=>page.slots.map(s=>[s.tile.ordinal,s.x,s.y,s.w,s.h])));
+  const originalLayout=layoutSignature();
   const [first, second] = state.pages;
   moveStandee(first.slots[0], first, second, { x: 18, y: 18 });
+  const displacedLayout=layoutSignature();
+  assert.notEqual(originalLayout,displacedLayout);
+  restorePlacement(false);
+  assert.equal(layoutSignature(),originalLayout);
+  restorePlacement(true);
+  assert.equal(layoutSignature(),displacedLayout);
+  restorePlacement(false);
+  moveStandee(state.pages[0].slots[0],state.pages[0],state.pages[1],null);
+  assert(control('placement-redo').disabled);
+  repackRoster();
+  assert(control('placement-undo').disabled&&control('placement-redo').disabled);
   checkPages(state.pages, state.roster.size);
   for (const checked of [true, false]) {
     officialArt.checked = checked;

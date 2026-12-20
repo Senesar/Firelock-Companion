@@ -1,5 +1,9 @@
 # Change history
 
+## Standee placement history
+
+Undo or redo manual standee moves beside the preview. Each step restores the full layout, including displaced standees. Repacking clears this history.
+
 ## Quick lookup and keyboard navigation
 
 Browse public categories without typing, compare faction and cost in result headings and return to the search field. Keyboard navigation accounts for wrapped catalog and print pagers.

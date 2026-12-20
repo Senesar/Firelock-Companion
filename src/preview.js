@@ -1,3 +1,38 @@
+// A drop can move several pieces and remove a whole sheet. Store geometry
+// and order together, sharing tile data so artwork changes apply to every step.
+const placementPast=[], placementFuture=[];
+function placementSnapshot(index) {
+  return {index,pages:state.pages.map(page=>({...page,slots:page.slots.map(slot=>({...slot}))}))};
+}
+function placementControls() {
+  control('placement-undo').disabled=!placementPast.length;
+  control('placement-redo').disabled=!placementFuture.length;
+}
+function rememberPlacement(source) {
+  placementPast.push(placementSnapshot(state.pages.indexOf(source)));
+  if(placementPast.length>20) placementPast.shift();
+  placementFuture.length=0;
+  placementControls();
+}
+function placementFeedback(text) {
+  control('placement-status').textContent=text;
+}
+function restorePlacement(redo) {
+  const from=redo?placementFuture:placementPast;
+  if(!from.length) return;
+  const action=control(redo?'placement-redo':'placement-undo');
+  const focused=document.activeElement===action;
+  const saved=from.pop();
+  (redo?placementPast:placementFuture).push(placementSnapshot(state.sheetPage));
+  state.pages=saved.pages;
+  state.sheetPage=saved.index;
+  control('print-review').textContent='';
+  refreshReprints();
+  renderSheet();
+  placementFeedback((redo?'Move redone':'Move undone')+' · Sheet '+(state.sheetPage+1)+'.');
+  if(focused&&action.disabled) control(redo?'placement-undo':'placement-redo').focus({preventScroll:true});
+}
+
 // Store placement in PDF points. Convert to CSS percentages only for display.
 function positionOnSheet(button, page, x, y, width, height) {
   button.style.left = `${x / page.width * 100}%`;
@@ -40,15 +75,16 @@ function makePlacedStandee(item, page, preview) {
     const valid = PaperLayouts.canPlace(page, item, next);
     button.classList.toggle('invalid', !valid && !commit);
     if (valid && commit) {
+      rememberPlacement(page);
       Object.assign(item, next);
       control('print-review').textContent='';
     }
     positionOnSheet(button, page, commit ? item.x : x, commit ? item.y : y, item.w, item.h);
-    if (commit) message(valid ? name+' · '+(item.x/pointsPerMm).toFixed(1)+' mm from left, '+(item.y/pointsPerMm).toFixed(1)+' mm from top.' : 'Keep standees within the margins and clear of other pieces.');
+    if (commit) placementFeedback(valid ? name+' · '+(item.x/pointsPerMm).toFixed(1)+' mm from left, '+(item.y/pointsPerMm).toFixed(1)+' mm from top.' : 'Keep standees within the margins and clear of other pieces.');
   }
 
   button.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || preview.hasPointerCapture(event.pointerId)) return;
+    if (!event.isPrimary || event.button !== 0 || preview.hasPointerCapture(event.pointerId)) return;
     event.preventDefault();
     const origin = state.sheetPage;
     const initial = button.getBoundingClientRect();
@@ -108,6 +144,8 @@ function makePlacedStandee(item, page, preview) {
       clearTimeout(timer);
       controller.abort();
       ghost.remove();
+      // A second touch may have restored a different layout during a drag.
+      if(!state.pages.includes(page)||!page.slots.includes(item)) return;
       const pos=coordinates(e);
       if (moved && e.type==='pointerup' && (pos.inside || targetPage !== undefined)) {
         if (targetPage !== undefined) state.sheetPage = targetPage;
@@ -127,7 +165,7 @@ function makePlacedStandee(item, page, preview) {
       const index=state.pages.indexOf(page);
       const dest=state.pages[index+(event.key==='PageDown'?1:-1)];
       if(!dest) {
-        message('No adjacent sheet in that direction.');
+        placementFeedback('No adjacent sheet in that direction.');
         return;
       }
       // Dropping on a page may remove the source sheet or displace pieces.
@@ -135,7 +173,7 @@ function makePlacedStandee(item, page, preview) {
       const displaced=moveStandee(item,page,dest,null);
       renderSheet();
       preview.querySelectorAll('.placed')[dest.slots.indexOf(item)].focus();
-      message(name+' moved to sheet '+(state.sheetPage+1)+'.'+
+      placementFeedback(name+' moved to sheet '+(state.sheetPage+1)+'.'+
         (displaced?' Repositioned '+displaced+' other pieces.':''));
       return;
     }
@@ -150,6 +188,7 @@ function makePlacedStandee(item, page, preview) {
 }
 
 function renderSheet() {
+  placementControls();
   control('targets').replaceChildren(...(state.pages.length>1?state.pages.map((_,index)=>{
     const b=element('button','button small filter',String(index+1));
     b.dataset.sheet=index;
@@ -185,6 +224,9 @@ function renderSheet() {
 }
 
 function repackRoster() {
+  // Paper, roster and component changes invalidate earlier sheet coordinates.
+  placementPast.length=placementFuture.length=0;
+  placementFeedback('');
   let ordinal = 0;
   const tiles = [...state.roster].flatMap(([key, count]) => {
     const { tile, side } = rosterEntry(key);
@@ -200,6 +242,7 @@ function repackRoster() {
 
 // Preserve every displaced piece, spilling onto a fresh sheet only as a last resort.
 function moveStandee(item,source,dest,pos) {
+  rememberPlacement(source);
   const remove = (page,slot) => page.slots.splice(page.slots.indexOf(slot),1);
   const old = {x:item.x,y:item.y};
   remove(source,item);
@@ -229,7 +272,8 @@ function moveStandee(item,source,dest,pos) {
   state.pages=state.pages.filter(p=>p.slots.length);
   state.sheetPage=state.pages.indexOf(dest);
   refreshReprints();
-  message(displaced.length ? 'Repositioned '+displaced.length+' standee(s).':'');
+  placementFeedback(item.tile.name+' moved to sheet '+(state.sheetPage+1)+'.'+
+    (displaced.length?' Repositioned '+displaced.length+' other pieces.':''));
   return displaced.length;
 }
 

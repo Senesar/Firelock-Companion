@@ -442,6 +442,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <span id="sheet-page" role="status">No sheets</span>
         <button class="button small" id="sheet-next" aria-label="Next print sheet" aria-controls="paper-preview" type="button">Next</button>
       </nav>
+      <div class="placement-tools">
+        <button class="button" id="placement-undo" disabled>Undo move</button>
+        <button class="button" id="placement-redo" disabled>Redo move</button>
+        <span id="placement-status" role="status"></span>
+      </div>
       <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
         <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>
       </div>
@@ -449,7 +454,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <p class="sheet-helper">Print the ID label pages on 5160 stock. Cut each sticker along the outlines. Print at 100%.</p>
       <label class="export-option"><input type="checkbox" id="include-kill"> Add color kill table</label>
       <label class="export-option"><input type="checkbox" id="include-tokens" disabled> Add selected token sheets</label>
-      <p class="sheet-helper" id="placement-help">Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p>
+      <p class="sheet-helper" id="placement-help">Repacking clears move history. Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p>
       <div class="roster">
         <a class="button" href="#print">Tokens and print options</a><a id="edit-army" class="button edit-army" href="#builder">Edit army</a>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>

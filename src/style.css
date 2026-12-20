@@ -493,3 +493,8 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 @media(max-height:30rem) {
   #quick-find .section-heading { position:static }
 }
+
+.placement-tools { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-block:.5rem }
+.placement-tools .button { min-height:48px; flex:1 1 7rem }
+#placement-status { flex:2 1 12rem; overflow-wrap:anywhere; line-height:1.4 }
+#placement-status:empty { display:none }

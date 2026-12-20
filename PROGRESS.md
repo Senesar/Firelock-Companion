@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #70](https://github.com/Senesar/Firelock-Companion/pull/70) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #71](https://github.com/Senesar/Firelock-Companion/pull/71) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Standee placement history
+
+Sheet history captures only placement and order. The twenty-step limit bounds memory. Check touch transfers, hover and undo across pages on a physical tablet.
 
 ## Tablet lookup
 

@@ -1,5 +1,9 @@
 # Verification
 
+## Standee placement history
+
+Move a standee onto an occupied sheet and compare all positions before and after Undo and Redo. Confirm keyboard focus stays on an enabled control. Undo, move a different standee and verify Redo clears. Repack and check that both controls disable.
+
 ## Lookup checks
 
 Open Find, choose Units without typing and check the faction and cost. Load More results, return to Search, clear and close. Rotate with the keyboard open and verify that the query and focused controls remain visible.
