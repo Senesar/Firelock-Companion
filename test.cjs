@@ -59,6 +59,10 @@ for (const [, attributes, script] of html.matchAll(/<script([^>]*)>([^]*?)<\/scr
 
 async function runTests() {
   assert(versions.includes('0.9.8'));
+  assert.deepEqual(findPublicEntries('','',true,true),[]);
+  assert(findPublicEntries('','Rules',false,false).length>20);
+  assert(findPublicEntries('','Scenarios',true,true).every(entry=>entry.kind==='Scenarios'));
+  assert(!findPublicEntries('','Units',false,true).some(entry=>entry.title.includes('WEST WIND')));
   assert.equal(findPublicEntries('west wind','Units',false,true).length,0);
   assert(findPublicEntries('west wind','Units',true,true).some(r=>r.title.includes('WEST WIND')));
   assert(findPublicEntries('hackensack','Scenarios',false,false).some(r=>r.title.toLowerCase().includes('hackensack')));

@@ -24,10 +24,10 @@
 <canvas id="army-qr-image" role="img" aria-label="Full army QR code. Copy army text is also available."></canvas>
 </dialog>
 <dialog id="quick-find" aria-labelledby="find-title">
-<div class="section-heading"><h2 id="find-title">Quick lookup</h2><button id="find-close" class="button">Close</button></div>
+<div class="section-heading"><h2 id="find-title">Quick lookup</h2><button class="button" id="find-refine">Search</button><button id="find-close" class="button">Close</button></div>
 <div class="army-fields"><label>Search the field manual<input id="find-text" type="search" placeholder="Unit, rule, weapon or scenario" autocomplete="off"></label>
 <label>Category<select id="find-kind"><option value="">All categories</option><option>Units</option><option>Rules</option><option>Scenarios</option></select></label></div>
-<p role="status" id="find-count"></p><div id="find-results"></div><button id="find-more" class="button">More results</button>
+<div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button>
 </dialog>
 <nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army Builder</a><a id="nav-print" href="#print">Print Workshop</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
 <p class="shell" id="storage-note" role="alert" hidden>Browser storage unavailable. Changes last for this session only.</p>

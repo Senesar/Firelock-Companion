@@ -64,7 +64,7 @@ In Scenarios, copy a preset into the editor or enter one army per side. Automati
 
 ### Quick lookup
 
-Use Find or press / outside a text field to look up public rules, weapon profiles or published scenarios. Close the dialog with Escape to return to your place. The lookup follows the scenario unit and Antipodes filters. Settings shows the shared build identifier for troubleshooting across the web and offline packages.
+Use Find or press / outside a text field to look up public rules, weapon profiles or published scenarios. Choose a category with an empty search to browse. Unit headings show faction and cost. More results moves focus to the first new result. Search returns to the field and Clear resets both filters. Close the dialog with Escape to return to your place. The lookup follows the scenario unit and Antipodes filters. Settings shows the shared build identifier for troubleshooting across the web and offline packages.
 
 ### Checking a kill roll
 

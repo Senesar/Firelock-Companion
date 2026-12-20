@@ -1,5 +1,9 @@
 # Change history
 
+## Quick lookup and keyboard navigation
+
+Browse public categories without typing, compare faction and cost in result headings and return to the search field. Keyboard navigation accounts for wrapped catalog and print pagers.
+
 ## Tablet setup
 
 Resume a game from the first Home card. Start directly from Print Workshop with the printed IDs or choose a new scenario with the destination explained. Settings shows offline download progress and retry. Map Workshop shows the active tool beside the canvas and protects unfinished polygons.

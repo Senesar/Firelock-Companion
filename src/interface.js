@@ -106,6 +106,13 @@ function trackNavigationHeight() {
   const measure=()=>document.documentElement.style.setProperty('--nav-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
   measure();
   new ResizeObserver(measure).observe(bar,{box:'border-box'});
+  // Each pager wraps independently as text size and tablet orientation change.
+  for(const [id,target] of [['catalog-prev','catalog'],['sheet-prev','paper-preview']]) {
+    const pager=control(id).parentElement;
+    new ResizeObserver(()=>{
+      control(target).style.setProperty('--pager-height',pager.offsetHeight+'px');
+    }).observe(pager,{box:'border-box'});
+  }
 }
 
 function initializeInterface() {

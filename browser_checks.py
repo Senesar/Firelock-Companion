@@ -432,6 +432,16 @@ PROBE = """
     control('find-text').value='air-filling';
     control('find-text').dispatchEvent(new Event('input'));
     assert(control('find-results').textContent.includes('Air-Filling'),'lookup results');
+    control('find-reset').click();
+    assert(document.activeElement===control('find-text')&&!control('find-results').childElementCount,'clear lookup');
+    control('find-kind').value='Units';
+    control('find-kind').dispatchEvent(new Event('change'));
+    const found=control('find-results');
+    assert(found.children.length===20&&found.querySelector('summary small').textContent,'browse unit factions');
+    control('find-more').click();
+    assert(document.activeElement===found.children[20].querySelector('summary'),'next result focus');
+    control('find-refine').click();
+    assert(document.activeElement===control('find-text')&&control('quick-find').scrollTop===0,'refine lookup');
     control('find-close').click();
     assert(location.hash===previousHash,'lookup navigated');
     assert(/Build [a-f0-9]{12}/.test(control('build-info').textContent),'package identifier');
@@ -821,6 +831,8 @@ PROBE = """
             const bar=doc.querySelector('.routes');
             await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
             const field=byId('catalog').querySelector('.quantity-input');
+            const pager=byId('catalog-prev').parentElement;
+            await waitFor(()=>parseFloat(view.getComputedStyle(field).scrollMarginTop)>=bar.offsetHeight+pager.offsetHeight,20,'catalog focus clearance '+width);
             const probe=doc.createElement('canvas').getContext('2d');
             const style=view.getComputedStyle(field);
             probe.font=style.fontSize+' '+style.fontFamily;
@@ -834,6 +846,8 @@ PROBE = """
             guide.open=false;
             byId('find-open').click();
             const lookup=byId('quick-find');
+            byId('find-kind').value='Units';
+            byId('find-kind').dispatchEvent(new view.Event('change'));
             assert(lookup.open&&lookup.scrollWidth<=lookup.clientWidth+2,'lookup overflow '+width);
             byId('find-close').click();
           }

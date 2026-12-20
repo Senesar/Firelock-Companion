@@ -73,7 +73,6 @@ function bindPager(prefix, pageKey, render) {
       if(focused&&button.disabled&&!other.disabled) other.focus({preventScroll:true});
       if(prefix==='catalog') {
         const grid=control('catalog');
-        grid.style.scrollMarginTop=(button.parentElement.offsetHeight+document.querySelector('.routes').offsetHeight+12)+'px';
         grid.scrollIntoView({block:'start'});
       }
     });

@@ -1,5 +1,9 @@
 # Verification
 
+## Lookup checks
+
+Open Find, choose Units without typing and check the faction and cost. Load More results, return to Search, clear and close. Rotate with the keyboard open and verify that the query and focused controls remain visible.
+
 ## Tablet workflow
 
 Move a standee across sheets, start from Print Workshop and compare the table IDs with the key. Cancel a second start and confirm the original game remains. Check the Home card first in portrait and landscape. Interrupt a pack download and retry. Trace by tapping without raising the keyboard, inspect the point count, then finish or cancel and check Undo. Repeat with exact coordinates.

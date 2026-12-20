@@ -4,10 +4,15 @@ const foldLookup=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCas
 // current forces, private notes, saved armies or custom scenarios.
 function findPublicEntries(query,category,expanded,scenario) {
   const terms=foldLookup(query.trim()).split(/\s+/);
-  if(!terms[0]) return [];
+  // Browse a single public category without making the player type.
+  if(!terms[0]&&!category) return [];
   const results=[];
   function add(kind,title,lines) {
     if(category&&category!==kind) return;
+    if(!terms[0]) {
+      results.push({kind,title,lines,rank:0});
+      return;
+    }
     const heading=foldLookup(title);
     const haystack=heading+' '+foldLookup(lines.join(' '));
     if(!terms.every(term=>haystack.includes(term))) return;
@@ -34,18 +39,27 @@ function initializeQuickFind() {
   const dialog=control('quick-find'),query=control('find-text'),category=control('find-kind');
   const results=control('find-results'),message=control('find-count');
   let matches=[],shown=0;
-  function more() {
+  function more(moveFocus=false) {
+    const start=shown;
     for(const match of matches.slice(shown,shown+20)) {
       const box=element('details','unit-details');
-      box.append(element('summary','',match.kind+' · '+match.title));
-      for(const line of match.lines) box.append(element('p','',line));
+      const summary=element('summary','',match.kind+' · '+match.title);
+      if(match.kind==='Units') summary.append(element('small','',match.lines[0]));
+      box.append(summary);
+      for(const line of match.kind==='Units'?match.lines.slice(1):match.lines) box.append(element('p','',line));
       results.append(box);
       shown++;
     }
     control('find-more').hidden=shown>=matches.length;
-    message.textContent=query.value.trim()?shown+' of '+matches.length+' results':'Uses the current Antipodes and scenario unit filters.';
+    const searching=query.value.trim()||category.value;
+    control('find-reset').disabled=!searching;
+    message.textContent=!searching?'Choose a category to browse or search all categories.':
+      matches.length?shown+' of '+matches.length+' results':
+      'No matches. Try fewer words or another category. Unit results follow Army Builder filters.';
+    if(moveFocus&&shown>start) results.children[start].querySelector('summary').focus();
   }
   function search() {
+    dialog.scrollTop=0;
     matches=findPublicEntries(query.value,category.value,state.expanded,state.showScenario);
     shown=0;
     results.replaceChildren();
@@ -60,10 +74,21 @@ function initializeQuickFind() {
   }
   control('find-open').onclick=open;
   control('find-close').onclick=()=>dialog.close();
-  control('find-more').onclick=more;
+  control('find-more').onclick=()=>more(true);
+  control('find-reset').onclick=()=>{
+    query.value=category.value='';
+    search();
+    query.focus();
+  };
+  control('find-refine').onclick=()=>{
+    dialog.scrollTop=0;
+    query.focus({preventScroll:true});
+    query.select();
+  };
   query.oninput=category.onchange=search;
   dialog.addEventListener('close',()=>{
-    matches=[];results.replaceChildren();query.value='';
+    if(dialog.open) return;
+    matches=[];results.replaceChildren();query.value=category.value='';
   });
   window.addEventListener('keydown',event=>{
     if(!event.target.closest||event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.isComposing||
