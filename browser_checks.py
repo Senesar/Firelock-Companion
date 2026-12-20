@@ -627,6 +627,8 @@ PROBE = """
     assert(document.activeElement===control('targets').children[1],'lost sheet focus');
     {
       const prior=battle, arranged=state.pages;
+      const storageKey=physicalKey(saveLocation.current,'firelock.'+battleKey);
+      const savedTable=localStorage.getItem(storageKey);
       const ids=makeKeyRows(arranged).map(row=>row.id);
       battle=null;
       control('play-layout').click();
@@ -634,7 +636,17 @@ PROBE = """
         JSON.stringify(battle.units.map(u=>u.key))===JSON.stringify(ids),'start from arranged print layout');
       renderHome();
       assert(control('home-table').parentElement.firstElementChild===control('home-table'),'resume priority');
+      const current=battle;
+      control('play-layout').click();
+      const decision=control('decision');
+      assert(decision.open,'replace layout confirmation');
+      const dismissed=new Promise(resolve=>decision.addEventListener('close',resolve,{once:true}));
+      decision.close('no');
+      await dismissed;
+      assert(current===battle,'cancel kept active game');
       battle=prior;
+      if(savedTable===null) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey,savedTable);
       renderHome();
     }
     state.pages=oldSheets;
@@ -794,6 +806,7 @@ PROBE = """
       const failures=[];
       go('assistant');
       byId('empty-table').click();
+      assert(!byId('decision').open,'unexpected saved game before offline checks');
       byId('game-night').click();
       byId('teach-game').click();
       assert(byId('session').querySelector('.night-team'),'offline scoreboard');
