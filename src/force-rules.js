@@ -43,12 +43,16 @@ function mandateSummary(result) {
 
 // FM 100-2-AP p. 23. A single Sergeant can take over when no TACOM
 // remains. It never supplies a second command alongside a living TACOM.
+function isActingCandidate(tile) {
+  return tile.faction==='New Constitution Army'&&tile.name==='SERGEANT AT ARMS';
+}
+
 function fallbackCommand(entries) {
   let sergeant=false;
   for(const [tile,count] of entries) {
     if(!count) continue;
     if(tile.profile?.tags.includes('Command')) return 0;
-    if(tile.faction==='New Constitution Army'&&tile.name==='SERGEANT AT ARMS') sergeant=true;
+    if(isActingCandidate(tile)) sergeant=true;
   }
   return Number(sergeant);
 }

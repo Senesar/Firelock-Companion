@@ -1,5 +1,9 @@
 # Change history
 
+## Acting TACOM checklist
+
+Show eligible Sergeants at Arms in Advanced mode, share a single acting call across teammates and flag paid deputies.
+
 ## Collection editing
 
 Keep open profiles during quantity edits and distinguish repeated profile controls by unit and faction. Move keyboard focus into comparisons.
