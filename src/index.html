@@ -9,6 +9,7 @@
 <style>{{styles}}</style>
 </head>
 <body>
+<button id="skip-workspace" class="button">Skip to workspace</button>
 <header class="topbar">
   <div class="shell topbar-inner">
     <a class="brand" href="#home">FIRELOCK <b>198X</b></a>
@@ -17,7 +18,18 @@
     <label>Rules <select id="version" aria-label="Game version"></select></label>
   </div>
 </header>
-<nav class="routes" aria-label="Workspaces"><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army Builder</a><a id="nav-print" href="#print">Print Workshop</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
+<dialog id="army-qr-dialog" aria-labelledby="army-qr-title">
+<div class="section-heading"><h2 id="army-qr-title">Share full army</h2><button class="button" id="army-qr-close">Close</button></div>
+<p>Includes all selected sides. Scan with a QR reader, copy the text and paste it into Army text on the other device. Choose Check text before importing.</p>
+<canvas id="army-qr-image" role="img" aria-label="Full army QR code. Copy army text is also available."></canvas>
+</dialog>
+<dialog id="quick-find" aria-labelledby="find-title">
+<div class="section-heading"><h2 id="find-title">Quick lookup</h2><button id="find-close" class="button">Close</button></div>
+<div class="army-fields"><label>Search the field manual<input id="find-text" type="search" placeholder="Unit, rule, weapon or scenario" autocomplete="off"></label>
+<label>Category<select id="find-kind"><option value="">All categories</option><option>Units</option><option>Rules</option><option>Scenarios</option></select></label></div>
+<p role="status" id="find-count"></p><div id="find-results"></div><button id="find-more" class="button">More results</button>
+</dialog>
+<nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army Builder</a><a id="nav-print" href="#print">Print Workshop</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
 <p class="shell" id="storage-note" role="alert" hidden>Browser storage unavailable. Changes last for this session only.</p>
 <dialog id="decision" aria-labelledby="question"><form method="dialog"><h2 id="question"></h2>
 <button class="button" value="no" autofocus>Cancel</button> <button id="accept" class="button primary" value="yes">Continue</button></form></dialog>
@@ -32,7 +44,7 @@
     <section class="panel"><h2>Rules Reference</h2><p>Look up a rule or resolve a volley.</p><a class="button" href="#reference">Open field manual</a></section>
   </div>
 </main>
-<main class="shell page" id="settings" hidden><h1>Settings</h1>
+<main class="shell page" id="settings" hidden><h1>Settings</h1><p id="build-info">Companion {{builder}} · Rules {{version}} · Build {{fingerprint}}</p>
 <section class="panel" id="pack-panel" hidden>
 <h2>Offline access</h2>
 <p id="pack-status" role="status">Checking browser storage…</p>
@@ -61,47 +73,96 @@
 <main class="shell page" id="assistant" hidden>
 <h1>Game Assistant</h1>
 <div id="battle-live" hidden>
-<div class="battle-row"><strong id="elapsed"></strong>
+<div id="table-unsaved" role="alert" hidden>
+Latest changes are only in memory. Keep this page open and use Export private save before leaving.
+<button type="button" class="button" id="retry-table">Retry save</button>
+<button type="button" class="button" id="rescue-table">Export private save</button>
+</div>
+<div class="battle-row table-tools">
+<button type="button" class="button" id="game-night" aria-pressed="false">Game Night</button>
+<button type="button" class="button" id="teach-game" aria-pressed="false">Teaching</button>
+<button type="button" class="button" id="night-rules">Rules</button>
+<strong id="elapsed"></strong>
 <button class="button" id="table-full">Toggle fullscreen</button>
 <button class="button" id="keep-awake">Keep awake</button>
 <label class="export-option"><input type="checkbox" id="announce">Announce phases</label></div>
 </div>
+<div id="table-feedback" class="sr-only" role="status" aria-atomic="true"></div>
 <section id="session" class="panel"></section>
-<dialog id="orders"></dialog>
+<dialog id="orders" aria-label="Private orders"></dialog>
 <p role="status" id="battle-status"></p>
 <a href="#reference" class="button">Combat and rules</a>
 <a href="#scenarios" class="button">Scenarios</a>
 <details class="panel"><summary>New game and saves</summary>
-<p>Starting a table copies the current list and printed blind assignments. Saves include both sides’ private information. Only share them with the game runner.</p>
+<p>Choose an empty table for separate player imports. Start from builder copies the current list and printed blind assignments. Saves include both sides’ private information. Only share them with the game runner.</p>
+<button class="button" id="empty-table">Start empty table</button>
 <button class="button" id="new-table">Start from builder</button>
 <button class="button" id="checkpoint">Save checkpoint</button>
 <button class="button" id="restore-table">Restore checkpoint</button>
 <button class="button" id="export-table">Export private save</button>
 <label>Import save <input type="file" accept=".json" id="load-table"></label>
-</details></main>
+</details>
+<details class="panel"><summary>Session library</summary>
+<p>Private snapshots include both forces. Enter a new name to save or duplicate. Opening a copy leaves the snapshot and checkpoint intact.</p>
+<div class="battle-row"><label>Session name <input id="session-name" maxlength="80"></label>
+<button class="button" id="save-session">Save snapshot</button></div>
+<div class="battle-row"><label>Find a session <input id="session-search" type="search" placeholder="Name, scenario or player"></label>
+<label>Progress <select id="session-progress"><option value="">All games</option><option value="finished">Finished</option><option value="open">In progress</option></select></label></div>
+<p id="library-status" role="status"></p><div id="saved-sessions"></div></details></main>
 <main class="shell page" id="reference" hidden><h1>Rules Reference</h1>
+<a id="return-table" class="button primary" href="#assistant" hidden>Return to table</a>
 <section class="panel"><h2>Field manual</h2>
 <label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>
 <label>Show <select id="rule-filter"><option>All</option><option>Favorites</option><option>Recent</option></select></label>
 <p>Selected FM 1-8X summaries and clarifications. No separate errata loaded.</p>
 <div id="results"></div></section>
 <section class="panel"><h2>Resolve a volley</h2>
-<p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 77–81 and 88.</p>
+<p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 76–81 and 88.</p>
+<p>Second strength applies at half range. For Shaped Charge it applies only against infantry unless desanting. Fresh squad and desanting both imply infantry. For variable strength, resolve each hit separately and roll strength for Air-Filling misses too.</p>
+<details><summary>Protection and special targets</summary>
+<p>Choose Protection only when spent on this attack. Active confirms one eligible hit at 6+. Decoy confirms all eligible hits at their original target number. Check ammunition, Radius and desant restrictions manually. See FM 1-8X p. 71.</p>
+<p>Immortals roll after kills. A 6 prevents one kill, even against ++. Check any additional pin effects manually. Clear Fresh Kraken once depleted. See FM 100-1-AP p. 70.</p></details>
 <div id="attack"></div>
+<button class="button" id="clear-volley">Reset volley</button>
 <h3 id="threshold" aria-live="polite"></h3>
-<label>Physical dice in order (hits, confirmations, kills) <input id="rolls" placeholder="4 6 2"></label>
+<label>Physical dice in order (hits, confirmations, kills, Immortals) <input id="rolls" placeholder="4 6 2"></label>
 <button class="button primary" id="physical">Resolve dice</button> <button class="button" id="digital">Roll digitally</button>
-<p id="resolution" role="status"></p><p>Enter target pins after evasion. Apply squad depletion separately. Add three pins for the first kill on a fresh squad. Skip pin results for weapons without strength.</p></section>
-<section class="panel"><h2>Kill roll and modifier tables</h2><p>Select a cell to set strength and toughness above. Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></section>
+<p id="resolution" role="status"></p><p>Enter target pins after evasion. Skip automatic rolls. Choose None for weapons without strength. Clear Fresh infantry squad after depletion and select Infantry target for the remaining team.</p></section>
+<section class="panel"><h2>Kill roll and modifier tables</h2>
+<p>Choose grades to check the base roll. Applying them or tapping a chart cell sets both strength values to the selected strength and keeps other volley modifiers.</p>
+<div class="army-fields">
+<label>Chart strength<select id="chart-strength"></select></label>
+<label>Chart toughness<select id="chart-toughness"></select></label>
+<button class="button" id="chart-apply">Use in volley</button>
+</div>
+<p id="chart-result" role="status" aria-atomic="true"></p>
+<p>Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><div class="chart-frame"><span id="chart-cursor" aria-hidden="true"></span><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></div></section>
 <section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
 <h1>Map Workshop</h1>
+<details class="panel"><summary>Saved maps and terrain stamps</summary>
+<p>Save a named copy of the current map, including private layers, or save the selected terrain without labels or groups. Copies stay in this browser and travel in Companion backups.</p>
+<label>Name <input id="work-name" maxlength="80"></label>
+<button class="button" id="map-save-project">Save map copy</button>
+<button class="button" id="map-save-stamp">Save terrain stamp</button>
+<p>Open a map in Public view or place a stamp at the terrain center X and Y on the visible layer. Undo reverses either action.</p>
+<label>Saved copies <select id="work-list"></select></label>
+<button class="button" id="map-use">Open map or place stamp</button>
+<button class="button" id="map-forget">Delete saved copy</button>
+<p role="status" id="work-status"></p>
+</details>
 <details class="panel"><summary>Table size and print guides</summary>
-<p>Use a 72 × 48 inch table for 6 × 4 feet. Margins and deployment strips extend the paper size. Infiltration marks measure from the north and south playable edges. Zero disables an option.</p>
+<p>Use a 72 × 48 inch table for 6 × 4 feet. Margins and deployment strips extend the paper size. Choose one edge or two opposing edges for infiltration marks. Entry checks always use inches. Zero disables an option.</p>
 <div id="map-controls" class="map-fields"></div>
 <button class="button primary" id="map-apply">Apply dimensions</button>
 <button class="button" id="map-new">New 6 × 4 ft table</button>
 </details>
+<details class="panel" id="plate-panel" hidden><summary>Scenario map from your booklet</summary>
+<p>Choose the original FM 1-8X-2 Scenario Compendium PDF. The map prints under your editable terrain on plotter and tiled pages. SVG and PNG also include it. The map is a raster image. Reattach the booklet after opening a saved project or importing an export.</p>
+<label>Layout <select id="plate-layout"><option>Buildable</option><option>Canonical</option></select></label>
+<label id="plate-side" hidden>Playable half <select id="plate-half"><option>West</option><option>East</option></select></label>
+<label>Compendium PDF <input type="file" id="plate-file" accept=".pdf"></label>
+<button class="button" id="plate-clear">Remove map image</button><p id="plate-status" role="status"></p></details>
 <details class="panel"><summary>Trace a reference or convert a PDF</summary>
 <p>Load a local image or PDF page, then place terrain over it. The reference keeps its aspect ratio and stays out of saved projects and map exports. Save the source page separately as SVG below.</p>
 <label>Reference file <input id="trace-file" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf"></label>
@@ -135,9 +196,26 @@
 <button class="button" id="map-back">Remove point</button>
 <button class="button" id="map-finish">Finish polygon</button>
 <button class="button" id="map-cancel">Cancel trace</button></div>
+<div id="trace-entry" hidden>
+<p>Enter exact coordinates from the northwest corner in the selected table units. Taps use the snap grid. Finish closes the polygon.</p>
+<div class="map-fields">
+<label>Trace X from west<input id="vertex-x" type="number" min="0" step="any"></label>
+<label>Trace Y from north<input id="vertex-y" type="number" min="0" step="any"></label>
+<button class="button" id="map-add-point">Add point</button>
+</div>
+<p id="trace-progress" role="status"></p>
+</div>
 <p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
 <p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
 <label>Group <select id="entry-choice"></select></label>
+<div id="entry-reference" hidden>
+<label id="entry-switch"><input type="checkbox" id="entry-west">Use west road</label>
+<p id="entry-help"></p>
+<div class="map-fields"><label>First position <input type="number" min="0" step="any" id="entry-from"></label>
+<label id="entry-end">Second position <input type="number" min="0" step="any" id="entry-to"></label></div>
+<p>Measurements are temporary. Check each road separately.</p></div>
+<label class="export-option"><input type="checkbox" id="entry-preview">Show entry guide and tap to check points</label>
+<p>Pink marks the boundary or exclusion area. The circle shows your test point. Diagram-only restrictions require the scenario sheet. These guides stay out of exports.</p>
 <div class="map-fields"><label>X from west <input id="entry-x" type="number" step="any"></label>
 <label>Y from north <input id="entry-y" type="number" step="any"></label></div>
 <button class="button" id="map-entry">Check point</button>
@@ -152,6 +230,15 @@
 <label>Layer <select id="map-layers"></select></label>
 <div class="map-fields" id="terrain-tools"></div>
 <p id="terrain-info"></p>
+<details id="boundary" hidden><summary>Edit polygon points</summary>
+<p>Coordinates use the selected table units from the northwest corner. Insert adds a point after the selected one. Edits reset rotation to zero while preserving the other points.</p>
+<div class="map-fields"><label>Point <select id="boundary-point"></select></label>
+<label>X <input type="number" step="any" id="boundary-x"></label>
+<label>Y <input type="number" step="any" id="boundary-y"></label></div>
+<button class="button" id="map-move-point">Move point</button>
+<button class="button" id="map-insert-point">Insert point</button>
+<button class="button" id="map-remove-point">Remove point</button>
+</details>
 <button class="button primary" id="map-add">Add terrain</button>
 <button class="button" id="map-edit">Apply edit</button>
 <button class="button" id="map-copy">Duplicate</button>
@@ -164,6 +251,7 @@
 <section class="panel"><h2>Files and printing</h2>
 <p>Print at actual size. Check the one-inch bar before assembly. Tiles overlap by ¼ inch. PNG crops to the battlefield for Tabletop Simulator.</p>
 <label>Output <select id="map-format"><option>Plotter</option><option>Legend</option><option>Letter</option><option>A4</option><option>SVG</option><option>PNG</option><option>Project</option></select></label>
+<p role="status" id="map-output-review"></p>
 <button class="button primary" id="map-export">Export map</button>
 <button class="button" id="map-revision">Save checkpoint and increment revision</button>
 <button class="button" id="map-restore">Restore checkpoint</button>
@@ -184,7 +272,7 @@
         <p class="preset-details" id="preset-details"></p>
 <button class="button" id="print-mission">Load for printing</button>
 <button class="button primary" id="start-mission">Start scenario</button>
-<button class="button" id="map-scenario">Create blank scenario table</button>
+<button class="button" id="map-scenario">Open scenario table</button>
 <div id="mission-summary"></div></section>
 <section class="panel"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
@@ -214,10 +302,11 @@
     <div id="breakdown"></div>
     <details open id="advice"><summary>Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
     <details id="library-panel"><summary>Save, load or share armies</summary>
+      <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Folder<input id="army-folder" maxlength="60" list="folder-options" placeholder="Unfiled"></label><datalist id="folder-options"></datalist><button class="button" id="move-army">Move to folder</button></div>
       <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
       <div class="toggles"><button class="button primary" id="save-army">Save revision</button><button class="button" id="load-army">Load</button><button class="button" id="rename-army">Rename</button><button class="button" id="duplicate-army">Duplicate</button><button class="button" id="delete-army">Delete</button></div>
       <label>Army text · quantity and unit ID per line<textarea id="army-text" rows="6" placeholder="2 FED_INF_PLT-1"></textarea></label>
-      <div class="toggles"><button class="button" id="export-army">Copy army text</button><button class="button" id="import-army">Import text</button><button class="button" id="army-file">Download JSON</button><label>Open JSON<input type="file" id="open-army" accept=".json"></label></div>
+      <div class="toggles"><button class="button" id="export-army">Copy army text</button><button class="button" id="check-army">Check text</button><button class="button" id="army-qr" aria-haspopup="dialog">Show full army QR</button><button class="button" id="share-army">Share army</button><button class="button" id="import-army">Import text</button><button class="button" id="army-file">Download JSON</button><label>Open JSON<input type="file" id="open-army" accept=".json"></label></div>
       <p id="list-feedback" role="status"></p>
     </details>
     <details id="compare-panel" hidden><summary>Compare units</summary><div class="desk" id="comparison"></div></details>
@@ -251,12 +340,13 @@
       </nav>
       <div id="catalog" class="catalog-grid"></div>
     </section>
-    <aside class="panel work-panel" id="sheet-panel" aria-labelledby="sheet-title">
+    <aside class="panel work-panel" id="sheet-panel" tabindex="-1" aria-labelledby="sheet-title">
       <div class="section-heading export-heading">
         <h2 id="sheet-title">Print sheets</h2>
         <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
       </div>
       <div class="toggles">
+        <label class="export-option"><input type="checkbox" id="booklet-bases">Use booklet base sizes where specified (repacks sheets)</label>
         <label class="export-option"><input type="checkbox" id="equal-blinds">Add Equal Blinds</label>
         <button class="button" id="complete">Prepare complete packet</button>
       </div>
@@ -302,6 +392,10 @@
       </details>
       <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
       <p class="sheet-helper" id="sheet-estimate" role="status"></p>
+      <details class="print-tools"><summary>Print checks and label alignment</summary>
+      <p>Check the current selection after changing placement or settings. Use plain paper for alignment proofs.</p>
+      <div class="toggles"><button class="button" id="review-job">Check selection</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
+      <p id="print-review" class="weapon-lines" role="status"></p></details>
       <div class="sheet-options">
         <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
         <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
@@ -309,19 +403,19 @@
       </div>
       <label class="export-option"><input type="checkbox" id="condensed"> Condensed</label><nav class="pagination sheet-nav" aria-label="Print sheet pages">
         <button class="button small" id="sheet-prev" type="button">Previous</button>
-        <span id="sheet-page">No sheets</span>
+        <span id="sheet-page" role="status">No sheets</span>
         <button class="button small" id="sheet-next" type="button">Next</button>
       </nav>
       <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
-        <div id="paper-preview" aria-label="Print sheet preview" class="paper"></div>
+        <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>
       </div>
       <label class="export-option"><input type="checkbox" id="include-key"> Add unit key and Avery 5160 ID labels</label>
       <p class="sheet-helper">Print the ID label pages on 5160 stock. Cut each sticker along the outlines. Print at 100%.</p>
       <label class="export-option"><input type="checkbox" id="include-kill"> Add color kill table</label>
       <label class="export-option"><input type="checkbox" id="include-tokens" disabled> Add selected token sheets</label>
-      <p class="sheet-helper">Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Arrow keys fine-tune placement.</p>
+      <p class="sheet-helper" id="placement-help">Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p>
       <div class="roster">
-        <a class="button" href="#print">Tokens and print options</a><a class="button edit-army" href="#builder">Edit army</a>
+        <a class="button" href="#print">Tokens and print options</a><a id="edit-army" class="button edit-army" href="#builder">Edit army</a>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
         <a class="button" href="#scenarios">Scenario presets</a>
                   <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>

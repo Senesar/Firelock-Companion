@@ -1,5 +1,15 @@
 # Verification
 
+Browser checks calculate contrast from computed colors in all three themes. Require at least 4.5 to 1 for sampled text and 3 to 1 for the preview margin guide. Review the remaining controls and focus states manually.
+
+At 768 × 1024 with 200% root text and 1024 × 768 with 150%, check the sticky navigation offset, quantity width and page overflow. Repeat with device font scaling during tablet review.
+
+Add the same unit to both sides. In Print Workshop reduce one side to zero and check that focus moves to a quantity field. After the final removal verify Edit army receives focus.
+
+Check Tab after changing workspaces, jumping to sheets or following a linked rule. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
+
+The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
+
 From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. No external packages are needed. Run python prepare.py then python build.py for a local build alone.
 
 For v8.7 verify 625 catalog rows, nine scenarios, both paper sizes, all orientations, both packing modes, movement, artwork selection, keys, labels, tokens and kill table. The original source ZIP SHA-256 was 2ac2725f1cb14c600ab2ffff8601509dbb538aeb66996201e13dcca616e342cf. Compare only the baseline checkout under equivalent tool versions.
@@ -29,3 +39,19 @@ Hosted checks use a disposable profile, cache the full artwork set, then make th
 Backup fixtures exercise hidden orders, checkpoints, army revisions referencing incoming custom scenarios, invalid settings, schema and checksum errors, quota rollback, stale pointers and preservation of unrelated data. Browser probes reload after restore and again after switching back. Check real quota limits, file picker cancellation, download handling and a second open tab on target tablets.
 
 The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% text), 1024 × 768 and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
+
+Multiplayer checks cover distinct player clocks, turn order, repeated ties, shared team scores, side-isolated orders, individual roster imports, teammate transfers and compatibility with legacy saves. A three-player browser fixture exercises the dashboard and private import after a backup reload.
+
+## Offline rebuild check
+
+After the browser tests, verification extracts the source archive into a fresh temporary directory and runs `python build.py --offline`. This mode refuses to download missing renderer files. The verifier compares SHA-256 digests for all three ZIPs built on the same toolchain. Different compression library versions can produce different archives. If a cache file is missing, check that the hidden .pdfjs directory was extracted.
+
+## Large projects
+
+The simulated suite loads 10,000 pieces into a session, verifies unique IDs and saved-game recovery, and rejects a further piece. A 500-piece map with 100 private entries round-trips the 400 public entries through SVG and plotter PDF. Browser checks use 999 units to exercise pagination, duplicate warnings and search on the last page. No physical tablet timing is implied.
+
+## Hackensack rehearsal
+
+The automated fixture creates a paired print packet, transfers a piece to a teammate, advances six rounds and restores a round-three checkpoint. It checks command allocations, final control corrections, print key identity and private text exclusion. Browser probes cover edits immediately before a round change, undo and redo.
+
+For the physical check, compare one unit and blind per faction with the printed key, pass the device between players, reload after an Objective Phase and compare the public summary against the recorded crossings. Record actual results separately.

@@ -25,26 +25,95 @@ function tickBattle() {
   if(!battle) return;
   const times=[...battle.elapsed];
   if(runningSince!==null) times[battle.board.active]+=Math.max(0,Date.now()-runningSince);
-  control('elapsed').textContent=clockText(times[0]+times[1])+(battle.clocks?' · '+times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · '):'');
+  const total=clockText(times.reduce((sum,n)=>sum+n,0));
+  const paused=gameNight&&runningSince===null?'Paused · ':'';
+  const playerTimes=gameNight?'Active '+clockText(times[battle.board.active]):
+    times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · ');
+  control('elapsed').textContent=paused+total+(battle.clocks?' · '+playerTimes:'');
 }
 function hideOrders() {
   const dialog=control('orders');
   if(dialog.open) dialog.close();
   dialog.replaceChildren();
 }
+// Search the entire seat but build only one page of controls. Retain cards
+// that still match so that editing a blind ID does not reset an open card.
+function privateRosterSearch(dialog,units,makeCard) {
+  if(!units.length) return;
+  const box=element('section','unit-details');
+  const field=battleField(box,'Find my unit or blind','',()=>{});
+  field.type='search';
+  field.autocomplete='off';
+  const status=element('p'),list=element('div','private-pieces');
+  status.setAttribute('role','status');
+  box.append(status);
+  const size=40;
+  let start=0;
+  const previous=battleButton(box,'Previous pieces',()=>{start-=size;refresh();});
+  const next=battleButton(box,'Next pieces',()=>{start+=size;refresh();});
+  dialog.append(box,list);
+  const entries=units.map(unit=>({unit,title:unit.key+' · '+byId.get(unit.id).name}));
+  let mounted=new Map();
+  function refresh() {
+    const query=field.value.trim().toLowerCase();
+    const matches=[],ids=new Set(),duplicates=new Set();
+    for(const entry of entries) {
+      const {unit,title}=entry;
+      const id=unit.blind.trim().toLowerCase();
+      if(id&&ids.has(id)) duplicates.add(id);
+      ids.add(id);
+      if(!query||[title,id,unit.blindPosition||''].some(text=>text.toLowerCase().includes(query))) matches.push(entry);
+    }
+    if(start>=matches.length) start=Math.max(0,Math.floor((matches.length-1)/size)*size);
+    const current=new Map();
+    for(const entry of matches.slice(start,start+size)) {
+      const {unit,title}=entry;
+      const view=mounted.get(unit)||makeCard(unit,refresh);
+      const blind=unit.blind.trim();
+      view.summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'');
+      current.set(unit,view);
+    }
+    // Avoid detaching focused controls when only a summary changed.
+    const old=[...mounted.keys()];
+    if(old.length!==current.size||[...current.keys()].some((unit,i)=>unit!==old[i]))
+      list.replaceChildren(...Array.from(current.values(),view=>view.card));
+    mounted=current;
+    const focused=document.activeElement;
+    previous.hidden=next.hidden=matches.length<=size;
+    previous.disabled=start===0;
+    next.disabled=start+size>=matches.length;
+    if(focused===next&&next.disabled) previous.focus();
+    if(focused===previous&&previous.disabled) next.focus();
+    const range=matches.length>size?(start+1)+'–'+(start+current.size)+' of ':'';
+    status.textContent=range+matches.length+' matches · '+units.length+' pieces'+
+      (duplicates.size?' · Check duplicate blind IDs: '+[...duplicates].join(', '):'');
+  }
+  field.addEventListener('input',()=>{start=0;refresh();});
+  refresh();
+}
+
 function passDevice(team) {
   const dialog=control('orders');
   dialog.replaceChildren(element('h2','','Pass to '+battle.names[team]));
   battleButton(dialog,'Hide and return',hideOrders);
   const reveal=battleButton(dialog,'Show my orders',()=>{
     reveal.remove();
-    dialog.append(element('p','',battle.orders[team]||'No private orders.'));
-    for(const u of battle.units) {
-      if(u.team!==team) continue;
+    showCommand(dialog,battle,team);
+    showPrivateHandout(dialog,battle,team);
+    originalHandout(dialog,battle,team);
+    dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
+    if(battle.board.step===0&&!battle.board.result) playerImport(dialog,team);
+    const refreshLinks=battle.mode==='Advanced'?privateLogistics(dialog,battle,team):()=>{};
+    const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
+      p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
+    rosterHandoff(dialog,battle,team,teammates);
+    privateRosterSearch(dialog,battle.units.filter(u=>u.team===team),(u,refresh)=>{
       const tile=byId.get(u.id);
       const card=element('details','unit-details');
-      card.append(element('summary','',u.key+' · '+tile.name+(u.blind?' · blind '+u.blind:'')),
+      const summary=element('summary');
+      card.append(summary,
         element('p','',[tile.faction,tile.profile?.stats,...(tile.profile?.lines||[])].filter(Boolean).join(' · ')));
+      if(u.blindPosition) card.append(element('p','','Printed blind · sheet / cutout '+u.blindPosition));
       const disclose=battleButton(card,u.revealed?'Conceal':'Reveal on dashboard',()=>{
         u.revealed=!u.revealed;
         disclose.textContent=u.revealed?'Conceal':'Reveal on dashboard';
@@ -54,37 +123,107 @@ function passDevice(team) {
       if(battle.mode==='Advanced') {
         const phase=battle.board.round+'/'+battle.board.step;
         for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
-          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();},key==='pins'?[0,1,2,3,4,5,6]:null);
+          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind') refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
         }
-        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();},['In play','Casualty']);
+        battleField(card,'Status',u.lost?'Casualty':'In play',v=>{u.lost=v==='Casualty'; persistBattle();refreshLinks();},['In play','Casualty']);
         battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
       }
-      dialog.append(card);
-    }
+      if(battle.board.step===0&&!battle.board.result) for(const player of teammates) {
+        battleButton(card,'Assign to '+player.name,()=>{
+          const count=transferGroup(battle,u,player.i);
+          persistBattle(); hideOrders(); showSession();
+          control('battle-status').textContent=count+' piece(s) assigned to '+player.name+'.';
+        });
+      }
+      return {card,summary};
+    });
   },true);
   dialog.showModal();
 }
 
+// A board update replaces the session DOM. Restore keyboard focus by action
+// and seat, never by player name or a label that changes with the phase.
+function tableButton(parent,key,label,action,primary=false) {
+  const button=battleButton(parent,label,()=>{
+    const focused=document.activeElement===button;
+    action();
+    const board=battle.board;
+    const turn=board.result||battle.names[board.active]+' active';
+    control('table-feedback').textContent=[
+      'Round '+board.round,battleSteps[board.step][0],turn,
+      ...board.scores.map((points,i)=>teamTitle(i)+' '+points+' VP'),
+      key==='clock'?(runningSince===null?'Clock paused':'Clock running'):''
+    ].filter(Boolean).join(' · ');
+    if(!focused) return;
+    const find=id=>control('session').querySelector('[data-table-action="'+id+'"]');
+    let target=find(key);
+    // The last undo or redo disables itself. Offer the reverse action.
+    if(target?.disabled&&(key==='undo'||key==='redo')) target=find(key==='undo'?'redo':'undo');
+    target?.focus();
+  },primary);
+  button.dataset.tableAction=key;
+  return button;
+}
+
+function tableActions(panel,b,next,act) {
+  const actions=element('div','battle-row');
+  tableButton(actions,'clock',runningSince===null?'Resume clock':'Pause',()=>{
+    settleClock();
+    runningSince=runningSince===null?Date.now():null;
+    persistBattle(); showSession();
+  }).disabled=Boolean(b.result);
+  tableButton(actions,'pass','Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
+  tableButton(actions,'advance','Next · '+battleSteps[next.step][0],()=>{
+    // Notes can change without redrawing the controls. Advance the live board.
+    act(battleSteps[next.step][0],advanceBoard(battle.board));
+    if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
+  },true).disabled=Boolean(b.result);
+  for(const redo of [false,true]) tableButton(actions,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
+    rewindBoard(redo); showSession();
+  }).disabled=!(redo?battle.future:battle.past).length;
+  panel.append(actions);
+}
+
 function showSession() {
   const panel=control('session');
+  control('table-feedback').textContent='';
   panel.replaceChildren();
   for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
   control('battle-live').hidden=!battle;
+  control('assistant').classList.toggle('night-mode',Boolean(battle&&gameNight));
+  control('game-night').textContent=gameNight?'Exit Game Night':'Game Night';
+  control('game-night').setAttribute('aria-pressed',String(gameNight));
+  control('teach-game').setAttribute('aria-pressed',String(teaching));
   if(!battle) {
-    panel.append(element('p','','Start with the current Army Builder list or choose a scenario. An unassigned army goes to BLUFOR.'));
+    panel.append(element('p','','Choose a scenario or open New game and saves to start a table. A single unassigned army goes to BLUFOR.'));
     return;
   }
   const b=battle.board;
   const [phase,page,guide]=battleSteps[b.step];
   const next=advanceBoard(b);
   function act(event,patch) {changeBoard(event,patch); showSession();}
+  if(gameNight) return showGameNight(panel,battle,next,act);
+  if(teaching&&!b.result) panel.append(teachPhase(battle));
   const banner=element('div','battle-banner');
   banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
     element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
     element('strong','',b.result||battle.names[b.active]+' active'),
-    element('p','','Initiative · '+battle.names[b.first]+'   /   Next · '+battleSteps[next.step][0]));
-  if(battle.mode==='Guided'||b.step<3) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
+    element('p','','Initiative · '+playerOrder(b).map(i=>battle.names[i]).join(' → ')+'   /   Next · '+battleSteps[next.step][0]));
+  const fixedInitiative=battle.missionId==='bauza';
+  const scriptedDeployment=openingPlans.has(battle.missionId)&&
+    !openingPlans.get(battle.missionId).some(([key])=>key==='deploymentRoll');
+  if(!teaching&&fixedInitiative&&b.step<=2) {
+    banner.append(element('p','','Gray deploys first. Blue always has initiative. Use team turns under FM 1-8X-1 p. 5.'));
+  } else if(!teaching&&scriptedDeployment&&b.step===1) {
+    banner.append(element('p','',briefings[battle.missionId][1]));
+  } else if(!teaching&&(battle.mode==='Guided'||b.step<3)) banner.append(element('p','',guide+' (FM 1-8X p. '+page+')'));
+  if(!b.result&&[3,4].includes(b.step)) banner.append(element('p','',b.step===3?
+    'Private view · Record calls and withdrawals before Fire.':
+    'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
   panel.append(banner);
+  if(b.result) panel.append(postgameSummary(battle));
+  showSetupGuide(panel,battle);
+  if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(b.step>=2 && b.step<8 && battle.brief.length) {
     const briefing=element('details','unit-details');
     briefing.append(element('summary','','Scenario briefing'));
@@ -103,32 +242,33 @@ function showSession() {
   }
   updateReminders();
   panel.append(reminders);
-  const actions=element('div','battle-row');
-  battleButton(actions,runningSince===null?'Resume clock':'Pause',()=>{
-    settleClock();
-    runningSince=runningSince===null?Date.now():null;
-    persistBattle(); showSession();
-  }).disabled=Boolean(b.result);
-  battleButton(actions,'Pass turn',()=>act('Pass turn',{active:1-b.active})).disabled=Boolean(b.result);
-  battleButton(actions,'Next · '+battleSteps[next.step][0],()=>{
-    act(battleSteps[next.step][0],next);
-    if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
-  },true).disabled=Boolean(b.result);
-  for(const redo of [false,true]) battleButton(actions,redo?'Redo':'Undo',()=>{
-    rewindBoard(redo); showSession();
-  }).disabled=!(redo?battle.future:battle.past).length;
-  panel.append(actions);
+  showSearch(panel,battle,act);
+  showReinforcements(panel,battle,act);
+  showObjectiveCheck(panel,battle,act);
+  showMissionTotals(panel,battle,act);
+  tableActions(panel,b,next,act);
   const sides=element('div','battle-sides');
   battle.names.forEach((name,i)=>{
     const side=element('section',i===b.active?'acting':'');
-    side.append(element('h3','',name+' · '+b.scores[i]+' VP'));
-    for(const n of [-1,1]) battleButton(side,n>0?'+1 VP':'−1 VP',()=>{
-      const scores=b.scores.slice();
-      scores[i]+=n;
-      act(name+' score '+scores[i],{scores});
-    });
-    battleButton(side,'Set initiative',()=>act(name+' initiative',{first:i,active:i}));
-    battleButton(side,'Private view',()=>passDevice(i));
+    const team=playerSide(battle,i);
+    const label=battle.names.length>2?name+' · '+teamTitle(team):name;
+    side.append(element('h3','',label+' · '+b.scores[team]+' VP'));
+    const seatLabel=label+' · Seat '+(i+1);
+    for(const n of [-1,1]) {
+      const change=n>0?'+1 VP':'−1 VP';
+      tableButton(side,'score-'+i+'-'+n,change,()=>{
+        const scores=b.scores.slice();
+        scores[team]+=n;
+        act(name+' score '+scores[team],{scores});
+      }).setAttribute('aria-label',change+' · '+seatLabel);
+    }
+    if(!fixedInitiative||team===0) tableButton(side,'initiative-'+i,'Set initiative',()=>{
+      const order=[i,...playerOrder(b).filter(id=>id!==i)];
+      act(name+' initiative',{first:i,active:i,order});
+    }).setAttribute('aria-label','Set initiative · '+seatLabel);
+    const orders=battleButton(side,'Private view',()=>passDevice(i));
+    orders.setAttribute('aria-label','Private view · '+seatLabel);
+    orders.setAttribute('aria-haspopup','dialog');
     for(const u of battle.units) if(u.team===i&&u.revealed) side.append(element('p','',u.key+' · '+byId.get(u.id).name));
     sides.append(side);
   });
@@ -137,9 +277,9 @@ function showSession() {
   const fields=element('div','battle-row');
   for(const [key,title] of Object.entries({objectives:'Objective ownership',reserves:'Reinforcements',result:'Result'})) {
     battleField(fields,title,b[key],v=>{
-      changeBoard(title,{[key]:v});
+      const saved=changeBoard(title,{[key]:v});
       if(key==='result') showSession();
-      else {updateReminders(); statusLine.textContent=title+' saved.';}
+      else {updateReminders(); statusLine.textContent=title+(saved?' saved.':' updated in memory.');}
     });
   }
   panel.append(fields);
@@ -147,9 +287,10 @@ function showSession() {
   setup.open=b.step===0;
   setup.append(element('summary','','Table and players'));
   battleField(setup,'Mode',battle.mode,v=>{battle.mode=v; persistBattle(); showSession();},['Standard','Guided','Advanced']);
-  battle.names.forEach((name,i)=>battleField(setup,i?'GRAYFOR':'BLUFOR',name,v=>{
+  battle.names.forEach((name,i)=>battleField(setup,teamTitle(playerSide(battle,i))+' · '+(i+1),name,v=>{
     battle.names[i]=v.trim()||name; persistBattle(); showSession();
   }));
+  playerSetup(battle,setup);
   battleField(setup,'Map / table',battle.table,v=>{battle.table=v; persistBattle(); showSession();});
   battleField(setup,'Round limit (0 = none)',battle.limit,v=>{
     if(Number.isInteger(+v)&&+v>=0&&+v<=999) battle.limit=+v;
@@ -167,18 +308,28 @@ function showSession() {
 function installBattle(next) {
   hideOrders();
   runningSince=null;
+  gameNight=false;
   battle=next;
   persistBattle();
   showSession();
   control('battle-status').textContent='Table loaded. Clock paused.';
 }
 function initializeDashboard() {
+  initializeSessions();
+  initializeGameNight();
   const status=control('battle-status');
+  control('retry-table').addEventListener('click',()=>{
+    status.textContent=persistBattle()?'Table saved.':'Save failed. Export a private save.';
+  });
   const saved=readPreference(battleKey);
   if(saved) {
     try {battle=parseBattle(saved);}
     catch {status.textContent='Saved table could not be restored.';}
   }
+  control('empty-table').addEventListener('click',async()=>{
+    if(battle&&!await confirmAction('Replace the current table with an empty game?')) return;
+    installBattle(newBattle(null,[]));
+  });
   control('new-table').addEventListener('click',async()=>{
     if(battle&&!await confirmAction('Replace this table with the current builder list?')) return;
     installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));
@@ -201,6 +352,7 @@ function initializeDashboard() {
     if(file.size>12000000) {status.textContent='File exceeds 12 MB.'; return;}
     try {await restore(await file.text());} catch {status.textContent='Cannot read this file.';}
   });
+  control('rescue-table').addEventListener('click',()=>control('export-table').click());
   control('export-table').addEventListener('click',()=>{
     persistBattle();
     const link=element('a');

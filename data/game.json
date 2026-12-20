@@ -47,6 +47,7 @@
         }
       },
       "profiles": "army-098",
+      "immortals": "immortals-098",
       "supplement": "0.9.8-details"
     }
   }

@@ -33,9 +33,10 @@ function analyzeForce(entries, cap, exceptions = false) {
     group.count += count;
     groups.set(tile.groupId, group);
   }
-  let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0;
+  let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0, ineligible = 0;
   const costs = new Map(), factions = new Set(), tags = new Set(), warnings = [], notes = [];
   const towRatings = [], loads = [];
+  let wagons=0;
   for (const {tile,count} of groups.values()) {
     if (tile.profile?.tags.includes('Command') && !tile.profile.extraPrice) command += count;
   }
@@ -59,23 +60,51 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(tile.name + ' has no verified profile.');
       continue;
     }
+    const footprint=footprintWarning(tile);
+    if(footprint) warnings.push(footprint);
+    if(p.extraPrice&&tile.faction==='New Constitution Army'&&cost>0)
+      notes.push('Paid District Captain deputies cannot call missions. FM 100-2-AP p. 8.');
     for (const tag of p.tags) tags.add(tag);
     // Appendix A, PC and Tow. Count only rated interior seats and direct tows.
-    const traits = p.lines.join(' ').split('This unit uses')[0];
-    const pc = Number(traits.match(/\bPC\s*\((\d+)/)?.[1] || 0);
+    const {seats:pc,spaces,tow,cuttle,mules,sandshell,barred}=transportTraits(tile);
+    if(cuttle) notes.push('Cuttle · add one rear seat to its tower only while hitched. '+p.source);
+    if(mules) notes.push('Pack Mules · two spaces per team. Cannot desant. '+p.source);
+    if(barred) notes.push(tile.name+' cannot embark or desant. '+p.source);
+    if(sandshell) notes.push('Sandshell · subtract four spaces per embarked non-watercraft vehicle. '+p.source);
     seats += pc * count;
     squadSeats += Math.floor(pc / 2) * count;
-    if (/^Inf\s*\(S\)/.test(p.stats)) squads += count;
-    else if (p.stats.startsWith('Inf')) teams += count;
-    const tow = Number(traits.match(/\bTow\s*\((\d+)/)?.[1]);
-    if (tow) towRatings.push(...Array(count).fill(tow));
+    if (p.stats.startsWith('Inf')) {
+      if(barred) ineligible+=count;
+      else if(spaces===2) squads+=count;
+      else teams+=count;
+    }
+    // Stationary unbounded links can extend an existing chain only.
+    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill(tow));
     const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
     if (toughness && /TOWED/.test(p.role)) {
       // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
       const highest = Math.max(...toughness.split('/').map(v =>
         parseInt(v,10) + (v.endsWith('+') ? 0.25 : v.endsWith('-') ? -0.25 : 0)));
-      loads.push(...Array(count).fill(highest));
+      // FM 100-4-8X p. 29. A stationary War Wagon can extend a chain
+      // but never serves as its own tractor. Each wagon adds T3.
+      if(tile.faction==='Santagria'&&tile.name==='War Wagon') wagons+=count;
+      else loads.push(...Array(count).fill(highest));
     }
+  }
+  const units=Array.from(groups.values(),({tile,count})=>[tile,count]);
+  // Advisory only. A player can deploy eligible pieces individually.
+  const eligible=units.filter(([t])=>t.profile?.stats.startsWith('Inf')&&t.profile.tags.includes('Tercio'))
+    .reduce((sum,[,n])=>sum+n,0);
+  if(eligible) notes.push('Tercio · '+eligible+' eligible infantry, up to '+Math.floor(eligible/3)+' complete formations at deployment. FM 100-4-8X p. 72.');
+  const hama=units.filter(([t])=>t.faction==='Hama Tyrannies');
+  if(hama.some(([t])=>t.profile?.lines.join(' ').includes('Scallywag'))&&
+     !hama.some(([t])=>/Tyranny\s*\(/.test(t.profile?.lines.join(' '))))
+    notes.push('Scallywags without a Tyranny radius. Check independent movement and spotting. FM 100-3-AP p. 66.');
+  const mandate=mandateBreakdown(units);
+  if(mandate) notes.push(mandateSummary(mandate));
+  if(fallbackCommand(units)) {
+    command++;
+    notes.push('One Sergeant at Arms acts as TACOM until another is present. FM 100-2-AP p. 23.');
   }
   if (total > cap) warnings.push('Limit exceeded by ' + (total-cap) + ' pts.');
   if (groups.size && exceptions) notes.push('Scenario mode · faction and TACOM checks are off.');
@@ -87,18 +116,26 @@ function analyzeForce(entries, cap, exceptions = false) {
   if (groups.size) {
     const missing = ['Anti-air','Anti-tank','Reconnaissance'].filter(tag => !tags.has(tag));
     if (missing.length) notes.push('No matching role tags · ' + missing.join(', '));
-    if (!teams && !squads) notes.push('No identified infantry. Check objective requirements.');
-    if (teams || squads) {
+    if (!teams && !squads && !ineligible) notes.push('No identified infantry. Check objective requirements.');
+    if (teams || squads || ineligible) {
       const fit = Math.min(squadSeats,squads);
-      const short = squads-fit + Math.max(0,teams-(seats-fit*2));
-      notes.push(seats + ' internal transport spaces · ' + short + ' infantry units without seats if all embark.');
+      const short = ineligible+squads-fit + Math.max(0,teams-(seats-fit*2));
+      notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
+        short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
     towRatings.sort((a,b) => a-b);
-    let unmatched = 0;
+    let unmatched = 0, wagonSpace=0;
     for (const load of loads.sort((a,b) => b-a)) {
       const index = towRatings.findIndex(rating => rating >= load);
       if (index === -1) unmatched++;
-      else towRatings.splice(index,1);
+      else {
+        const [rating]=towRatings.splice(index,1);
+        wagonSpace+=Math.floor((rating-load)/3);
+      }
+    }
+    if(wagons) {
+      wagonSpace+=towRatings.reduce((n,rating)=>n+Math.floor(rating/3),0);
+      notes.push('War Wagon · '+Math.min(wagons,wagonSpace)+' of '+wagons+' fit by Tow rating in this allocation. Check chain order and clearance.');
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
   }
@@ -124,7 +161,7 @@ function renderAnalysis() {
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
     totals.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
     if (entries.length) {
-      messages.push(element('strong','',label + ' · ' + report.command + ' TACOMs' + (state.exceptions ? '' : ' / ' + report.slots)));
+      messages.push(element('strong','',label + ' · ' + report.command + ' TACOM slots filled' + (state.exceptions ? '' : ' / ' + report.slots)));
       for (const warning of report.warnings) messages.push(element('p','warning','Check · ' + warning));
       for (const note of report.notes) messages.push(element('p','',note));
     }
@@ -162,6 +199,8 @@ function profilePanel(tile) {
     panel.append(element('p','',tile.blind ? 'Concealment marker' : 'No verified manual profile.'));
     return panel;
   }
+  const footprint=footprintWarning(tile);
+  if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
     element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
   for(const name of linkedRules(tile)) {
@@ -170,8 +209,7 @@ function profilePanel(tile) {
       control('lookup').value=name;
       control('rule-filter').value='All';
       renderRules();
-      location.hash='#reference';
-      control('lookup').focus();
+      openRuleSearch();
     });
     panel.append(link);
   }

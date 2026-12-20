@@ -10,12 +10,16 @@ function makePlacedStandee(item, page, preview) {
   const button = element('button', 'placed');
   button.type = 'button';
   button.title = item.tile.blind ? item.tile.name : tabCaption(item.tile);
-  button.setAttribute('aria-label', `Move ${item.tile.name}`);
-  const art = item.tile.proxy ? element('div', 'proxy-art', item.tile.proxy) : element('img');
+  const name=item.tile.name+' #'+(item.tile.ordinal+1);
+  button.setAttribute('aria-label','Move '+name);
+  button.setAttribute('aria-describedby','placement-help');
+  button.setAttribute('aria-keyshortcuts','Shift+PageUp Shift+PageDown');
+  let art = item.tile.proxy ? element('div', 'proxy-art', item.tile.proxy) : element('img');
   if (!item.tile.proxy) {
     art.alt = '';
     art.draggable = false;
     art.src = artworkSource(item.tile);
+    if(item.tile.originalBase) art=previewStrips(item.tile,art.src);
   }
   if (item.rotated) {
     art.classList.add('rotated');
@@ -35,9 +39,12 @@ function makePlacedStandee(item, page, preview) {
     const next = { ...item, x, y };
     const valid = PaperLayouts.canPlace(page, item, next);
     button.classList.toggle('invalid', !valid && !commit);
-    if (valid && commit) Object.assign(item, next);
+    if (valid && commit) {
+      Object.assign(item, next);
+      control('print-review').textContent='';
+    }
     positionOnSheet(button, page, commit ? item.x : x, commit ? item.y : y, item.w, item.h);
-    if (commit) message(valid ? '' : 'Keep standees within the margins and clear of other pieces.');
+    if (commit) message(valid ? name+' · '+(item.x/pointsPerMm).toFixed(1)+' mm from left, '+(item.y/pointsPerMm).toFixed(1)+' mm from top.' : 'Keep standees within the margins and clear of other pieces.');
   }
 
   button.addEventListener('pointerdown', event => {
@@ -113,6 +120,25 @@ function makePlacedStandee(item, page, preview) {
     track(event);
   });
   button.addEventListener('keydown', event => {
+    if(event.ctrlKey||event.altKey||event.metaKey) return;
+    if(event.shiftKey&&(event.key==='PageUp'||event.key==='PageDown')) {
+      event.preventDefault();
+      if(event.repeat) return;
+      const index=state.pages.indexOf(page);
+      const dest=state.pages[index+(event.key==='PageDown'?1:-1)];
+      if(!dest) {
+        message('No adjacent sheet in that direction.');
+        return;
+      }
+      // Dropping on a page may remove the source sheet or displace pieces.
+      // Locate the same slot after renumbering, even with identical copies.
+      const displaced=moveStandee(item,page,dest,null);
+      renderSheet();
+      preview.querySelectorAll('.placed')[dest.slots.indexOf(item)].focus();
+      message(name+' moved to sheet '+(state.sheetPage+1)+'.'+
+        (displaced?' Repositioned '+displaced+' other pieces.':''));
+      return;
+    }
     const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (!Object.hasOwn(steps, event.key)) return;
     event.preventDefault();
@@ -127,8 +153,13 @@ function renderSheet() {
   control('targets').replaceChildren(...(state.pages.length>1?state.pages.map((_,index)=>{
     const b=element('button','button small filter',String(index+1));
     b.dataset.sheet=index;
+    b.setAttribute('aria-label','Sheet '+(index+1));
     b.setAttribute('aria-pressed',String(index===state.sheetPage));
-    b.onclick=()=>{state.sheetPage=index;renderSheet()};
+    b.onclick=()=>{
+      state.sheetPage=index;
+      renderSheet();
+      control('targets').children[index].focus();
+    };
     return b;
   }):[]));
   const preview = control('paper-preview');
@@ -199,4 +230,24 @@ function moveStandee(item,source,dest,pos) {
   state.sheetPage=state.pages.indexOf(dest);
   refreshReprints();
   message(displaced.length ? 'Repositioned '+displaced.length+' standee(s).':'');
+  return displaced.length;
+}
+
+function previewStrips(tile,src) {
+  const frame=element('span','strip-frame');
+  for(const [start,length,at,width] of standeeStrips(tile)) {
+    const strip=element('span');
+    strip.style.left=100*at/(80+tile.base)+'%';
+    strip.style.width=100*width/(80+tile.base)+'%';
+    strip.style.height=4000/tile.baseWidth+'%';
+    const img=element('img');
+    img.alt='';
+    img.draggable=false;
+    img.src=src;
+    img.style.width=100*(80+tile.originalBase)/length+'%';
+    img.style.left=-100*start/length+'%';
+    strip.append(img);
+    frame.append(strip);
+  }
+  return frame;
 }

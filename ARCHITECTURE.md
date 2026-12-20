@@ -1,23 +1,23 @@
 # Architecture
 
-The editable v8.7 project lives at the repository root. prepare.py restores baseline JPEGs from small immutable archives in art/. The original build.py consumes assets/ and combines data, HTML, CSS, ordered browser scripts and the local PDF dependency. Only the asset delivery method differs between distributions. The source ZIP includes expanded art and runs independently of repository tooling.
+Builder 10.0 uses a shared source tree for the hosted and standalone applications. prepare.py restores baseline JPEGs from small immutable archives in art/. build.py consumes assets/ and combines data, HTML, CSS, ordered browser scripts and the local PDF dependency. The hosted build adds a manifest, service worker and optional offline pack. The standalone HTML embeds its artwork. The source ZIP includes expanded art and runs independently of repository tooling.
 
 ## Current responsibilities
 
 - src/roster.js normalizes data and restores selections. catalog.js and scenarios.js handle filtering and scenario choices. startup.js binds the controls.
 - layout.js computes geometry in points independently of the DOM. preview.js maps that geometry to the screen. pdf.js converts the top-left origin to PDF coordinates.
 - assets.js resolves hosted and embedded media. token-picker.js manages selection. token-print.js draws stock layouts. download.js snapshots the print job.
-- src/index.html and style.css contain presentation. Maps is currently a placeholder.
+- src/index.html and style.css contain presentation. The map editor uses its own model and export pipeline.
 
-## Planned boundaries
+## Design boundaries
 
 Use versioned data and pure rules functions shared by builder, printing, reference and game screens. Keep user saves separate from immutable datasets. Resolve version before validating a save. Use explicit migrations and retain the original on failure. Maintain a public presentation model that omits concealed information. Store map geometry in physical coordinates independently of zoom or export resolution. Share navigation and persistence, keeping the map editor independent of standee packing.
 
-## 9.0 shell
+## Navigation
 
 interface.js handles hash navigation, display preferences, confirmation dialogs and version changes. Army and print routes reuse the same mounted preview. The catalog registry loads before the roster. Each edition owns its metadata and shares content-addressed artwork. Switching versions reloads the chosen dataset after confirmation.
 
-## 9.1 armies
+## Army management
 
 army.js groups stable selections for pricing and exposes category, ability, comparison and inventory controls. analyzeForce takes one side at a time. lists.js handles versioned snapshots and text interchange. Validate a complete list before replacing live state. Named revisions, preferences and the active autosave use separate storage keys. Do not include print positions or local inventory in a shared army.
 
@@ -28,3 +28,15 @@ workshop.js builds the derived print selection without changing saved units. Eac
 ## Edition storage
 
 The first generation uses the historical localStorage keys. The edition pointer records the active and previous prefixes. Restores validate the complete package, write only whitelisted keys to a fresh prefix and commit by changing the pointer last. Readers capture the prefix at startup. Writers reject a changed pointer so a stale pagehide event cannot change the recovery set. Only the edition selector and restore pointers bypass this routing. Add new persistent records to backupKeys and checkBackup together.
+
+## Multiplayer sessions
+
+The first two player indices retain the original Blue and Gray assignments. Optional teams maps each player index to a side. The existing unit.team field indexes the owning player. Scores and orders remain two-element arrays indexed by side. Each board snapshot may carry an initiative permutation. Older two-player records infer it from first. Validate the live board, history and redo stack together.
+
+## Map Workshop
+
+map-model.js validates dimensions and layer visibility in physical inches. map-editor.js converts display units and coordinates edits. map-tools.js handles groups and polygon edits. map-import.js and map-vector.js convert supported paths. deployment.js adds temporary measurement guides. map-output.js generates printable PDFs and image exports. Public exports filter terrain before serialization. Project files retain private layers.
+
+## Local sharing and verification
+
+army-qr.js encodes a validated roster using the bundled QR library. The receiving device imports the decoded JSON with the same validator used for files. No roster service is involved. The Git verification workflow extracts the source ZIP and rebuilds it in a fresh directory with downloads disabled.

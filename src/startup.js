@@ -122,6 +122,7 @@ control('clear-roster').addEventListener('click', async () => {
   renderCatalog();
   saveState();
   message('Army list cleared.');
+  focusEmptyRoster();
 });
 
 control('expansion').checked=false;
@@ -129,6 +130,7 @@ control('condensed').checked=false;
 control('expansion').onchange=updateExpansion;
 control('condensed').onchange=repackRoster;
 initializeInterface();
+initializeQuickFind();
 updateExpansion();
 
 const officialArt=control('official-art');

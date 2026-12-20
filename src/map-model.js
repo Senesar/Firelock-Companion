@@ -3,6 +3,8 @@
 const terrainTypes=details.terrain;
 const mapSides=['Public','Blue','Gray'];
 const mapStorage='maps.'+game.version;
+// Older projects always measured from both ends.
+const markEdges=['North and south','North','South','West and east','West','East'];
 function blankMap() {
   return {format:'Firelock map 1',version:game.version,title:'New battlefield',revision:1,
     width:72,height:48,margin:1,zone:0,mark:0,snap:1,items:[]};
@@ -12,8 +14,12 @@ function validateMap(m) {
   const name=s=>typeof s==='string'&&s.length<=100;
   if(m?.format!=='Firelock map 1'||m.version!==game.version||!name(m.title)||!Number.isSafeInteger(m.revision)||
     m.revision<1||!range(m.width,4,144)||!range(m.height,4,144)||!range(m.margin,.5,4)||
-    !range(m.zone,0,20)||!range(m.mark,0,m.height/2)||!range(m.snap,0,12)||
+    !range(m.zone,0,20)||!range(m.mark,0,144)||!range(m.snap,0,12)||
     !Array.isArray(m.items)||m.items.length>500) throw Error('Check dimensions, map format and game edition.');
+  const edge=m.markFrom??markEdges[0];
+  const span=markEdges.indexOf(edge)>=3?m.width:m.height;
+  if(!markEdges.includes(edge)||m.mark>span/(edge.includes(' and ')?2:1))
+    throw Error('Check infiltration distance and edge.');
   if(m.scenario!==undefined&&(typeof m.scenario!=='string'||!Object.hasOwn(missionGuides,m.scenario)))
     throw Error('Unknown scenario table.');
   for(const o of m.items) {
@@ -42,12 +48,13 @@ function mapSize(m) {
 function mapVariant(m,side) {
   const clean=blankMap();
   for(const k of Object.keys(clean)) if(k!=='items') clean[k]=m[k];
+  if(m.markFrom) clean.markFrom=m.markFrom;
   if(m.scenario) clean.scenario=m.scenario;
   clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices,group})=>
     ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{}),...(group?{group}:{})}));
   return clean;
 }
-function mapScene(m) {
+function mapScene(m,background) {
   const {w,h,left,top}=mapSize(m), shapes=[];
   function rect(x,y,width,height,color) {
     shapes.push({points:[[x,y],[x+width,y],[x+width,y+height],[x,y+height]],color,opacity:1});
@@ -62,6 +69,7 @@ function mapScene(m) {
     text(left+.2,top+m.height+m.zone/2,'BLUE');
   }
   rect(left,top,m.width,m.height,terrainTypes.Plains.color);
+  if(background) shapes.push({background,x:left,y:top});
   for(const o of m.items) {
     shapes.push({points:mapVertices(o).map(([x,y])=>[left+x,top+y]),color:terrainTypes[o.type].color,opacity:o.opacity});
     const title=o.label||o.type+(o.h?' H'+o.h:'');
@@ -77,8 +85,18 @@ function mapScene(m) {
     text(left+i-.1,m.margin-.2,String(i));
   }
   for(let i=0;i<=m.height;i+=6) text(.08,top+i,String(i),.14);
-  if(m.mark) for(const y of [top+m.mark,top+m.height-m.mark]) {
-    for(const x of [left-.4,left+m.width]) rect(x,y,.4,.04,'#bb3828');
+  // Put ticks in the margin or reserve, never on playable terrain.
+  if(m.mark) {
+    const edges=(m.markFrom??markEdges[0]).toLowerCase().split(' and ');
+    const seen=new Set();
+    for(const edge of edges) {
+      const vertical=edge==='west'||edge==='east';
+      const distance=edge==='east'?m.width-m.mark:edge==='south'?m.height-m.mark:m.mark;
+      if(seen.has(distance)) continue;
+      seen.add(distance);
+      if(vertical) for(const y of [top-.4,top+m.height]) rect(left+distance-.02,y,.04,.4,'#bb3828');
+      else for(const x of [left-.4,left+m.width]) rect(x,top+distance-.02,.4,.04,'#bb3828');
+    }
   }
   rect(left,h-.32,1,.06,ink);
   text(left+1.15,h-.18,'1 in');

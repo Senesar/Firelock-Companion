@@ -18,9 +18,12 @@ DIGESTS = {
 }
 
 
-def renderer_files():
+def renderer_files(*, offline=False):
     CACHE.mkdir(exist_ok=True)
-    if any(not (CACHE / name).exists() for name in DIGESTS):
+    missing = [name for name in DIGESTS if not (CACHE / name).is_file()]
+    if missing:
+        if offline:
+            raise FileNotFoundError('Offline build needs .pdfjs files: ' + ', '.join(missing))
         # Only copy known files, never extract arbitrary archive paths.
         url = 'https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-5.6.205.tgz'
         with urlopen(url, timeout=60) as response, tarfile.open(fileobj=response, mode='r|gz') as archive:

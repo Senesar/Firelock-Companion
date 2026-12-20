@@ -8,18 +8,25 @@ function killNumber(s,t) {
 }
 
 function combatTargets(c) {
-  const base = killNumber(c.strength,c.toughness);
-  const cover = Math.max(0,c.cover-c.ignore-Number(Boolean(c.scoped && c.infantry))-Number(Boolean(c.shaped && c.infantry)));
-  const adjusted = Math.max(0,base-Number(Boolean(c.shaped && !c.infantry && base<4)));
+  // FM 1-8X pp. 36, 80. Shaped Charge uses the second value by target, regardless of range.
+  const squad = Boolean(c.squad);
+  const infantry = !c.kraken && (c.infantry || squad || c.desant);
+  const useSecond = c.shaped ? infantry && !c.desant : c.half;
+  const strength = c.strength!=='None' && useSecond && grades.includes(c.second) ? c.second : c.strength;
+  const base = strength==='None' ? null : killNumber(strength,c.toughness);
+  const cover = Math.max(0,c.cover-c.ignore-Number(Boolean(c.scoped && infantry))-Number(Boolean(c.shaped && infantry)));
+  const adjusted = Math.max(0,base-Number(Boolean(c.shaped && !infantry && base<4)));
   // Double kills retain their damage even when cover raises the threshold.
-  const kill = base===7 ? 7 : Math.min(6,Math.max(1,adjusted)+cover);
+  const kill = base===null ? null : base===7 ? 7 : Math.min(6,Math.max(1,adjusted)+cover);
   const blind = c.blind && !c.plane;
   const floor = c.radar || (c.scoped && (!c.smoke || c.thermal)) ? 4 : 6;
   const penalty = Math.floor(c.pins/(c.mclos ? 1 : 2));
   const bonus = c.half && !c.guided && !c.indirect && !c.plane;
   let hit = blind ? Math.max(c.accuracy,floor) : c.accuracy-Number(Boolean(bonus))+Number(Boolean(c.smoke && !(c.thermal && c.homing)));
   if (!blind && c.smoke && !c.pins) hit = Math.min(hit,6);
-  return {hit:c.accuracy===0 ? 0 : Math.max(1,hit+penalty+(c.evasion||0)),kill,double:adjusted===0,
+  return {hit:c.accuracy===0 ? 0 : Math.max(1,hit+penalty+(c.evasion||0)),kill,double:kill!==null && adjusted===0,
+    strength,squad:squad||c.kraken,kraken:c.kraken,immortals:c.immortals,
+    active:c.protection==='Active',decoy:c.protection==='Decoy',missPins:kill===null ? 0 : c.filling && kill!==7 ? 2 : 1,
     confirm:hit>0 && c.accuracy!==0 && c.air && !c.radar && !c.tracking && !c.guided,cover};
 }
 
@@ -32,14 +39,72 @@ function resolveAttack(targets, count, pins, dice) {
   let hits=count;
   if (targets.hit) for(let i=0;i<count;i++) if(roll('hit')<targets.hit) misses++;
   hits-=misses;
-  if(targets.confirm) for(let i=0;i<hits;i++) if(roll('confirmation')<targets.hit) failed++;
+  // FM 1-8X pp. 38 and 71. Never require two confirmations of the same hit.
+  for(let i=0;i<hits;i++) {
+    const goal=targets.active&&i===0 ? 6 : targets.confirm||targets.decoy ? targets.hit : 0;
+    if(goal && roll('confirmation')<goal) failed++;
+  }
   const confirmed=hits-failed;
+  // Strengthless effects stop at hits. Automatic kills consume no physical dice.
+  if(targets.kill===null) return {confirmed,misses,failed,kills,used:index,added:0};
   for(let i=0;i<confirmed;i++) {
-    if(targets.kill===7 || roll('kill')<targets.kill) failed++;
+    if(targets.kill===7 || targets.kill>1 && roll('kill')<targets.kill) failed++;
     else kills+=targets.double ? 2 : 1;
   }
+  // FM 100-1-AP p. 70. Each successful ++ attack permits only one save.
+  let saved=0;
+  if(targets.immortals) {
+    const attempts=kills/(targets.double?2:1);
+    for(let i=0;i<attempts;i++) if(roll('Immortals')===6) saved++;
+    kills-=saved;
+  }
   const limit=targets.kill===7 ? 2 : 6;
-  return {kills,misses,failed,added:Math.max(0,Math.min(limit-pins,misses+3*failed)),used:index};
+  // pp. 37, 39, 76. Only a surviving depleted squad needs the first-kill pins.
+  const depleted=targets.squad && kills===1;
+  const removed=targets.squad && kills>=2;
+  const earned=misses*targets.missPins+3*failed+(depleted ? 3 : 0);
+  return {confirmed,kills,saved,misses,failed,depleted,removed,
+    added:removed ? 0 : Math.max(0,Math.min(limit-pins,earned)),used:index};
+}
+
+// The printed chart and its cursor share the source image coordinate system.
+// Keep browsing separate from the current volley until the player applies it.
+function chartResult(strength,toughness) {
+  const target=killNumber(strength,toughness);
+  const description=target===0?'++ (automatic double kill)':target===1?'1+ (automatic)':
+    target===7?'7+ (impossible)':target+'+';
+  return 'Strength '+strength+' vs toughness '+toughness+' · '+description+' before modifiers';
+}
+
+function initializeChart(apply) {
+  const strength=control('chart-strength'),toughness=control('chart-toughness');
+  const cursor=control('chart-cursor');
+  const width=1266,height=929,left=73,top=39,cellWidth=37,cellHeight=20;
+  function preview() {
+    const row=grades.indexOf(strength.value),col=grades.indexOf(toughness.value);
+    cursor.style.left=(left+col*cellWidth)*100/width+'%';
+    cursor.style.top=(top+row*cellHeight)*100/height+'%';
+    control('chart-result').textContent=chartResult(strength.value,toughness.value);
+  }
+  for(const field of [strength,toughness]) {
+    for(const grade of grades) field.add(new Option(grade,grade));
+    field.value='1';
+    field.addEventListener('change',preview);
+  }
+  cursor.style.width=cellWidth*100/width+'%';
+  cursor.style.height=cellHeight*100/height+'%';
+  preview();
+  control('chart-apply').addEventListener('click',()=>apply(strength.value,toughness.value));
+  control('kill-image').addEventListener('click',event=>{
+    const rect=event.currentTarget.getBoundingClientRect();
+    const col=Math.floor(((event.clientX-rect.left)*width/rect.width-left)/cellWidth);
+    const row=Math.floor(((event.clientY-rect.top)*height/rect.height-top)/cellHeight);
+    if(!grades[col]||!grades[row]) return;
+    strength.value=grades[row];
+    toughness.value=grades[col];
+    preview();
+    apply(strength.value,toughness.value);
+  });
 }
 
 function initializeCombat() {
@@ -51,49 +116,69 @@ function initializeCombat() {
       for(const value of options) input.add(new Option(value,value));
       input.value=options[0];
     } else input.type='checkbox';
+    input.id='attack-'+key;
     label.append(input);
     form.append(label);
   }
   const levels=[0,1,2,3,4,5,6];
-  field('strength','Strength',grades);
+  field('strength','Strength',[...grades,'None']);
+  field('second','Second strength',['Same',...grades]);
   field('toughness','Toughness',grades);
   field('accuracy','Accuracy (0 = ++)',[4,5,6,1,2,3,0]);
   field('count','Dice',Array.from({length:30},(_,i)=>i+1));
   for(const [key,title] of Object.entries({pins:'Attacker pins',target:'Target pins',cover:'Cover',ignore:'Other Ignore Cover'})) field(key,title,levels);
   field('evasion','Plane evasion applied',levels);
-  for(const [key,title] of Object.entries({blind:'Unspotted',half:'Half range',smoke:'Smoke',scoped:'Scoped',thermal:'Thermal sights',homing:'Homing',shaped:'Shaped charge',infantry:'Infantry target',mclos:'MCLOS',indirect:'Indirect',guided:'Guided missile',plane:'Plane involved',air:'Ground vs airborne',radar:'Radar AA vs Air',tracking:'Tracking AA within 12″'})) field(key,title);
+  field('protection','Protection used',['None','Active','Decoy']);
+  field('immortals','Immortals');
+  field('kraken','Fresh Kraken');
+  for(const [key,title] of Object.entries({blind:'Unspotted',half:'Half range',smoke:'Smoke',scoped:'Scoped',thermal:'Thermal sights',homing:'Homing',shaped:'Shaped charge',infantry:'Infantry target',squad:'Fresh infantry squad',desant:'Desanting infantry',filling:'Air-Filling',mclos:'MCLOS',indirect:'Indirect',guided:'Guided missile',plane:'Plane involved',air:'Ground vs airborne',radar:'Radar AA vs Air',tracking:'Tracking AA within 12″'})) field(key,title);
   function calculate(mode) {
     const c={};
     for(const [key,input] of Object.entries(fields)) c[key]=input.type==='checkbox' ? input.checked :
-      ['strength','toughness'].includes(key) ? input.value : Number(input.value);
+      ['strength','second','toughness','protection'].includes(key) ? input.value : Number(input.value);
+    if(c.kraken && (c.infantry||c.squad||c.desant||c.immortals)) {
+      control('threshold').textContent='Clear infantry traits before resolving a Kraken.';
+      control('resolution').textContent='';
+      control('rolls').value='';
+      return;
+    }
     const t=combatTargets(c);
-    control('threshold').textContent='Hit '+(t.hit?t.hit+'+':'automatic')+(t.confirm?' · confirm hits':'')+
-      ' · net cover '+t.cover+' · kill '+(t.kill===7?'7+ (impossible, pin ceiling 2)':t.kill+'+'+(t.double?' (double)':''));
+    control('threshold').textContent='Hit '+(t.hit?t.hit+'+':'automatic')+(t.active?' · confirm one hit at 6+':'')+
+      (t.confirm||t.decoy&&t.hit?' · confirm '+(t.active?'remaining ':'')+'hits at '+t.hit+'+':'')+
+      (t.kill===null ? ' · no kill roll or pins' : ' · S'+t.strength+' · net cover '+t.cover+' · kill '+(t.kill===7?'7+ (impossible, pin ceiling 2)':(t.kill===1?'automatic':t.kill+'+')+(t.double?' (double)':''))+
+      ' · '+t.missPins+' pin'+(t.missPins===1?'':'s')+' per miss');
     const result=control('resolution');
     result.textContent='';
     const input=control('rolls');
     if(!mode) {input.value=''; return;}
     try {
-      const dice=mode==='digital' ? Array.from({length:c.count*3},()=>1+Math.floor(Math.random()*6)) :
+      const dice=mode==='digital' ? Array.from({length:c.count*4},()=>1+Math.floor(Math.random()*6)) :
         input.value.trim().split(/[ ,]+/).filter(Boolean).map(Number);
       if(dice.some(n=>!Number.isInteger(n)||n<1||n>6)) throw Error('Use D6 values 1 to 6.');
       const r=resolveAttack(t,c.count,c.target,dice);
       if(mode==='digital') input.value=dice.slice(0,r.used).join(' ');
-      result.textContent=r.misses+' missed · '+r.failed+' failed · '+r.kills+' kills · +'+r.added+' pins ('+(c.target+r.added)+' total) · '+r.used+' dice used';
+      const outcome=t.kill===null ? 'resolve effect separately' :
+        (r.saved?r.saved+' prevented · ':'')+r.kills+' kills · '+(r.removed ? (t.kraken?'Kraken removed':'squad removed') :
+          (r.depleted?(t.kraken?'Kraken depleted · ':'squad depleted · '):'')+'+'+r.added+' pins ('+(c.target+r.added)+' total)');
+      result.textContent=r.misses+' missed · '+r.confirmed+' confirmed hits · '+outcome+' · '+r.used+' dice used';
     } catch(error) {result.textContent=error.message;}
   }
+  control('clear-volley').addEventListener('click',()=>{
+    for(const input of Object.values(fields)) {
+      if(input.type==='checkbox') input.checked=false;
+      else input.selectedIndex=0;
+    }
+    calculate();
+  });
   form.addEventListener('change',()=>calculate());
   for(const mode of ['physical','digital']) control(mode).addEventListener('click',()=>calculate(mode));
-  // Normalize the supplied chart's cell bounds independently of its display size.
-  control('kill-image').addEventListener('click',event=>{
-    const rect=event.currentTarget.getBoundingClientRect();
-    const col=Math.floor(((event.clientX-rect.left)*1266/rect.width-73)/37);
-    const row=Math.floor(((event.clientY-rect.top)*929/rect.height-39)/20);
-    if(!grades[col] || !grades[row]) return;
-    fields.strength.value=grades[row];
-    fields.toughness.value=grades[col];
+  initializeChart((strength,toughness)=>{
+    fields.strength.value=strength;
+    fields.second.value='Same';
+    fields.toughness.value=toughness;
+    fields.strength.focus({preventScroll:true});
     calculate();
-    form.scrollIntoView({block:'center'});
+    fields.strength.scrollIntoView({block:'center'});
   });
   calculate();
 }

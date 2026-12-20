@@ -1,5 +1,173 @@
 # Change history
 
+## Print preview readability
+
+Make empty-sheet text and margin guides visible in every theme. Use a light focus outline on the dark top bar. Exported files are unchanged.
+
+## Larger tablet text
+
+Give standee and token quantities space to grow with the font. Keep pagination below the workspace bar when text size changes.
+
+## Army list controls
+
+Distinguish identical units on opposing sides and keep keyboard focus on visible controls after deleting or clearing units.
+
+## Keyboard navigation
+
+Name and focus the active workspace, distinguish Print from Army Builder and focus rule search after navigation.
+
+## Game save recovery
+
+Show failed autosaves in Game Assistant, allow retry and cancel update or rules reloads when saving fails.
+
+## Round transitions and checkpoint recovery
+
+Fixed stale control reports, reinforcement checks and Fire counters carrying into a new round. Preserve late note edits. Include current public control selections in postgame summaries.
+
+## Transport reference
+
+Added 13 transport and faction notes with source pages, accent-insensitive manual search and a reminder when a ground unit tows a watercraft.
+
+## Large rosters and maps
+
+Paged the private roster and kept full-list lookup. Added regression tests for the 10,000-piece limit and private terrain filtering at 500 layers.
+
+## Transport checks
+
+Corrected exterior rider and Pack Mules seat counts, hitched Cuttle capacity, restricted passengers and Sandshell vehicle costs. Added tow chain and aircraft reminders.
+
+## Package verification
+
+Packaged the project documentation and checked local links. Added an offline build flag and automatic rebuild checks for all three release archives.
+
+## Offline army QR
+
+Show a QR code for the entire current list. Import the decoded text with the standard army validator. Dismiss the code on navigation or tab hiding.
+
+## Coordinate tracing
+
+Enter polygon points from a keyboard, review the last position and area, and remove the last point before finishing.
+
+## Accessible kill chart
+
+Added labeled strength and toughness selectors, a highlighted cell and an unmodified target readout. Use in volley transfers the grades and focuses the strength control.
+
+## Table controls
+
+Added player and seat labels to repeated controls, retained keyboard focus after public board updates and added a public status announcement in both table views.
+
+## Keyboard placement
+
+Added cross-sheet shortcuts, copy numbers and focus retention in Print Workshop. Nudging a piece reports its position and clears the previous print check.
+
+## Printed blind lookup
+
+New games separate the printed ID from the sheet and cutout position. Private orders support roster search and flag duplicate blind IDs. Existing assignments stay intact.
+
+## Mandate breakdown
+
+Show the components of the Sinh Lam Ta command estimate and flag mixed fleets for manual confirmation. Keep the current living estimate separate from the saved Support allocation.
+
+## Deployment measurements
+
+Added measured road and river guides and a clipped Tabchak exclusion circle. Missing measurements prompt a diagram check.
+
+## Print review
+
+Added standee clearance checks, numbered alignment proofs for ID and token stock, and map export dimensions. ID labels and proofs share the same coordinates.
+
+## Workspace navigation
+
+Added public catalog and rule lookup, keyboard navigation, larger touch controls and a common source identifier for both distributions.
+
+## Army library
+
+Search names and folders, move revision histories, check pasted armies before import and share through the device. Detect changes from other tabs before writing.
+
+## Session review
+
+Added searchable sessions, score history, downloadable public results and confirmed whole-roster transfers between teammates during setup.
+
+## Defensive rules
+
+Fixed second Strength selection in the browser. Added voluntary Protection confirmations, Kraken depletion, Immortals saves, faction references, Tercio counts and Tyranny and Leviathan warnings.
+
+## Scenario booklets
+
+Original private handouts can be opened from local booklets. Five scenarios support printable buildable and canonical backgrounds, with selectable halves for Ghent.
+
+## Game Assistant
+
+Added private passenger and tow assignments, group transfers, capacity warnings, TACOM call checks and Support reminders. Finished games have a copyable public summary.
+
+## Deployment guides
+
+Added preview-only entry boundaries, tap checks and directional infiltration ticks. Old maps retain north and south marks.
+
+## Map Workshop
+
+Added saved map copies, reusable terrain stamps and editable polygon points. Named copies travel in Companion backups.
+
+## Booklet bases
+
+Added opt-in 40 × 40 and 50 × 100 mm bases, with matched faction blinds, consistent keys and automatic fold lines. The original catalog is unchanged.
+
+## Volley calculator
+
+Added second strength, Shaped Charge target selection, Air-Filling pins, strengthless hits, fresh squad depletion and volley reset. Automatic kills no longer consume dice. Added Air-Filling and Small Arm references.
+
+## Royal Navy purchases
+
+Added five separately priced Immortal teams and the Immortals reference. Each purchase keeps the base weapons and adds one Quality, Fearless and Immortals. Kin Lam uses Mandate (5).
+
+## Faction and rules audit
+
+Restored the Baronial Tenant launcher heading. Added a repeatable PDF audit, Mandate and Sergeant at Arms command logic, War Wagon hauling estimates, Cuttle and deputy reminders, linked faction rules and footprint warnings. Catalog IDs, prices and print geometry remain unchanged.
+
+## Game Night and Teaching
+
+Added a shared scoreboard with team scoring, player turns and optional teaching questions. Rules lookup returns to the same view. The display excludes private orders, command balances, rosters and mission schedules.
+
+## Session library and mission scheduling
+
+Save separate games, duplicate and archive snapshots, and reopen them paused. Track private mission calls with command payments, withdrawals, Fire reminders and delayed attacks. Full edition backups now include the session library.
+
+## Private command pools
+
+Added per-round command allocation at Support, spending and private corrections with undo and redo. Tabchak, Zarój, Manoel and Bauza use scenario rules. Existing games remain readable.
+
+## Guided setup for every preset
+
+Added eight deployment guides and sixteen side briefings. Scripted deployments skip the deployment dice panel. Bauza uses fixed Blue initiative. Existing Hackensack progress keys remain compatible.
+
+## Hackensack guided setup
+
+Added a resumable six-step checklist and private summaries for both sides. Teammates share their side’s handout. Custom notes remain separate.
+
+## Roadmap reconciliation
+
+Separated the original design scope from the implementation checklist. Replaced the historical handoff with the current baseline, verification limits and next guided setup work. No runtime changes.
+
+## Mission events
+
+Added Dowager barge capture and exit checks, Bauza entrenchment reports and Tabchak search and extraction tracking. Finding the briefcase triggers insertion only once.
+
+## Scenario scoring
+
+Added weighted Zarój zones, Hunting the Beast road totals and Manoel’s Gang Pennant and command checks. Results remain player-confirmed.
+
+## Objective checks
+
+Record Hackensack crossings, Hill 9 summit control or Ghent garrisons in the Objective Phase. The assistant flags possible wins without changing VP or ending play.
+
+## Scenario reinforcements
+
+New Tabchak games track the first insertion trigger. Zarój tracks Suture-60 arrivals, computes the Objective Phase dice pool and prompts for final reserves and aircraft. Undo and saved games preserve the public record.
+
+## Multiplayer Game Assistant
+
+Added individual initiative and clocks within two teams, shared scoring, private army imports, teammate transfers and empty-table setup. Existing two-player sessions remain compatible.
+
 ## Navigation and accessibility
 
 Added compact workspace navigation, current game and map links on Home, and responsive layout checks. Fixed duplicate profile search controls and kept filters behind the in-game roster reveal.

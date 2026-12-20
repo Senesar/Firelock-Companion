@@ -17,10 +17,10 @@ class ElementStub {
   add(item) { this.append(item); }
   replaceChildren(...items) { this.children = items; }
   showModal() { this.open=true; }
-  close() { this.open=false; }
+  close() { this.open=false; this.onClose?.(); }
   remove() {}
   setAttribute() {}
-  addEventListener(type, callback) { this[type] = callback; }
+  addEventListener(type, callback) { this[type==='close'?'onClose':type] = callback; }
   focus() {}
   querySelector() { return null; }
 }
@@ -59,6 +59,11 @@ for (const [, attributes, script] of html.matchAll(/<script([^>]*)>([^]*?)<\/scr
 
 async function runTests() {
   assert(versions.includes('0.9.8'));
+  assert.equal(findPublicEntries('west wind','Units',false,true).length,0);
+  assert(findPublicEntries('west wind','Units',true,true).some(r=>r.title.includes('WEST WIND')));
+  assert(findPublicEntries('hackensack','Scenarios',false,false).some(r=>r.title.toLowerCase().includes('hackensack')));
+  assert(findPublicEntries('air-filling','Rules',false,false).length);
+  assert.equal(findPublicEntries('Hidden orders','',true,true).length,0);
   assert.equal(game.version, library.defaultVersion);
   assert.equal(control('expansion').checked, false);
   assert.equal(control('show-scenario').checked, false);
@@ -107,6 +112,137 @@ async function runTests() {
   assert.equal(analyzeForce([[captain,3]],100).total,20);
   assert.equal(analyzeForce([[rifles,3]],100).total,10);
   assert.equal(analyzeForce([[named('Type 71C “Tusker-KC”'),1]],100).total,40);
+  // Sinh Lam Ta pp. 11, 70. Duplicate mandates cancel without a Witness.
+  const prefect=named('MILITARY PREFECTS'),witness=named('INNER COURT WITNESS');
+  assert.equal(mandateCommand([[prefect,2]]),0);
+  assert.equal(mandateCommand([[prefect,2],[witness,1]]),6);
+  assert.equal(mandateCommand([[prefect,1],[named('ROYAL NAVY COMMANDANT'),1]]),5);
+  const testPool=names=>commandAllocation({board:{},units:names.map(name=>({team:0,id:named(name).id}))})[0];
+  // FM 100-1-AP pp. 19–24, 28, 70 and 74. Base teams remain available.
+  const purchases=catalog.filter(t=>t.id.endsWith('-RN'));
+  assert.deepEqual(purchases.map(t=>t.points),[15,15,15,20,10]);
+  for(const t of purchases) {
+    const base=byId.get(t.id.slice(0,-3));
+    assert(t.antipodes && t.profile.tags.includes('Fearless') && t.profile.tags.includes('Immortals'));
+    assert(!base.profile.tags.includes('Immortals'));
+    assert.equal(t.profile.stats,base.profile.stats.replace(/Q(\d+)/,(_,q)=>'Q'+(Number(q)+1)));
+    assert.deepEqual(t.profile.lines.slice(1),base.profile.lines.slice(1));
+    assert.equal(t.artUrl,base.artUrl);
+    assert.equal(t.booklet.artUrl,base.booklet.artUrl);
+  }
+  const navyList={...armySnapshot(),roster:Object.fromEntries(purchases.map(t=>[t.id,1]))};
+  assert.deepEqual(Object.fromEntries(parseArmy(armyText(navyList)).roster),navyList.roster);
+  assert(purchases.every(t=>linkedRules(t).includes("Immortals")));
+  assert.equal(analyzeForce(purchases.map(t=>[t,1]),100).total,75);
+  assert.equal(analyzeForce([[named('KIN LAM IMMORTALS'),1]],100).command,0);
+  assert.equal(testPool(['KIN LAM IMMORTALS','MILITARY PREFECTS','MILITARY PREFECTS']),5);
+  assert.equal(testPool(['KIN LAM IMMORTALS','ROYAL NAVY COMMANDANT']),0);
+  assert.equal(testPool(['KIN LAM IMMORTALS','INNER COURT WITNESS','MILITARY PREFECTS']),3);
+  assert.equal(testPool(['MILITARY PREFECTS','RELAY TEAM']),4);
+  const westWind=named('VN/V.67 “WEST WIND”'),grandRiver=named('TYPE 91 KT “GRAND RIVER”');
+  const mixedFleet=[[westWind,1],[witness,1],[prefect,2],[named('POLITICAL OFFICERS'),1],[grandRiver,1]];
+  assert.deepEqual(mandateBreakdown(mixedFleet),{highest:18,protectedTotal:6,cancelled:[9],witness:true,total:24});
+  assert(analyzeForce(mixedFleet,500).notes.some(note=>note.includes('Confirm before Support')));
+  assert.equal(mandateCommand([...mixedFleet,[westWind,1]]),6);
+  assert.equal(mandateCommand([[grandRiver,1],[witness,1]]),0);
+  const fleetTable={teams:[0,1,0],board:{},units:[westWind,witness,prefect,prefect,grandRiver]
+    .map((tile,i)=>({id:tile.id,team:[0,2,0,2,1][i]}))};
+  assert.equal(livingMandate(fleetTable,1).total,9);
+  assert.equal(livingMandate(fleetTable,0).total,24);
+  fleetTable.units[1].lost=true;
+  assert.equal(livingMandate(fleetTable,0).total,18);
+  assert.deepEqual(commandAllocation(fleetTable),[18,9]);
+  fleetTable.units[0].lost=true;
+  assert.equal(livingMandate(fleetTable,0).total,0);
+  assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
+  assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
+  assert.equal(testPool(['DISTRICT CAPTAIN','SERGEANT AT ARMS']),2);
+  assert.equal(analyzeForce([[named('SERGEANT AT ARMS'),2]],100).command,1);
+  assert.equal(analyzeForce([[captain,1],[named('SERGEANT AT ARMS'),1]],100).command,1);
+  assert(analyzeForce([[captain,2]],100).notes.some(n=>n.includes('deputies')));
+  assert(named('Baronial Tenant').profile.lines.includes('Hi-10 1.8-lber Grenade Launcher'));
+  assert(footprintWarning(named('VN/V.67 “WEST WIND”')).includes('50 × 100'));
+  assert(!footprintWarning(named('TRAP TEAM')));
+  const conflicts=catalog.filter(t=>footprintWarning(t));
+  assert.equal(new Set(conflicts.map(t=>t.name)).size,10);
+  const corrected=conflicts.map(bookletStandee);
+  assert(corrected.every(t=>!footprintWarning(t)&&t.originalBase===60));
+  const bigShip=corrected.find(t=>t.base===100);
+  assert.deepEqual(standeeStrips(bigShip),[[0,30,0,50],[30,80,50,80],[110,30,130,50]]);
+  assert.equal(bigShip.h,50*pointsPerMm);
+  const printCopies=completeBlinds(corrected,new Set());
+  assert.equal(printCopies.length,corrected.length*2);
+  for(const paper of ['a4','letter']) {
+    const sheets=PaperLayouts.arrange(printCopies,paper,'auto',paper==='letter');
+    const rows=makeKeyRows(sheets);
+    assert.equal(rows.length,corrected.length);
+    assert(rows.every(r=>r.blindPosition));
+    const gameWithBlinds=newBattle(null,sheets);
+    const restoredGame=parseBattle(JSON.stringify(gameWithBlinds));
+    assert.deepEqual(restoredGame.units.map(u=>[u.blind,u.blindPosition]),rows.map(r=>[r.id,r.blindPosition]));
+    const originalUnit=gameWithBlinds.units[0];
+    originalUnit.blindPosition=42;
+    assert.throws(()=>parseBattle(JSON.stringify(gameWithBlinds)));
+    delete originalUnit.blindPosition;
+    originalUnit.blind='Legacy / 5';
+    assert.equal(parseBattle(JSON.stringify(gameWithBlinds)).units[0].blind,'Legacy / 5');
+    for(const sheet of sheets) for(const slot of sheet.slots) {
+      assert(PaperLayouts.canPlace(sheet,slot,slot));
+      assert.equal(slot.rotated?slot.h:slot.w,(80+slot.tile.base)*pointsPerMm);
+    }
+    const adjustedPdf=await PDFLib.PDFDocument.load(await makeStandeePdf(sheets,{paper,includeKey:true}));
+    assert(adjustedPdf.getPageCount()>sheets.length);
+  }
+  for(const tile of catalog.filter(t=>!t.blind)) {
+    if(tile.id==='ALL-SCN-REUNION') continue;
+    assert(tile.profile?.source.includes('PDF p.'),tile.id);
+    assert(Number.isInteger(tile.points)&&tile.points>=0,tile.id);
+  }
+  const wagon=named('War Wagon'),tractor=named('Steam Tractor');
+  const packMules=named('PACK MULES'),cuttle=named('3/4 TONNE “CUTTLE”');
+  for(const tile of [packMules,cuttle,named('CK-B “BASKET”'),named('“Vauban”'),named('CB.76 “Miséricorde”')]) {
+    assert.equal(transportTraits(tile).seats,0,tile.name);
+  }
+  assert.equal(transportTraits(packMules).spaces,2);
+  assert(analyzeForce([[packMules,1],[tractor,1]],100).notes.some(n=>n.includes('1 internal transport space · 1 infantry')));
+  const train=[tractor,wagon,wagon].map((tile,i)=>({team:0,key:String(i),id:tile.id}));
+  setTransport(train,train[1],'0','Tow');
+  setTransport(train,train[2],'1','Tow');
+  const trainReport=transportReport(train).join(' ');
+  assert(trainReport.includes('Chain load 6 / 16')&&trainReport.includes('Chain load 3 / ∞'));
+  assert(!trainReport.includes('Check hitch'));
+  train[0].id=named('HzN-22 “Hugag”').id;
+  assert(transportReport(train).join(' ').includes('Aircraft cannot form tow chains'));
+  train[0].id=tractor.id;
+  train[1].id=cuttle.id;
+  train[2].id=packMules.id;
+  setTransport(train,train[2],'0','Inside');
+  assert(transportReport(train).join(' ').includes('Seats 2 / 2'));
+  train[1].lost=true;
+  assert(transportReport(train).join(' ').includes('Seats 2 / 1'));
+  const boat=named('VN/E.11 “SANDSHELL”');
+  assert(linkedRules(cuttle).includes('Cuttle'));
+  assert(linkedRules(tractor).includes('Hitching · tow chains'));
+  assert(linkedRules(boat).includes('Embarkation · disembarkation'));
+  assert(linkedRules(named('HzN-22 “Hugag”')).includes('Towing aircraft · airborne tow'));
+  assert(findPublicEntries('misericorde','Rules',true,true).some(r=>r.title==='Miséricorde'));
+  assert(transportReport([{id:tractor.id,key:'A',team:0},
+    {id:named('CK-B “BASKET”').id,key:'B',team:0,link:{key:'A',kind:'Tow'}}]).join(' ').includes('Watercraft require'));
+  const aboard=tile=>transportReport([{id:boat.id,key:'A',team:0},
+    {id:tile.id,key:'B',team:0,link:{kind:'Inside',key:'A'}}]).join(' ');
+  assert(aboard(tractor).includes('Seats 4 / 12'));
+  assert(!aboard(tractor).includes('Check passenger'));
+  assert(aboard(named('CK-B “BASKET”')).includes('Check passenger'));
+  for(const passenger of [named('Mounted Serjeants'),named('PRIZEHOUNDS')]) {
+    assert(aboard(passenger).includes('cannot embark'));
+    const analysis=analyzeForce([[boat,1],[passenger,1]],200);
+    assert(analysis.notes.some(n=>n.includes('1 infantry unit without seats')));
+  }
+  assert(analyzeForce([[wagon,1]],100).notes.some(n=>n.includes('0 of 1 fit')));
+  assert(analyzeForce([[tractor,1],[wagon,6]],100).notes.some(n=>n.includes('5 of 6 fit')));
+  assert(analyzeForce([[tractor,1],[wagon,5],[named('Field Gun'),1]],100).notes.some(n=>n.includes('4 of 5 fit')));
+  assert(ruleSource(details.rules.Mandate[0]).startsWith('FM 100-1-AP'));
+  assert.equal(ruleSource('75'),'FM 1-8X p. 75');
   const transport = analyzeForce([[named('Type 60 “Grumble”'),1],[named('States-Grenadiers'),1],[named('ATGM Team'),1]],100);
   assert(transport.notes.some(note => note.includes('0 infantry units without seats')));
   assert(transport.warnings.some(note => note.includes('TACOM')));
@@ -116,6 +252,27 @@ async function runTests() {
   activeTags.clear();
 
   const sample = {...armySnapshot(),side:'gray',roster:{'blue:FED_INF_PLT-1':2,'gray:FED_INF_PLT-1':3}};
+  const qrArmy={...armySnapshot(),preset:'',roster:Object.fromEntries(catalog.slice(0,90).map(t=>[t.id,10]))};
+  // Use distinct catalog groups so the per-unit cap and table cap are
+  // independently exercised without creating a 10,000-piece PDF.
+  const largeRosterTiles=groups.map(([,variants])=>variants[0]).filter(tile=>!tile.blind).slice(0,11);
+  const limitArmy={...armySnapshot(),preset:'',roster:Object.fromEntries(
+    largeRosterTiles.map((tile,index)=>[tile.id,index<10?999:10]))};
+  const limitTable=newBattle(null,[]);
+  limitTable.units=playerArmy(limitTable,0,armyText(limitArmy)).units;
+  assert.equal(limitTable.units.length,10000);
+  assert.equal(new Set(limitTable.units.map(unit=>unit.key)).size,10000);
+  assert.equal(parseBattle(JSON.stringify(limitTable)).units.length,10000);
+  assert.throws(()=>playerArmy(limitTable,1,'1 FED_INF_PLT-1'),/10,000/);
+  limitArmy.roster[largeRosterTiles[10].id]++;
+  assert.throws(()=>parseArmy(armyText(limitArmy)),/10,000/);
+  const qrText=armyQRText(qrArmy);
+  assert.deepEqual(Object.fromEntries(parseArmy(qrText).roster),qrArmy.roster);
+  const qrMatrix=armyQRMatrix(qrText);
+  assert(qrMatrix.every(row=>row.length===qrMatrix.length&&row.every(cell=>typeof cell==='boolean')));
+  assert.throws(()=>armyQRText({...qrArmy,roster:{}}),/Add units/);
+  assert.throws(()=>armyQRText({...qrArmy,roster:Object.fromEntries(catalog.map(t=>[t.id,1]))}),/too large/);
+  assert.deepEqual(Object.fromEntries(parseArmy(armyQRText(sample)).roster),sample.roster);
   for (const encoded of [armyText(sample),JSON.stringify(sample)]) {
     const decoded = parseArmy(encoded);
     assert.deepEqual(Object.fromEntries(decoded.roster),sample.roster);
@@ -135,6 +292,22 @@ async function runTests() {
   control('army-name').value = 'Third army';
   await control('rename-army').onclick();
   assert.equal(control('army-name').value,'Third army');
+  control('army-folder').value='Game night';
+  await control('move-army').onclick();
+  control('army-search').value='NIGHT';
+  control('army-search').oninput();
+  assert.equal(control('saved-armies').children.length,1);
+  assert.equal(control('revisions').children.length,2);
+  control('army-search').value='not a saved army';
+  control('army-search').oninput();
+  await control('delete-army').onclick();
+  assert.equal(control('list-feedback').textContent,'Select a saved army first.');
+  control('army-search').value='';
+  control('army-search').oninput();
+  control('army-text').value='2 FED_INF_PLT-1';
+  await control('check-army').onclick();
+  assert.match(control('list-feedback').textContent,/2 pieces/);
+  assert.equal(state.roster.size,0);
   control('army-side').value = 'blue';
   control('army-side').onchange();
   assert.equal(state.catalogSide,'blue');
@@ -146,6 +319,18 @@ async function runTests() {
   assert.equal(setQuantity(catalog[0], '', 2), 2);
   assert.equal(setQuantity(catalog[0], '', 0), 0);
   const pieces = catalog.map((tile, ordinal) => ({ ...tile, ordinal }));
+  const proofOptions={dx:0,dy:0};
+  const reviewedSheets=PaperLayouts.arrange(pieces,'letter','auto',false);
+  assert(!reviewSheets(reviewedSheets,proofOptions).some(note=>/overlap|differ from/.test(note)));
+  assert(reviewSheets(reviewedSheets,{dx:-10,dy:0}).some(note=>note.includes('beyond')));
+  for(const stock of Object.values(tokenStock).filter(t=>t.shape)){
+    const last=labelPositions(stock).length;
+    const proofPdf=await PDFLib.PDFDocument.load(await labelProof(stock,last,proofOptions));
+    assert.equal(proofPdf.getPageCount(),1);
+    const {width,height}=proofPdf.getPage(0).getSize();
+    assert.deepEqual([width,height],PaperLayouts.sizes[stock.paper]);
+  }
+  await assert.rejects(labelProof(tokenStock['5160'],31,proofOptions));
   function checkPages(pages, expected) {
     const slots = pages.flatMap(page => page.slots);
     assert.equal(slots.length, expected);
@@ -161,6 +346,7 @@ async function runTests() {
       }
     }
   }
+  let tutorialSheets;
   for (const preset of presets) {
     control('preset').value = preset.id;
     control('preset-side').value = 'both';
@@ -171,6 +357,12 @@ async function runTests() {
     const total = forces.flatMap(force => Object.values(force.units)).reduce((a, b) => a + b, 0);
     checkPages(state.pages, total);
     assert.equal(makeKeyRows(state.pages).length, total);
+    if(preset.id==='hackensack') {
+      control('equal-blinds').checked=true;
+      repackRoster();
+      tutorialSheets=state.pages;
+      control('equal-blinds').checked=false;
+    }
   }
   state.roster.clear();
   control('expansion').checked = true;
@@ -237,6 +429,10 @@ async function runTests() {
     assert(pdf.getTitle().includes(game.version));
   }
   // Digest of all 1,024 target numbers sampled from the supplied color chart.
+  assert.match(chartResult("8","1"),/automatic double/);
+  assert.match(chartResult("4","1"),/1\+ \(automatic/);
+  assert.match(chartResult("1-","1+"),/5\+/);
+  assert.match(chartResult("1","30"),/impossible/);
   const matrix=grades.map(s=>grades.map(t=>killNumber(s,t)).join('')).join('');
   assert.equal(require('node:crypto').createHash('sha256').update(matrix).digest('hex'),'2fd4ee416004dbbcd27927184dc49547e9f36091f705ef2eb447ab79ba5cba54');
   const shot={strength:'4',toughness:'2',accuracy:4,pins:0,cover:0,ignore:0};
@@ -245,7 +441,39 @@ async function runTests() {
   assert.equal(combatTargets({...shot,scoped:true,blind:true}).hit,4);
   assert.equal(combatTargets({...shot,shaped:true,toughness:'1'}).double,true);
   assert.equal(combatTargets({...shot,cover:6}).kill,6);
+  // FM 1-8X pp. 36–39, 49, 76 and 80
+  const volley=options=>combatTargets({...shot,second:'8',...options});
+  assert.equal(volley({half:true}).strength,'8');
+  assert.equal(volley({half:true,shaped:true}).strength,'4');
+  assert.equal(volley({shaped:true,squad:true}).strength,'8');
+  assert.equal(volley({shaped:true,infantry:true,desant:true}).strength,'4');
+  assert.equal(resolveAttack(volley({filling:true}),2,0,[1,2]).added,4);
+  assert.equal(resolveAttack(volley({filling:true,toughness:'16'}),1,0,[1]).added,1);
+  const effect=resolveAttack(volley({strength:'None',half:true,filling:true}),2,0,[1,6]);
+  assert.equal(effect.added,0);
+  assert.equal(effect.confirmed,1);
+  assert.equal(effect.used,2);
+  const fresh=volley({squad:true,accuracy:0,half:true});
+  assert.equal(resolveAttack(fresh,1,0,[]).added,3);
+  assert.equal(resolveAttack(fresh,1,5,[]).added,1);
+  assert.equal(resolveAttack(fresh,2,0,[]).removed,true);
+  assert.equal(resolveAttack(volley({squad:true,strength:'16'}),1,0,[4]).removed,true);
+  assert.equal(resolveAttack(volley({strength:'16',cover:1}),1,0,[4,1]).kills,0);
   const airShot=combatTargets({...shot,air:true});
+  const activeHit=combatTargets({...shot,protection:'Active',guided:true});
+  assert.equal(resolveAttack(activeHit,2,0,[4,4,5,6]).kills,1);
+  assert.equal(resolveAttack(activeHit,1,0,[4,5]).added,3);
+  const decoyHit=combatTargets({...shot,air:true,protection:'Decoy'});
+  assert.equal(resolveAttack(decoyHit,2,0,[4,5,4,3,6]).used,5);
+  const protectedTeam=combatTargets({...shot,immortals:true});
+  assert.equal(resolveAttack(protectedTeam,1,0,[4,6,6]).kills,0);
+  assert.throws(()=>resolveAttack(protectedTeam,1,0,[4,6]),/Immortals/);
+  assert.equal(resolveAttack(combatTargets({...shot,strength:'16',immortals:true}),1,0,[6,6]).kills,1);
+  const krakenShot=combatTargets({...shot,kraken:true,scoped:true,cover:1});
+  assert.equal(krakenShot.cover,1);
+  assert(resolveAttack(krakenShot,1,0,[6,6]).depleted);
+  const tercioTile=catalog.find(t=>t.profile?.tags.includes('Tercio')&&t.profile.stats.startsWith('Inf'));
+  assert(analyzeForce([[tercioTile,5]],100).notes.some(n=>n.includes('up to 1 complete')));
   assert.equal(resolveAttack(airShot,1,0,[5,1]).added,3);
   assert.throws(()=>resolveAttack(airShot,1,0,[5]),/confirmation/);
   const impossible=combatTargets({...shot,toughness:'16'});
@@ -276,11 +504,296 @@ async function runTests() {
     assert(control('mission-json').value, preset.title+' '+control('mission-status').textContent);
   }
   const gameSave=newBattle(mission,four);
+  {
+    const clickPrompt=label=>{
+      const find=node=>node.textContent===label?node:(node.children||[]).map(find).find(Boolean);
+      const action=find(control('session'));
+      assert(action,label);
+      action.click();
+    };
+    const reserveGame=newBattle(byPreset.get('zaroj'),[]);
+    reserveGame.board.step=8;
+    reserveGame.board.round=5;
+    installBattle(reserveGame);
+    clickPrompt('GRAYFOR inside Blue deployment zone · No');
+    clickPrompt('Bavieca called, even if withdrawn · No');
+    assert.equal(tripwireDice(4,battle.board.tripwires),2);
+    assert.equal(tripwireDice(5,battle.board.tripwires),3);
+    clickPrompt('Confirm Unit 2');
+    const restored=parseBattle(JSON.stringify(battle));
+    const following=advanceBoard(restored.board);
+    assert(!following.tripwires);
+    assert.deepEqual(following.arrivals,[2]);
+    restored.past[0].arrivals=[1,1];
+    assert.throws(()=>parseBattle(JSON.stringify(restored)));
+    changeBoard('Round eight',{round:8});
+    showSession();
+    clickPrompt('Confirm all remaining arrivals');
+    assert.equal(battle.board.arrivals.length,4);
+    rewindBoard();
+    assert.deepEqual(battle.board.arrivals,[2]);
+    const insertGame=newBattle(byPreset.get('tabchak'),[]);
+    insertGame.board.step=4;
+    installBattle(insertGame);
+    clickPrompt('Intelligence taken');
+    assert.equal(battle.board.insertion,'pending');
+    changeBoard('Objective',{step:8});
+    showSession();
+    clickPrompt('Confirm insertion');
+    assert.equal(parseBattle(JSON.stringify(battle)).board.insertion,'deployed');
+    const summit=newBattle(byPreset.get('hill9'),[]);
+    summit.board.step=8;
+    installBattle(summit);
+    clickPrompt('Gray');
+    clickPrompt('Blue');
+    const nextObjective=board=>({...advanceBoard(board),step:8});
+    let roundTwo=nextObjective(battle.board);
+    assert(!roundTwo.controlReport);
+    roundTwo.controlReport=['Blue'];
+    assert.match(controlOutcome('hill9',roundTwo),/2 of 3/);
+    const third={...nextObjective(roundTwo),controlReport:['Blue']};
+    assert.match(controlOutcome('hill9',third),/Confirm Blue/);
+    assert.match(controlOutcome('hill9',{...third,controlReport:['Gray']}),/1 of 3/);
+    assert.match(controlOutcome('hill9',{...nextObjective(nextObjective(roundTwo)),controlReport:['Blue']}),/1 of 3/);
+    assert.match(controlOutcome('ghent',roundTwo),/Confirm Blue/);
+    assert.match(controlOutcome('ghent',{round:5,controlReport:['None']}),/Confirm Gray/);
+    assert.doesNotMatch(controlOutcome('ghent',{round:4,controlReport:['None']}),/Confirm Gray/);
+    const river={round:1,controlReport:['Blue','None','Gray']};
+    assert.doesNotMatch(controlOutcome('hackensack',river),/Confirm/);
+    river.controlReport[1]='Gray';
+    assert.doesNotMatch(controlOutcome('hackensack',river),/Confirm/);
+    assert.match(controlOutcome('hackensack',{...river,round:6}),/Confirm Gray/);
+    river.controlReport.fill('Gray');
+    assert.match(controlOutcome('hackensack',river),/Confirm Gray/);
+    assert.deepEqual(parseBattle(JSON.stringify(battle)).board.controlReport,['Blue']);
+    rewindBoard();
+    assert.deepEqual(battle.board.controlReport,['Gray']);
+    assert.throws(()=>parseBattle(JSON.stringify({...battle,board:{...third,previousHolds:['invalid']}})));
+    const zones={round:9,controlReport:['Gray','None','Blue','Blue','None','None']};
+    assert.match(controlOutcome('zaroj',zones),/Blue 2 · Gray 2 · Confirm Gray/);
+    zones.controlReport[5]='Blue';
+    assert.match(controlOutcome('zaroj',zones),/Blue 5 · Gray 2 · Confirm Blue/);
+    assert.doesNotMatch(controlOutcome('zaroj',{...zones,round:8}),/Confirm/);
+    assert.match(roadOutcome({round:8,roadPoints:[0,null]}),/Enter both/);
+    assert.match(roadOutcome({round:8,roadPoints:[0,0]}),/Confirm Gray/);
+    assert.match(roadOutcome({round:8,roadPoints:[41,40]}),/Confirm Blue/);
+    assert.doesNotMatch(roadOutcome({round:7,roadPoints:[41,40]}),/Confirm/);
+    const road=newBattle(byPreset.get('beast'),[]);
+    road.board.step=8;
+    installBattle(road);
+    clickPrompt('Save road totals');
+    assert.deepEqual(battle.board.roadPoints,[null,null]);
+    const gangGame=newBattle(byPreset.get('manoel'),[]);
+    gangGame.board.step=3;
+    gangGame.board.gang={consumed:3,cleared:3,destroyed:false};
+    installBattle(gangGame);
+    clickPrompt('Mark Man-at-Arms destroyed');
+    assert.match(gangOutcome(battle.board,battle.board.gang),/Confirm Gray/);
+    const gangSave=parseBattle(JSON.stringify(battle));
+    gangSave.past[0].gang.consumed=8;
+    assert.throws(()=>parseBattle(JSON.stringify(gangSave)));
+    rewindBoard();
+    assert.match(gangOutcome(battle.board,battle.board.gang),/one command/);
+    assert.match(gangOutcome({round:5,step:8},battle.board.gang),/Confirm Blue/);
+    assert.match(gangOutcome({round:5,step:3},{...battle.board.gang,consumed:4}),/Confirm Gray/);
+    const trenches={controlReport:['Captured by Blue','Contested','Other','','']};
+    assert.doesNotMatch(controlOutcome('bauza',trenches),/Confirm/);
+    trenches.controlReport[3]='Contested';
+    assert.match(controlOutcome('bauza',trenches),/Confirm Blue/);
+    assert.match(controlOutcome('dowager',{controlReport:['Yes','No','Yes']}),/Confirm Gray/);
+    assert.match(controlOutcome('dowager',{controlReport:['Yes','Yes','Yes']}),/Confirm Blue/);
+    assert.match(controlOutcome('dowager',{controlReport:['Yes','Yes','No']}),/Continue/);
+    const searchGame=newBattle(byPreset.get('tabchak'),[]);
+    searchGame.board.step=8;
+    installBattle(searchGame);
+    for(let i=0;i<5;i++) clickPrompt('Search failed');
+    assert.equal(battle.board.failedSearches,5);
+    assert.equal(advanceBoard(battle.board).failedSearches,5);
+    clickPrompt('Briefcase found');
+    assert.equal(battle.board.insertion,'pending');
+    clickPrompt('Confirm insertion');
+    clickPrompt('Carrier exited south or east');
+    assert.equal(parseBattle(JSON.stringify(battle)).board.intelligence,'exited');
+    rewindBoard();
+    assert.equal(battle.board.intelligence,'taken');
+    assert(!validSearch('tabchak',{failedSearches:6}));
+    const early=newBattle(byPreset.get('tabchak'),[]);
+    early.board.step=8;
+    installBattle(early);
+    clickPrompt('First BLUFOR TACOM lost');
+    clickPrompt('Confirm insertion');
+    clickPrompt('Briefcase found');
+    assert.equal(battle.board.insertion,'deployed');
+    assert.equal(setupPlans.size,9);
+    for(const preset of presets) {
+      const steps=setupPlans.get(preset.id);
+      assert(steps,preset.id);
+      const table=newBattle(preset,[]);
+      table.board.setupDone=steps.map(step=>step[0]);
+      assert.deepEqual(parseBattle(JSON.stringify(table)).board.setupDone,table.board.setupDone);
+      assert.equal(steps.some(([key])=>key==='roundRoll'),preset.id!=='bauza');
+      assert.equal(steps.some(([key])=>key==='deploymentRoll'),['hackensack','hill9','ghent','manoel'].includes(preset.id));
+      if(preset.id==='hackensack') continue;
+      for(const [,title,summary] of sideBriefings.get(preset.id)) {
+        assert(title&&summary);
+        assert(!JSON.stringify(table).includes(summary));
+        assert(!missionLines(preset).join(' ').includes(summary));
+      }
+    }
+    assert(!validSetup('ghent',{setupDone:['barge']}));
+    const expectedPools={hackensack:[3,3],hill9:[7,7],dowager:[12,9],ghent:[3,2],beast:[4,3],
+      tabchak:[7,8,0],zaroj:[12,13],manoel:[9,9],bauza:[4,4]};
+    for(const [id,expected] of Object.entries(expectedPools)) {
+      const preset=byPreset.get(id),table=newBattle(preset,[]);
+      for(const [team,key] of ['blue','gray'].entries()) {
+        for(const [unitId,n] of Object.entries(preset[key].units)) {
+          for(let i=0;i<n;i++) table.units.push({team,id:unitId,lost:false});
+        }
+      }
+      assert.deepEqual(commandAllocation(table),expected,id);
+      if(id==='tabchak') {
+        table.board.insertion='deployed';
+        assert.deepEqual(commandAllocation(table),[7,8,5]);
+      }
+      if(id==='zaroj') {
+        table.board.arrivals=[1,4];
+        assert.deepEqual(commandAllocation(table),[14,13]);
+        table.units.find(u=>byId.get(u.id).name==='Node Team').lost=true;
+        assert.deepEqual(commandAllocation(table),[12,13]);
+        table.board.arrivals=[1,2,3,4];
+        assert.deepEqual(commandAllocation(table),[16,13]);
+      }
+      if(id==='manoel') {
+        table.board.step=3;
+        startCommandRound(table);
+        table.board.gang={cleared:3,destroyed:false,consumed:0};
+        assert.equal(commandLoss(table,table.commandRounds[0],0),9);
+        assert.equal(commandAllocation(table)[0],1);
+        table.board.gang.destroyed=true;
+        assert.equal(commandAllocation(table)[0],0);
+      }
+    }
+    const poolGame=newBattle(byPreset.get('manoel'),[]);
+    poolGame.board.step=3;
+    startCommandRound(poolGame);
+    const pool=poolGame.commandRounds[0].pools[0];
+    assert(recordCommand(pool,8));
+    assert(!recordCommand(pool,-1));
+    startCommandRound(poolGame);
+    assert.equal(pool.values[pool.index],8);
+    poolGame.board.round++;
+    startCommandRound(poolGame);
+    assert.equal(poolGame.commandRounds[1].pools[0].values[0],9);
+    assert.equal(parseBattle(JSON.stringify(poolGame)).commandRounds.length,2);
+    pool.index=99;
+    assert.throws(()=>parseBattle(JSON.stringify(poolGame)));
+    // Exercise the printed setup through the sixth Objective Phase. All
+    // outcomes and corrections are entered fixtures, never adjudicated dice.
+    const tutorialGame=newBattle(byPreset.get('hackensack'),tutorialSheets);
+    const labels=makeKeyRows(tutorialSheets).filter(row=>!row.tile.blind);
+    assert(labels.length&&labels.every(row=>row.blindPosition));
+    const packetBytes=await makeStandeePdf(tutorialSheets,{includeKey:true,options:{privateKey:true,roster:true,instructions:'hackensack'}});
+    assert((await PDFLib.PDFDocument.load(packetBytes)).getPageCount()>tutorialSheets.length);
+    const printed=labels.map(row=>[row.id,row.blindPosition,row.tile.id]);
+    assert.equal(new Set(labels.map(row=>row.id)).size,labels.length);
+    addPlayer(tutorialGame,0,'Blue partner');
+    const recipient=tutorialGame.units.find(unit=>unit.team===0);
+    transferGroup(tutorialGame,recipient,2);
+    recipient.notes='Concealed memo';
+    tutorialGame.orders[1]='Secret instruction';
+    tutorialGame.mode='Guided';
+    installBattle(tutorialGame);
+    changeBoard('Checked setup',{setupDone:hackensackSteps.map(step=>step[0])});
+    for(let round=1;round<=6;round++) {
+      while(battle.board.step!==8) {
+        changeBoard('Advance',advanceBoard(battle.board));
+        if(battle.board.step===3) {
+          const pools=battle.commandRounds.at(-1).pools;
+          assert.deepEqual(pools.map(pool=>pool.values[0]),[3,3]);
+          assert(recordCommand(pools[0],2));
+        }
+        if(battle.board.step===4) changeBoard('Pass turn',passTurnPatch(battle.board));
+      }
+      assert.equal(battle.board.round,round);
+      changeBoard('Control',{controlReport:['Blue','Gray','None']});
+      if(round===3) {
+        control('checkpoint').click();
+        installBattle(parseBattle(readPreference(checkpointKey)));
+        assert.equal(battle.units.find(unit=>unit.key===recipient.key).team,2);
+        assert.equal(battle.commandRounds[2].pools[0].index,1);
+      }
+      if(round<6) {
+        changeBoard('Next round',advanceBoard(battle.board));
+        assert.equal(battle.board.controlReport,undefined);
+        assert.equal(battle.board.fireTurns,undefined);
+        assert.equal(parseBattle(readPreference(battleKey)).board.round,round+1);
+        if(round===1) {
+          const legacy=JSON.parse(readPreference(battleKey));
+          legacy.board.controlReport=['Blue','Gray','None'];
+          legacy.board.fireTurns=[0,1,0];
+          legacy.future=[{...legacy.board,step:3}];
+          const repaired=parseBattle(JSON.stringify(legacy));
+          assert.equal(repaired.board.controlReport,undefined);
+          assert.equal(repaired.board.fireTurns,undefined);
+          assert.equal(repaired.future[0].controlReport,undefined);
+          assert.deepEqual(repaired.past.at(-1).controlReport,['Blue','Gray','None']);
+          legacy.board.controlReport[0]='unknown';
+          assert.throws(()=>parseBattle(JSON.stringify(legacy)));
+        }
+      }
+    }
+    changeBoard('Correct control',{controlReport:['Blue','Gray','Blue']});
+    rewindBoard();
+    assert.equal(battle.board.controlReport[2],'None');
+    rewindBoard(true);
+    assert.match(controlOutcome('hackensack',battle.board),/Confirm Blue/);
+    changeBoard('Result',{result:'Blue victory'});
+    const recovered=parseBattle(readPreference(battleKey));
+    assert.deepEqual(recovered.units.map(u=>[u.blind,u.blindPosition,u.id]),printed);
+    assert.equal(recovered.roundScores.length,5);
+    const report=publicRecap(recovered);
+    assert(report.includes('Hauer Bridge · Blue')&&report.includes('Cornfield shallows · Blue'));
+    assert(!report.includes('Concealed memo')&&!report.includes('Secret instruction'));
+    const tutorial=newBattle(byPreset.get('hackensack'),[]);
+    installBattle(tutorial);
+    assert(!validSetup('hackensack',{setupDone:['table','table']}));
+    assert(!validSetup('hackensack',{setupDone:['unknown']}));
+    assert(!validSetup('',{setupDone:['table']}));
+    tutorial.mode='Guided';
+    showSession();
+    clickPrompt('Mark done · Table');
+    clickPrompt('Mark done · Terrain');
+    assert.deepEqual(parseBattle(JSON.stringify(battle)).board.setupDone,['table','terrain']);
+    rewindBoard();
+    assert.deepEqual(battle.board.setupDone,['table']);
+    assert(!/T\/A-[23]/.test(JSON.stringify(battle)));
+  }
   assert.equal(gameSave.units.length,4);
   installBattle(gameSave);
   const visible=node=>[node.textContent,...(node.children||[]).map(visible)].join(' ');
   assert(!visible(control('session')).includes('Hidden orders'));
   assert(!visible(control('session')).includes(infantry.name));
+  {
+    const beforeNight=JSON.stringify(battle);
+    control('game-night').click();
+    control('teach-game').click();
+    assert(!visible(control('session')).includes('Hidden orders'));
+    assert(!visible(control('session')).includes('Private view'));
+    assert(!visible(control('session')).includes(infantry.name));
+    for(const preset of presets) {
+      const lesson=newBattle(preset,[]);
+      for(let step=0;step<battleSteps.length;step++) {
+        lesson.board.step=step;
+        const text=visible(teachPhase(lesson));
+        assert(text.includes(teachingQuestions[step]));
+        assert(text.includes('FM 1-8X'));
+        if(preset.id==='bauza'&&step===2) assert(text.includes('Skip the roll'));
+      }
+    }
+    control('teach-game').click();
+    control('game-night').click();
+    assert.equal(JSON.stringify(battle),beforeNight);
+  }
   passDevice(0);
   assert(!visible(control('orders')).includes('Hidden orders'));
   control('orders').children[2].click();
@@ -322,20 +835,126 @@ async function runTests() {
   changeBoard('Next',advanceBoard(battle.board));
   assert.equal(battle.board.round,2);
   assert.equal(battle.board.step,2);
+  assert.equal(battle.roundScores.length,1);
+  assert(publicRecap(battle).includes('End of round 1'));
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,roundScores:[{round:1,scores:[1]}]})));
   rewindBoard();
   assert.equal(battle.board.round,1);
+  assert(!publicRecap(battle).includes('End of round 1'));
   rewindBoard(true);
+  assert(publicRecap(battle).includes('End of round 1'));
   assert.deepEqual(battle.elapsed,[2000,0]);
   assert.equal(battle.board.round,2);
   control('checkpoint').click();
   assert.deepEqual(parseBattle(readPreference(checkpointKey)),battle);
   assert.equal(clockText(3723000),'01:02:03');
+  const oldGame=JSON.parse(JSON.stringify(battle));
+  const seatsGame=newBattle(mission,four);
+  addPlayer(seatsGame,0,'Second Blue');
+  addPlayer(seatsGame,1,'Second Gray');
+  assert.deepEqual(seatsGame.teams,[0,1,0,1]);
+  const logistics=JSON.parse(JSON.stringify(seatsGame));
+  const [truck,team,tail,last]=logistics.units;
+  truck.id=catalog.find(t=>t.profile?.lines.join(' ').includes('PC (1,')).id;
+  team.transport='Keep this private';
+  team.calledRound=1;
+  setTransport(logistics.units,team,truck.key,'Inside');
+  setTransport(logistics.units,tail,truck.key,'Tow');
+  setTransport(logistics.units,last,tail.key,'Tow');
+  assert(transportReport(logistics.units).join(' ').includes('Seats 2 / 1'));
+  assert(transportReport(logistics.units).join(' ').includes('Chain load'));
+  assert.throws(()=>setTransport(logistics.units,truck,last.key,'Tow'),/loop/);
+  assert(!truck.link);
+  assert.equal(transferGroup(logistics,team,2),4);
+  assert(logistics.units.every(u=>u.team===2));
+  assert.throws(()=>transferGroup(logistics,team,1),/teammate/);
+  assert.deepEqual(parseBattle(JSON.stringify(logistics)),logistics);
+  assert.throws(()=>setTransport(logistics.units,team,'unknown','Inside'));
+  assert.equal(team.link.key,truck.key);
+  setTransport(logistics.units,team,null,null);
+  assert(!team.link);
+  assert.equal(team.transport,'Keep this private');
+  truck.lost=true;
+  assert(transportReport(logistics.units).join(' ').includes('Casualty linked'));
+  logistics.board.result='Draw';
+  logistics.orders[0]='Hidden orders';
+  const recap=publicRecap(logistics);
+  assert(recap.includes('Draw')&&recap.includes('Second Blue'));
+  assert(!recap.includes('Hidden orders')&&!recap.includes('Keep this private'));
+  tail.link.key=last.key;
+  assert.throws(()=>parseBattle(JSON.stringify(logistics)));
+  assert.throws(()=>addPlayer(seatsGame,0,'Second Blue'));
+  const tie=resolveInitiative([[0,1,2,3]],[4,3,3,2]);
+  assert.deepEqual(tie,[[0],[1,2],[3]]);
+  const retie=resolveInitiative(tie,[null,6,6,null]);
+  assert.deepEqual(retie,tie);
+  assert.throws(()=>resolveInitiative(retie,[0,7,6]));
+  const ordered=resolveInitiative(retie,[null,4,6,null]).flat();
+  assert.deepEqual(ordered,[0,2,1,3]);
+  const unchanged=armySnapshot();
+  const importText='2 '+infantry.id;
+  const imported=playerArmy(seatsGame,3,importText);
+  assert.equal(imported.units.length,6);
+  assert.equal(seatsGame.units.length,4);
+  assert.throws(()=>playerArmy(seatsGame,3,'1 blue:'+infantry.id+'\n1 gray:'+infantry.id));
+  assert.deepEqual(armySnapshot(),unchanged);
+  seatsGame.units=imported.units;
+  installBattle(seatsGame);
+  const dialogNode=control('orders');
+  passDevice(0);
+  dialogNode.children[2].click();
+  const unitCard=dialogNode.children.find(e=>e.className==='private-pieces').children.find(e=>e.children?.some(button=>button.textContent==='Assign to Second Blue'));
+  unitCard.children.find(button=>button.textContent==='Assign to Second Blue').click();
+  assert.equal(battle.units.filter(u=>u.team===2).length,1);
+  assert(!dialogNode.open);
+  passDevice(2);
+  dialogNode.children[2].click();
+  assert(visible(dialogNode).includes('Hidden orders'));
+  assert(!visible(dialogNode).includes('P4-01'));
+  hideOrders();
+  passDevice(3);
+  dialogNode.children[2].click();
+  assert(!visible(dialogNode).includes('Hidden orders'));
+  assert(visible(dialogNode).includes('P4-01'));
+  hideOrders();
+  changeBoard('Rolls',{order:ordered,first:0,active:0});
+  for(const n of [2,1,3,0,2]) {
+    changeBoard('Pass',{active:nextPlayer(battle.board)});
+    assert.equal(battle.board.active,n);
+  }
+  runningSince=100;
+  settleClock(1100);
+  runningSince=null;
+  assert.deepEqual(battle.elapsed,[0,0,1000,0]);
+  changeBoard('Advance',advanceBoard(battle.board));
+  assert.equal(battle.board.active,0);
+  rewindBoard();
+  assert.equal(battle.board.active,2);
+  assert.deepEqual(parseBattle(JSON.stringify(battle)),battle);
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,board:{...battle.board,order:[0,1,1,3]}})));
+  assert.throws(()=>parseBattle(JSON.stringify({...battle,teams:[0,1,1,4]})));
+  assert.deepEqual(parseBattle(JSON.stringify(oldGame)),oldGame);
+  installBattle(oldGame);
   const table=blankMap();
   const tree={type:'Forest',w:6,d:4,x:8,y:6,angle:30,opacity:.8,h:2,side:'Public',label:'A & B',locked:false,oval:true};
+  const denseMap=validateMap({...blankMap(),items:Array.from({length:500},(_,i)=>({
+    ...tree,x:2+i%25*2.75,y:2+Math.floor(i/25)*2.25,w:2,d:1.5,oval:false,
+    side:i%5?'Public':'Gray',label:i%5?'Forest '+i:'Private '+i
+  }))});
+  assert.throws(()=>validateMap({...denseMap,items:[...denseMap.items,tree]}));
+  const publicMap=mapVariant(denseMap,'Public');
+  assert.equal(publicMap.items.length,400);
+  const denseSvg=mapSvg(publicMap);
+  assert(!denseSvg.includes('Private'));
+  assert.deepEqual(await readMapFile({name:'large.svg',text:async()=>denseSvg}),publicMap);
+  const densePdf=await mapPdf(publicMap,'Plotter');
+  assert.deepEqual(await readMapFile({name:'large.pdf',arrayBuffer:async()=>densePdf}),publicMap);
   table.items=[tree,{...tree,side:'Gray',label:'Secret entrance'}];
   validateMap(table);
   assert.throws(()=>validateMap({...table,items:[{...tree,x:0}]}));
   assert.throws(()=>validateMap({...table,items:[{...tree,h:3}]}));
+  assert(mapOutputReview(table,'Letter','Public').includes('56 sheets'));
+  assert(mapOutputReview(table,'Plotter','Gray').includes('private terrain'));
   const shared=mapVariant(table,'Public');
   assert.equal(shared.items.length,1);
   const drawing=mapSvg(shared);
@@ -368,6 +987,16 @@ async function runTests() {
   const outline=[[2,2],[8,2],[8,4],[4,4],[4,8],[2,8]];
   const traced={...tree,...tracedShape(outline)};
   assert.deepEqual(mapVertices(traced),outline);
+  const free={...traced,locked:false};
+  const extra=editBoundary(free,0,'insert',[5,1]);
+  assert.equal(polygonArea(mapVertices(extra)),23);
+  assert.deepEqual(mapVertices(editBoundary(extra,1,'remove')),outline);
+  assert.throws(()=>editBoundary(free,0,'move',[9,3]),/cross/);
+  assert.throws(()=>editBoundary({...free,locked:true},1,'remove'),/unlocked/);
+  const stamp=terrainStamp({...free,label:'Private',group:'Secret'},12,15,'Public');
+  assert.equal(stamp.label+stamp.group,'');
+  assert.equal(validateWorkshop([{kind:'Stamp',name:'Wood',piece:stamp}]).length,1);
+  assert.throws(()=>validateWorkshop([{kind:'Project',name:'Test',map:{}}]));
   assert.equal(polygonArea(outline),20);
   assert(polygonContains(outline,3,6));
   assert(!polygonContains(outline,6,6));
@@ -430,6 +1059,18 @@ async function runTests() {
     for(const [i] of entryChecks[preset.id].entries()) assert(checkEntry(table,i,0,0).length);
   }
   const entry=(id,i,x,y)=>checkEntry(scenarioTable(byPreset.get(id)),i,x,y);
+  const westGuide={...blankMap(),markFrom:'West',mark:36};
+  assert.equal(validateMap(westGuide).mark,36);
+  assert.equal(mapVariant(westGuide,'Public').markFrom,'West');
+  const ticks=mapScene(westGuide).filter(shape=>shape.color==='#bb3828');
+  assert.equal(ticks.length,2);
+  assert.equal(ticks[0].points[0][0],36.98);
+  assert.throws(()=>validateMap({...westGuide,markFrom:'North and south'}));
+  assert.equal(mapScene({...westGuide,markFrom:'West and east'}).filter(s=>s.color==='#bb3828').length,2);
+  assert.match(entry('hackensack',2,30,16),/^Within/);
+  assert.match(entry('hackensack',2,30,16.01),/^Outside/);
+  assert.match(entryPreview(scenarioTable(byPreset.get('hackensack')),2,3,4),/V16/);
+  assert(!entryPreview(scenarioTable(byPreset.get('zaroj')),1,3,4).includes('<path'));
   assert.match(entry('hackensack',0,30,48),/^Within/);
   assert.match(entry('hackensack',0,30,0),/^Outside/);
   assert.match(entry('dowager',0,12,32),/^Within/);
@@ -437,6 +1078,19 @@ async function runTests() {
   assert.match(entry('manoel',1,44,0),/^Within/);
   assert.match(entry('manoel',1,44,1),/^Outside/);
   assert.match(entry('bauza',0,22,20.1),/^Outside/);
+  const measuredEntry=(id,i,x,y,from,to,west=false)=>checkEntry(scenarioTable(byPreset.get(id)),i,x,y,{from,to,west});
+  assert.match(measuredEntry('dowager',1,14,48,24,20),/^Within/);
+  assert.match(measuredEntry('dowager',1,30.01,48,24,20),/^Outside/);
+  assert.match(measuredEntry('dowager',1,22,47,20,24),/^Outside/);
+  assert.match(measuredEntry('tabchak',0,32,44,32),/^Inside/);
+  assert.match(measuredEntry('tabchak',0,32,43.99,32),/^Outside/);
+  assert.match(measuredEntry('tabchak',2,32,72,32,32),/^Within/);
+  assert.match(measuredEntry('beast',1,5,0,4,6),/^Within/);
+  assert.match(measuredEntry('beast',1,0,5,4,6,true),/^Within/);
+  assert.match(measuredEntry('manoel',3,0,5,4,6,true),/^Within/);
+  assert.match(measuredEntry('manoel',3,0,5,4,49,true),/^Diagram/);
+  assert.match(entry('beast',1,5,0),/^Diagram/);
+  assert(entryPreview(scenarioTable(byPreset.get('tabchak')),0,3,4,{from:0}).includes('r="28"'));
   assert.match(entry('zaroj',1,45,32),/^Diagram/);
   assert.throws(()=>validateMap({...blankMap(),scenario:'__proto__'}));
   if(filename.endsWith('index.html')) {
@@ -463,6 +1117,48 @@ async function runTests() {
     } finally {global.fetch=oldFetch;}
   } else assert(!html.includes('rel="manifest"'));
   global.crypto ||= require('node:crypto').webcrypto;
+  {
+    const fire=newBattle(null,[]);
+    fire.board.step=4;
+    const attack={start:0,delay:2,owner:0};
+    for(const expected of [2,1,1,0]) {
+      Object.assign(fire.board,passTurnPatch(fire.board));
+      assert.equal(turnsLeft(attack,fire.board),expected);
+    }
+    assert.equal(advanceBoard({...fire.board,step:8}).fireTurns,undefined);
+    const p={index:1,values:[3,2],calls:[{at:1,name:'Support',owner:0,start:0,delay:1,state:'called'}]};
+    assert(validCalls(p,2));
+    assert(!validCalls(p,0));
+    p.index=0;
+    recordCommand(p,1);
+    assert.equal(p.calls.length,0);
+    const row={name:'One',saved:Date.now(),archived:false,game:fire};
+    assert(matchesSession(row,'ONE','open'));
+    assert(!matchesSession(row,'ONE','finished'));
+    assert(!matchesSession(row,'Hidden orders',''));
+    assert.throws(()=>validateSessions([row,row]));
+    assert.throws(()=>validateSessions([{...row,game:{}}]));
+    const oldWrite=localStorage.setItem;
+    const checkpoint=readPreference(checkpointKey);
+    control('session-name').value='First save';
+    control('save-session').click();
+    const original=readPreference(libraryKey);
+    assert.equal(JSON.parse(original).length,1);
+    localStorage.setItem=()=>{throw Error('quota');};
+    try {
+      const priorTable=readPreference(battleKey);
+      assert.equal(persistBattle(),false);
+      assert.equal(control('table-unsaved').hidden,false);
+      assert.equal(readPreference(battleKey),priorTable);
+      control('session-name').value='Second save';
+      control('save-session').click();
+      assert.equal(readPreference(libraryKey),original);
+      assert.equal(readPreference(checkpointKey),checkpoint);
+    } finally {localStorage.setItem=oldWrite;}
+    control('retry-table').click();
+    assert.equal(control('table-unsaved').hidden,true);
+    assert.deepEqual(JSON.parse(readPreference(battleKey)),JSON.parse(JSON.stringify(battle)));
+  }
   const example=captureBackup();
   example.records.theme='contrast';
   example.records.armies=[{name:'Recovery army',history:[{date:Date.now(),army:{...armySnapshot(),preset:'custom-0'}}]}];
@@ -472,6 +1168,7 @@ async function runTests() {
   assert(example.records.map);
   const encoded=await encodeBackup(example);
   const restored=await decodeBackup(encoded);
+  assert.equal(restored.records.sessions[0].name,"First save");
   assert.equal(restored.records.game.orders[0],'Hidden orders');
   assert.equal(restored.records.armies[0].history[0].army.preset,'custom-0');
   await assert.rejects(decodeBackup(encoded.replace('Recovery army','Edited army')),/Checksum/);

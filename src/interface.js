@@ -16,10 +16,32 @@ function renderHome() {
   control('home-map-link').textContent=map?'Resume map':'Open editor';
 }
 
+// Print shares the builder's mounted region. Give it the active workspace
+// name even when Game Night hides the heading or the compact nav is in use.
+function workspaceRoot(view) {
+  return control(view==='print'?'builder':view);
+}
+function focusWorkspace() {
+  const root=workspaceRoot(control('route-picker').value);
+  root.focus({preventScroll:true});
+  root.scrollIntoView?.({block:'start'});
+}
+
+// A linked rule can only receive focus once Reference is visible.
+let pendingRuleFocus=false;
+function openRuleSearch() {
+  pendingRuleFocus=location.hash!=='#reference';
+  if(pendingRuleFocus) location.hash='#reference';
+  else control('lookup').focus();
+}
+
 function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
   control('route-picker').value=view;
+  const root=workspaceRoot(view);
+  root.tabIndex=-1;
+  root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
   if(view==='assistant') showSession();
   else hideOrders();
@@ -56,13 +78,13 @@ function confirmAction(question) {
   });
 }
 
-function savePreference(key, value) {
+function savePreference(key, value, showStorageNotice=true) {
   try {
     if(key==='version') localStorage.setItem('firelock.version',value);
     else writeStored('firelock.'+key,value);
     return true;
   } catch {
-    control('storage-note').hidden = false;
+    if(showStorageNotice) control('storage-note').hidden = false;
     return false;
   }
 }
@@ -74,7 +96,18 @@ function applyAppearance() {
   root.dataset.reduced = String(control('motion').checked);
 }
 
+// Font scaling and a wrapped workspace selector can change the sticky bar
+// height without a window resize. Keep sheet and catalog controls below it.
+function trackNavigationHeight() {
+  if(typeof ResizeObserver==='undefined') return;
+  const bar=document.querySelector('.routes');
+  const measure=()=>document.documentElement.style.setProperty('--nav-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
+  measure();
+  new ResizeObserver(measure).observe(bar,{box:'border-box'});
+}
+
 function initializeInterface() {
+  trackNavigationHeight();
   const picker=control('route-picker');
   for(const route of routes) picker.add(new Option(control('nav-'+route).textContent,route));
   picker.addEventListener('change',()=>{location.hash='#'+picker.value;});
@@ -86,6 +119,10 @@ function initializeInterface() {
     selector.value = game.version;
     if (!versions.includes(next) || next === game.version) return;
     if (!await confirmAction('Switch rules? This reloads the page. Token selections and manual placements will reset.')) return;
+    if(battle&&!persistBattle()) {
+      location.hash='#assistant';
+      return;
+    }
     if (savePreference('version', next)) location.reload();
   };
 
@@ -118,6 +155,13 @@ function initializeInterface() {
     }
   };
   control('reference-download').onclick = () => downloadPdf('reference');
-  window.addEventListener('hashchange', showView);
+  window.addEventListener('hashchange',()=>{
+    showView();
+    const focusRule=pendingRuleFocus&&location.hash==='#reference';
+    pendingRuleFocus=false;
+    if(focusRule) control('lookup').focus();
+    else if(location.hash==='#sheet-panel') control('sheet-panel').focus();
+    else workspaceRoot(picker.value).focus({preventScroll:true});
+  });
   showView();
 }

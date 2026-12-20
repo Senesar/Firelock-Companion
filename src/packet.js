@@ -40,13 +40,13 @@ function drawFinishing(page, item, height, font, options) {
   if (!tile.blind) {
     const strip = 4.7*pointsPerMm;
     page.drawRectangle({x:0.4,y:0.4,width:strip,height:tile.h-.8,color:options.ink === "gray" ? grayscale(.75) : PDFLib.rgb(.81,.72,.51)});
-    const lines = [tabCaption(tile),printable(tile.faction + ' · ' + tile.category + ' · 40 × ' + tile.base)];
+    const lines = [tabCaption(tile),printable(tile.faction + ' · ' + tile.category + ' · ' + (tile.baseWidth||40) + ' × ' + tile.base)];
     lines.forEach((text,i) => {
       const size = Math.min(i?4.6:5.6,(tile.h-5)/font.widthOfTextAtSize(text,1));
       page.drawText(text,{x:i?12:6.6,y:(tile.h-font.widthOfTextAtSize(text,size))/2,font,size,rotate:PDFLib.degrees(90)});
     });
   }
-  if (options.guides) {
+  if (options.guides || tile.originalBase) {
     page.drawRectangle({x:.15,y:.15,width:tile.w-.3,height:tile.h-.3,borderWidth:.3,borderColor:grayscale(.2)});
     for (const mm of [tile.base/2,tile.base/2+40,tile.base/2+80]) {
       const offset = mm*pointsPerMm;
@@ -126,7 +126,7 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
       const abilities=new Set([...groups.values()].flatMap(([tile])=>linkedRules(tile)));
       if(abilities.size) section('Field notes · '+label,[...abilities].map(name=>{
         const [page,body]=details.rules[name];
-        return [name+' (FM 1-8X p. '+page+') - '+body];
+        return [name+' ('+ruleSource(page)+') - '+body];
       }));
       page = undefined;
       for (const [tile] of groups.values()) {

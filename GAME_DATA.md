@@ -2,9 +2,9 @@
 
 data/game.json contains the application version, rules version and faction registry. Files named after lowercase hyphenated faction names hold the unit records. Read README.md for fields and conventions. Keep permanent identifiers stable. Never infer purchase costs from zero-price scenario allocations. Record printed purchase cost separately from applied army cost.
 
-Keep the original 1,760 assets in art/ unchanged. Run python prepare.py before building. For new JPEGs use the first 24 hexadecimal characters of the SHA-256 digest as the stem. Place the file in assets/ and explicitly stage that file with git add -f assets/NAME.jpg. The baseline restore leaves additional files alone. Update the corresponding JSON reference and record origin, artist, rights, rules version and official or alternate status.
+Keep the original 1,760 assets in art/ unchanged. In a Git checkout, run python prepare.py before building. The source ZIP already contains expanded assets. For new JPEGs use the first 24 hexadecimal characters of the SHA-256 digest as the stem. Place the file in assets/ and explicitly stage that file with git add -f assets/NAME.jpg. The baseline restore leaves additional files alone. Update the corresponding JSON reference and record origin, artist, rights, rules version and official or alternate status.
 
-For v9, distinguish source-sheet entries from logical units. Plan versioned records for categories, weapons, abilities, command allowances, transport, required markers, scenario exceptions and terrain. Record source book and page. Distinguish missing data from zero. Preserve historical booklet labels. Check ambiguity about free commandos versus commanders against the source materials. Add fixtures per rules version before enabling calculations.
+Distinguish source-sheet entries from logical units. Use versioned records for categories, weapons, abilities, command allowances, transport, required markers, scenario exceptions and terrain. Record source book and page. Distinguish missing data from zero. Preserve historical booklet labels. Check ambiguity about free commandos versus commanders against the source materials. Add fixtures per rules version before enabling calculations.
 
 ## 9.0 registry
 
@@ -17,3 +17,43 @@ The browser stores one roster per firelock.roster.VERSION key. Schema 1 records 
 The profiles basename in each edition selects a faction and printed-name lookup. Roster identity remains the original standee ID. Each entry includes the printed stat line, card text, role, manual and PDF page. Command tank variants use FM 100-1-8X p. 10 with the corresponding vehicle profile. Category and role tags are editorial filters. Anti-tank includes weapons tagged for armored targets, shaped charges, penetrators and high strength profiles. A missing tag is not proof that a target cannot be engaged.
 
 Core FM 1-8X 4-1 defines TACOM slots. extraPrice marks units that may exceed normal slots for a fee. pairPrice marks a paired purchase. The two printed District Captain and Constitution Rifles rows share quantity controls. Printed unit prices stay separate from force totals. PC and Tow summaries use Appendix A and do not model actual deployment. Scenario variants use the cited scenario pages. The supplied Hama and New Constitution books are edition 0.9.7 and are identified as such inside the optional expansion.
+
+## 0.9.8 source audit after PR 25
+
+Run `python audit_profiles.py /path/to/manuals` with PyMuPDF installed in the development environment. Supply the original PDFs locally. The app and normal build do not depend on this package. Do not commit the books. The audit checks prices across printed variants, normalized statistics and whether recorded weapon and ability lines occur on their cited pages. Each profile’s source applies to its card lines and price unless a variant overrides it. This test cannot detect every omission, column mix-up, qualifier or rules interpretation.
+
+| Source | Edition | Profiles |
+|---|---|---:|
+| FM 100-1-8X, Federal | 0.9.8 | 47 |
+| FM 100-2-8X, Ebon Forest | 0.9.8 | 43 |
+| FM 100-3-8X, Rygolic Host | 0.9.8 | 42 |
+| FM 100-4-8X, Santagria | 0.9.8 | 46 |
+| FM 1-8X-2, Tormenta and Nail | No numbered edition identified | 2 |
+| FM 100-3-AP, Hama | Unofficial 0.9.7 | 43 |
+| FM 100-1-AP, Sinh Lam Ta | Unofficial 0.9.8 | 47 |
+| FM 3-AP, Amphora | Unofficial 0.9.7 | 1 |
+| FM 100-2-AP, New Constitution | Unofficial 0.9.7 | 43 |
+
+The supplied set yielded 314 profiles with zero unexpected mismatches after corrections. The current catalog adds five derived Royal Navy profiles for 319 profiles total. Of 614 non-blind entries, 613 resolve. The remaining 16 catalog entries are blinds. The unresolved entry is ALL-SCN-REUNION. We found no independent Reunión profile. Its 25-point scenario row remains unverified. Do not substitute Don based on a shared designation.
+
+Manual comparisons covered the Baronial Tenant’s alternate traits and replacement rifle (FM 100-4-8X p. 66), the Tormenta clearing summary and Nail restrictions (FM 1-8X-2 pp. 50 and 25), and Amphora restrictions (FM 3-AP). Restored the missing Hi-10 launcher heading on the Baronial Tenant. The six Federal command variants use p. 10 prices, +1 Quality, C4 and Brigade in addition to the cited hull card. No price changes were necessary.
+
+### Adjudication and follow-up
+
+- FM 1-8X pp. 23, 74–75. TACOM slots use the agreed limit rounded up per hundred. Interior seat counts exclude riders. War Wagon capacity uses remaining direct Tow ratings in the current allocation, with three points per wagon. This is an estimate, not an optimizer. Check each intermediate hitch and vehicle position at the table. Cuttle adds a seat only while hitched.
+- FM 100-1-AP pp. 11, 24–25, 70, 74. Duplicate Mandates cancel before selecting the highest. A Witness contributes zero and protects lower TACOMs. The implementation adds protected TACOM values to a higher surviving Mandate if present. Confirm unusual mixed fleets manually. Relay Teams contribute their fixed C1 independently. The five p. 28 purchases derive from the p. 19–22 and 24 teams via data/immortals-098.json. R.R. maps to the anti-tank Stovepipe Team with its recoilless launcher. Kin Lam replaces Mandate (3) with (5) and remains outside TACOM slots per p. 74. These five purchases reuse the base artwork. The audit checks their prices separately.
+- FM 100-2-AP pp. 8, 23. Deputies cannot call missions. One Sergeant at Arms can substitute in the absence of other TACOMs. Players verify caller eligibility. Scenario constraints, deployment, optional variants and inferred role tags still need judgment.
+- Booklet dimensions available through Use booklet base sizes. Cuttle, Ziphid, Helot, Zizit, Osuang, Osuang-II and Kappa specify 40 × 40 mm. West Wind, Sandshell and Guiding Light specify 50 × 100 mm. Their catalog footprints remain 40 × 60 mm. The builder flags these discrepancies. Automatic blinds, cut geometry and printed keys follow the chosen bases. Verify physical scale and folds before making these the default.
+
+### Embarkation and tow exceptions
+
+- FM 1-8X, Appendix A, PC and Tow. Count rated compartments separately from exterior riders. Count a squad as two spaces. Sum each towed vehicle’s highest facing through a chain. Aircraft cannot form chains.
+- FM 100-4-8X pp. 15, 29–30, 38. Mounted Serjeants cannot embark. A War Wagon has unlimited intermediate Tow capacity but no movement. Miséricorde and Vauban list exterior limits only.
+- FM 100-3-AP (0.9.7) pp. 15, 20, 35. Prizehounds cannot embark. Pack Mules take two spaces. A live hitched Cuttle adds one rear space to the towing unit. Players resolve damage to the occupants.
+- FM 100-1-AP pp. 43, 47. Basket carries exterior riders. Sandshell can embark non-watercraft vehicles at four spaces each. Its vehicle allowance is applied to actual private links. Army analysis estimates availability before vehicles are assigned.
+
+Eligibility warnings are advisory. Players determine contact, movement history, hitch order, disembarkation arcs and aircraft state.
+
+### Transport field notes
+
+The rules index cites FM 1-8X pp. 41 and 44 for exterior riders and pp. 74–75 for passenger compartments, hitches, aircraft and watercraft. The profile-specific entries use the booklet editions listed above. The same rule keys drive saved favorites, quick lookup and printed field notes. Preserve keys when revising the text.

@@ -2,10 +2,11 @@
 function mapPayload(m) {
   return 'FirelockMap1:'+encodeURIComponent(JSON.stringify(m)).replace(/'/g,'%27');
 }
-function mapSvg(m) {
+function mapSvg(m,background) {
   const {w,h}=mapSize(m);
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const elements=mapScene(m).map(o=>o.points?
+  const elements=mapScene(m,background).map(o=>o.background?
+    '<image x="'+o.x+'" y="'+o.y+'" width="'+m.width+'" height="'+m.height+'" href="'+o.background+'"/>':o.points?
     '<polygon points="'+o.points.map(p=>p.join(',')).join(' ')+'" fill="'+o.color+'" opacity="'+o.opacity+'" stroke="#334236" stroke-width=".012"/>':
     '<text x="'+o.x+'" y="'+o.y+'" font-family="sans-serif" font-size="'+o.size+'">'+escape(o.s)+'</text>');
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'in" height="'+h+'in" viewBox="0 0 '+w+' '+h+'"><metadata>'+
@@ -34,14 +35,17 @@ function tilePlan(m,paper) {
   const portrait=layout(width,height), landscape=layout(height,width);
   return portrait.cols*portrait.rows<=landscape.cols*landscape.rows?portrait:landscape;
 }
-async function mapPdf(m,paper) {
+async function mapPdf(m,paper,background) {
   const {PDFDocument,rgb,StandardFonts}=PDFLib;
   const pdf=await PDFDocument.create();
   const {w,h}=mapSize(m);
   const page=pdf.addPage([w*72,h*72]);
   const font=await pdf.embedFont(StandardFonts.Helvetica);
-  for(const o of mapScene(m)) {
-    if(o.points) {
+  for(const o of mapScene(m,background)) {
+    if(o.background) {
+      const image=await pdf.embedJpg(o.background);
+      page.drawImage(image,{x:o.x*72,y:(h-o.y-m.height)*72,width:m.width*72,height:m.height*72});
+    } else if(o.points) {
       if(o.color==="#ffffff") continue; // The PDF paper supplies the outer white margin.
       const path='M'+o.points.map(([x,y])=>x*72+' '+y*72).join(' L')+' Z';
       const [r,g,b]=o.color.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
@@ -70,15 +74,18 @@ async function mapPdf(m,paper) {
   }
   return tiled.save();
 }
-async function mapPng(m) {
+function mapPixels(m) {
+  const scale=Math.min(150,8192/Math.max(m.width,m.height),Math.sqrt(32000000/(m.width*m.height)));
+  return [Math.round(m.width*scale),Math.round(m.height*scale)];
+}
+async function mapPng(m,background) {
   const canvas=document.createElement('canvas'),image=new Image();
   const {w,h,left,top}=mapSize(m);
-  const scale=Math.min(150,8192/Math.max(m.width,m.height),Math.sqrt(32000000/(m.width*m.height)));
-  canvas.width=Math.round(m.width*scale);
-  canvas.height=Math.round(m.height*scale);
-  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(m));
+  [canvas.width,canvas.height]=mapPixels(m);
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapSvg(m,background));
   await image.decode();
-  canvas.getContext('2d').drawImage(image,-left*scale,-top*scale,w*scale,h*scale);
+  const sx=canvas.width/m.width,sy=canvas.height/m.height;
+  canvas.getContext('2d').drawImage(image,-left*sx,-top*sy,w*sx,h*sy);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Reduce the map dimensions.'))));
 }
 

@@ -1,22 +1,157 @@
 # Development handoff
 
-Tablet review on feature/tablet-review from merged PR 11. Run python verify.py. The hosted cache probe now exercises phone, tablet and desktop widths and synthetic touch. Verify on physical tablets before release. No deployment.
+## Last verified base before this change
 
-Backup and recovery on feature/backups from merged PR 10. Run python verify.py. Storage tests cover validation, revisions, checkpoints, interrupted restores and stale writes. Browser checks restore and switch back across reloads. No deployment. Keep physical tablet tests and cross-edition migrations open.
+[PR #55](https://github.com/Senesar/Firelock-Companion/pull/55) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
-Hosted offline access on feature/offline-web from merged PR 9. Run python verify.py. The browser probe exercises full downloads and navigation with the server returning 503. Verify installation on actual tablets and hosting without HTML rewriting. No deployment.
+## Preview contrast
 
-10.0 vector follow-up on feature/v10-vector after PR 8. Includes shape conversion and entry point checks for linked templates. Run python verify.py. Check browser results for skips. Chrome and Firefox were unavailable locally. Confirm actual published maps and physical scale before release. No deployment.
+The empty sheet had white text on white paper in high contrast mode. Use dark text and darker margin guides in all themes. Check computed colors in both browser builds.
 
-10.0 table tools on feature/v10-table-tools after PR 7. Includes scenario-sized templates and references, group operations, stamp placement, grid and geometric sight ruler. Run python verify.py. No deployment.
+## Tablet text scaling
 
-10.0 tracing follow-up on feature/v10-tracing from merged PR 6. External PDF and image overlays, compatible path conversion, polygon tracing and a separate legend are implemented. Verify real-browser module loading and touch input. The renderer is pinned in pdf_assets.py. Run python verify.py. No deployment.
+Track the navigation height for sticky page controls. Check enlarged tablet layouts at 150% landscape and 200% portrait in the hosted offline probe. Actual device zoom and screen reader checks remain open.
 
-10.0 on feature/v10-maps from merged PR 5. Run python verify.py. No deployment. Workshop SVG and PDF imports require embedded map data.
+## Roster editing
 
-9.4 on feature/v9-assistant based on merged PR 4. Run python verify.py. No deployment. The assistant supports two sides with manual scenario adjudication. Individual multiplayer initiative, automated scenario triggers and separate opponent list imports remain open. Verify fullscreen, privacy, clock persistence and speech in a real browser.
+Quantity controls now identify the force and faction. Removing a row moves focus to a nearby quantity input. When the list empties, Print offers Edit army and Builder returns to search.
 
-Both builds share combat, reference and mission modules. The index covers selected core rules and links to existing army profiles. Remaining work includes faction-specific exceptions, additional special abilities, any supplied errata and scenario-specific private instructions. Reunión still lacks a verified separate profile. Maps are manual references only. Confirm with real browsers and printers. Keep the 9.2 physical calibration and tablet checks open.
-Netlify is configured to use the existing Python build and serve only the extracted web package from `dist/netlify`. The offline and source ZIPs stay outside the publish directory.
+## Workspace navigation
 
-Next milestone is 9.0. Start with version-aware data access and compatibility fixtures, then responsive navigation and theme controls. Keep 8.7 selections readable. No new game features have shipped. Use ROADMAP.md for the agreed scope. Rules and faction booklets must be verified before implementing costs or mechanics.
+The browser probe follows native hash changes across all eight workspaces and checks the print jump, Skip to workspace and linked rule search. Screen reader and physical keyboard review remain open.
+
+## Game save recovery
+
+Failed table writes leave a persistent warning until the next successful save. Retry and export work from the live table. In-app updates and rules changes cancel reload on failure. Manual browser reload still discards unsaved changes.
+
+## Round transitions
+
+The six-round Hackensack fixture exposed stale Objective fields in later phases. Round changes now replace the previous board and preserve late edits to notes. Existing valid reports outside the Objective Phase in rounds two and later are cleared on load. Physical gameplay verification remains open.
+
+## Transport reference
+
+Thirteen new field notes bring the searchable rules index to 45 entries. Vehicle and carrier profiles supply related notes to printed unit references. Watercraft hitch warnings remain advisory.
+
+## Large rosters and maps
+
+Private unit cards render in pages of 40. Search and duplicate checks cover the entire seat. Synthetic checks cover 10,000 pieces and public SVG and PDF recovery from 500 terrain layers.
+
+## Transport checks
+
+The builder and private logistics report use shared transport traits. See GAME_DATA.md for special capacities, exterior riders, hitch rules and manual checks.
+
+## Package verification
+
+The verifier extracts the source ZIP to a temporary folder and runs build.py --offline. It compares all three complete archives against the original build on the same host.
+
+## Offline army QR
+
+A local medium-correction QR encoder shares standard army JSON up to 2,000 escaped bytes. Custom scenarios and larger lists use file or text exchange. Independently decoded 10, 600 and 900 piece test images with libzbar. Physical scans remain open.
+
+## Coordinate tracing
+
+Typed polygon points use the active table units and bypass snapping. Pointer input still snaps. Area describes the closed outline.
+
+## Chart lookup
+
+The chart selectors preview unmodified rolls independently of the volley. Both pointer and keyboard paths use the existing grade order and apply the same reset of secondary strength. Physical screen-reader verification remains open.
+
+## Table controls
+
+Public score, clock, initiative, phase and history actions restore keyboard focus after rendering. Test actual announcements with assistive technology on hardware.
+
+## Keyboard placement
+
+The preview uses the same placement routine for keyboard transfers and page drops. Verify screen-reader announcements and physical keyboard behavior on tablets.
+
+## Private blind lookup
+
+New games use paired key IDs and retain cutout positions separately. Older games retain their original Blind ID field, which may contain a sheet position. Duplicate checks stay within one seat.
+
+## Mandate breakdown
+
+The army analysis and private command view explain duplicate cancellations, protected TACOMs and higher Mandate values. Living totals do not change a previously allocated pool. A combined Witness and West Wind ruling still needs confirmation.
+
+## Deployment measurements
+
+Use temporary diagram measurements for Dowager, Tabchak, Hunting the Beast and Manoel’s Gang. Verify the source position and full footprint manually. Curved corridors and village boundaries remain manual.
+
+## Print review
+
+The workshop checks placement and generates plain-paper label proofs. Map output reports export dimensions or tile counts. Verification checks artwork proportions, not subject identity or physical printer alignment.
+
+## Workspace lookup
+
+Find uses public profiles and published scenario briefs only. The shared 12-character build identifier in Settings fingerprints source, styles, packaged scripts and game data. It is independent of Git. Verify touch targets on hardware.
+
+## Army folders
+
+Folders are optional metadata stored with revision histories. Existing names stay unique across folders. Browser sharing falls back to selected text. Standard lists can also be shared by local QR within the size limit.
+
+## Session review
+
+Snapshots can be searched and filtered by completion. Public recaps use completed round scores recorded from this build onward. Whole roster transfers require confirmation during setup and retain the original seat and clock.
+
+## Defensive rules
+
+The volley calculator preserves second Strength grades and resolves selected Protection, Kraken and Immortals effects. Check eligibility, remaining protection charges and exceptional pin effects manually. FM 1-8X pp. 13, 38, 71, 77 and FM 100-1-AP p. 70.
+
+## Scenario booklets
+
+Private handout pages verified for all nine presets. The first five Compendium scenarios have two rotated raster maps each. Ghent needs a manual half choice. Reference PDFs remain on the device. Browser tests use synthetic PDFs for rotation and scale.
+
+## Private logistics and results
+
+Advanced mode stores optional same-player links by printed key. Linked setup transfers move the entire group. Check special transports, depleted teams, replacements and exceptional tow rules manually. The public result uses an allowlist of shared fields.
+
+## Entry guides
+
+The editor shows known entry boundaries and accepts taps in guide mode. FM 1-8X-2 p. 13 and FM 100-2-8X p. 69 support the Hackensack north strip. Check terrain and diagram-specific restrictions manually. Printed infiltration marks are independent of preview guides.
+
+## Map library
+
+Named copies and terrain stamps use an edition-specific backup record. Projects contain private layers. Stamps omit labels and groups. Polygon edits use table coordinates and rebuild the outline. Imported references remain separate.
+
+## Print footprints
+
+Optional booklet dimensions affect ten profiles, their automatic blinds and matching marker suggestions. Verify printed sizes and folds physically. Missing exact wreck artwork is reported.
+
+## Volley calculator
+
+FM 1-8X PDF pp. 36–39, 49, 76 and 80 cover second strength, pin limits, depletion and Shaped Charge. Variable strength still needs separate rolls. Volley results do not modify saved battles.
+
+## Guided setup
+
+All nine presets have optional setup checks and private handout summaries. The eight additions use FM 1-8X-2 PDF pp. 14–25, 28–44 and 46–55, plus FM 1-8X-1 pp. 2–5. Handouts remain outside saves. Only completed step keys are persisted. Keep keys stable within each scenario. Physical tablet handoff remains unverified.
+
+## Private command tracking
+
+feature/command-pools adds team balances, independent private history and scenario exceptions. FM 1-8X pp. 33–34 and 42 govern refresh and spending. Compare presets with FM 1-8X-2 handouts and demo p. 5. Manual corrections cover missing C ratings and unusual modifications. Verify on a physical tablet.
+
+## Combined session and mission work
+
+feature/session-missions adds named snapshots, edition backup support and a private schedule. Calls attach to command transactions. Fire timers count subsequent owner turns under FM 1-8X pp. 38–39. Public history stores turn counts only. Names, targets and outcomes stay private. Qualifying TACOMs, end-of-Fire resolution and physical dice remain player decisions.
+
+## Game Night and teaching
+
+feature/game-night adds a shared scoreboard and optional phase explanations. The public display uses team scores and existing turn controls. Private panels and the builder list are excluded. Fullscreen, actual viewing distance, wake lock and rotation still need device testing.
+
+## Royal Navy purchases
+
+Source audit verified 314 underlying profiles and five additional purchase prices. Build derives variant profiles without overwriting base teams. Artwork is shared. See GAME_DATA.md for the R.R. and Kin Lam mappings.
+
+## Rules and profile audit
+
+feature/rules-audit checked 314 logical profiles and catalog prices. Read GAME_DATA.md for source mappings, outstanding variant questions and ten print footprint conflicts. Reunión remains unverified. Tests cover Mandate, Sergeant at Arms, War Wagons and price exceptions.
+
+## Next change
+
+Check remaining organizational restrictions, diagram-only limits and physical print scale. Keep manual rulings available for unusual fleets and indirect attacks.
+
+## Evidence and limits
+
+[PR #55 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50549723482) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
+
+All nine presets provide prompts. Players still resolve dice, movement, TACOM losses and final results. Private views prevent accidental disclosure on a shared device. Backups and game exports can contain both sides’ information. Imported armies use local IDs. Check printed blind assignments manually.
+
+Keep the hardware and rules checks in ROADMAP.md open until evidence is recorded. No merge to main or deployment is part of this audit.

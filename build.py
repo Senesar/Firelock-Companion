@@ -11,8 +11,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'army', 'lists', 'catalog',
-           'preview', 'token-picker', 'workshop', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'combat', 'reference', 'missions', 'session', 'dashboard', 'map-model', 'map-output', 'map-import', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
+MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'force-rules', 'army', 'army-qr', 'lists', 'catalog',
+           'preview', 'token-picker', 'workshop', 'print-review', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'quick-find', 'combat', 'reference', 'missions', 'session', 'logistics', 'players', 'fire-schedule', 'session-library', 'command', 'reinforcements', 'objectives', 'guided-setup', 'game-night', 'dashboard', 'map-model', 'map-output', 'map-import', 'book-pages', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
 
 
 def read_data(name):
@@ -26,6 +26,27 @@ def unique(values, description):
             raise ValueError(f'Invalid or duplicate {description}: {value!r}')
         seen.add(value)
     return seen
+
+
+def add_immortals(tiles, profiles, purchases):
+    """FM 100-1-AP p. 28. Inherit equipment and both art choices from the base team."""
+    originals = {t['id']: t for t in tiles}
+    for option in purchases:
+        base = originals[option['base']]
+        team = profiles[base['faction']]
+        card = team[base['name']]
+        name = option['name']
+        if name in team or not re.search(r'Q\d+', card['stats']):
+            raise ValueError(f'Invalid Immortal purchase {name}')
+        stats = re.sub(r'Q(\d+)', lambda m: 'Q'+str(int(m[1])+1), card['stats'], count=1)
+        traits, *equipment = card['lines']
+        if 'mandate' in option:
+            # Kin Lam replaces the Political Officers rating. It is still not a TACOM.
+            traits = traits.replace('Mandate (3)', f"Mandate ({option['mandate']})")
+        team[name] = dict(card, stats=stats, tags=card['tags']+['Fearless', 'Immortals'],
+                          lines=[traits+', Fearless, Immortals', *equipment],
+                          source=card['source']+' + PDF p. 28')
+        tiles.append(dict(base, id=base['id']+'-RN', name=name, points=option['points']))
 
 
 def catalog(version, spec):
@@ -59,6 +80,8 @@ def catalog(version, spec):
                 if not tile.get('proxy') and not (variant.get('artUrl') and variant.get('thumbUrl')):
                     raise ValueError(f'Missing artwork: {tile["id"]}')
             tiles.append(tile)
+    if 'immortals' in spec:
+        add_immortals(tiles, profiles, read_data(spec['immortals']))
     ids = unique((tile['id'] for tile in tiles), 'unit ID')
     presets = dataset('presets')
     unique((preset['id'] for preset in presets), 'scenario ID')
@@ -98,7 +121,7 @@ def write_entry(archive, name, content):
     archive.writestr(info, content)
 
 
-def build(out):
+def build(out, *, offline=False):
     game = read_data('game')
     editions = {key: catalog(key, spec) for key, spec in game['rulesets'].items()}
     if game['version'] not in editions:
@@ -113,18 +136,20 @@ def build(out):
             raise ValueError(f'Artwork checksum mismatch: {path}')
     out.mkdir(parents=True, exist_ok=True)
     base = 'Firelock_Builder_v' + game['builder'].replace('.', '_')
-    renderer = dict(renderer_files())
+    renderer = dict(renderer_files(offline=offline))
     modules = ''.join(f'<script type="application/octet-stream" id="renderer-{name}">'
                       + base64.b64encode(content).decode('ascii') + '</script>'
                       for name, content in renderer.items())
     vendor = (ROOT / 'vendor/pdf-lib.js').read_text('utf8')
-    scripts = [vendor] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
+    scripts = [vendor, (ROOT / 'vendor/army-qr.js').read_text('utf8')] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('<', r'\u003c')
     fields = dict(version=game['version'], builder=game['builder'],
                   styles=(SRC / 'style.css').read_text('utf8'),
                   data=f'<script type="application/json" id="standee-data">{payload}</script>',
                   scripts=modules+'\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
     template = (SRC / 'index.html').read_text('utf8')
+    # Identify the same sources in both packages without requiring a Git checkout.
+    fields['fingerprint'] = hashlib.sha256((template+fields['styles']+fields['scripts']+payload).encode()).hexdigest()[:12]
 
     def render(assets, hosted=False):
         fields['revision'] = 'OFFLINE_BUILD_ID' if hosted else ''
@@ -154,7 +179,9 @@ def build(out):
         for folder in ('src', 'vendor', 'data'):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
-        for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'README.md', 'test.cjs']:
+        for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'test.cjs', 'browser_checks.py',
+                             'README.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
+                             'ARCHITECTURE.md', 'SCOPE.md', 'TESTING.md', 'GAME_DATA.md']:
             write_entry(archive, path, (ROOT / path).read_bytes())
     print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')
 
@@ -162,4 +189,6 @@ def build(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=ROOT / 'dist')
-    build(parser.parse_args().out)
+    parser.add_argument('--offline', action='store_true', help='Require the bundled PDF renderer cache without downloading')
+    args = parser.parse_args()
+    build(args.out, offline=args.offline)
