@@ -176,6 +176,8 @@ function initializeCombat() {
     fields.strength.value=strength;
     fields.second.value='Same';
     fields.toughness.value=toughness;
+    // Both the image and grade selectors apply to the same volley.
+    if(control('table-rules').open) control('pick-volley').click();
     fields.strength.focus({preventScroll:true});
     calculate();
     fields.strength.scrollIntoView({block:'center'});

@@ -96,7 +96,7 @@ Use fullscreen when passing the device. Private views protect against accidental
 
 Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Use Pass turn for the next player and Next for the next phase. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.
 
-Teaching adds a short explanation, a question for the table and a manual reference. Use it with or without Game Night. Rules opens the reference and exits table fullscreen if needed. Return to table keeps the display choice. Toggle fullscreen again to resume presentation.
+Teaching adds a short explanation, a question for the table and a manual reference. Use it with or without Game Night. Choose **Rules & dice** to stay at the table. During Fire and Close combat the panel opens on Volley. In other phases it starts on Rules. Use Kill table to check grades and **Use in volley** to apply them. **Back to table** closes the panel. The same calculator is available in Rules Reference. Only the full workspace includes army profiles.
 
 Choose Exit Game Night to resolve scenario events, enter initiative or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
 
@@ -166,7 +166,7 @@ During setup, open Private view and choose Transfer my roster. Select a teammate
 
 After a score or turn change, focus stays on the action you used. When Undo or Redo runs out of history, focus switches to the reverse action. The public status message includes the round, phase, active player or result, and both scores.
 
-**Keyboard navigation** — Use Skip to workspace to bypass navigation. Go to print sheets moves focus to the preview section. Linked rules open with focus in search.
+**Keyboard navigation** — Use Skip to workspace to bypass navigation. Go to print sheets moves focus to the preview section. Expand Related rules inside a unit profile to check a rule without leaving the catalog.
 
 ## Map Workshop
 

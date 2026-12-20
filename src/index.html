@@ -90,7 +90,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="battle-row table-tools">
 <button type="button" class="button" id="game-night" aria-pressed="false">Game Night</button>
 <button type="button" class="button" id="teach-game" aria-pressed="false">Teaching</button>
-<button type="button" class="button" id="night-rules">Rules</button>
+<button type="button" class="button" id="night-rules" aria-haspopup="dialog">Rules &amp; dice</button>
 <strong id="elapsed"></strong>
 <button class="button" id="table-full">Toggle fullscreen</button>
 <button class="button" id="keep-awake">Keep awake</button>
@@ -98,9 +98,21 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div>
 <div id="table-feedback" class="sr-only" role="status" aria-atomic="true"></div>
 <section id="session" class="panel"></section>
+<dialog id="table-rules" aria-labelledby="table-rules-title">
+<div class="rules-head">
+  <strong id="table-rules-title"></strong>
+  <button class="button" id="close-table-rules" autofocus>Back to table</button>
+</div>
+<div class="rules-picker" role="group" aria-label="Table tools">
+  <button class="button" id="pick-manual" aria-controls="manual">Rules</button>
+  <button class="button" id="pick-volley" aria-controls="volley">Volley</button>
+  <button class="button" id="pick-chart" aria-controls="chart">Kill table</button>
+</div>
+<div id="table-tool-body"></div>
+</dialog>
 <dialog id="orders" aria-label="Private orders"></dialog>
 <p role="status" id="battle-status"></p>
-<a href="#reference" class="button">Combat and rules</a>
+<a href="#reference" class="button">Full Rules Reference</a>
 <a href="#scenarios" class="button">Scenarios</a>
 <details class="panel"><summary>New game and saves</summary>
 <p>Choose an empty table for separate player imports. Start from builder copies the current list and printed blind assignments. Saves include both sides’ private information. Only share them with the game runner.</p>
@@ -120,12 +132,13 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <p id="library-status" role="status"></p><div id="saved-sessions"></div></details></main>
 <main class="shell page" id="reference" hidden><h1>Rules Reference</h1>
 <a id="return-table" class="button primary" href="#assistant" hidden>Return to table</a>
-<section class="panel"><h2>Field manual</h2>
+<div id="reference-dock"><div id="reference-tools">
+<section class="panel" id="manual"><h2>Field manual</h2>
 <label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>
 <label>Show <select id="rule-filter"><option>All</option><option>Favorites</option><option>Recent</option></select></label>
 <p>Selected FM 1-8X summaries and clarifications. No separate errata loaded.</p>
 <div id="results"></div></section>
-<section class="panel"><h2>Resolve a volley</h2>
+<section class="panel" id="volley"><h2>Resolve a volley</h2>
 <p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 76–81 and 88.</p>
 <p>Second strength applies at half range. For Shaped Charge it applies only against infantry unless desanting. Fresh squad and desanting both imply infantry. For variable strength, resolve each hit separately and roll strength for Air-Filling misses too.</p>
 <details><summary>Protection and special targets</summary>
@@ -137,7 +150,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <label>Physical dice in order (hits, confirmations, kills, Immortals) <input id="rolls" placeholder="4 6 2"></label>
 <button class="button primary" id="physical">Resolve dice</button> <button class="button" id="digital">Roll digitally</button>
 <p id="resolution" role="status"></p><p>Enter target pins after evasion. Skip automatic rolls. Choose None for weapons without strength. Clear Fresh infantry squad after depletion and select Infantry target for the remaining team.</p></section>
-<section class="panel"><h2>Kill roll and modifier tables</h2>
+<section class="panel" id="chart"><h2>Kill roll and modifier tables</h2>
 <p>Choose grades to check the base roll. Applying them or tapping a chart cell sets both strength values to the selected strength and keeps other volley modifiers.</p>
 <div class="army-fields">
 <label>Chart strength<select id="chart-strength"></select></label>
@@ -146,6 +159,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div>
 <p id="chart-result" role="status" aria-atomic="true"></p>
 <p>Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><div class="chart-frame"><span id="chart-cursor" aria-hidden="true"></span><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></div></section>
+</div></div>
 <section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
 <h1>Map Workshop</h1>

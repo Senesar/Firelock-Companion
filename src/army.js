@@ -203,15 +203,18 @@ function profilePanel(tile) {
   if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
     element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
-  for(const name of linkedRules(tile)) {
-    const link=element('button','button small',name);
-    link.addEventListener('click',()=>{
-      control('lookup').value=name;
-      control('rule-filter').value='All';
-      renderRules();
-      openRuleSearch();
-    });
-    panel.append(link);
+  // Keep the unit, comparison and catalog position in view while reading.
+  const names=linkedRules(tile);
+  if(names.length) {
+    const notes=element('details','profile-rules');
+    notes.append(element('summary','','Related rules ('+names.length+')'));
+    for(const name of names) {
+      const [page,body]=details.rules[name];
+      const note=element('details');
+      note.append(element('summary','',name),element('p','',body),element('small','',ruleSource(page)));
+      notes.append(note);
+    }
+    panel.append(notes);
   }
   return panel;
 }

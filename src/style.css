@@ -436,3 +436,35 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 
 #army-qr-dialog { width:min(94vw,46rem); max-width:94vw }
 #army-qr-image { display:block; width:100%; height:auto; image-rendering:pixelated; }
+
+.action-receipt { display:block; color:var(--heading); margin:.4rem 0; font-weight:650 }
+.action-receipt:empty { display:none }
+#table-rules .rules-picker .button { margin:0; padding-inline:.4rem }
+#table-tool-body input:not([type=checkbox]), #table-tool-body select { min-width:0 }
+#table-tool-body .chart-frame { max-width:100% }
+/* Keep the table exit and tool switcher outside the scrolling content. */
+#table-rules {
+  width:min(94vw,58rem); max-width:96vw; height:min(92vh,54rem);
+  height:min(92dvh,54rem); max-height:96vh; padding:0; border:1px solid var(--line);
+  border-radius:12px; background:var(--paper); overflow:hidden;
+}
+#table-rules[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr) }
+#table-rules::backdrop { background:#090f0de0 }
+.rules-head,.rules-picker { display:flex; align-items:center; gap:.5rem; padding:.55rem .85rem; flex-wrap:wrap }
+.rules-head { justify-content:space-between; background:var(--surface); color:var(--heading) }
+.rules-picker { border-bottom:1px solid var(--line) }
+.rules-picker .button { flex:1 1 5rem }
+.rules-picker [aria-pressed="true"] { background:var(--action); color:var(--on-action); font-weight:750 }
+#table-tool-body { min-width:0; overflow:auto; overscroll-behavior:contain; padding:.75rem }
+#table-tool-body .panel { margin:0; border:0; padding:.35rem }
+#table-tool-body #results { max-height:none; overflow:visible }
+#table-tool-body :is(input,select) { max-width:100% }
+#table-tool-body #attack label { flex-wrap:wrap; gap:.4rem }
+#table-rules .button, .phase-actions .button { min-height:48px }
+#assistant .phase-actions { gap:.45rem; margin-block:.8rem; padding-block:.6rem; border-block:1px solid var(--line) }
+#assistant .phase-actions .button { margin:0; flex:1 1 auto }
+#assistant .phase-actions .primary { flex-grow:2 }
+.profile-rules { margin-block:.6rem; border-block:1px solid var(--line) }
+.profile-rules summary { min-height:48px; text-transform:none; letter-spacing:normal; font-size:1rem; padding:.7rem .4rem }
+.profile-rules details { margin-inline-start:.5rem; border-top:1px solid var(--line) }
+.profile-rules details[open] { background:var(--surface); padding:.35rem }

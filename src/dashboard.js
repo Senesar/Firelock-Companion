@@ -167,6 +167,9 @@ function tableButton(parent,key,label,action,primary=false) {
       ...board.scores.map((points,i)=>teamTitle(i)+' '+points+' VP'),
       key==='clock'?(runningSince===null?'Clock paused':'Clock running'):''
     ].filter(Boolean).join(' · ');
+    const receipt=control('session').querySelector('.action-receipt');
+    if(receipt) receipt.textContent=label+' · '+(key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
+      key.startsWith('score-')||key.startsWith('night-')?board.scores.join(' – '):turn);
     if(!focused) return;
     const find=id=>control('session').querySelector('[data-table-action="'+id+'"]');
     let target=find(key);
@@ -179,7 +182,7 @@ function tableButton(parent,key,label,action,primary=false) {
 }
 
 function tableActions(panel,b,next,act) {
-  const actions=element('div','battle-row');
+  const actions=element('div','battle-row phase-actions');
   tableButton(actions,'clock',runningSince===null?'Resume clock':'Pause',()=>{
     settleClock();
     runningSince=runningSince===null?Date.now():null;
@@ -194,7 +197,9 @@ function tableActions(panel,b,next,act) {
   for(const redo of [false,true]) tableButton(actions,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
     rewindBoard(redo); showSession();
   }).disabled=!(redo?battle.future:battle.past).length;
-  panel.append(actions);
+  const receipt=element('small','action-receipt');
+  receipt.setAttribute('aria-hidden','true'); // Full announcement is in table-feedback.
+  panel.append(actions,receipt);
 }
 
 function showSession() {
@@ -216,7 +221,7 @@ function showSession() {
   const next=advanceBoard(b);
   function act(event,patch) {changeBoard(event,patch); showSession();}
   if(gameNight) return showGameNight(panel,battle,next,act);
-  if(teaching&&!b.result) panel.append(teachPhase(battle));
+
   const banner=element('div','battle-banner');
   banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
     element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
@@ -234,18 +239,20 @@ function showSession() {
     'Private view · Record calls and withdrawals before Fire.':
     'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
   panel.append(banner);
+  tableActions(panel,b,next,act);
+  if(teaching&&!b.result) panel.append(teachPhase(battle));
   if(b.result) panel.append(postgameSummary(battle));
   showSetupGuide(panel,battle);
   if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
-  if(b.step>=2 && b.step<8 && battle.brief.length) {
+  if(battle.brief.length) {
     const briefing=element('details','unit-details');
+    briefing.open=b.step===1||b.step===8;
     briefing.append(element('summary','','Scenario briefing'));
     for(const line of battle.brief) briefing.append(element('p','',line));
     panel.append(briefing);
   }
-  if(b.step===8||b.step<2) {
-    for(const line of battle.brief) panel.append(element('p','',line));
-    if(b.step===8) panel.append(element('strong','',(battle.limit&&b.round>=battle.limit?'Round limit reached. ':'')+'Check victory and record the result or continue.'));
+  if(b.step===8) {
+    panel.append(element('strong','',(battle.limit&&b.round>=battle.limit?'Round limit reached. ':'')+'Check victory and record the result or continue.'));
   }
   const reminders=element('div');
   function updateReminders() {
@@ -259,7 +266,6 @@ function showSession() {
   showReinforcements(panel,battle,act);
   showObjectiveCheck(panel,battle,act);
   showMissionTotals(panel,battle,act);
-  tableActions(panel,b,next,act);
   const sides=element('div','battle-sides');
   battle.names.forEach((name,i)=>{
     const side=element('section',i===b.active?'acting':'');

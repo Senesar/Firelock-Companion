@@ -4,6 +4,23 @@ Track changes on [develop](https://github.com/Senesar/Firelock-Companion/tree/de
 
 Checked means present in source. Open means unfinished or awaiting the specified evidence. A browser pass alone cannot establish rules accuracy, physical scale or usability on hardware. Update the relevant items with each focused PR. Keep proposed additions distinct from original requirements.
 
+## Tablet workflow review
+
+This review follows a player from Hackensack setup through printing, play and recovery. It uses source inspection and browser exercises. Test on a physical tablet before closing the accessibility item. Priorities reflect interruption frequency and risk of losing work.
+
+| Workspace | Friction observed | Change or acceptance check | Priority |
+|---|---|---|---|
+| Game Assistant | Looking up a rule left the game and fullscreen. Long briefings pushed actions down. | Rules & dice opens over the table. Keep its exit visible. Show the last action beside the controls and phase actions before the briefing. | Implemented |
+| Rules Reference | Players had to find the right section on a long page during play. | Open Volley during Fire and Close combat. Let players switch to Rules or Kill table without losing their inputs. | Implemented |
+| Army Builder | Opening a linked rule left the profile and changed the reference search. | Expand rule text and source within the card. Keep comparison and filters intact. | Implemented |
+| Print Workshop | The first-game instructions send players elsewhere to start from the printed sheet. | Offer a direct start from the current layout, preserving blind IDs. Require confirmation before replacing a live game. | Next |
+| Scenarios | The difference between loading forces, printing and starting a game is unclear. | Explain each destination beside the selected forces. Flag when loading would replace a custom layout. | Next |
+| Map Workshop | File actions and selection tools can be far from the canvas in portrait. | Group tools by current selection. Keep undo and active drawing mode beside the canvas. Preserve draft geometry when switching tools. | Next |
+| Home | The running table competes with five other destinations. | Prioritize resuming an unfinished game. Show round and phase only, with no concealed data. | Later |
+| Settings | Saving offline and installing a shortcut have separate effects. | Keep progress, readiness and retry beside the relevant action. Test reconnect and storage errors. | Later |
+
+For the next physical run, count workspace changes per turn, unintended phase changes and times the keyboard covers a control. Verify one-handed reach in both orientations before deciding on a fixed navigation bar.
+
 ## Next work in order
 
 Each item is a proposed PR. Keep existing manual controls available. Do not require players to record every action.
