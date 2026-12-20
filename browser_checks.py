@@ -552,7 +552,7 @@ PROBE = """
     await readyCard;
     const inline=card.querySelector('.profile-rules');
     inline.open=true;
-    inline.querySelector('details summary').click();
+    inline.querySelector('details').querySelector('summary').click();
     assert(inline.querySelector('details').open&&inline.querySelector('small').textContent.includes('FM ')&&location.hash==='#builder','inline unit rules');
     const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
     const resized=bookletStandee(ship);
