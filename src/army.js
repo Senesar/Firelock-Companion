@@ -218,31 +218,53 @@ function profilePanel(tile) {
 
 function unitDetails(tile) {
   const box = element('details','unit-details');
-  box.append(element('summary','','Profile & collection'));
+  const identity=tile.name+' · '+tile.faction;
+  const summary=element('summary','','Profile & collection');
+  summary.setAttribute('aria-label','Profile & collection · '+identity);
+  box.append(summary);
+  // Rebuild only when this card stops matching the current collection.
+  // Keep the nearest profile reachable even when the last page disappears.
+  function removeFilteredCard() {
+    const grid=control('catalog');
+    const index=[...grid.querySelectorAll('.unit-card')].indexOf(box.closest('.unit-card'));
+    renderCatalog();
+    const remaining=grid.querySelectorAll('.unit-details > summary');
+    if(remaining.length) remaining[Math.min(index,remaining.length-1)].focus();
+    else {
+      const filter=control('collection');
+      filter.closest('details').open=true;
+      filter.focus();
+    }
+  }
   box.addEventListener('toggle', () => {
     if (!box.open || box.children.length > 1) return;
     const id = tile.groupId;
     const favorite = element('button','button',collection.favorite.includes(id) ? 'Unfavorite' : 'Favorite');
+    const labelFavorite=()=>favorite.setAttribute('aria-label',favorite.textContent+' · '+identity);
+    labelFavorite();
     favorite.onclick = () => {
       const add = !collection.favorite.includes(id);
       collection.favorite = add ? [...collection.favorite,id] : collection.favorite.filter(v => v !== id);
       favorite.textContent = add ? 'Unfavorite' : 'Favorite';
+      labelFavorite();
       storeCollection();
-      if (control('collection').value === 'favorite') renderCatalog();
+      if (!add && control('collection').value === 'favorite') removeFilteredCard();
     };
     const owned = element('label','','Owned ');
     const input = element('input');
     input.type = 'number';
     input.min = 0;
     input.max = maxQuantity;
+    input.setAttribute('aria-label','Owned · '+identity);
     input.value = collection.owned[id] || 0;
     input.onchange = () => {
       input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
       storeCollection();
-      if (control('collection').value === 'owned') renderCatalog();
+      if (!collection.owned[id] && control('collection').value === 'owned') removeFilteredCard();
     };
     owned.append(input);
     const compare = element('button','button','Compare');
+    compare.setAttribute('aria-label','Compare · '+identity);
     compare.onclick = () => {
       if (comparing.size === 2 && !comparing.has(id)) comparing.delete(comparing.keys().next().value);
       comparing.set(id,tile);
@@ -250,6 +272,7 @@ function unitDetails(tile) {
       panel.hidden = false;
       panel.open = true;
       control('comparison').replaceChildren(...Array.from(comparing.values(),profilePanel));
+      panel.querySelector('summary').focus({preventScroll:true});
       panel.scrollIntoView({block:'center'});
     };
     box.append(profilePanel(tile),favorite,compare,owned);
