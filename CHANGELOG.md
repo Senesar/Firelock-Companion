@@ -1,5 +1,9 @@
 # Change history
 
+## Print pairing and fold checks
+
+Scenario unit stickers include the side and faction. Print Workshop counts matched pairs, spare faction blinds and units without blinds. It warns when a requested private blind key would be empty.
+
 ## Exterior transport and towing
 
 Advanced private transport now tracks exterior riders separately from seats and tows. Army Builder limits aircraft to a single direct tow when estimating War Wagon capacity.

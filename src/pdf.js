@@ -112,6 +112,12 @@ function drawFittedText(page, text, { x, y, width, font, size, centered = false,
   page.drawText(text, { x: x + offset, y, font, size: fitted, color });
 }
 
+// The wide sticker stays with the unit. Its paired ID sticker must never
+// identify the concealed unit or expose a mixed force's faction assignment.
+function unitStickerDetail(id,tile) {
+  return [id,tile.force?.name,tile.faction].filter(Boolean).join(' / ');
+}
+
 async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
   const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
   const lightGray = PDFLib.grayscale(.88);
@@ -182,7 +188,7 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
       const x = stockX + stockInsetX;
       const y = stockY + stockInsetY + (2 - index % 3) * (labelHeight + rowGap);
       const affiliation = tile.force?.name || tile.faction;
-      if (!tile.blind) label(page, x, y, unitWidth, tile.name, `${id} / ${affiliation}`, 7.3);
+      if (!tile.blind) label(page, x, y, unitWidth, tile.name, unitStickerDetail(id,tile), 7.3);
       label(page, x + unitWidth + pairGap, y, idWidth, id, affiliation, 8.1);
     });
   }

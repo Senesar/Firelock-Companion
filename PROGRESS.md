@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #74](https://github.com/Senesar/Firelock-Companion/pull/74) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #75](https://github.com/Senesar/Firelock-Companion/pull/75) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Print pairing and fold checks
+
+[Transport and command verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50677155967) passed. Check selection now reports unmatched blinds before printing. Drawing-call tests cover the catalog and booklet size overrides. Visual art and physical registration checks remain open.
 
 ## Exterior transport and towing
 
