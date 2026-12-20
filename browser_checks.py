@@ -633,6 +633,13 @@ PROBE = """
     assert(!control('print-review').textContent,'stale placement review');
     pressSheet('PageUp');
     assert(state.pages[0].slots.includes(firstSlot)&&state.pages.flatMap(p=>p.slots).length===24,'keyboard return');
+    const geometry=()=>JSON.stringify(state.pages.map(p=>p.slots.map(s=>[s.tile.ordinal,s.x,s.y])));
+    const returned=geometry();
+    control('placement-undo').click();
+    assert(state.sheetPage===1&&geometry()!==returned,'undo page transfer');
+    control('placement-redo').focus();
+    control('placement-redo').click();
+    assert(geometry()===returned&&state.sheetPage===0&&document.activeElement===control('placement-undo'),'redo and focus');
     control('targets').children[1].click();
     assert(document.activeElement===control('targets').children[1],'lost sheet focus');
     {

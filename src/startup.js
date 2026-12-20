@@ -80,6 +80,8 @@ function bindPager(prefix, pageKey, render) {
 }
 bindPager('catalog','catalogPage',renderCatalog);
 bindPager('sheet','sheetPage',renderSheet);
+control('placement-undo').onclick=()=>restorePlacement(false);
+control('placement-redo').onclick=()=>restorePlacement(true);
 control('repack').addEventListener('click', () => { repackRoster(); message('Standees repacked.'); });
 control('export-pdf').addEventListener('click', () => downloadPdf());
 for (const key of ['paper', 'orientation']) control(key).addEventListener('change', event => {
