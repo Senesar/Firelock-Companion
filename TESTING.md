@@ -1,5 +1,7 @@
 # Verification
 
+Follow Next to the final sheet and Previous to the first. Confirm the enabled direction receives keyboard focus. Repeat for catalog pages and check the first row is in view.
+
 Open a large private roster and scroll to the bottom. Verify Hide and return is reachable, then reopen the seat and check that orders remain concealed. Switch apps on a real tablet to confirm privacy on resume.
 
 Browser checks calculate contrast from computed colors in all three themes. Require at least 4.5 to 1 for sampled text and 3 to 1 for the preview margin guide. Review the remaining controls and focus states manually.

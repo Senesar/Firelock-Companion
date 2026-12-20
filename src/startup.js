@@ -61,10 +61,26 @@ repackRoster();
 control('search').addEventListener('input', event => { state.search = event.target.value.trim(); state.catalogPage = 0; renderCatalog(); });
 control('source').addEventListener('change', event => { state.source = event.target.value; state.catalogPage = 0; renderCatalog(); });
 control('catalog-force').addEventListener('change', event => { state.catalogSide = event.target.value; renderCatalog(); saveState(); });
-control('catalog-prev').addEventListener('click', () => { state.catalogPage--; renderCatalog(); });
-control('catalog-next').addEventListener('click', () => { state.catalogPage++; renderCatalog(); });
-control('sheet-prev').addEventListener('click', () => { state.sheetPage--; renderSheet(); });
-control('sheet-next').addEventListener('click', () => { state.sheetPage++; renderSheet(); });
+// Keep keyboard users on an enabled control at the first and last page.
+// Only explicit catalog paging should scroll, never a roster edit or drag.
+function bindPager(prefix, pageKey, render) {
+  const previous=control(prefix+'-prev'), next=control(prefix+'-next');
+  for(const [button,other,delta] of [[previous,next,-1],[next,previous,1]]) {
+    button.addEventListener('click',()=>{
+      const focused=document.activeElement===button;
+      state[pageKey]+=delta;
+      render();
+      if(focused&&button.disabled&&!other.disabled) other.focus({preventScroll:true});
+      if(prefix==='catalog') {
+        const grid=control('catalog');
+        grid.style.scrollMarginTop=(button.parentElement.offsetHeight+document.querySelector('.routes').offsetHeight+12)+'px';
+        grid.scrollIntoView({block:'start'});
+      }
+    });
+  }
+}
+bindPager('catalog','catalogPage',renderCatalog);
+bindPager('sheet','sheetPage',renderSheet);
 control('repack').addEventListener('click', () => { repackRoster(); message('Standees repacked.'); });
 control('export-pdf').addEventListener('click', () => downloadPdf());
 for (const key of ['paper', 'orientation']) control(key).addEventListener('change', event => {

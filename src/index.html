@@ -334,9 +334,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="toggles" id="abilities"></div><button class="button" id="reset-tags">Clear abilities</button></details>
 <div class="toggles"><label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> (Unofficial) Antipodes Expansion</label></div><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Use official booklet artwork (Antipodes)</label>
       </details><nav class="pagination" aria-label="Standee catalog pages">
-        <button class="button small" id="catalog-prev" type="button">Previous</button>
+        <button class="button small" id="catalog-prev" aria-label="Previous catalog page" aria-controls="catalog" type="button">Previous</button>
         <span id="catalog-page" aria-live="polite"></span>
-        <button class="button small" id="catalog-next" type="button">Next</button>
+        <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button">Next</button>
       </nav>
       <div id="catalog" class="catalog-grid"></div>
     </section>
@@ -402,9 +402,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button class="button small" id="repack" type="button" disabled>Repack</button>
       </div>
       <label class="export-option"><input type="checkbox" id="condensed"> Condensed</label><nav class="pagination sheet-nav" aria-label="Print sheet pages">
-        <button class="button small" id="sheet-prev" type="button">Previous</button>
+        <button class="button small" id="sheet-prev" aria-label="Previous print sheet" aria-controls="paper-preview" type="button">Previous</button>
         <span id="sheet-page" role="status">No sheets</span>
-        <button class="button small" id="sheet-next" type="button">Next</button>
+        <button class="button small" id="sheet-next" aria-label="Next print sheet" aria-controls="paper-preview" type="button">Next</button>
       </nav>
       <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
         <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>

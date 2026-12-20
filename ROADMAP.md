@@ -40,6 +40,8 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 
 - [x] Check the private exit after revealing orders and scrolling through a long roster. Test cleanup on page hide.
 
+- [x] Check keyboard focus at both boundaries for the standee catalog and print sheet controls.
+
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 
