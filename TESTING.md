@@ -1,5 +1,7 @@
 # Verification
 
+Check an S36 Paddle reference for Multi-Gun, Turret and Slow Round. Confirm all eleven equipment terms resolve to the cited core pages.
+
 With two allied Sergeants and no living allied TACOM, mark one caller in Support. Verify the other choice disappears until correction or the next round. Restore a friendly TACOM and check that neither Sergeant is offered.
 
 Filter to Owned and edit a positive quantity. Check that the card stays open. Set the last quantity to zero with Catalog options collapsed. Confirm the Collection selector becomes visible and focused. Repeat with the last favorite.
