@@ -101,3 +101,22 @@ function transportTraits(tile) {
   const barred=/\bMay not embark\b/i.test(text);
   return {seats,spaces,cuttle,mules,sandshell,barred,tow:tow==='∞'?Infinity:Number(tow||0)};
 }
+
+// FM 1-8X pp. 41, 44, 74. An exterior allowance is independent of PC
+// compartments. Match the carrier's own exception, never a weapon stat.
+function desantTraits(tile) {
+  const stats=tile.profile?.stats||'';
+  const text=tile.profile?.lines.join(' ')||'';
+  const vehicle=stats.startsWith('Vec');
+  const airborne=text.includes('Infantry may desant, even while airborne');
+  const closed=/Infantry may not desant|cannot be targeted or carry desant/i.test(text);
+  const special=text.match(/(?:may desant (?:up to|at)|carries up to) PC \((\d+)\)/i);
+  return {
+    capacity:closed?0:special?Number(special[1]):vehicle?2:null,
+    airborne,
+    exclusive:text.includes('Cannot have embarked units and desants'),
+    mayFire:text.includes('May fire while carrying desant'),
+    camouflage:text.includes('Active Camouflage'),
+    eligible:stats.startsWith('Inf')&&!/may not (?:embark(?: or|,) )?desant/i.test(text)
+  };
+}

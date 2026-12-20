@@ -1,5 +1,9 @@
 # Change history
 
+## Exterior transport and towing
+
+Advanced private transport now tracks exterior riders separately from seats and tows. Army Builder limits aircraft to a single direct tow when estimating War Wagon capacity.
+
 ## Private piece lookup
 
 Find a piece from the private toolbar. Search by compact sheet/cutout number and filter by duplicate blind IDs or whether a piece is revealed on the dashboard.
