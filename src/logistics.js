@@ -113,6 +113,17 @@ function transportReport(units) {
   return lines;
 }
 
+// Check the whole allied force, but never return another seat's unit IDs.
+// Called marks an actual call, not a permanent appointment or token spend.
+function actingCallerOptions(table,owner) {
+  const side=playerSide(table,owner);
+  const allies=table.units.filter(u=>!u.lost&&playerSide(table,u.team)===side);
+  if(!fallbackCommand(allies.map(u=>[byId.get(u.id),1]))) return [];
+  const candidates=allies.filter(u=>isActingCandidate(byId.get(u.id)));
+  const called=candidates.filter(u=>u.calledRound===table.board.round);
+  return (called.length?called:candidates).filter(u=>u.team===owner);
+}
+
 function privateLogistics(dialog,table,owner) {
   const units=table.units.filter(u=>u.team===owner);
   if(!units.length) return ()=>{};
@@ -128,14 +139,22 @@ function privateLogistics(dialog,table,owner) {
     for(const line of transportReport(units)) report.append(element('p','',line));
     calls.replaceChildren(element('h3','','Living TACOMs · your pieces'));
     const leaders=units.filter(u=>!u.lost&&byId.get(u.id).profile?.tags.includes('Command'));
-    if(!leaders.length) calls.append(element('p','','No active TACOM tagged. Check replacement and scenario rules.'));
-    for(const u of leaders) {
+    const acting=leaders.length?[]:actingCallerOptions(table,owner);
+    if(acting.length) calls.append(element('p','','One Sergeant at Arms may act for the entire side. Mark only the one who called. FM 100-2-AP p. 23.'));
+    else if(!leaders.length) calls.append(element('p','','No available TACOM here. Check teammates and scenario rules.'));
+    if(leaders.some(u=>byId.get(u.id).name==='DISTRICT CAPTAIN'))
+      calls.append(element('p','','Paid District Captain deputies cannot call missions. Check the army list before marking a caller. FM 100-2-AP p. 8.'));
+    for(const u of [...leaders,...acting]) {
       const name=u.key+' · '+byId.get(u.id).name;
       if(table.board.step===3&&!table.board.result&&table.missionId!=='bauza') {
         battleField(calls,name,u.calledRound===table.board.round?'Called':'Unchecked',value=>{
           if(value==='Called') u.calledRound=table.board.round;
           else delete u.calledRound;
           persistBattle();
+          if(acting.length) {
+            refresh();
+            calls.querySelector('select')?.focus();
+          }
         },['Unchecked','Called']);
       } else calls.append(element('p','',name));
     }

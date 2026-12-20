@@ -156,6 +156,29 @@ async function runTests() {
   assert.equal(livingMandate(fleetTable,0).total,0);
   assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
   assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
+  {
+    const gameTable=newBattle(null,[]);
+    addPlayer(gameTable,0,'Ally');
+    gameTable.board.step=3;
+    const sergeant=named('SERGEANT AT ARMS');
+    for(const [owner,tile] of [[0,sergeant],[1,captain],[2,sergeant]])
+      gameTable.units=playerArmy(gameTable,owner,'1 '+tile.id).units;
+    const [own,enemy,ally]=gameTable.units;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[own]);
+    assert.deepEqual(actingCallerOptions(gameTable,2),[ally]);
+    ally.calledRound=1;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[]);
+    assert.deepEqual(actingCallerOptions(gameTable,2),[ally]);
+    gameTable.board.round++;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[own]);
+    enemy.team=2;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[]);
+    enemy.lost=true;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[own]);
+    own.lost=true;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[]);
+    assert.equal(commandAllocation(gameTable)[0],1);
+  }
   assert.equal(testPool(['DISTRICT CAPTAIN','SERGEANT AT ARMS']),2);
   assert.equal(analyzeForce([[named('SERGEANT AT ARMS'),2]],100).command,1);
   assert.equal(analyzeForce([[captain,1],[named('SERGEANT AT ARMS'),1]],100).command,1);

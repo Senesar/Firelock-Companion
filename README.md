@@ -1,5 +1,7 @@
 # Firelock Companion
 
+**New Constitution Army** — In Advanced mode open Transport and TACOM checks during Support. Only one Sergeant at Arms may substitute across the side when no TACOM survives. Paid District Captain deputies cannot call missions.
+
 Offline-capable tabletop companion for Firelock 198X. The current application is Builder 10.0 for rules 0.9.8.
 
 **Keyboard navigation** — Use Skip to workspace to bypass navigation. Go to print sheets moves focus to the preview section. Linked rules open with focus in search.

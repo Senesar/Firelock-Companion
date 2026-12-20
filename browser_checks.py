@@ -140,6 +140,27 @@ PROBE = """
       button(dialog,'Show my orders').click();
       window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
       assert(!dialog.open&&!dialog.textContent,'private content retained on page hide');
+      const replacement=newBattle(null,[]);
+      replacement.mode='Advanced';
+      replacement.board.step=3;
+      const sergeantId=catalog.find(t=>t.name==='SERGEANT AT ARMS').id;
+      replacement.units=playerArmy(replacement,0,'2 '+sergeantId).units;
+      installBattle(replacement);
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      const callers=()=>[...dialog.querySelectorAll('label')].filter(l=>l.textContent.includes('SERGEANT AT ARMS')&&l.textContent.includes('Unchecked'));
+      assert(callers().length===2,'acting caller choices');
+      const markCaller=value=>{
+        const field=callers()[0].querySelector('select');
+        field.value=value;
+        field.dispatchEvent(new Event('change'));
+      };
+      markCaller('Called');
+      assert(callers().length===1&&parseBattle(readPreference(battleKey)).units[0].calledRound===1,'acting call save');
+      markCaller('Unchecked');
+      assert(callers().length===2&&!battle.units[0].calledRound,'correct acting caller');
+      hideOrders();
+      assert(!panel.textContent.includes('SERGEANT AT ARMS'),'private replacement leaked');
       const commandTest=newBattle(byPreset.get('manoel'),[]);
       addPlayer(commandTest,0,'Second Blue');
       commandTest.board.step=2;
