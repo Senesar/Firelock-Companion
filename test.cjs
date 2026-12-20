@@ -535,6 +535,19 @@ async function runTests() {
   renderRules();
   assert.equal(control('results').children.length,1);
   const draft={title:'Training',blue:'1 '+infantry.id,gray:'2 '+infantry.id,blueNotes:'Hidden orders',objectives:'Hold'};
+  {
+    const caps={main:155,blue:210,gray:90};
+    const roster=new Map([[infantry.id,3],['blue:'+infantry.id,1],['gray:'+infantry.id,2]]);
+    const blue=draftForce(roster,caps,'blue');
+    assert.equal(blue.cap,'210');
+    assert(blue.text.startsWith('1 '));
+    assert.equal(draftForce(roster,caps,'gray','').cap,'155');
+    assert.equal(draftForce(roster,caps,'blue','gray').cap,'90');
+    assert.equal(draftForce(new Map([[infantry.id,1]]),caps,'gray').cap,'155');
+    assert.throws(()=>draftForce(new Map([['blue:'+infantry.id,1]]),caps,'gray'),/unchanged/);
+    const mixed={...draft,blue:'1 blue:'+infantry.id+'\n2 gray:'+infantry.id};
+    assert.throws(()=>customMission(JSON.parse(scenarioText(mixed))),/one force/);
+  }
   const share=scenarioText(draft);
   assert(!share.includes('Hidden orders'));
   const mission=customMission(JSON.parse(scenarioText(draft,true)));

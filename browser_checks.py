@@ -469,6 +469,22 @@ PROBE = """
       filter.value='';
       filter.onchange();
     }
+    {
+      const before=state.roster, caps=state.caps;
+      state.roster=new Map([['FED_INF_PLT-1',3],['blue:FED_INF_PLT-1',1]]);
+      state.caps={main:145,blue:220,gray:100};
+      const draftField=name=>[...control('mission-fields').querySelectorAll('label')].find(l=>l.textContent===name).querySelector('textarea');
+      control('copy-force-blue').click();
+      assert(draftField('BLUFOR list').value.startsWith('1 FED_INF_PLT-1')&&draftField('BLUFOR point limit').value==='220','mixed force copy');
+      draftField('GRAYFOR list').value='Existing draft';
+      control('copy-force-gray').click();
+      assert(draftField('GRAYFOR list').value==='Existing draft','missing source erased draft');
+      control('draft-source-gray').value='';
+      control('copy-force-gray').click();
+      assert(draftField('GRAYFOR list').value.startsWith('3 FED_INF_PLT-1')&&draftField('GRAYFOR point limit').value==='145','explicit main force copy');
+      state.roster=before;
+      state.caps=caps;
+    }
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
     for(const name of routes) {

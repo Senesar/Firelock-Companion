@@ -56,7 +56,10 @@ function customMission(record) {
   let total=0;
   for(const side of ['blue','gray']) {
     const units=new Map();
-    for(const [key,n] of parseArmy(custom[side]).roster) {
+    const army=parseArmy(custom[side]);
+    if(new Set([...army.roster.keys()].map(key=>rosterEntry(key).side)).size>1)
+      throw Error('Use one force per scenario list. Choose a source in the '+sideTitles[side]+' section.');
+    for(const [key,n] of army.roster) {
       const {tile}=rosterEntry(key);
       units.set(tile.id,(units.get(tile.id)||0)+n);
       total+=n;
@@ -77,6 +80,21 @@ function scenarioText(fields,includeNotes=false) {
   const copy={...fields};
   if(!includeNotes) {delete copy.blueNotes; delete copy.grayNotes;}
   return JSON.stringify({format:'Firelock scenario 1',version:game.version,fields:copy},null,2);
+}
+
+// Copy one force with its own agreed limit. The last edited side and
+// preset selection can both differ from the actual roster after an import.
+function draftForce(roster,caps,destination,source='auto') {
+  const entries=Array.from(roster,([key,count])=>({...rosterEntry(key),count}));
+  const sides=new Set(entries.map(entry=>entry.side));
+  if(source==='auto') source=sides.size===1&&sides.has('')?'':destination;
+  const selected=entries.filter(entry=>entry.side===source);
+  if(!selected.length) throw Error('No pieces in '+(sideTitles[source]||'Main force')+'. Choose a different source. Draft unchanged.');
+  return {
+    label:sideTitles[source]||'Main force',
+    cap:String(caps[source||'main']),
+    text:selected.map(({tile,count})=>count+' '+tile.id+' # '+tile.name).join('\n')
+  };
 }
 
 function initializeMissions() {
@@ -101,13 +119,26 @@ function initializeMissions() {
     wrapper.append(input);
     control('mission-fields').append(wrapper);
     if(key==='blue'||key==='gray') {
-      const button=element('button','button small','Copy current army to '+sideTitles[key]);
+      const tools=element('div','army-fields');
+      const label=element('label','','Source for '+sideTitles[key]);
+      const source=element('select');
+      source.id='draft-source-'+key;
+      for(const [value,title] of [['auto','Matching side or sole main force'],['','Main force'],['blue','BLUFOR'],['gray','GRAYFOR']])
+        source.add(new Option(title,value));
+      label.append(source);
+      const button=element('button','button small','Copy into '+sideTitles[key]);
+      button.id='copy-force-'+key;
       button.addEventListener('click',()=>{
-        fields[key+'Cap'].value=String(state.caps[state.loadedSide?key:'main']);
-        input.value=[...state.roster].filter(([k])=>!rosterEntry(k).side||rosterEntry(k).side===key)
-          .map(([k,n])=>n+' '+rosterEntry(k).tile.id+' # '+rosterEntry(k).tile.name).join('\n');
+        try {
+          const force=draftForce(state.roster,state.caps,key,source.value);
+          fields[key+'Cap'].value=force.cap;
+          input.value=force.text;
+          transfer.value='';
+          status.textContent=force.label+' copied into '+sideTitles[key]+' with a '+force.cap+' point limit.';
+        } catch(error) {status.textContent=error.message;}
       });
-      control('mission-fields').append(button);
+      tools.append(label,button);
+      control('mission-fields').append(tools);
     }
   }
   function fill(values) {
@@ -130,7 +161,7 @@ function initializeMissions() {
     if(preset.custom) return fill(preset.custom);
     const [board,,rules]=missionGuides[preset.id];
     const [,deployment,objectives]=briefings[preset.id];
-    const draft={title:preset.title,board,objectives,deployment,rules,blueCap:preset.blue.points,grayCap:preset.gray.points,map:missionLines(preset).at(-1)};
+    const draft={title:preset.title,board,objectives,deployment,rules,blueCap:preset.blue.cap??preset.blue.points,grayCap:preset.gray.cap??preset.gray.points,map:missionLines(preset).at(-1)};
     for(const side of ['blue','gray']) draft[side]=Object.entries(preset[side].units).map(([id,n])=>n+' '+id+' # '+byId.get(id).name).join('\n');
     fill(draft);
   });
