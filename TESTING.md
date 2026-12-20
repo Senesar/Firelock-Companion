@@ -1,5 +1,9 @@
 # Verification
 
+## Print pairing and fold checks
+
+Use Check selection with unmatched opposing forces and a spare faction blind. Confirm the review shows counts only. Check the unit sticker for both side and faction, then measure the two 40 mm faces and equal end tabs at actual size.
+
 ## Exterior transport and towing
 
 Check Desant, Embark, Hitch and Detach on the same piece. Reopen a saved exterior assignment and verify the public view never shows it. Compare Denmother mixed loads, Basket capacity and the Sandpiper exception. Check aircraft with a direct tow and spare rating.

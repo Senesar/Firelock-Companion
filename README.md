@@ -40,6 +40,8 @@ Choose Prepare complete packet before arranging pieces. This selects matching bl
 
 Use one pin per unit and one spent-ammo marker per eligible unit as starting estimates. Check special rules for additional markers. A manual adjustment of a suggested token overrides the suggestion until reset. The printer dialog should use actual size. Label position counts from 1 at top left, across rows. Avery 5160 ID sheets always use Letter. Keep private keys and army-specific pages separate from opposing players.
 
+Choose **Check selection** to count matched blind pairs and spare blinds before printing a full packet. The wide unit sticker includes faction and scenario side. Choose **Private blind key** for the blind cutout numbers.
+
 Print the calibration square first. Adjust printer offsets in millimeters, then save the named profile. Select a reprint scope for one sheet or cutout only. SVG contains blade paths for the displayed standee sheet or a numbered plain-paper token sheet. Preserve document size and positioning in cutter software. This is a cut template, not an optical registration file. Registration crosses are manual alignment aids. Offsets can clip edge artwork on preformatted stock.
 
 ### Checking print alignment

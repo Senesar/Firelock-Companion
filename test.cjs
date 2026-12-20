@@ -407,6 +407,26 @@ async function runTests() {
   assert.equal(setQuantity(catalog[0], '', 2), 2);
   assert.equal(setQuantity(catalog[0], '', 0), 0);
   const pieces = catalog.map((tile, ordinal) => ({ ...tile, ordinal }));
+  // Inspect the actual PDF drawing calls in local coordinates before any
+  // sheet rotation. Each folded piece has two 40 mm faces and equal tabs.
+  {
+    const proof=await PDFLib.PDFDocument.create();
+    const font=await proof.embedFont(PDFLib.StandardFonts.Helvetica);
+    for(const tile of [...pieces,...printCopies]) {
+      const folds=[],captions=[];
+      const page={pushOperators(){},drawRectangle(){},drawLine(line){folds.push(line.start.x/pointsPerMm);},
+        drawText(text,options){captions.push(text);assert(font.widthOfTextAtSize(text,options.size)<=tile.h-4,tile.id);}};
+      drawFinishing(page,{tile,x:0,y:0,w:tile.w,h:tile.h},792,font,{guides:true});
+      const boundaries=[0,...folds,tile.w/pointsPerMm];
+      const spans=boundaries.slice(1).map((n,i)=>Math.round((n-boundaries[i])*100)/100);
+      assert.deepEqual(spans,[tile.base/2,40,40,tile.base/2],tile.id);
+      assert.equal(captions.length,tile.blind?0:2,tile.id);
+      if(!tile.blind) {
+        assert(captions[0].includes(' pts')&&!/undefined|NaN/.test(captions[0]),tile.id);
+        assert(captions[1].includes(printable(tile.faction)),tile.id);
+      }
+    }
+  }
   const proofOptions={dx:0,dy:0};
   const reviewedSheets=PaperLayouts.arrange(pieces,'letter','auto',false);
   assert(!reviewSheets(reviewedSheets,proofOptions).some(note=>/overlap|differ from/.test(note)));
@@ -507,6 +527,14 @@ async function runTests() {
   const packetPages = PaperLayouts.arrange(expanded,'letter','auto',false);
   const paired = makeKeyRows(packetPages);
   assert.equal(paired.length,3);
+  assert.equal(unitStickerDetail('GR01',{faction:'Federal',force:{name:'GRAYFOR'}}),'GR01 / GRAYFOR / Federal');
+  assert.equal(unitStickerDetail('F01',{faction:'Federal'}),'F01 / Federal');
+  assert.match(reviewBlindPairs(paired,false).join(' '),/3 matched.*Private blind key/);
+  assert.equal(reviewBlindPairs(paired,true).length,1);
+  const mismatched=[selected[1],selected[3]];
+  const mismatch=reviewBlindPairs(makeKeyRows(PaperLayouts.arrange(mismatched,'letter','auto')),true).join(' ');
+  assert.match(mismatch,/0 matched.*1 unit without a blind.*1 spare faction blind.*No private blind key/);
+  assert(!mismatch.includes(infantry.name));
   assert.equal(new Set(paired.map(r => r.blindPosition)).size,3);
   const options = {...workshopOptions(),start:30,guides:true,registration:true,privateKey:true,
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
