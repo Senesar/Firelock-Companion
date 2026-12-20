@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #73](https://github.com/Senesar/Firelock-Companion/pull/73) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #74](https://github.com/Senesar/Firelock-Companion/pull/74) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Exterior transport and towing
+
+The previous [private search checks](https://github.com/Senesar/Firelock-Companion/actions/runs/50664973361) passed. Desant links use the existing private transport graph. Earlier readers reject this new link type. Test transfer and offline restore before promoting. The Sandpiper numeric allowance and combined Witness rule remain unresolved.
 
 ## Private piece lookup
 

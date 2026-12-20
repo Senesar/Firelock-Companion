@@ -15,7 +15,7 @@ function linkedRules(tile) {
   const text=[tile.name,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
   const stats=tile.profile?.stats||'';
   const related=new Set();
-  if(stats.startsWith('Vec')) related.add('Desanting · exterior riders');
+  if(stats.startsWith('Vec')||desantTraits(tile).airborne) related.add('Desanting · exterior riders');
   if(transportTraits(tile).seats) related.add('Embarkation · disembarkation');
   if(/\btow\s*\(/.test(text)) {
     related.add('Hitching · tow chains');

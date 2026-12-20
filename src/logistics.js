@@ -11,7 +11,7 @@ function transportIndex(units) {
   }
   for(const u of units) if(u.link!==undefined) {
     const parent=index.get(u.link?.key);
-    if(!parent||parent.team!==u.team||!['Inside','Tow'].includes(u.link.kind))
+    if(!parent||parent.team!==u.team||!['Inside','Desant','Tow'].includes(u.link.kind))
       throw Error('Choose a carrier or tower from your own roster.');
     children.get(parent).push(u);
   }
@@ -90,6 +90,28 @@ function transportReport(units) {
       parts.push('Inside '+riders.map(v=>v.key).join(', '),'Seats '+seats+' / '+(capacity||'?'));
       if(!capacity||seats>capacity||invalid) parts.push('Check passenger eligibility and capacity');
     }
+    const outside=children.get(u).filter(v=>v.link.kind==='Desant');
+    if(outside.length) {
+      const host=desantTraits(byId.get(u.id));
+      let spaces=0;
+      for(const rider of outside) {
+        const tile=byId.get(rider.id);
+        spaces+=transportTraits(tile).spaces;
+        if(!desantTraits(tile).eligible)
+          parts.push(rider.key+(tile.profile?' cannot desant · '+tile.profile.source:' · check infantry eligibility'));
+      }
+      parts.push('Desant '+outside.map(v=>v.key).join(', '),'Exterior '+spaces+' / '+(host.capacity??'?'));
+      if(host.airborne) parts.push('May carry riders even while airborne. Confirm capacity with players.');
+      else if(host.capacity===0||p?.stats.startsWith('Air')) parts.push('Cannot carry exterior riders.');
+      else if(host.capacity===null) parts.push('Check carrier eligibility.');
+      else if(spaces>host.capacity) parts.push('Exterior capacity exceeded.');
+      if(host.exclusive&&riders.length) parts.push('Choose either embarked or exterior riders, never both.');
+      if(host.capacity) {
+        parts.push(host.mayFire?'Carrier may fire with riders.':'Carrier cannot fire with real exterior riders.');
+        if(host.camouflage) parts.push('Riders share Active Camouflage · FM 100-3-8X p. 69');
+      }
+      if(p?.source) parts.push(p.source);
+    }
     if(tows.some(v=>profile(v)?.lines.join(' ').includes('Leviathan'))) parts.push('Leviathans cannot be towed · FM 100-4-8X p. 72');
     if(tows.length) {
       const rating=traits.tow;
@@ -130,6 +152,7 @@ function privateLogistics(dialog,table,owner) {
   const box=element('details','unit-details'), report=element('div'), calls=element('div');
   box.append(element('summary','','Transport and TACOM checks'));
   const choices=units.map(u=>u.key+' · '+byId.get(u.id).name);
+  box.append(element('p','','Embark inside a carrier or Desant on its exterior. Hitch connects a tow.'));
   const cargo=battleField(box,'Passenger or towed unit',choices[0],()=>{},choices);
   const host=battleField(box,'Carrier or tower',choices[1]||choices[0],()=>{},choices);
   const message=element('p','');
@@ -165,7 +188,7 @@ function privateLogistics(dialog,table,owner) {
       if(pins.length) calls.append(element('p','',pins.join(' / ')));
     }
   }
-  for(const [label,kind] of [['Embark','Inside'],['Hitch','Tow'],['Detach',null]]) battleButton(box,label,()=>{
+  for(const [label,kind] of [['Embark','Inside'],['Desant','Desant'],['Hitch','Tow'],['Detach',null]]) battleButton(box,label,()=>{
     try {
       const u=units[choices.indexOf(cargo.value)];
       setTransport(units,u,units[choices.indexOf(host.value)].key,kind);
@@ -173,7 +196,7 @@ function privateLogistics(dialog,table,owner) {
       message.textContent=u.key+(kind?' linked.':' detached.');
     } catch(error) {message.textContent=error.message;}
   });
-  box.append(message,report,element('p','','Linking replaces the previous assignment. Setup transfers include every linked unit. Check capacity, arcs and movement at the table. FM 1-8X pp. 74–75.'),calls);
+  box.append(message,report,element('p','','Linking replaces the previous assignment. Setup transfers include every linked unit. Check capacity, arcs and movement at the table. FM 1-8X pp. 41, 44, 74–75.'),calls);
   dialog.append(box);
   refresh();
   return refresh;

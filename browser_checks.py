@@ -304,7 +304,11 @@ PROBE = """
       battle.mode='Advanced';
       passDevice(2);
       button(dialog,'Show my orders').click();
+      button(dialog,'Desant').click();
+      assert(dialog.textContent.includes('Exterior ')&&!panel.textContent.includes('Exterior '),'private exterior report');
+      assert(parseBattle(readPreference(battleKey)).units[0].link.kind==='Desant','saved exterior link');
       button(dialog,'Embark').click();
+      assert(!dialog.textContent.includes('Exterior '),'embark replaced desant');
       assert(dialog.textContent.includes('Seats '),'passenger report');
       const blindFields=[...dialog.querySelectorAll('label')].filter(l=>l.textContent.startsWith('Blind ID')).map(l=>l.querySelector('input'));
       const setBlind=(index,value)=>{

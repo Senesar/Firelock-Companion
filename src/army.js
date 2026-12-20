@@ -79,7 +79,7 @@ function analyzeForce(entries, cap, exceptions = false) {
       else teams+=count;
     }
     // Stationary unbounded links can extend an existing chain only.
-    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill(tow));
+    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill({rating:tow,air:p.stats.startsWith('Air')}));
     const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
     if (toughness && /TOWED/.test(p.role)) {
       // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
@@ -123,18 +123,21 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
         short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
-    towRatings.sort((a,b) => a-b);
+    towRatings.sort((a,b) => a.rating-b.rating);
     let unmatched = 0, wagonSpace=0;
     for (const load of loads.sort((a,b) => b-a)) {
-      const index = towRatings.findIndex(rating => rating >= load);
+      const index = towRatings.findIndex(tower => tower.rating >= load);
       if (index === -1) unmatched++;
       else {
-        const [rating]=towRatings.splice(index,1);
-        wagonSpace+=Math.floor((rating-load)/3);
+        const [tower]=towRatings.splice(index,1);
+        // FM 1-8X p. 75. Aircraft can carry one direct tow but cannot
+        // extend that tow into a chain, regardless of spare rating.
+        const {rating,air}=tower;
+        if(!air) wagonSpace+=Math.floor((rating-load)/3);
       }
     }
     if(wagons) {
-      wagonSpace+=towRatings.reduce((n,rating)=>n+Math.floor(rating/3),0);
+      wagonSpace+=towRatings.reduce((n,{rating,air})=>n+(air?Number(rating>=3):Math.floor(rating/3)),0);
       notes.push('War Wagon · '+Math.min(wagons,wagonSpace)+' of '+wagons+' fit by Tow rating in this allocation. Check chain order and clearance.');
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');

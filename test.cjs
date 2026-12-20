@@ -110,6 +110,14 @@ async function runTests() {
   const named = name => catalog.find(t => t.name === name);
   const nodes = named('Node Team');
   const captain = named('DISTRICT CAPTAIN');
+  for(const cap of [100,101,150,200,300,400,500]) {
+    const required=Math.ceil(cap/100);
+    for(const [leader,price] of [[nodes,20],[captain,10]]) {
+      const force=analyzeForce([[leader,required+2]],cap);
+      assert.equal(force.command,required);
+      assert.equal(force.total,2*price);
+    }
+  }
   const rifles = named('CONSTITUTION RIFLES');
   assert.equal(analyzeForce([[nodes,3]],150).total,20);
   assert.equal(analyzeForce([[nodes,2],[named('G1 “Ganglion”'),1]],200).total,40);
@@ -266,6 +274,28 @@ async function runTests() {
   assert(transportReport(train).join(' ').includes('Seats 2 / 2'));
   train[1].lost=true;
   assert(transportReport(train).join(' ').includes('Seats 2 / 1'));
+  // Interior, exterior and tow links share an ownership graph, but never
+  // share a capacity calculation. Use actual profiles from both editions.
+  {
+    const team=catalog.find(t=>t.profile?.stats.startsWith('Inf,')&&!t.blind&&desantTraits(t).eligible);
+    const squad=catalog.find(t=>t.profile?.stats.startsWith('Inf (S)')&&!t.blind&&desantTraits(t).eligible);
+    const outside=(carrier,passengers,inside=false)=>{
+      const units=[named(carrier),...passengers].map((t,i)=>({id:t.id,team:0,key:String(i)}));
+      units.slice(1).forEach((u,i)=>setTransport(units,u,'0',inside&&i===0?'Inside':'Desant'));
+      return transportReport(units).join(' ');
+    };
+    assert.match(outside('“Vauban”',[squad,squad]),/Exterior 4 \/ 4/);
+    assert.match(outside('CK-B “BASKET”',[squad,squad,squad]),/Exterior 6 \/ 6/);
+    assert.match(outside('CB.76 “Miséricorde”',[squad,team]),/Exterior 3 \/ 3.*may fire/);
+    assert.match(outside('T.K-3 “OGOGORO”',[squad]),/Carrier may fire/);
+    assert.match(outside('Y1 “Yardfish”',[squad,team]),/capacity exceeded.*share Active Camouflage/);
+    assert.match(outside('VBD-U “Denmother”',[team,squad],true),/Seats 1 \/ 1.*Exterior 2 \/ 2.*never both/);
+    for(const name of ['RAJA VCI “OSUANG-II”','RAJA VCC “KAPPA”','CK-B SPECIAL “AMPHORA”','BOA33 “Nail” (Prisoner Barge)','HzN-22 “Hugag”'])
+      assert.match(outside(name,[team]),/Cannot carry exterior riders/,name);
+    assert.match(outside('ANWAN OSH-K “SANDPIPER”',[team]),/even while airborne.*0.9.7/);
+    for(const name of ['PACK MULES','PRIZEHOUNDS','Mounted Serjeants'])
+      assert.match(outside('“Vauban”',[named(name)]),/cannot desant/,name);
+  }
   const boat=named('VN/E.11 “SANDSHELL”');
   for(const [term,page] of Object.entries({"Ammo": 36, "Amphibious": 71, "Assault Specialist": 71, "NBC": 72, "Resupply": 74, "Melee": 78, "Multi-Gun": 78, "No CC": 78, "Slow Round": 80, "Turret": 81, "Underbarrel": 81})) {
     const result=findPublicEntries(term,'Rules',false,false)[0];
@@ -294,6 +324,9 @@ async function runTests() {
     assert(analysis.notes.some(n=>n.includes('1 infantry unit without seats')));
   }
   assert(analyzeForce([[wagon,1]],100).notes.some(n=>n.includes('0 of 1 fit')));
+  const backbone=named('AES514 “Backbone”');
+  assert(analyzeForce([[backbone,1],[wagon,3]],200).notes.some(n=>n.includes('1 of 3 fit')));
+  assert(analyzeForce([[backbone,1],[wagon,3],[named('Field Gun'),1]],200).notes.some(n=>n.includes('0 of 3 fit')));
   assert(analyzeForce([[tractor,1],[wagon,6]],100).notes.some(n=>n.includes('5 of 6 fit')));
   assert(analyzeForce([[tractor,1],[wagon,5],[named('Field Gun'),1]],100).notes.some(n=>n.includes('4 of 5 fit')));
   assert(ruleSource(details.rules.Mandate[0]).startsWith('FM 100-1-AP'));

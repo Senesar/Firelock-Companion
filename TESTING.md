@@ -1,5 +1,9 @@
 # Verification
 
+## Exterior transport and towing
+
+Check Desant, Embark, Hitch and Detach on the same piece. Reopen a saved exterior assignment and verify the public view never shows it. Compare Denmother mixed loads, Basket capacity and the Sandpiper exception. Check aircraft with a direct tow and spare rating.
+
 ## Private piece lookup
 
 Check duplicate IDs on different pages. Search 1/2 with 11 / 20 and 1 / 2 in the same roster. Reveal and conceal while filtering. Check the dashboard for private ID leakage. Pass the device to another player and verify that the search is cleared.
