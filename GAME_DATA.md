@@ -55,6 +55,10 @@ Manual comparisons covered the Baronial Tenant’s alternate traits and replacem
 
 Eligibility warnings are advisory. Players determine contact, movement history, hitch order, disembarkation arcs and aircraft state.
 
+### Equipment field notes
+
+FM 1-8X (0.9.8) pp. 36, 71–72, 74, 78, 80–81. These notes cover the ordinary fire cost, swimming, assault priority, NBC protection, resupply and weapon traits. A unit link describes equipment on its profile. Players still choose which weapon applies.
+
 ### Transport field notes
 
 The rules index cites FM 1-8X pp. 41 and 44 for exterior riders and pp. 74–75 for passenger compartments, hitches, aircraft and watercraft. The profile-specific entries use the booklet editions listed above. The same rule keys drive saved favorites, quick lookup and printed field notes. Preserve keys when revising the text.

@@ -244,6 +244,15 @@ async function runTests() {
   train[1].lost=true;
   assert(transportReport(train).join(' ').includes('Seats 2 / 1'));
   const boat=named('VN/E.11 “SANDSHELL”');
+  for(const [term,page] of Object.entries({"Ammo": 36, "Amphibious": 71, "Assault Specialist": 71, "NBC": 72, "Resupply": 74, "Melee": 78, "Multi-Gun": 78, "No CC": 78, "Slow Round": 80, "Turret": 81, "Underbarrel": 81})) {
+    const result=findPublicEntries(term,'Rules',false,false)[0];
+    assert.equal(result.title,term);
+    assert(result.lines.includes('FM 1-8X · 0.9.8 p. '+page));
+    assert(catalog.some(tile=>linkedRules(tile).includes(term)),term);
+  }
+  const paddleNotes=linkedRules(named('S36 “Paddle”'));
+  for(const tag of ['Multi-Gun','Turret','Slow Round']) assert(paddleNotes.includes(tag));
+  assert(!paddleNotes.includes('Amphibious'));
   assert(linkedRules(cuttle).includes('Cuttle'));
   assert(linkedRules(tractor).includes('Hitching · tow chains'));
   assert(linkedRules(boat).includes('Embarkation · disembarkation'));

@@ -1,5 +1,9 @@
 # Change history
 
+## Equipment field notes
+
+Add ammunition, movement, protection, close combat and weapon mount guidance to search and army references.
+
 ## Acting TACOM checklist
 
 Show eligible Sergeants at Arms in Advanced mode, share a single acting call across teammates and flag paid deputies.
