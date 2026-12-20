@@ -479,3 +479,17 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #layout-start { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; padding-block:.65rem; border-bottom:1px solid var(--line) }
 #layout-start small { flex:1 1 13rem; color:var(--muted); line-height:1.45 }
 #sheet-panel #status:not(:empty) { background:var(--surface); padding:.65rem; border-inline-start:3px solid var(--action); font-size:1rem }
+
+/* Keep the first focused control below both sticky bars after rotation. */
+#catalog, :is(#catalog,#paper-preview) :is(a,button,input,select,summary,textarea) {
+  scroll-margin-top:calc(var(--nav-height,62px) + var(--pager-height,60px) + 12px);
+}
+#quick-find .section-heading { display:flex; flex-wrap:wrap; gap:.4rem; z-index:1 }
+#quick-find h2 { flex:1 1 auto; font-size:1.1rem }
+.find-feedback { display:flex; align-items:center; gap:.5rem; margin-block:.5rem }
+#find-count { flex:1; overflow-wrap:anywhere; margin:0 }
+#find-results summary { min-height:48px; overflow-wrap:anywhere }
+#find-results small { display:block; margin-top:.25rem; color:var(--muted); font-weight:400 }
+@media(max-height:30rem) {
+  #quick-find .section-heading { position:static }
+}
