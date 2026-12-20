@@ -313,6 +313,10 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
   margin-block:.5rem; min-height:48px; background:var(--surface);
   box-shadow:0 -.75rem 0 .75rem var(--paper);
 }
+#orders .private-return { gap:.5rem; background:var(--paper) }
+#orders .private-return .button { flex:1; min-width:0; white-space:normal; min-height:48px; overflow-wrap:anywhere }
+#orders .private-return .button:first-child { flex-grow:1.5 }
+#orders input[type=search] { display:block; width:100%; min-height:48px; font-size:1rem }
 #orders::backdrop {background:#101514}
 .battle-row {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
 #elapsed {font-size:1.35rem;font-variant-numeric:tabular-nums}

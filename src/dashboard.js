@@ -38,12 +38,29 @@ function hideOrders() {
 }
 // Search the entire seat but build only one page of controls. Retain cards
 // that still match so that editing a blind ID does not reset an open card.
-function privateRosterSearch(dialog,units,makeCard) {
+function privateRosterSearch(dialog,toolbar,units,makeCard) {
   if(!units.length) return;
   const box=element('section','unit-details');
   const field=battleField(box,'Find my unit or blind','',()=>{});
   field.type='search';
   field.autocomplete='off';
+  field.placeholder='Name, ID or sheet/cutout (2/3)';
+  field.spellcheck=false;
+  const filters=['All pieces','Duplicate blind IDs','Revealed','Concealed'];
+  const filter=battleField(box,'Show pieces',filters[0],()=>{start=0;refresh();},filters);
+  battleButton(box,'Clear search',()=>{
+    field.value='';
+    filter.value=filters[0];
+    start=0;
+    refresh();
+    field.focus();
+  });
+  // Keep lookup inside the private dialog. Closing it discards the query.
+  const find=battleButton(toolbar,'Find piece',()=>{
+    field.focus({preventScroll:true});
+    field.select();
+    field.scrollIntoView({block:'center'});
+  });
   const status=element('p'),list=element('div','private-pieces');
   status.setAttribute('role','status');
   box.append(status);
@@ -56,27 +73,43 @@ function privateRosterSearch(dialog,units,makeCard) {
   let mounted=new Map();
   function refresh() {
     const query=field.value.trim().toLowerCase();
-    const matches=[],ids=new Set(),duplicates=new Set();
+    // Match exact cutout coordinates, so 1/2 never selects 11/20.
+    const position=query.match(/^(\d+)\s*\/\s*(\d+)$/);
+    const coordinate=position?Number(position[1])+'/'+Number(position[2]):'';
+    const ids=new Set(),duplicates=new Set();
     for(const entry of entries) {
-      const {unit,title}=entry;
+      const {unit}=entry;
       const id=unit.blind.trim().toLowerCase();
       if(id&&ids.has(id)) duplicates.add(id);
       ids.add(id);
-      if(!query||[title,id,unit.blindPosition||''].some(text=>text.toLowerCase().includes(query))) matches.push(entry);
     }
+    // Check every piece before filtering, including duplicates on other pages.
+    const matches=entries.filter(({unit,title})=>{
+      const id=unit.blind.trim().toLowerCase();
+      if(filter.value===filters[1]&&!duplicates.has(id)) return false;
+      if(filter.value===filters[2]&&!unit.revealed) return false;
+      if(filter.value===filters[3]&&unit.revealed) return false;
+      const printed=unit.blindPosition||'';
+      if(coordinate) return printed.replace(/\s/g,'')===coordinate||id===query;
+      return !query||[title,id,printed].some(text=>text.toLowerCase().includes(query));
+    });
     if(start>=matches.length) start=Math.max(0,Math.floor((matches.length-1)/size)*size);
     const current=new Map();
     for(const entry of matches.slice(start,start+size)) {
       const {unit,title}=entry;
       const view=mounted.get(unit)||makeCard(unit,refresh);
       const blind=unit.blind.trim();
-      view.summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'');
+      view.summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'')+
+        (duplicates.has(blind.toLowerCase())?' · Duplicate ID':'')+
+        (unit.revealed?' · Revealed':' · Concealed');
       current.set(unit,view);
     }
     // Avoid detaching focused controls when only a summary changed.
+    const previousFocus=list.contains?.(document.activeElement)?document.activeElement:null;
     const old=[...mounted.keys()];
     if(old.length!==current.size||[...current.keys()].some((unit,i)=>unit!==old[i]))
       list.replaceChildren(...Array.from(current.values(),view=>view.card));
+    if(previousFocus&&!previousFocus.isConnected&&list.isConnected) find.focus({preventScroll:true});
     mounted=current;
     const focused=document.activeElement;
     previous.hidden=next.hidden=matches.length<=size;
@@ -96,8 +129,9 @@ function passDevice(team) {
   const dialog=control('orders');
   const heading=element('h2','','Pass to '+battle.names[team]);
   dialog.replaceChildren(heading);
-  const hide=battleButton(dialog,'Hide and return',hideOrders);
-  hide.className='button private-return';
+  const toolbar=element('div','private-return');
+  dialog.append(toolbar);
+  const hide=battleButton(toolbar,'Hide and return',hideOrders);
   const reveal=battleButton(dialog,'Show my orders',()=>{
     // The reveal button disappears. Keep the exit reachable by keyboard
     // and never move focus directly into concealed information.
@@ -113,7 +147,7 @@ function passDevice(team) {
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
       p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
     rosterHandoff(dialog,battle,team,teammates);
-    privateRosterSearch(dialog,battle.units.filter(u=>u.team===team),(u,refresh)=>{
+    privateRosterSearch(dialog,toolbar,battle.units.filter(u=>u.team===team),(u,refresh)=>{
       const tile=byId.get(u.id);
       const card=element('details','unit-details');
       const summary=element('summary');
@@ -125,6 +159,7 @@ function passDevice(team) {
         disclose.textContent=u.revealed?'Conceal':'Reveal on dashboard';
         persistBattle();
         showSession();
+        refresh();
       });
       if(battle.mode==='Advanced') {
         const phase=battle.board.round+'/'+battle.board.step;

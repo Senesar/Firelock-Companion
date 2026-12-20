@@ -146,7 +146,7 @@ During Fire open the caller’s private view on their turn, enter the effective 
 
 ### Private logistics and results
 
-Private view shows up to 40 unit cards per page. **Find my unit or blind** searches your entire roster. The duplicate warning checks all your pages.
+Private view shows up to 40 unit cards per page. **Find my unit or blind** searches your entire roster. Use **Find piece** from anywhere in your private view. Enter a sheet and cutout as **1/2** or **1 / 2**. Filter by **Duplicate blind IDs**, **Revealed** or **Concealed**. Duplicate checks cover this player’s entire roster. **Clear search** resets both filters. Closing the private view discards your search.
 
 In Advanced mode open Private view, Show my orders, then Transport and TACOM checks. Choose two pieces from your own roster and select Embark or Hitch. Detach removes the selected passenger or vehicle from its parent. Assigning a linked piece to a teammate during setup transfers the entire group. Existing transport notes remain independent.
 

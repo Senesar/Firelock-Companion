@@ -116,6 +116,8 @@ PROBE = """
       largeTable.units=playerArmy(largeTable,0,'999 FED_INF_PLT-1').units;
       largeTable.units[0].blind='shared-mark';
       largeTable.units[998].blind='SHARED-MARK';
+      largeTable.units[0].blindPosition='11 / 20';
+      largeTable.units[998].blindPosition='1 / 2';
       installBattle(largeTable);
       passDevice(0);
       button(dialog,'Show my orders').click();
@@ -130,6 +132,27 @@ PROBE = """
       button(dialog,'Next pieces').click();
       assert(privateCards()[0].textContent.includes('P1-41'),'roster page');
       const filterPieces=dialog.querySelector('.unit-details input[type=search]');
+      button(dialog,'Find piece').click();
+      assert(document.activeElement===filterPieces,'private search shortcut focus');
+      const visibility=filterPieces.closest('section').querySelector('select');
+      const filterBy=value=>{
+        visibility.value=value;
+        visibility.dispatchEvent(new Event('change'));
+      };
+      filterBy('Duplicate blind IDs');
+      assert(privateCards().length===2&&privateCards()[1].textContent.includes('P1-999'),'duplicates across pages');
+      filterPieces.value='1/2';
+      filterPieces.dispatchEvent(new Event('input'));
+      assert(privateCards().length===1&&privateCards()[0].textContent.includes('P1-999'),'exact compact position');
+      filterBy('Concealed');
+      privateCards()[0].open=true;
+      button(privateCards()[0],'Reveal on dashboard').click();
+      assert(!privateCards().length&&!panel.textContent.includes('SHARED-MARK'),'private filter after reveal');
+      filterBy('Revealed');
+      assert(privateCards().length===1&&privateCards()[0].querySelector('summary').textContent.includes('Revealed'),'revealed summary');
+      button(privateCards()[0],'Conceal').click();
+      button(dialog,'Clear search').click();
+      assert(privateCards().length===40&&!filterPieces.value&&visibility.value==='All pieces','reset private filters');
       filterPieces.value='P1-999';
       filterPieces.dispatchEvent(new Event('input'));
       assert(privateCards().length===1&&privateCards()[0].textContent.includes('P1-999'),'search beyond page');
