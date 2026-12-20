@@ -6,6 +6,8 @@ Offline-capable tabletop companion for Firelock 198X. The current application is
 
 **Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Print Workshop to return to the catalog.
 
+**Passing the tablet** — Select Hide and return before handing the device to another player. The button stays at the top of long private rosters.
+
 **If a game fails to save** — Keep the tab open. Use Export private save in Game Assistant and keep the file private. Retry save after restoring storage access. Closing or refreshing the page can lose changes.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.

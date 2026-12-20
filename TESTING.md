@@ -1,5 +1,7 @@
 # Verification
 
+Open a large private roster and scroll to the bottom. Verify Hide and return is reachable, then reopen the seat and check that orders remain concealed. Switch apps on a real tablet to confirm privacy on resume.
+
 Browser checks calculate contrast from computed colors in all three themes. Require at least 4.5 to 1 for sampled text and 3 to 1 for the preview margin guide. Review the remaining controls and focus states manually.
 
 At 768 × 1024 with 200% root text and 1024 × 768 with 150%, check the sticky navigation offset, quantity width and page overflow. Repeat with device font scaling during tablet review.

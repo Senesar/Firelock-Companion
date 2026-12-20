@@ -94,10 +94,16 @@ function privateRosterSearch(dialog,units,makeCard) {
 
 function passDevice(team) {
   const dialog=control('orders');
-  dialog.replaceChildren(element('h2','','Pass to '+battle.names[team]));
-  battleButton(dialog,'Hide and return',hideOrders);
+  const heading=element('h2','','Pass to '+battle.names[team]);
+  dialog.replaceChildren(heading);
+  const hide=battleButton(dialog,'Hide and return',hideOrders);
+  hide.className='button private-return';
   const reveal=battleButton(dialog,'Show my orders',()=>{
+    // The reveal button disappears. Keep the exit reachable by keyboard
+    // and never move focus directly into concealed information.
+    hide.focus();
     reveal.remove();
+    heading.textContent='Private view · '+battle.names[team];
     showCommand(dialog,battle,team);
     showPrivateHandout(dialog,battle,team);
     originalHandout(dialog,battle,team);
@@ -139,6 +145,8 @@ function passDevice(team) {
     });
   },true);
   dialog.showModal();
+  dialog.scrollTop=0;
+  hide.focus({preventScroll:true});
 }
 
 // A board update replaces the session DOM. Restore keyboard focus by action
@@ -365,7 +373,7 @@ function initializeDashboard() {
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) {hideOrders(); if(battle) persistBattle();}
   });
-  window.addEventListener('pagehide',()=>{if(battle) persistBattle();});
+  window.addEventListener('pagehide',()=>{hideOrders(); if(battle) persistBattle();});
   // Save running clocks periodically without writing the roster on every tick.
   const timer=setInterval(tickBattle,1000);
   timer.unref?.();

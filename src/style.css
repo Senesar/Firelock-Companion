@@ -303,6 +303,12 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #assistant label {display:inline-flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.4rem}
 #assistant input {max-width:100%}
 #orders {background:var(--paper);color:var(--ink);width:min(48rem,95vw);max-height:90vh;overflow:auto}
+#orders { scroll-padding-top:4.5rem }
+#orders .private-return {
+  position:sticky; top:0; z-index:2; display:flex; width:100%;
+  margin-block:.5rem; min-height:48px; background:var(--surface);
+  box-shadow:0 -.75rem 0 .75rem var(--paper);
+}
 #orders::backdrop {background:#101514}
 .battle-row {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
 #elapsed {font-size:1.35rem;font-variant-numeric:tabular-nums}

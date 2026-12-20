@@ -1,5 +1,9 @@
 # Change history
 
+## Private orders
+
+Keep Hide and return available throughout private rosters and clear the dialog when leaving the page.
+
 ## Print preview readability
 
 Make empty-sheet text and margin guides visible in every theme. Use a light focus outline on the dark top bar. Exported files are unchanged.
