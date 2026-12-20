@@ -1,5 +1,9 @@
 # Change history
 
+## Hackensack first game guide
+
+Add a first-game guide to Home, including how to start a game from the printed layout. Organize player and test documentation by task.
+
 ## Scenario save recovery
 
 Protect scenarios saved from another tab and isolate session-only drafts when storage is unavailable.

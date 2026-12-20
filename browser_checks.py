@@ -778,6 +778,11 @@ PROBE = """
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
           }
           if(route==='home') {
+            const guide=byId('first-game');
+            guide.open=true;
+            assert(guide.textContent.includes('Start from builder')&&guide.scrollWidth<=guide.clientWidth+2,'first game guide '+width);
+            for(const link of guide.querySelectorAll('a')) assert(byId(link.hash.slice(1)),'guide destination');
+            guide.open=false;
             byId('find-open').click();
             const lookup=byId('quick-find');
             assert(lookup.open&&lookup.scrollWidth<=lookup.clientWidth+2,'lookup overflow '+width);
