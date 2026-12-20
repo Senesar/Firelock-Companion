@@ -258,6 +258,6 @@ Choose **Trace polygon**. Enter X from the west and Y from the north in the curr
 
 ### Sharing an army by QR
 
-**Show full army QR** displays every selected side, including hidden units. Keep the screen private when needed. The code is generated locally. Scan it with a QR reader, copy the decoded JSON into **Army text** on the receiving device, and choose **Check text** before importing. Use JSON or text if the list exceeds 2,000 encoded bytes or the reader cannot resolve a dense code. Share custom scenarios through the scenario editor.
+**Show full army QR** displays every selected side, including hidden units. Keep the screen private when needed. The code is generated locally. Scan it with a QR reader, copy the decoded JSON into **Army text** on the receiving device, and choose **Check text** before importing. Use JSON or text if the list exceeds 2,000 encoded bytes or the reader cannot resolve a dense code. Army text, JSON and QR omit device-specific custom scenario links. Share the scenario separately through the scenario editor. Local revisions and full backups retain these links.
 
 The bundled encoder uses Kazuhiko Arase’s QRCode from qrcode-terminal 0.12.0. The MIT and Apache 2.0 license text is included in vendor/army-qr.js.

@@ -20,7 +20,7 @@
 </header>
 <dialog id="army-qr-dialog" aria-labelledby="army-qr-title">
 <div class="section-heading"><h2 id="army-qr-title">Share full army</h2><button class="button" id="army-qr-close">Close</button></div>
-<p>Includes all selected sides. Scan with a QR reader, copy the text and paste it into Army text on the other device. Choose Check text before importing.</p>
+<p>Includes all selected sides. Share custom scenario instructions separately. Scan with a QR reader, copy the text and paste it into Army text on the other device. Choose Check text before importing.</p>
 <canvas id="army-qr-image" role="img" aria-label="Full army QR code. Copy army text is also available."></canvas>
 </dialog>
 <dialog id="quick-find" aria-labelledby="find-title">
@@ -305,6 +305,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Folder<input id="army-folder" maxlength="60" list="folder-options" placeholder="Unfiled"></label><datalist id="folder-options"></datalist><button class="button" id="move-army">Move to folder</button></div>
       <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
       <div class="toggles"><button class="button primary" id="save-army">Save revision</button><button class="button" id="load-army">Load</button><button class="button" id="rename-army">Rename</button><button class="button" id="duplicate-army">Duplicate</button><button class="button" id="delete-army">Delete</button></div>
+      <p>Army transfers include all selected forces. Export custom scenarios separately to share their instructions.</p>
       <label>Army text · quantity and unit ID per line<textarea id="army-text" rows="6" placeholder="2 FED_INF_PLT-1"></textarea></label>
       <div class="toggles"><button class="button" id="export-army">Copy army text</button><button class="button" id="check-army">Check text</button><button class="button" id="army-qr" aria-haspopup="dialog">Show full army QR</button><button class="button" id="share-army">Share army</button><button class="button" id="import-army">Import text</button><button class="button" id="army-file">Download JSON</button><label>Open JSON<input type="file" id="open-army" accept=".json"></label></div>
       <p id="list-feedback" role="status"></p>

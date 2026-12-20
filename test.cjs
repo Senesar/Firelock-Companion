@@ -560,6 +560,21 @@ async function runTests() {
   control('import-mission').click();
   control('save-mission').click();
   assert.equal(selectedPreset()?.preset.title,'Training');
+  {
+    const local={...sample,preset:selectedPreset().preset.id};
+    const legacy=armyText(sample).replace('"preset":""','"preset":"custom-0"');
+    assert.equal(validateArmy(local).preset,'custom-0');
+    assert(!armyText(local).includes('custom-0'));
+    for(const text of [armyText(local),armyQRText(local),JSON.stringify(local),legacy,JSON.stringify({...local,preset:'custom-99'})]) {
+      const incoming=parseArmy(text);
+      assert.equal(incoming.preset,'');
+      assert.deepEqual(Object.fromEntries(incoming.roster),local.roster);
+      assert.deepEqual(incoming.caps,local.caps);
+    }
+    assert.equal(local.preset,'custom-0');
+    assert.equal(parseArmy(armyText({...sample,preset:'hackensack'})).preset,'hackensack');
+    assert.throws(()=>parseArmy(JSON.stringify({...sample,preset:'bad-preset'})));
+  }
   for(const preset of presets) {
     assert(missionLines(preset).length>=5);
     control('preset').value=preset.id;
