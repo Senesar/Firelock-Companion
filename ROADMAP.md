@@ -88,6 +88,8 @@ Evidence in [reference](src/reference.js), [combat](src/combat.js) and [mission 
 
 - [x] Check point and round limits after copying all nine scenarios. Invalidate generated exports after edits.
 
+- [x] Test stale scenario writes, storage failure and retry without allocating another draft’s number.
+
 - [ ] Associate separately supplied map files for the remaining four scenarios.
 
 ## 9.4 — Game Assistant

@@ -1,5 +1,9 @@
 # Change history
 
+## Scenario save recovery
+
+Protect scenarios saved from another tab and isolate session-only drafts when storage is unavailable.
+
 ## Portable custom armies
 
 Avoid attaching another device’s private scenario to a transferred army. Enable roster-only QR sharing for custom games.

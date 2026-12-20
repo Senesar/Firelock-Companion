@@ -97,6 +97,12 @@ function draftForce(roster,caps,destination,source='auto') {
   };
 }
 
+// An unsaved draft must never become a numbered link in a roster or
+// backup. Another tab could later assign that number to a different game.
+function savedScenarioId(id) {
+  return byPreset.get(id)?.sessionOnly?'':id;
+}
+
 function initializeMissions() {
   const fields={}, status=control('mission-status'), transfer=control('mission-json');
   // Only discard packages generated from this draft. A pasted package
@@ -110,15 +116,23 @@ function initializeMissions() {
   }
   transfer.addEventListener('input',()=>{generated=false;});
   const saved=[];
-  let readable=true;
-  function register(preset) {
-    preset.id='custom-'+saved.length;
-    saved.push(preset.custom);
+  let readable=true, original, temporary=0;
+  function register(preset,stored=true) {
+    if(stored) {
+      preset.id='custom-'+saved.length;
+      saved.push(preset.custom);
+    } else {
+      preset.id='temporary-'+(++temporary);
+      preset.sessionOnly=true;
+    }
     byPreset.set(preset.id,preset);
-    control('preset').add(new Option('Custom '+saved.length+' · '+preset.title,preset.id));
+    const label=stored?'Custom '+saved.length:'Session only '+temporary;
+    control('preset').add(new Option(label+' · '+preset.title,preset.id));
   }
   try {
-    const records=JSON.parse(readPreference(missionStore)||'[]');
+    original=readStored('firelock.'+missionStore);
+    const records=JSON.parse(original??'[]');
+    if(!Array.isArray(records)) throw Error('Invalid scenario library.');
     for(const fields of records) register(customMission(JSON.parse(scenarioText(fields,true))));
   } catch {readable=false; status.textContent='Stored scenarios could not be read. New drafts will be session only.';}
   for(const [key,label] of Object.entries(scenarioFields)) {
@@ -203,8 +217,12 @@ function initializeMissions() {
         status.textContent=control('share-orders').checked?'Private package includes orders. Keep it with the game runner.':'Package ready to copy. Private orders omitted.';
         return;
       }
-      const stored=readable && savePreference(missionStore,JSON.stringify([...saved,preset.custom]));
-      register(preset);
+      if(readable&&readStored('firelock.'+missionStore)!==original)
+        throw Error('Another tab changed the scenarios. Export your draft before reloading. Nothing was overwritten.');
+      const next=JSON.stringify([...saved,preset.custom]);
+      const stored=readable&&savePreference(missionStore,next);
+      if(stored) original=next;
+      register(preset,stored);
       control('preset').value=preset.id;
       control('preset-side').value='both';
       updatePresetDetails();

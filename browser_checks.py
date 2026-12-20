@@ -506,6 +506,21 @@ PROBE = """
       limit.value='5';
       limit.dispatchEvent(new Event('input'));
       assert(packet.value==='Unsaved incoming package','pasted package lost');
+      const storedKey='firelock.'+missionStore;
+      const initial=readStored(storedKey);
+      writeStored(storedKey,'[]');
+      control('save-mission').click();
+      assert(control('mission-status').textContent.includes('Another tab')&&readStored(storedKey)==='[]','scenario conflict');
+      if(initial===null) localStorage.removeItem(physicalKey(saveLocation.current,storedKey));
+      else writeStored(storedKey,initial);
+      const write=Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};
+        control('save-mission').click();
+      } finally {Storage.prototype.setItem=write;}
+      assert(selectedPreset().preset.sessionOnly&&readStored(storedKey)===initial,'temporary scenario');
+      control('save-mission').click();
+      assert(selectedPreset().preset.id==='custom-0'&&JSON.parse(readStored(storedKey)).length===1,'scenario retry');
     }
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');

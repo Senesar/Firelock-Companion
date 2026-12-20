@@ -1,7 +1,7 @@
 // Stable IDs are authoritative. Human-readable names after # are annotations.
 function armySnapshot() {
   return { schema:1, version:game.version, caps:{...state.caps}, exceptions:state.exceptions,
-    preset:state.loadedPreset, side:state.catalogSide, roster:Object.fromEntries(state.roster) };
+    preset:savedScenarioId(state.loadedPreset), side:state.catalogSide, roster:Object.fromEntries(state.roster) };
 }
 
 // Custom scenario numbers are local array positions. On a different
