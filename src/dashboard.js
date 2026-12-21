@@ -229,13 +229,13 @@ function tableButton(parent,key,label,action,primary=false) {
       key==='clock'?(runningSince===null?'Clock paused':'Clock running'):''
     ].filter(Boolean).join(' · ');
     const receipt=control('session').querySelector('.action-receipt');
-    if(receipt&&gameNight) {
+    if(receipt) {
       receipt.textContent=key==='pass'?'Turn passed · '+turn:
         key==='advance'?'Phase changed · '+battleSteps[board.step][0]:
         key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
-        key.startsWith('night-')?teamTitle(Number(key.split('-')[1]))+' · '+label:label+' applied';
-    } else if(receipt) receipt.textContent=key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
-      label+' · '+(key.startsWith('score-')?board.scores.join(' – '):turn);
+        key.startsWith('night-')?teamTitle(Number(key.split('-')[1]))+' · '+label:
+        key.startsWith('score-')?label+' · '+board.scores.join(' – '):label+' applied';
+    }
     if(!focused) return;
     const find=id=>control('session').querySelector('[data-table-action="'+id+'"]');
     let target=find(key);
@@ -249,11 +249,11 @@ function tableButton(parent,key,label,action,primary=false) {
 
 function tableActions(panel,b,next,act,refreshTurn) {
   const actions=element('div','battle-row phase-actions');
-  const utility=gameNight?element('div','battle-row night-utility'):actions;
+  const utility=element('div','battle-row night-utility');
   const receiver=nextPlayer(b);
-  const passLabel=gameNight?'Pass turn to '+battle.names[receiver]:'Pass turn';
+  const passLabel='Pass turn to '+battle.names[receiver];
   const nextPhase=battleSteps[next.step][0];
-  const advanceLabel=gameNight?(next.round!==b.round?'Start round '+next.round+' · '+nextPhase:'Next phase · '+nextPhase):'Next · '+nextPhase;
+  const advanceLabel=next.round!==b.round?'Start round '+next.round+' · '+nextPhase:'Next phase · '+nextPhase;
   const clock=tableButton(utility,'clock',runningSince===null?'Resume clock':'Pause',()=>{
     settleClock();
     runningSince=runningSince===null?Date.now():null;
@@ -269,22 +269,49 @@ function tableActions(panel,b,next,act,refreshTurn) {
     changeBoard('Pass turn',patch);
     refreshTurn();
     pass.textContent='Pass turn to '+battle.names[nextPlayer(battle.board)];
-  },gameNight);
+  },b.step>=3&&b.step<8);
   pass.disabled=Boolean(b.result);
   tableButton(actions,'advance',advanceLabel,()=>{
     // Notes can change without redrawing the controls. Advance the live board.
     act(battleSteps[next.step][0],advanceBoard(battle.board));
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
-  },!gameNight).disabled=Boolean(b.result);
+  },b.step<3||b.step===8).disabled=Boolean(b.result);
   for(const redo of [false,true]) tableButton(utility,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
     rewindBoard(redo); showSession();
   }).disabled=!(redo?battle.future:battle.past).length;
   const receipt=element('small','action-receipt');
   receipt.setAttribute('aria-hidden','true'); // Full announcement is in table-feedback.
-  if(gameNight) {
-    actions.hidden=Boolean(b.result);
-    panel.append(actions,receipt,utility);
-  } else panel.append(actions,receipt);
+  actions.hidden=Boolean(b.result);
+  panel.append(actions,receipt,utility);
+}
+
+// Only shared information belongs here. Let the players adjudicate victory
+// and retain an explicit option to continue past a scenario's round limit.
+function roundReview(panel,table,act) {
+  const box=element('section','round-review');
+  const b=table.board;
+  const limit=table.limit&&b.round>=table.limit;
+  box.append(element('h3','',limit?'Round limit reached':'Round review'),
+    element('p','','Check objectives, casualties and pending arrivals before continuing.'));
+  const scores=element('strong','review-scores');
+  box.append(scores);
+  function refresh() {
+    scores.textContent=table.board.scores.map((vp,i)=>teamTitle(i)+' '+vp+' VP').join(' · ');
+  }
+  refresh();
+  const row=element('div','battle-row');
+  const choice=battleField(row,'Result','Choose outcome',()=>{record.disabled=choice.selectedIndex<1;},
+    ['Choose outcome',teamTitle(0)+' victory',teamTitle(1)+' victory','Draw']);
+  const record=battleButton(row,'End game',()=>{
+    if(choice.selectedIndex<1) return;
+    act('Result',{result:choice.value});
+    control('table-feedback').textContent='Game ended · '+choice.value;
+    control('session').querySelector?.('[data-table-action="undo"]')?.focus();
+  });
+  record.disabled=true;
+  box.append(row);
+  panel.append(box);
+  return refresh;
 }
 
 function showSession() {
@@ -310,10 +337,14 @@ function showSession() {
   if(gameNight) return showGameNight(panel,battle,next,act);
 
   const banner=element('div','battle-banner');
-  banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
-    element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
-    element('strong','',b.result||battle.names[b.active]+' active'),
-    element('p','','Initiative · '+playerOrder(b).map(i=>battle.names[i]).join(' → ')+'   /   Next · '+battleSteps[next.step][0]));
+  const turn=element('div','turn-strip');
+  turn.setAttribute('role','heading');
+  turn.setAttribute('aria-level','2');
+  turn.append(element('span','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
+    element('strong','',b.result||battle.names[b.active]+' · '+teamTitle(playerSide(battle,b.active))+' · Seat '+(b.active+1)));
+  panel.append(turn);
+  const order=playerOrder(b).map(i=>battle.names[i]).join(' → ');
+  banner.append(element('small','',battle.title+' · '+battle.table+' · Initiative · '+order));
   const fixedInitiative=battle.missionId==='bauza';
   const scriptedDeployment=openingPlans.has(battle.missionId)&&
     !openingPlans.get(battle.missionId).some(([key])=>key==='deploymentRoll');
@@ -325,21 +356,29 @@ function showSession() {
   if(!b.result&&[3,4].includes(b.step)) banner.append(element('p','',b.step===3?
     'Private view · Record calls and withdrawals before Fire.':
     'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
-  panel.append(banner);
+  if(!b.result&&b.step===8) roundReview(panel,battle,act);
   tableActions(panel,b,next,act);
+  if(!b.result&&b.step>=3&&b.step<=7) {
+    const tools=element('div','battle-row phase-tools');
+    const orders=battleButton(tools,'Private view · '+battle.names[b.active],()=>passDevice(b.active));
+    orders.setAttribute('aria-haspopup','dialog');
+    if(b.step===4||b.step===7) {
+      const volley=battleButton(tools,'Open volley',()=>{volley.focus();control('night-rules').click();});
+      volley.setAttribute('aria-haspopup','dialog');
+    }
+    panel.append(tools);
+  }
+  panel.append(banner);
   if(teaching&&!b.result) panel.append(teachPhase(battle));
   if(b.result) panel.append(postgameSummary(battle));
   showSetupGuide(panel,battle);
   if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(battle.brief.length) {
     const briefing=element('details','unit-details');
-    briefing.open=b.step===1||b.step===8;
+    briefing.open=false;
     briefing.append(element('summary','','Scenario briefing'));
     for(const line of battle.brief) briefing.append(element('p','',line));
     panel.append(briefing);
-  }
-  if(b.step===8) {
-    panel.append(element('strong','',(battle.limit&&b.round>=battle.limit?'Round limit reached. ':'')+'Check victory and record the result or continue.'));
   }
   const reminders=element('div');
   function updateReminders() {
@@ -382,7 +421,12 @@ function showSession() {
   const statusLine=control('battle-status');
   const fields=element('div','battle-row');
   for(const [key,title] of Object.entries({objectives:'Objective ownership',reserves:'Reinforcements',result:'Result'})) {
-    battleField(fields,title,b[key],v=>{
+    const target=key==='result'?element('details','unit-details'):fields;
+    if(key==='result') {
+      target.append(element('summary','','Custom result'));
+      fields.append(target);
+    }
+    battleField(target,title,b[key],v=>{
       const saved=changeBoard(title,{[key]:v});
       if(key==='result') showSession();
       else {updateReminders(); statusLine.textContent=title+(saved?' saved.':' updated in memory.');}

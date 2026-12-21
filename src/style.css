@@ -213,6 +213,16 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #chart-cursor { position:absolute; pointer-events:none; outline:2px solid black; box-shadow:0 0 0 4px white; }
 #chart-result { font-weight:bold; }
 #kill-image { display:block; width:100%; }
+.turn-strip { display:flex; flex-wrap:wrap; gap:.25rem 1rem; justify-content:space-between; padding:.7rem; border-inline-start:4px solid var(--action); background:var(--surface); font-size:1.2rem; overflow-wrap:anywhere }
+.turn-strip strong { color:var(--heading) }
+.round-review { overflow-wrap:anywhere; padding:.6rem; border:1px solid var(--line) }
+.round-review h3 { margin:0 }
+#assistant .round-review label, #assistant .round-review select, #assistant .phase-tools .button { min-width:0; max-width:calc(100% - 1rem); overflow-wrap:anywhere; white-space:normal }
+@media(min-height:38rem) {
+  .turn-strip { position:sticky; z-index:2; top:var(--nav-height,62px); max-height:20vh; overflow:auto }
+  #assistant:fullscreen .turn-strip { top:0 }
+  #session :is(button,input,select,summary,textarea) { scroll-margin-top:calc(var(--nav-height,62px) + 20vh + .5rem) }
+}
 .setup-step { border-inline-start:4px solid var(--action); padding:.7rem 1rem; background:var(--surface); overflow-wrap:anywhere }
 .setup-step h3 { margin:0; scroll-margin-top:calc(var(--nav-height,62px) + 1rem) }
 .setup-step .button { min-height:48px; max-width:100%; white-space:normal }
@@ -527,10 +537,10 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #assistant .night-player { display:grid; gap:.25rem; padding:.75rem; border:2px solid var(--action); border-radius:.5rem }
 #assistant .night-player strong { font-size:clamp(2rem,5vw,3.5rem); overflow-wrap:anywhere }
 #assistant .night-phase { justify-content:space-between; text-align:left }
-#assistant.night-mode .phase-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); border:0; padding:0; margin:.5rem 0 0 }
-#assistant.night-mode .phase-actions .button { min-height:64px; width:100%; font-size:1.12rem; line-height:1.35; overflow-wrap:anywhere }
-#assistant.night-mode .night-utility { gap:.5rem; margin-block:.25rem }
-#assistant.night-mode .night-utility .button { margin:0; flex:1 1 6rem }
+#assistant .phase-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); border:0; padding:0; margin:.5rem 0 0 }
+#assistant .phase-actions .button { min-height:64px; width:100%; font-size:1.12rem; line-height:1.35; overflow-wrap:anywhere }
+#assistant .night-utility { gap:.5rem; margin-block:.25rem }
+#assistant .night-utility .button { margin:0; flex:1 1 6rem }
 #assistant.night-mode .action-receipt { text-align:center; display:block; min-height:1.6em; color:var(--heading) }
 #assistant.night-mode .night-team strong { font-size:clamp(2.2rem,6vw,4.5rem) }
 #assistant.night-mode .night-team { min-width:0; overflow-wrap:anywhere }

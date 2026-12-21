@@ -108,6 +108,10 @@ Undo and redo cover the latest 100 table actions. Clocks, setup and private edit
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Army & print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
+The turn strip shows the round, phase and active seat. Use **Pass turn to** to change players or the phase button to move everyone forward. Support through Close combat offer a shortcut to the current player’s private handoff. Fire and Close combat also offer **Open volley**.
+
+At Objective, check both scores and any pending actions. Choose a result and **End game**, or start the next round. Undo reopens a game ended in error. The round limit is advisory.
+
 ### Game Night and Teaching
 
 Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Pass turn names the next player. The phase button advances the whole table. Undo reverses the last action. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.

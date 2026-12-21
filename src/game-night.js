@@ -55,6 +55,7 @@ function showGameNight(panel,table,next,act) {
   // Passing and scoring leave phase controls (including pending rolls) in
   // place. History navigation and phase changes still rebuild from the board.
   const teams=[];
+  let updateReview;
   function refreshHistory() {
     for(const key of ['undo','redo']) {
       const button=panel.querySelector('[data-table-action="'+key+'"]');
@@ -85,6 +86,7 @@ function showGameNight(panel,table,next,act) {
         changeBoard(name+' score '+updated[team],{scores:updated});
         value.textContent=String(updated[team]);
         value.setAttribute('aria-label',name+' '+updated[team]+' VP');
+        updateReview?.();
         refreshHistory();
       });
       button.disabled=Boolean(b.result);
@@ -101,8 +103,7 @@ function showGameNight(panel,table,next,act) {
     panel.append(initiative);
   }
   if(b.result) panel.append(postgameSummary(table));
-  if(!b.result&&b.step===8&&table.limit&&b.round>=table.limit)
-    panel.append(element('strong','night-limit','Round limit reached. Check victory before continuing.'));
+  if(!b.result&&b.step===8) updateReview=roundReview(panel,table,act);
   tableActions(panel,b,next,act,refreshTurn);
   panel.append(scores);
   if(teaching&&!b.result) panel.append(teachPhase(table));

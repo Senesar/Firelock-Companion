@@ -1,5 +1,9 @@
 # Development handoff
 
+## Turn and round controls
+
+The standard view identifies the active seat, separates phase and handoff actions from utility controls, and offers phase-specific private and volley shortcuts. Both views support an optional Objective review, explicit result selection and undo. Players still adjudicate victory and outstanding actions.
+
 ## Guided table opening
 
 Guided presets show one suggested step and retain the full checklist for corrections. Table and players appears alongside setup. Initiative expands during its phase. The private handoff identifies the recipient by name, side and seat before reveal. Exercise with a shared physical tablet.
