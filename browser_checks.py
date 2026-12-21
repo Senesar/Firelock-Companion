@@ -557,8 +557,25 @@ PROBE = """
     }
     await visitWorkspace('#builder');
     const originalPages=state.pages;
+    const beforeFilters=JSON.stringify([...state.roster]);
+    const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
+    abilityBox.click();
+    control('search').value='no-match-8492';
+    control('search').dispatchEvent(new Event('input'));
+    const filtersRow=control('active-filters');
+    assert(control('catalog-page').textContent==='0 results'&&filtersRow.textContent.includes(abilityBox.value),'visible hidden filters');
+    filtersRow.querySelector('[aria-label="Remove filter · no-match-8492"]').click();
+    assert(!state.search&&abilityBox.checked,'remove just search');
+    control('search').value='test';
+    control('search').dispatchEvent(new Event('input'));
+    filtersRow.lastElementChild.click();
+    assert(!abilityBox.checked&&filtersRow.hidden&&document.activeElement===control('search'),'clear and return');
+    assert(JSON.stringify([...state.roster])===beforeFilters&&state.pages===originalPages,'preserve roster and sheets');
     control('build-sheets').click();
     assert(!control('sheet-controls').hidden&&control('unit-browser').hidden,'sheet mode');
+    control('quick-review').click();
+    assert(control('print-checks').open&&document.activeElement===control('print-review')&&control('print-review').textContent,'direct sheet review');
+    control('print-checks').open=false;
     control('build-tokens').click();
     assert(!control('tokens').hidden&&control('sheet-panel').hidden,'token mode');
     control('build-army').click();

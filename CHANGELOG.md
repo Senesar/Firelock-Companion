@@ -1,5 +1,9 @@
 # Change history
 
+## Army filters and print review
+
+Active filters can be removed individually or cleared together. The points display includes the first advisory check per force. Check sheets beside Download PDF opens the existing review without repacking. Browser probes cover empty results, retained selections and focus.
+
 ## Turn and round controls
 
 The standard view identifies the active seat, separates phase and handoff actions from utility controls, and offers phase-specific private and volley shortcuts. Both views support an optional Objective review, explicit result selection and undo. Players still adjudicate victory and outstanding actions.
