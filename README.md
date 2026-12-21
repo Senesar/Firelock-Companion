@@ -238,9 +238,9 @@ Choose **Trace polygon**. Enter X from the west and Y from the north in the curr
 
 Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
 
-The service worker handles only this directory’s app page, icons, manifest and artwork. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
+The service worker handles only this directory’s app page, icons, manifest, artwork and PDF reader files. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
 
-The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Every deployment must include pack.json and the web manifest. The standalone HTML does not register a service worker.
+The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Deploy the complete Web ZIP together. PDF map and booklet imports load their reader on first use. Save for offline use includes it. For an offline installation from before this change, remove the old offline download in Settings while connected, close the app, reopen it and save again. Every deployment must include version.json, pack.json and the web manifest. The standalone HTML does not register a service worker.
 
 ### Backup and recovery
 

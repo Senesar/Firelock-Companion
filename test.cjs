@@ -1221,7 +1221,14 @@ async function runTests() {
   assert(vector.includes('fill="#12aafe"'));
   assert.throws(()=>vectorPage({...ops,fnArray:[6]},traceView,traceOps));
   assert(traceScale(24000,12000)*24000<=6144);
-  for(const module of ['pdf.min.mjs','pdf.worker.min.mjs','LICENSE']) assert(control('renderer-'+module).textContent.length>10000);
+  global.crypto ||= require('node:crypto').webcrypto;
+  assert(control('renderer-LICENSE').textContent.length>10000);
+  for(const name of ['pdf.min.mjs','pdf.worker.min.mjs','openjpeg.wasm','jbig2.wasm']) {
+    const src=control('renderer-'+name).textContent;
+    if(filename.endsWith('index.html')) assert.match(src,/^assets\/[a-f0-9]{24}\.(js|wasm)$/);
+    else assert(src.length>10000);
+    assert((await rendererBytes(name)).length>10000);
+  }
   const outline=[[2,2],[8,2],[8,4],[4,4],[4,8],[2,8]];
   const traced={...tree,...tracedShape(outline)};
   assert.deepEqual(mapVertices(traced),outline);
@@ -1336,7 +1343,13 @@ async function runTests() {
     const pack=JSON.parse(fs.readFileSync(path.join(root,'pack.json')));
     assert.equal(pack.sha256,require('node:crypto').createHash('sha256').update(html).digest('hex'));
     assert.deepEqual(pack.paths,JSON.parse(control('pack-files').textContent));
-    assert.equal(pack.paths.length,1760);
+    assert.equal(pack.paths.filter(p=>p.endsWith('.jpg')).length,1760);
+    const deferred=pack.paths.filter(p=>!p.endsWith('.jpg'));
+    assert.equal(deferred.length,4);
+    const removed=deferred.reduce((sum,p)=>sum+4*Math.ceil(fs.statSync(path.join(root,p)).size/3)-p.length,0);
+    const version=fs.readFileSync(path.join(root,'version.json'));
+    assert.deepEqual(JSON.parse(version),{revision:pack.revision,size:pack.size});
+    console.log('Hosted HTML bytes',Buffer.byteLength(html),'deferred base64 bytes',removed,'update bytes',version.length,'vs',fs.statSync(path.join(root,'pack.json')).size);
     assert(html.includes('content="'+pack.revision+'"'));
     const oldFetch=global.fetch;
     const entries=new Map([['index.html','old build']]);

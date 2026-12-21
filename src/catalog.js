@@ -125,6 +125,8 @@ function renderCard(tile) {
   const thumb = tile.proxy ? element('div', 'thumbnail proxy-thumb', tile.blind ? 'Blind' : 'Proxy') : element('img', 'thumbnail');
   if (!tile.proxy) {
     thumb.alt = '';
+    thumb.loading='lazy';
+    thumb.decoding='async';
     thumb.src = assetSource(tile.thumbUrl);
   }
   const desc = element('div', 'unit-description');

@@ -24,12 +24,13 @@ def field_icon(size):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header) + chunk(b'IDAT', zlib.compress(pixels, 9)) + chunk(b'IEND', b'')
 
 
-def web_files(html, worker, paths, root):
+def web_files(html, worker, paths, root, deferred):
     icons = [{'src': f'field-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]
     manifest = dict(name='Firelock 198X Companion', short_name='Firelock', start_url='./index.html',
                     display='standalone', scope='./', theme_color='#17231e', background_color='#171b19', icons=icons)
     files = {'manifest.webmanifest': json.dumps(manifest).encode(), 'sw.js': worker,
              'field-192.png': field_icon(192), 'field-512.png': field_icon(512)}
+    files.update(deferred)
     digest = hashlib.sha256(html.encode())
     for data in files.values():
         digest.update(data)
@@ -37,6 +38,8 @@ def web_files(html, worker, paths, root):
     index = html.replace('OFFLINE_BUILD_ID', revision).encode()
     files['index.html'] = index
     artwork = sum((root / path).stat().st_size for path in paths)
-    files['pack.json'] = json.dumps(dict(revision=revision, paths=paths, size=artwork + len(index),
+    size = artwork + len(index) + sum(map(len, deferred.values()))
+    files['version.json'] = json.dumps(dict(revision=revision, size=size)).encode()
+    files['pack.json'] = json.dumps(dict(revision=revision, paths=paths + list(deferred), size=size,
                                         sha256=hashlib.sha256(index).hexdigest())).encode()
     return files

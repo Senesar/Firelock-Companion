@@ -5,12 +5,14 @@ async function fileDigest(bytes) {
   return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
 }
 
-async function fetchPack() {
-  const response=await fetch('pack.json',{cache:'no-store'});
+async function fetchPack(summary=false) {
+  const response=await fetch(summary?'version.json':'pack.json',{cache:'no-store'});
   if(!response.ok) throw Error('Could not load the download list.');
   const pack=await response.json();
-  if(!/^[a-f0-9]{20}$/.test(pack.revision)||!/^[a-f0-9]{64}$/.test(pack.sha256)||
-    !Array.isArray(pack.paths)||!pack.paths.length||!pack.paths.every(p=>/^assets\/[a-f0-9]{24}\.jpg$/.test(p)))
+  if(!/^[a-f0-9]{20}$/.test(pack.revision)||!Number.isSafeInteger(pack.size)) throw Error('Invalid version.');
+  if(summary) return pack;
+  if(!/^[a-f0-9]{64}$/.test(pack.sha256)||
+    !Array.isArray(pack.paths)||!pack.paths.length||!pack.paths.every(p=>/^assets\/[a-f0-9]{24}\.(?:jpg|js|wasm)$/.test(p)))
     throw Error('Invalid download list.');
   return pack;
 }
@@ -29,11 +31,17 @@ async function savePack(cache,pack,url,progress) {
     while(queue.length&&!failure) {
       const path=queue.pop();
       try {
-        const response=await fetch(url(path),{cache:'no-store'});
+        const asset=path.startsWith('assets/');
+        let response=await fetch(url(path),{cache:asset?'force-cache':'no-store'});
         if(!response.ok) throw Error('Download interrupted. Retry to resume.');
-        if(path.startsWith('assets/')) {
-          const digest=await fileDigest(await response.clone().arrayBuffer());
-          if(!digest.startsWith(path.slice(7,-4))) throw Error('Artwork verification failed. Retry the download.');
+        if(asset) {
+          const expected=path.slice(7,31);
+          if(!(await fileDigest(await response.clone().arrayBuffer())).startsWith(expected)) {
+            // Bypass stale HTTP cache entries on a hash mismatch.
+            response=await fetch(url(path),{cache:'reload'});
+            if(!response.ok||!(await fileDigest(await response.clone().arrayBuffer())).startsWith(expected))
+              throw Error('Asset verification failed. Retry the download.');
+          }
         }
         await cache.put(url(path),response);
         progress(++done,total);
@@ -104,7 +112,7 @@ async function initializeOffline() {
   async function checkRelease(silent=false) {
     if(busy) return;
     try {
-      const pack=await fetchPack();
+      const pack=await fetchPack(true);
       if(pack.revision!==meta.content) {
         badge.textContent='Update available';
         save.textContent='Download update';

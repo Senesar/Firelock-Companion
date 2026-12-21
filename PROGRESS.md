@@ -1,5 +1,9 @@
 # Development handoff
 
+## Hosted bandwidth
+
+Hosted PDF imports load the reader on demand. Offline downloads include the reader and decoders, reuse verified HTTP cache entries and check a small version file on restart. Standalone HTML retains all modules. Browser checks cover deferred startup and disconnected access. Measure network transfer separately on the deployed host.
+
 ## Core table flow
 
 The shared builder, named turn controls and context-sensitive rules need a physical tablet playthrough. Check handoff clarity with three players and enlarged text.
