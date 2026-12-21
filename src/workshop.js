@@ -59,7 +59,9 @@ function recommendMarkers(pieces, enabled, missing) {
       const preferred = air ? (/HELICOPTER|GUNSHIP/.test(profile.role) ? /Helicopter/ : /Aircraft/) :
         profile.tags.includes('Watercraft') ? /Watercraft/ : /TANK/.test(profile.role) ? /Tank/ : /Vehicle/;
       const token = options.find(t => preferred.test(t.name)) ||
-        options.find(t => (air ? /Aircraft/ : /Vehicle/).test(t.name));
+        options.find(t => (air ? /Aircraft/ : /Vehicle/).test(t.name)) ||
+        // Antipodes square wrecks use debris artwork, shared across vehicle roles.
+        options.find(t => t.name.startsWith('Wreck debris ·'));
       if (token) add(token);
       else missing.add('No matching ' + unit.base + ' mm wreck for ' + unit.name);
     }
@@ -67,8 +69,14 @@ function recommendMarkers(pieces, enabled, missing) {
       add(resources.status.find(t => t.id === 'spent-ammo'));
     if (enabled.special) {
       const markers = resources.command.filter(same);
+      // Print one marker per physical piece. Command cancellation affects
+      // the live token pool, never the rating printed on a unit's marker.
       for (const tag of ['Command','Tyranny','Mandate','Rygonet']) {
-        if (profile.tags.includes(tag)) add(markers.find(t => t.name === tag));
+        if (!profile.tags.includes(tag)) continue;
+        const name = tag === 'Mandate' ? 'Mandate ' + printedMandate(unit) : tag;
+        const marker = markers.find(t => t.name === name);
+        if (marker) add(marker);
+        else missing.add(unit.faction+' · no matching '+tag+' marker. Check manually.');
       }
       if (profile.tags.includes('Designator')) add(resources.status.find(t => t.id === 'designator'));
       if (profile.tags.includes('Paradrop')) add(resources.status.find(t => t.id === 'airborne'));

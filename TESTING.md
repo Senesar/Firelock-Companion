@@ -1,5 +1,9 @@
 # Verification
 
+## Faction marker matching
+
+Check ratings 3, 5, 9 and 18, including duplicates. Select booklet bases and compare square Antipodes wrecks with larger ships. Confirm that missing Rygonet markers produce one advisory per faction.
+
 ## Print pairing and fold checks
 
 Use Check selection with unmatched opposing forces and a spare faction blind. Confirm the review shows counts only. Check the unit sticker for both side and faction, then measure the two 40 mm faces and equal end tabs at actual size.
