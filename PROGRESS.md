@@ -1,5 +1,9 @@
 # Development handoff
 
+## Release verification
+
+[PR #88 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50753807029) passed both packages in Chrome and Firefox without browser skips. GitHub Actions and local release runs now require both browsers. Verification compares packaged media, PDF modules, scripts, styles and catalog data. Physical testing and release approval remain open.
+
 ## Workspace accessibility checks
 
 The Army & print tools name their controlled sections and identify the active tool in the page title. Shared feedback remains available outside Sheets. Cached browser probes check visible control names, target references and standard button heights. Manual screen reader and touch checks remain open.
@@ -43,7 +47,7 @@ The shared builder, named turn controls and context-sensitive rules need a physi
 
 ## Last verified base before this change
 
-[PR #78](https://github.com/Senesar/Firelock-Companion/pull/78) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #88](https://github.com/Senesar/Firelock-Companion/pull/88) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
 ## Faction marker matching
 

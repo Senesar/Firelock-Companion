@@ -5,6 +5,9 @@ from subprocess import run
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from hashlib import sha256
+import argparse
+import base64
+import os
 import json
 import re
 import sys
@@ -84,13 +87,44 @@ def verify_rebuild(folder, prefix):
         print(f'Reproducible {name} {original}')
 
 
-def verify():
+def package_digests(entry, hosted):
+    """Compare actual shipped bytes across the two packaging formats."""
+    html = entry.read_bytes()
+    result = {}
+    for match in re.finditer(rb'<script type="application/octet-stream" id="([^"]+)">(.*?)</script>', html, re.S):
+        name = match[1].decode('ascii')
+        if name in result:
+            raise ValueError(f'Duplicate resource {name}')
+        body = match[2]
+        # Hosted PDF modules are references. Licenses remain inline in both.
+        if hosted and re.fullmatch(rb'assets/[0-9a-f]{24}\.(js|wasm)', body):
+            data = (entry.parent / body.decode('ascii')).read_bytes()
+        else:
+            data = base64.b64decode(body, validate=True)
+        result[name] = sha256(data).digest()
+    if hosted:
+        for path in (entry.parent / 'assets').glob('*.jpg'):
+            result['assets/' + path.name] = sha256(path.read_bytes()).digest()
+    for name, pattern in [('catalog', rb'<script type="application/json" id="standee-data">(.*?)</script>'),
+                          ('scripts', rb'<script>(.*?)</script>'), ('styles', rb'<style>(.*?)</style>')]:
+        blocks = [sha256(m[1]).digest() for m in re.finditer(pattern, html, re.S)]
+        if not blocks:
+            raise ValueError(f'Missing {name} in {entry.name}')
+        result[name] = blocks
+    return result
+
+
+def verify(release=False):
+    browsers = list(installed_browsers())
+    missing = {'Chrome', 'Firefox'} - {family for family, _ in browsers}
+    if release and missing:
+        raise RuntimeError('Release checks require a working browser on PATH. Missing ' + ', '.join(sorted(missing)))
     check(sys.executable, 'prepare.py')
     check(sys.executable, 'build.py')
     check_artwork()
     version = json.loads((ROOT / 'data/game.json').read_text('utf8'))['builder']
     prefix = 'Firelock_Builder_v' + version.replace('.', '_')
-    browsers = list(installed_browsers())
+    web = None
     for variant in ('Web', 'Offline', 'Source'):
         name = f'{prefix}_{variant}'
         with TemporaryDirectory() as folder, ZipFile(ROOT / 'dist' / (name + '.zip')) as archive:
@@ -101,10 +135,21 @@ def verify():
                 verify_rebuild(Path(folder), prefix)
                 continue
             entry = 'index.html' if variant == 'Web' else name + '.html'
+            packaged = package_digests(Path(folder) / entry, variant == 'Web')
+            if variant == 'Web':
+                web = packaged
+            else:
+                differences = sorted(k for k in web.keys() | packaged.keys() if web.get(k) != packaged.get(k))
+                if differences:
+                    raise ValueError('Hosted and offline content differs for ' + ', '.join(differences[:10]))
+                print('Matched hosted and offline content', len(web), 'entries')
             check('node', 'test.cjs', str(Path(folder) / entry))
             for family, executable in browsers:
                 check_browser(Path(folder) / entry, variant == 'Web', family, executable)
 
 
 if __name__ == '__main__':
-    verify()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--release', action='store_true', help='Require Chrome and Firefox for both packages')
+    args = parser.parse_args()
+    verify(args.release or os.environ.get('GITHUB_ACTIONS') == 'true')

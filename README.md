@@ -268,7 +268,7 @@ Use baseline/v8.7 for historical comparison, develop for integration and main fo
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, deploy the entire extracted web ZIP atomically to an HTTPS directory. Keep the supplied file names and disable HTML rewriting or script injection because the download verifies the page checksum.
 
-**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
+**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For release verification use `python verify.py --release` with Chrome or Chromium and Firefox on PATH. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
 
 The source ZIP ships with artwork expanded and needs only `python build.py --offline`. The source ZIP includes the linked documentation and browser probes. Run the full verification workflow from a Git checkout.
 
