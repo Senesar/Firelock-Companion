@@ -1,5 +1,9 @@
 # Verification
 
+## Workspace controls
+
+The disconnected browser probe checks visible buttons, links, disclosures and fields for label text across all seven workspaces and all three builder tools. It checks declared control targets and the height of standard buttons and quantity steppers. Exercise physical touch and assistive technology separately, including hidden panels once expanded.
+
 ## Offline repair
 
 The hosted probe replaces a cached decoder with invalid bytes in a disposable profile. Repair must restore the correct file before disconnecting and loading both codecs. The simulated test checks that invalid replacements preserve the saved index and that healthy artwork is never fetched during repair.

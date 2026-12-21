@@ -578,6 +578,8 @@ PROBE = """
     control('print-checks').open=false;
     control('build-tokens').click();
     assert(!control('tokens').hidden&&control('sheet-panel').hidden,'token mode');
+    assert(document.title.startsWith('Tokens')&&!control('status').closest('[hidden]'),'token title and feedback');
+    assert(control('build-tokens').getAttribute('aria-controls')==='tokens','token switch target');
     control('build-army').click();
     assert(!control('unit-browser').hidden&&state.pages===originalPages&&location.hash==='#builder','shared builder state');
     const checkPager=prefix=>{
@@ -1003,6 +1005,32 @@ PROBE = """
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
       const failures=[];
+      // Check rendered names and target sizes, including dynamic fields. A
+      // select's options are not a label. Strip form contents from wrappers.
+      function hasControlName(node) {
+        if(node.getAttribute('aria-label')?.trim()) return true;
+        if(node.getAttribute('aria-labelledby')?.split(/\\s+/).some(id=>byId(id)?.textContent.trim())) return true;
+        if(node.matches('button,summary,a')) return Boolean(node.textContent.trim());
+        return [...(node.labels||[])].some(label=>{
+          const copy=label.cloneNode(true);
+          copy.querySelectorAll('input,select,textarea').forEach(field=>field.remove());
+          return Boolean(copy.textContent.trim());
+        });
+      }
+      function auditControls(route,width,scale) {
+        const workspace=doc.querySelector('main:not([hidden])');
+        assert(workspace?.getAttribute('aria-label'),'workspace name '+route);
+        for(const node of workspace.querySelectorAll('button,summary,select,textarea,input,a[href]')) {
+          const rect=node.getBoundingClientRect();
+          if(!rect.width||!rect.height) continue;
+          const key=route+' '+(node.id||node.className||node.tagName);
+          if(!hasControlName(node)) failures.push('missing label '+key);
+          if(node.matches('button.button,button.stepper')&&rect.height<43.9)
+            failures.push('short button '+key+' '+width+' '+scale);
+          for(const id of (node.getAttribute('aria-controls')||'').split(/\\s+/))
+            if(id&&!byId(id)) failures.push('missing target '+key+' '+id);
+        }
+      }
       go('assistant');
       byId('empty-table').click();
       assert(!byId('decision').open,'unexpected saved game before offline checks');
@@ -1017,6 +1045,7 @@ PROBE = """
           go(route==='tokens'?'builder':route);
           if(route==='tokens') byId('build-tokens').click();
           const root=doc.documentElement;
+          auditControls(route,width,scale);
           if(route==='builder') {
             const bar=doc.querySelector('.routes');
             await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
@@ -1067,7 +1096,7 @@ PROBE = """
           if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');
         }
       }
-      assert(!failures.length,'layout overflow '+failures.join(', '));
+      assert(!failures.length,'layout or controls '+[...new Set(failures)].join(', '));
       go('maps');
       byId('map-brush').click();
       const preview=byId('map-preview');
