@@ -126,7 +126,7 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
       const abilities=new Set([...groups.values()].flatMap(([tile])=>linkedRules(tile)));
       if(abilities.size) section('Field notes · '+label,[...abilities].map(name=>{
         const [page,body]=details.rules[name];
-        return [name+' ('+ruleSource(page)+') - '+body];
+        return [ruleTitle(name)+' ('+ruleSource(page)+') - '+body];
       }));
       page = undefined;
       for (const [tile] of groups.values()) {

@@ -2,13 +2,13 @@
 
 Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the hosted site and [save it before leaving Wi-Fi](#hosted-offline-access).
 
-[Army Builder](#building-an-army) · [Printing](#print-workshop) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+[Army & print](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
 ## First game on the Hackensack
 
 1. In **Scenarios**, choose **Skirmish on the Hackensack**, **Both sides** and **Load for printing**. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
-2. In **Print Workshop**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
-3. Choose **Start with this layout** in Print Workshop. You can also use **Start from builder** under **New game and saves** in Game Assistant. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
+2. In **Army & print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
+3. Choose **Start with this layout** in Army & print → Sheets. You can also use **Start from builder** under **New game and saves** in Game Assistant. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
 4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
 5. Use **Save checkpoint** before a break. **Export private save** creates a separate recovery file for the game runner. Check the crossings at the end of each round and review the result by round six.
 
@@ -22,7 +22,7 @@ Open Profile & collection to compare two units, mark favorites or record owned c
 
 Open Save, load or share armies to save a named revision. For duplication or renaming, select the saved army, enter a new name and choose the action. Text export includes stable IDs, quantities, version and force settings. Simple lines such as `2 FED_INF_PLT-1` are also accepted. Use JSON to transfer a snapshot between devices. Local saves depend on browser storage and origin.
 
-**Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Print Workshop to return to the catalog.
+**Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Army & print → Sheets to return to the catalog.
 
 ### Army folders and sharing
 
@@ -34,7 +34,9 @@ Enter a folder when saving a new army. Move to folder moves the selected army wi
 
 The bundled encoder uses Kazuhiko Arase’s QRCode from qrcode-terminal 0.12.0. The MIT and Apache 2.0 license text is included in vendor/army-qr.js.
 
-## Print Workshop
+## Printing sheets
+
+Army, Sheets and Tokens share a roster. Switch tools at the top of Army & print. Existing print bookmarks open Sheets.
 
 Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
 
@@ -56,9 +58,11 @@ Use booklet base sizes repacks the sheets for ten Antipodes profiles with explic
 
 ### Keyboard placement
 
-In Print Workshop, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
+In Army & print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
 
 ## Rules and scenarios
+
+Antipodes entries are labeled. During play, the table’s units determine whether they appear in rules, saved lookups and volley options. Before a game the selected roster determines visibility.
 
 Search Rules Reference by name or phrase. Accents are optional. Unit reference pages include ammunition and weapon rules alongside related field notes for carrying infantry, hitching vehicles and special transport rules. Check the cited edition for exceptions.
 
@@ -102,15 +106,15 @@ Start a scenario or open New game and saves to copy the current builder list. Ch
 
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
 
-Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
+Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Army & print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
 ### Game Night and Teaching
 
-Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Use Pass turn for the next player and Next for the next phase. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.
+Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Pass turn names the next player. The phase button advances the whole table. Undo reverses the last action. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.
 
 Teaching adds a short explanation, a question for the table and a manual reference. Use it with or without Game Night. Choose **Rules & dice** to stay at the table. During Fire and Close combat the panel opens on Volley. In other phases it starts on Rules. Use Kill table to check grades and **Use in volley** to apply them. **Back to table** closes the panel. The same calculator is available in Rules Reference. Only the full workspace includes army profiles.
 
-Choose Exit Game Night to resolve scenario events, enter initiative or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
+Choose Exit Game Night to resolve scenario events or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
 
 At the next round, control selections, Fire turn counters and tripwire checks reset. Objective and reinforcement notes remain. When a game ends in the Objective Phase, the public summary includes the current control selections. Check older saves against the table if a previous version carried selections forward.
 
@@ -124,7 +128,7 @@ Use the workspace selector on narrow screens. Home links back to the current gam
 
 Choose Game Assistant → New game and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
 
-Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army Builder. Save a checkpoint before making private changes.
+Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army & print. Save a checkpoint before making private changes.
 
 Enter physical initiative results in the order panel. Only tied players roll again. Set initiative moves a player to the front for manual corrections or scenario exceptions. Advancing to another phase restores the first player. Finish tie resolution before changing the dashboard. Unsubmitted rolls are temporary.
 

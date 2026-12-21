@@ -203,7 +203,12 @@ function tableButton(parent,key,label,action,primary=false) {
       key==='clock'?(runningSince===null?'Clock paused':'Clock running'):''
     ].filter(Boolean).join(' · ');
     const receipt=control('session').querySelector('.action-receipt');
-    if(receipt) receipt.textContent=label+' · '+(key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
+    if(receipt&&gameNight) {
+      receipt.textContent=key==='pass'?'Turn passed · '+turn:
+        key==='advance'?'Phase changed · '+battleSteps[board.step][0]:
+        key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
+        key.startsWith('night-')?teamTitle(Number(key.split('-')[1]))+' · '+label:label+' applied';
+    } else if(receipt) receipt.textContent=label+' · '+(key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
       key.startsWith('score-')||key.startsWith('night-')?board.scores.join(' – '):turn);
     if(!focused) return;
     const find=id=>control('session').querySelector('[data-table-action="'+id+'"]');
@@ -218,23 +223,31 @@ function tableButton(parent,key,label,action,primary=false) {
 
 function tableActions(panel,b,next,act) {
   const actions=element('div','battle-row phase-actions');
-  tableButton(actions,'clock',runningSince===null?'Resume clock':'Pause',()=>{
+  const utility=gameNight?element('div','battle-row night-utility'):actions;
+  const receiver=nextPlayer(b);
+  const passLabel=gameNight?'Pass turn to '+battle.names[receiver]:'Pass turn';
+  const nextPhase=battleSteps[next.step][0];
+  const advanceLabel=gameNight?(next.round!==b.round?'Start round '+next.round+' · '+nextPhase:'Next phase · '+nextPhase):'Next · '+nextPhase;
+  tableButton(utility,'clock',runningSince===null?'Resume clock':'Pause',()=>{
     settleClock();
     runningSince=runningSince===null?Date.now():null;
     persistBattle(); showSession();
   }).disabled=Boolean(b.result);
-  tableButton(actions,'pass','Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
-  tableButton(actions,'advance','Next · '+battleSteps[next.step][0],()=>{
+  tableButton(actions,'pass',passLabel,()=>act('Pass turn',passTurnPatch(b)),gameNight).disabled=Boolean(b.result);
+  tableButton(actions,'advance',advanceLabel,()=>{
     // Notes can change without redrawing the controls. Advance the live board.
     act(battleSteps[next.step][0],advanceBoard(battle.board));
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
-  },true).disabled=Boolean(b.result);
-  for(const redo of [false,true]) tableButton(actions,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
+  },!gameNight).disabled=Boolean(b.result);
+  for(const redo of [false,true]) tableButton(utility,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
     rewindBoard(redo); showSession();
   }).disabled=!(redo?battle.future:battle.past).length;
   const receipt=element('small','action-receipt');
   receipt.setAttribute('aria-hidden','true'); // Full announcement is in table-feedback.
-  panel.append(actions,receipt);
+  if(gameNight) {
+    actions.hidden=Boolean(b.result);
+    panel.append(actions,receipt,utility);
+  } else panel.append(actions,receipt);
 }
 
 function showSession() {
@@ -246,6 +259,7 @@ function showSession() {
   control('assistant').classList.toggle('night-mode',Boolean(battle&&gameNight));
   control('game-night').textContent=gameNight?'Exit Game Night':'Game Night';
   control('game-night').setAttribute('aria-pressed',String(gameNight));
+  control('teach-game').textContent=teaching?'Teaching on':'Teaching off';
   control('teach-game').setAttribute('aria-pressed',String(teaching));
   if(!battle) {
     panel.append(element('p','','Choose a scenario or open New game and saves to start a table. A single unassigned army goes to BLUFOR.'));

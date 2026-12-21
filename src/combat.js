@@ -107,8 +107,10 @@ function initializeChart(apply) {
   });
 }
 
+// Clear a previously selected supplement modifier when changing tables.
+let syncVolleyRules=()=>{};
 function initializeCombat() {
-  const form=control('attack'), fields={};
+  const form=control('attack'), fields={}, supplementLabels={};
   function field(key,title,options) {
     const label=element('label','export-option',title+' ');
     const input=fields[key]=element(options?'select':'input');
@@ -117,6 +119,7 @@ function initializeCombat() {
       input.value=options[0];
     } else input.type='checkbox';
     input.id='attack-'+key;
+    if(key==='immortals'||key==='kraken') { label.id='option-'+key; supplementLabels[key]=label; }
     label.append(input);
     form.append(label);
   }
@@ -129,12 +132,12 @@ function initializeCombat() {
   for(const [key,title] of Object.entries({pins:'Attacker pins',target:'Target pins',cover:'Cover',ignore:'Other Ignore Cover'})) field(key,title,levels);
   field('evasion','Plane evasion applied',levels);
   field('protection','Protection used',['None','Active','Decoy']);
-  field('immortals','Immortals');
-  field('kraken','Fresh Kraken');
+  field('immortals','Antipodes · Immortals');
+  field('kraken','Antipodes · Fresh Kraken');
   for(const [key,title] of Object.entries({blind:'Unspotted',half:'Half range',smoke:'Smoke',scoped:'Scoped',thermal:'Thermal sights',homing:'Homing',shaped:'Shaped charge',infantry:'Infantry target',squad:'Fresh infantry squad',desant:'Desanting infantry',filling:'Air-Filling',mclos:'MCLOS',indirect:'Indirect',guided:'Guided missile',plane:'Plane involved',air:'Ground vs airborne',radar:'Radar AA vs Air',tracking:'Tracking AA within 12″'})) field(key,title);
   function calculate(mode) {
     const c={};
-    for(const [key,input] of Object.entries(fields)) c[key]=input.type==='checkbox' ? input.checked :
+    for(const [key,input] of Object.entries(fields)) c[key]=input.type==='checkbox' ? !input.disabled&&input.checked :
       ['strength','second','toughness','protection'].includes(key) ? input.value : Number(input.value);
     if(c.kraken && (c.infantry||c.squad||c.desant||c.immortals)) {
       control('threshold').textContent='Clear infantry traits before resolving a Kraken.';
@@ -170,6 +173,20 @@ function initializeCombat() {
     }
     calculate();
   });
+  syncVolleyRules=enabled=>{
+    let reset=false;
+    for(const key of ['kraken','immortals']) {
+      supplementLabels[key].hidden=!enabled;
+      fields[key].disabled=!enabled;
+      if(!enabled&&fields[key].checked) {
+        fields[key].checked=false;
+        reset=true;
+      }
+    }
+    control('ap-volley-note').hidden=control('ap-roll-order').hidden=!enabled;
+    if(reset) calculate();
+  };
+  syncVolleyRules(usesAntipodes());
   form.addEventListener('change',()=>calculate());
   for(const mode of ['physical','digital']) control(mode).addEventListener('click',()=>calculate(mode));
   initializeChart((strength,toughness)=>{

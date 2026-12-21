@@ -29,7 +29,7 @@
 <label>Category<select id="find-kind"><option value="">All categories</option><option>Units</option><option>Rules</option><option>Scenarios</option></select></label></div>
 <div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button>
 </dialog>
-<nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army Builder</a><a id="nav-print" href="#print">Print Workshop</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
+<nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army &amp; print</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
 <p class="shell" id="storage-note" role="alert" hidden>Browser storage unavailable. Changes last for this session only.</p>
 <dialog id="decision" aria-labelledby="question"><form method="dialog"><h2 id="question"></h2>
 <button class="button" value="no" autofocus>Cancel</button> <button id="accept" class="button primary" value="yes">Continue</button></form></dialog>
@@ -45,11 +45,11 @@
     <p>Already have pieces and no need to match printed IDs? Choose Start scenario in Scenarios.</p>
   </details>
   <div class="desk">
-    <section class="panel"><h2>Current army</h2><p id="resume"></p><div class="toggles" id="recent-armies"></div><a class="button primary" href="#builder">Open army</a></section>
+    <section class="panel"><h2>Current army</h2><p id="resume"></p><div class="toggles" id="recent-armies"></div><a class="button primary" href="#builder">Edit army</a> <a class="button" href="#print">Print sheets</a></section>
     <section class="panel" id="home-table"><h2>Game Assistant</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
     <section class="panel"><h2>Map Workshop</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
     <section class="panel"><h2>Scenario presets</h2><p>Choose both forces or prepare one side.</p><a class="button" href="#scenarios">Choose scenario</a></section>
-    <section class="panel"><h2>Print Workshop</h2><p>Arrange standees, tokens and labels.</p><a class="button" href="#print">Prepare sheets</a></section>
+
     <section class="panel"><h2>Rules Reference</h2><p>Look up a rule or resolve a volley.</p><a class="button" href="#reference">Open field manual</a></section>
   </div>
 </main>
@@ -93,9 +93,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button type="button" class="button" id="teach-game" aria-pressed="false">Teaching</button>
 <button type="button" class="button" id="night-rules" aria-haspopup="dialog">Rules &amp; dice</button>
 <strong id="elapsed"></strong>
-<button class="button" id="table-full">Toggle fullscreen</button>
+<details class="display-options"><summary>Display</summary><div class="battle-row"><button class="button" id="table-full">Toggle fullscreen</button>
 <button class="button" id="keep-awake">Keep awake</button>
-<label class="export-option"><input type="checkbox" id="announce">Announce phases</label></div>
+<label class="export-option"><input type="checkbox" id="announce">Announce phases</label></div></details></div>
 </div>
 <div id="table-feedback" class="sr-only" role="status" aria-atomic="true"></div>
 <section id="session" class="panel"></section>
@@ -144,11 +144,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <p>Second strength applies at half range. For Shaped Charge it applies only against infantry unless desanting. Fresh squad and desanting both imply infantry. For variable strength, resolve each hit separately and roll strength for Air-Filling misses too.</p>
 <details><summary>Protection and special targets</summary>
 <p>Choose Protection only when spent on this attack. Active confirms one eligible hit at 6+. Decoy confirms all eligible hits at their original target number. Check ammunition, Radius and desant restrictions manually. See FM 1-8X p. 71.</p>
-<p>Immortals roll after kills. A 6 prevents one kill, even against ++. Check any additional pin effects manually. Clear Fresh Kraken once depleted. See FM 100-1-AP p. 70.</p></details>
+<p id="ap-volley-note" hidden><strong>Antipodes</strong> · Immortals roll after kills. A 6 prevents one kill, even against ++. Check any additional pin effects manually. Clear Fresh Kraken once depleted. See FM 100-1-AP p. 70.</p></details>
 <div id="attack"></div>
 <button class="button" id="clear-volley">Reset volley</button>
 <h3 id="threshold" aria-live="polite"></h3>
-<label>Physical dice in order (hits, confirmations, kills, Immortals) <input id="rolls" placeholder="4 6 2"></label>
+<label>Physical dice in order (hits, confirmations, kills<span id="ap-roll-order" hidden>, Antipodes Immortals</span>) <input id="rolls" placeholder="4 6 2"></label>
 <button class="button primary" id="physical">Resolve dice</button> <button class="button" id="digital">Roll digitally</button>
 <p id="resolution" role="status"></p><p>Enter target pins after evasion. Skip automatic rolls. Choose None for weapons without strength. Clear Fresh infantry squad after depletion and select Infantry target for the remaining team.</p></section>
 <section class="panel" id="chart"><h2>Kill roll and modifier tables</h2>
@@ -161,7 +161,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <p id="chart-result" role="status" aria-atomic="true"></p>
 <p>Color coding by Optimore</p><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p><div class="chart-frame"><span id="chart-cursor" aria-hidden="true"></span><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></div></section>
 </div></div>
-<section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print Workshop to print profiles and related rules.</p><div id="army-cards"></div></section></main>
+<section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Army &amp; print → Sheets to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
 <h1>Map Workshop</h1>
 <details class="panel"><summary>Saved maps and terrain stamps</summary>
@@ -296,12 +296,12 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         </div>
         <p class="preset-details" role="status" id="preset-details"></p>
 <div class="scenario-actions">
-<button class="button" id="load-preset" type="button" disabled>Edit forces<small>Load the selected forces in Army Builder</small></button>
+<button class="button" id="load-preset" type="button" disabled>Edit forces<small>Load the selected forces in Army &amp; print</small></button>
 <button class="button" id="print-mission">Load for printing<small>Arrange fresh sheets and include the briefing</small></button>
 <button class="button primary" id="start-mission">Start scenario<small>Start a new game with fresh assignments</small></button>
 <button class="button" id="map-scenario">Open scenario table<small>Set up the battlefield in Map Workshop</small></button>
 </div>
-<p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print Workshop</a>.</p>
+<p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Army &amp; print → Sheets</a>.</p>
 <div id="mission-summary"></div></section>
 <section class="panel"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
@@ -318,18 +318,22 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <main class="shell" id="builder">
   <div class="intro">
     <div>
-      <h1 id="workspace-heading">Army Builder</h1><p id="selection-summary" role="status"></p>
+      <h1 id="workspace-heading">Army &amp; print</h1><p id="selection-summary" role="status"></p>
     </div>
-    <a id="jump" class="button small jump" href="#sheet-panel">Go to print sheets</a>
+    <div class="builder-switch" role="group" aria-label="Army and print tools">
+      <button class="button" id="build-army">Army</button>
+      <button class="button" id="build-sheets">Sheets</button>
+      <button class="button" id="build-tokens">Tokens</button>
+    </div>
   </div>
-  <section class="panel army-tools">
+  <section class="panel army-tools" id="army-tools">
     <div class="army-fields">
       <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
       <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
       <label class="export-option"><input id="exceptions" type="checkbox">Scenario / custom exceptions</label>
     </div>
     <div id="breakdown"></div>
-    <details open id="advice"><summary>Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
+    <details id="advice"><summary id="advice-summary">Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
     <details id="library-panel"><summary>Save, load or share armies</summary>
       <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Folder<input id="army-folder" maxlength="60" list="folder-options" placeholder="Unfiled"></label><datalist id="folder-options"></datalist><button class="button" id="move-army">Move to folder</button></div>
       <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
@@ -343,11 +347,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
   </section>
   <div class="workspace">
     <section id="unit-browser" class="panel catalog-panel" aria-labelledby="catalog-title">
-      <div class="section-heading"><h2 id="catalog-title">Standee catalog</h2><span id="total-catalog"></span></div>
+      <div class="section-heading"><h2 id="catalog-title">Units &amp; standees</h2><span id="total-catalog"></span></div>
       <label class="sr-only" for="search">Search standees</label>
       <input type="search" id="search" class="search" placeholder="Search by unit, vehicle, or source sheet" autocomplete="off">
       <div class="filters" aria-label="Filter by faction" id="factions"></div><div id="extra-factions" class="filters" hidden></div>
-      <details open><summary>Catalog options</summary><div class="sources">
+      <details><summary>More filters</summary><div class="sources">
         <label for="source">Source sheet</label>
         <select id="source"><option value="">All source sheets</option></select>
       </div>
@@ -367,10 +371,13 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button class="button small" id="catalog-prev" aria-label="Previous catalog page" aria-controls="catalog" type="button">Previous</button>
         <span id="catalog-page" aria-live="polite"></span>
         <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button">Next</button>
+        <button type="button" id="jump" class="button small">Review sheets</button>
+        <small id="catalog-feedback" role="status"></small>
       </nav>
       <div id="catalog" class="catalog-grid"></div>
     </section>
-    <aside class="panel work-panel" id="sheet-panel" tabindex="-1" aria-labelledby="sheet-title">
+    <aside class="panel work-panel" id="sheet-panel" tabindex="-1" aria-label="Army list and print sheets">
+      <div id="sheet-controls">
       <div class="section-heading export-heading">
         <h2 id="sheet-title">Print sheets</h2>
         <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
@@ -459,9 +466,10 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <p class="sheet-helper">Print the ID label pages on 5160 stock. Cut each sticker along the outlines. Print at 100%.</p>
       <label class="export-option"><input type="checkbox" id="include-kill"> Add color kill table</label>
       <label class="export-option"><input type="checkbox" id="include-tokens" disabled> Add selected token sheets</label>
-      <p class="sheet-helper" id="placement-help">With Tap to move, select a piece, change sheets if needed and tap the destination. Repacking clears move history. Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p>
+      <details class="placement-guide"><summary>Moving standees</summary><p class="sheet-helper" id="placement-help">With Tap to move, select a piece, change sheets if needed and tap the destination. Repacking clears move history. Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p></details>
+      </div>
       <div class="roster">
-        <a class="button" href="#print">Tokens and print options</a><a id="edit-army" class="button edit-army" href="#builder">Edit army</a>
+        <button id="edit-army" class="button edit-army">Edit army</button>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
         <a class="button" href="#scenarios">Scenario presets</a>
                   <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>

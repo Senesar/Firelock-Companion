@@ -172,6 +172,8 @@ function renderAnalysis() {
   control('breakdown').replaceChildren(...totals);
   control('warnings').replaceChildren(...messages);
   control('advice').hidden = !messages.length;
+  const checks=messages.filter(node=>node.className==='warning').length;
+  control('advice-summary').textContent=checks?'Composition · '+checks+' to check':'Composition notes';
   return sum;
 }
 
@@ -205,16 +207,16 @@ function profilePanel(tile) {
   const footprint=footprintWarning(tile);
   if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
-    element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
+    element('div','weapon-lines',p.lines.join('\n')),element('small','',(tile.antipodes?'Antipodes · ':'')+p.source));
   // Keep the unit, comparison and catalog position in view while reading.
-  const names=linkedRules(tile);
+  const names=linkedRules(tile).filter(name=>!expansionRule(details.rules[name][0])||!battle||usesAntipodes());
   if(names.length) {
     const notes=element('details','profile-rules');
     notes.append(element('summary','','Related rules ('+names.length+')'));
     for(const name of names) {
       const [page,body]=details.rules[name];
       const note=element('details');
-      note.append(element('summary','',name),element('p','',body),element('small','',ruleSource(page)));
+      note.append(element('summary','',ruleTitle(name)),element('p','',body),element('small','',ruleSource(page)));
       notes.append(note);
     }
     panel.append(notes);
@@ -286,6 +288,17 @@ function unitDetails(tile) {
   return box;
 }
 
+const expansionTags=[];
+function syncExpansionTags() {
+  for(const {tag,input,label} of expansionTags) {
+    label.hidden=!state.expanded;
+    if(label.hidden) {
+      activeTags.delete(tag);
+      input.checked=false;
+    }
+  }
+  control('tag-count').textContent=activeTags.size||'';
+}
 function initializeArmy() {
   try {
     const saved = JSON.parse(readPreference(collectionKey));
@@ -298,6 +311,7 @@ function initializeArmy() {
   };
   for (const name of categories) control('category').add(new Option(name,name));
   control('category').onchange = control('collection').onchange = refresh;
+  const coreTags=new Set(catalog.filter(t=>!t.antipodes).flatMap(t=>t.profile?.tags||[]));
   const boxes = [];
   for (const tag of [...new Set(catalog.flatMap(t => t.profile?.tags || []))].sort()) {
     const label = element('label','export-option');
@@ -309,7 +323,8 @@ function initializeArmy() {
       refresh();
     };
     boxes.push(input);
-    label.append(input,tag);
+    if(!coreTags.has(tag)) expansionTags.push({tag,input,label});
+    label.append(input,coreTags.has(tag)?tag:'Antipodes · '+tag);
     control('abilities').append(label);
   }
   control('reset-tags').onclick = () => {

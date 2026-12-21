@@ -1,5 +1,10 @@
 # Change history
 
+## Core table flow
+
+Army & print combines roster editing, sheets and tokens. Game Night now distinguishes passing to another player from advancing the phase. Core games hide Antipodes rules and volley options while preserving saved favorites.
+
+
 ## Faction marker matching
 
 Print Workshop now selects numbered Mandate markers and square Antipodes wreck debris. Missing Rygonet artwork produces an advisory.
