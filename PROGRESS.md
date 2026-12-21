@@ -1,5 +1,9 @@
 # Development handoff
 
+## Print page ranges
+
+Check selection lists the full PDF page count and ranges for paper and label stock. Reference counts use the export layout without loading art. Reprints count only the selected sheet.
+
 ## Army packet layout
 
 Combined keys include paired blind locations. Rosters and references share space within each force. Plain-paper markers use uniform cutting strips. Physical print verification remains open.

@@ -118,14 +118,9 @@ function unitStickerDetail(id,tile) {
   return [id,tile.force?.name,tile.faction].filter(Boolean).join(' / ');
 }
 
-async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
-  const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
-  const lightGray = PDFLib.grayscale(.88);
-  const rows = makeKeyRows(sheets);
-  const [width, height] = PaperLayouts.sizes.letter;
-  const margin = 36;
-  const showBlind = printJobs.get(pdf)?.privateKey;
-  const rowsPerPage = 40;
+const unitKeyRowsPerPage = 40;
+const idPairsPerPage = 90;
+function unitKeySections(rows) {
   const sections = new Map();
   const hasForces = rows.some(row => row.tile.force);
   for (const row of rows) {
@@ -133,11 +128,22 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
     if (!sections.has(section)) sections.set(section, []);
     sections.get(section).push(row);
   }
+  return sections;
+}
+
+async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
+  const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  const lightGray = PDFLib.grayscale(.88);
+  const rows = makeKeyRows(sheets);
+  const [width, height] = PaperLayouts.sizes.letter;
+  const margin = 36;
+  const showBlind = printJobs.get(pdf)?.privateKey;
+  const sections = unitKeySections(rows);
   let keyPage = 0;
   for (const [side, sectionRows] of sections) {
     const section = sectionRows[0].tile.force?.label || side;
     const paired = showBlind && sectionRows.some(row => row.blindPosition);
-    for (let start = 0; start < sectionRows.length; start += rowsPerPage) {
+    for (let start = 0; start < sectionRows.length; start += unitKeyRowsPerPage) {
       const page = pdf.addPage([width, height]);
       page.drawText(paired ? 'PRIVATE · Unit key' : 'Unit key', { x: margin, y: height - 49, font: bold, size: 20 });
       if (section) drawFittedText(page, section, { x: margin, y: height - 69, width: width - 2 * margin, font: bold, size: 12 });
@@ -148,7 +154,7 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
       if (paired) { columns.push(518); headers.push('Blind'); }
       page.drawRectangle({ x: margin, y: height - 130, width: width - 2 * margin, height: 17, color: lightGray });
       headers.forEach((header, index) => page.drawText(header, { x: columns[index], y: height - 125, font: bold, size: 9 }));
-      sectionRows.slice(start, start + rowsPerPage).forEach(({ id, tile, position, blindPosition }, index) => {
+      sectionRows.slice(start, start + unitKeyRowsPerPage).forEach(({ id, tile, position, blindPosition }, index) => {
         const y = height - 143 - index * 15;
         [id, tile.name, tile.faction, `${tile.baseWidth||40} × ${tile.base}`, position, ...(paired ? [blindPosition || '–'] : [])].forEach((text, column) => {
           const end = columns[column + 1] ?? width - margin;
@@ -166,7 +172,6 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
   const labelHeight = 7 * ptPerMm;
   const pairGap = 1.2 * ptPerMm;
   const rowGap = .6 * ptPerMm;
-  const pairsPerPage = 90;
   const positions = labelPositions(tokenStock["5160"]);
   const {w:stockWidth,h:stockHeight} = positions[0];
   const pairWidth = unitWidth + pairGap + idWidth;
@@ -181,11 +186,11 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
   }
 
   const skipped = ((printJobs.get(pdf)?.start || 1)-1)*3;
-  for (let start = 0; start < rows.length+skipped && rows.length; start += pairsPerPage) {
+  for (let start = 0; start < rows.length+skipped && rows.length; start += idPairsPerPage) {
     const page = pdf.addPage([width, height]);
-    drawPdfStamp(page, font, `Avery 5160 ID labels ${start / pairsPerPage + 1}`, stamp, height - 24);
+    drawPdfStamp(page, font, `Avery 5160 ID labels ${start / idPairsPerPage + 1}`, stamp, height - 24);
     const first = Math.max(0,start-skipped);
-    rows.slice(first, start + pairsPerPage-skipped).forEach(({ id, tile }, i) => {
+    rows.slice(first, start + idPairsPerPage-skipped).forEach(({ id, tile }, i) => {
       const index = first+i+skipped-start;
       const stock = Math.floor(index / 3);
       const {x:stockX,y:stockY} = positions[stock];
