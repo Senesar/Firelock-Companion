@@ -1,5 +1,9 @@
 # Change history
 
+## Faction marker matching
+
+Print Workshop now selects numbered Mandate markers and square Antipodes wreck debris. Missing Rygonet artwork produces an advisory.
+
 ## Print pairing and fold checks
 
 Scenario unit stickers include the side and faction. Print Workshop counts matched pairs, spare faction blinds and units without blinds. It warns when a requested private blind key would be empty.

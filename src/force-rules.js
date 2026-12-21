@@ -1,11 +1,15 @@
 // FM 100-1-AP pp. 8–13, 24–25, 70, 74. Mandate is separate from
 // printed C ratings. Political Officers compete but do not fill TACOM slots.
+function printedMandate(tile) {
+  return Number(tile.profile?.lines.join(' ').match(/\bMandate\s*\((\d+)\)/)?.[1]);
+}
+
 function mandateBreakdown(entries) {
   const levels=new Map();
   let witness=false,protectedTokens=0;
   for(const [tile,count] of entries) {
     if(!count||tile.faction!=='Sinh Lam Ta') continue;
-    const value=Number(tile.profile?.lines.join(' ').match(/\bMandate\s*\((\d+)\)/)?.[1]);
+    const value=printedMandate(tile);
     if(!value) continue;
     if(tile.name==='INNER COURT WITNESS') witness=true;
     levels.set(value,(levels.get(value)||0)+count);

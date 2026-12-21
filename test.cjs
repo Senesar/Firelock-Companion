@@ -520,6 +520,35 @@ async function runTests() {
   assert.equal(expanded.filter(t => t.generated && t.force.side==='gray').length,1);
   assert.equal(completeBlinds([named('BOA33 “Nail” (Prisoner Barge)')],new Set()).length,1);
   for (const f of factionNames) for (const size of [40,60]) assert(matchingBlind.has(f+'/'+size));
+  // Faction markers must match the selected print footprint and profile.
+  {
+    const units=[prefect,prefect,named('POLITICAL OFFICERS'),named('ROYAL NAVY COMMANDANT'),grandRiver,witness,westWind];
+    const missing=new Set();
+    const suggested=recommendMarkers(units,{special:true},missing);
+    for(const [rating,count] of [[3,3],[5,1],[9,2],[18,1]]) {
+      const token=resources.command.find(t=>t.faction==='Sinh Lam Ta'&&t.name==='Mandate '+rating);
+      assert.equal(suggested.get(token.id),count,token.name);
+    }
+    assert.equal(missing.size,0);
+    assert(!recommendMarkers(units,{},missing).size);
+    for(const faction of factionNames) {
+      const rocket=resources.command.find(t=>t.faction===faction&&t.name==='Rocket');
+      const launcher=catalog.find(t=>t.faction===faction&&t.profile?.tags.includes('Guided Missile'));
+      assert(rocket&&launcher,faction);
+      assert.equal(recommendMarkers([launcher],{special:true},new Set()).get(rocket.id),1);
+    }
+    for(const tile of corrected.filter(t=>t.base===40)) {
+      const wrecks=recommendMarkers([tile],{wrecks:true},new Set());
+      const match=resources.husks.find(t=>t.faction===tile.faction&&t.base===40&&wrecks.get(t.id)===1);
+      assert(match,tile.name);
+    }
+    const oversize=new Set();
+    assert.equal(recommendMarkers([bigShip],{wrecks:true},oversize).size,0);
+    assert([...oversize].some(note=>note.includes('100 mm wreck')));
+    const network=new Set();
+    recommendMarkers([nodes],{special:true},network);
+    assert([...network].some(note=>note.includes('Rygonet')));
+  }
   const recommended = recommendMarkers(selected,{casualties:true,wrecks:true,pins:true},new Set());
   assert.equal(recommended.get('pin'),3);
   assert.equal(recommended.get('corpse-federal-40'),2);

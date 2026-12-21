@@ -88,6 +88,7 @@ Evidence in [component selection](src/workshop.js), [packets](src/packet.js) and
 - [x] Aligned and condensed arrangements, movable pieces, reprints, offsets, printer profiles, calibration, grayscale, draft artwork and SVG cuts.
 - [x] Check digital placement, artwork proportions, label template coordinates and map output sizes. Generate plain-paper label proofs.
 - [x] Check PDF drawing calls for tab label fit, two 40 mm faces, equal end tabs and no unit captions on blinds. Include booklet sizes.
+- [x] Check all seven faction rockets, numbered Mandate artwork, casualty and wreck thumbnails. Test square Antipodes wreck selection and missing marker warnings.
 - [ ] Inspect every standee tab, alternate art, faction marker, fold, credit and footprint against the source sheets. Check suggested counts for exceptional units.
 - [ ] Verify physical registration, including duplex alignment, partial label sheets and cutter imports. Record actual measurements under release checks.
 

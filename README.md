@@ -38,6 +38,8 @@ The bundled encoder uses Kazuhiko Arase’s QRCode from qrcode-terminal 0.12.0. 
 
 Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
 
+Special markers follow each piece’s printed Mandate rating, even when duplicate ratings cancel for command. Square Antipodes vehicles use matching faction wreck debris. Check the packet notes for missing Rygonet markers and oversized wrecks.
+
 Use one pin per unit and one spent-ammo marker per eligible unit as starting estimates. Check special rules for additional markers. A manual adjustment of a suggested token overrides the suggestion until reset. The printer dialog should use actual size. Label position counts from 1 at top left, across rows. Avery 5160 ID sheets always use Letter. Keep private keys and army-specific pages separate from opposing players.
 
 Choose **Check selection** to count matched blind pairs and spare blinds before printing a full packet. The wide unit sticker includes faction and scenario side. Choose **Private blind key** for the blind cutout numbers.

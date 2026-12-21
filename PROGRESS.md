@@ -2,7 +2,11 @@
 
 ## Last verified base before this change
 
-[PR #75](https://github.com/Senesar/Firelock-Companion/pull/75) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #76](https://github.com/Senesar/Firelock-Companion/pull/76) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Faction marker matching
+
+[Print pairing verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50677483875) passed. Reviewed the referenced v8.7 artwork for the seven rockets, numbered Mandates, casualties and wrecks. The catalog has no dedicated Rygonet token or 50 × 100 mm wreck. Verify standee artwork against source sheets separately.
 
 ## Print pairing and fold checks
 
