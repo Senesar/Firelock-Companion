@@ -1034,12 +1034,12 @@ async function runTests() {
   }
   passDevice(0);
   assert(!visible(control('orders')).includes('Hidden orders'));
-  control('orders').children[2].click();
+  control('orders').children.find(node=>node.textContent==='Show my orders').click();
   assert(visible(control('orders')).includes('Hidden orders'));
   hideOrders();
   assert.equal(control('orders').children.length,0);
   passDevice(1);
-  control('orders').children[2].click();
+  control('orders').children.find(node=>node.textContent==='Show my orders').click();
   assert(!visible(control('orders')).includes('Hidden orders'));
   hideOrders();
   renderReference();
@@ -1140,18 +1140,18 @@ async function runTests() {
   installBattle(seatsGame);
   const dialogNode=control('orders');
   passDevice(0);
-  dialogNode.children[2].click();
+  dialogNode.children.find(node=>node.textContent==='Show my orders').click();
   const unitCard=dialogNode.children.find(e=>e.className==='private-pieces').children.find(e=>e.children?.some(button=>button.textContent==='Assign to Second Blue'));
   unitCard.children.find(button=>button.textContent==='Assign to Second Blue').click();
   assert.equal(battle.units.filter(u=>u.team===2).length,1);
   assert(!dialogNode.open);
   passDevice(2);
-  dialogNode.children[2].click();
+  dialogNode.children.find(node=>node.textContent==='Show my orders').click();
   assert(visible(dialogNode).includes('Hidden orders'));
   assert(!visible(dialogNode).includes('P4-01'));
   hideOrders();
   passDevice(3);
-  dialogNode.children[2].click();
+  dialogNode.children.find(node=>node.textContent==='Show my orders').click();
   assert(!visible(dialogNode).includes('Hidden orders'));
   assert(visible(dialogNode).includes('P4-01'));
   hideOrders();
