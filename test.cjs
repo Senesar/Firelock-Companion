@@ -632,6 +632,23 @@ async function runTests() {
   assert.equal(new Set(paired.map(r => r.blindPosition)).size,3);
   const options = {...workshopOptions(),start:30,guides:true,registration:true,privateKey:true,
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
+  // Stress continuation headers and paired blind locations on both paper sizes.
+  for(const paper of ['letter','a4']) {
+    const repeated=Array.from({length:24},()=>packetPages).flat();
+    const drawn=[];
+    const counter={addPage([width]) {
+      const lines=[];
+      drawn.push(lines);
+      return {getWidth:()=>width,drawLine(){},drawText(text,{x,y}){lines.push({text,x,y});}};
+    }};
+    appendPaperwork(counter,repeated,paper,PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica),
+      '',{...options,references:false,instructions:''});
+    const keys=drawn.filter(lines=>lines.some(line=>line.text==='ID'));
+    assert(keys.length>=2);
+    for(const lines of keys) assert(lines.some(line=>line.text==='Blind sheet / cutout'&&line.x===86));
+    assert.equal(drawn.flat().filter(line=>line.x===86 && line.text.split(' / ').every(value=>Number(value)>0) && line.text.includes(' / ')).length,72);
+    assert(drawn.flat().some(line=>line.text==='Cost'&&line.x===409));
+  }
   const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
   const parsed = await PDFLib.PDFDocument.load(packet);
   const plan=packetPagePlan(packetPages,options,'letter',true,null,false);

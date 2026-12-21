@@ -1,5 +1,9 @@
 # Development handoff
 
+## Printed tables
+
+Army lists and standalone private blind keys use aligned columns with repeating headers. Long fields wrap within their rows. Physical print testing remains open.
+
 ## Sorting printed packets
 
 Check selection separates each side’s private paperwork and unit key from public instructions. Paperwork footers identify the recipient. Preset tests compare preview totals with exported PDFs.
