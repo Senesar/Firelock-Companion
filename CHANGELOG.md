@@ -1,5 +1,9 @@
 # Change history
 
+## Army packet layout
+
+Combined keys include paired blind locations. Rosters and references share space within each force. Plain-paper markers use uniform cutting strips. Physical print verification remains open.
+
 ## Release verification
 
 Release checks require both browsers and compare packaged assets, scripts, styles and game data between the hosted and standalone builds.

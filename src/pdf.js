@@ -51,7 +51,7 @@ async function makeStandeePdf(pages, { options = {}, calibration = false, includ
     }
   }
   if (options.privateKey || options.roster || options.references || options.instructions)
-    appendPaperwork(pdf,pages,paper,font,stamp,options);
+    appendPaperwork(pdf,pages,paper,font,stamp,{...options, privateKey: options.privateKey && !includeKey});
   if (includeKey) await appendUnitKeyAndLabels(pdf, pages, font, stamp);
   if (tokens?.tiles.length) await appendTokenPages(pdf, tokens, font, stamp);
   if (labelSheets?.length) await appendReadyLabelPages(pdf, labelSheets);
@@ -124,29 +124,33 @@ async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
   const rows = makeKeyRows(sheets);
   const [width, height] = PaperLayouts.sizes.letter;
   const margin = 36;
+  const showBlind = printJobs.get(pdf)?.privateKey;
   const rowsPerPage = 40;
   const sections = new Map();
   const hasForces = rows.some(row => row.tile.force);
   for (const row of rows) {
-    const section = row.tile.force?.label || (hasForces ? 'Unassigned pieces' : '');
+    const section = row.tile.force?.side || (hasForces ? 'Unassigned pieces' : '');
     if (!sections.has(section)) sections.set(section, []);
     sections.get(section).push(row);
   }
   let keyPage = 0;
-  for (const [section, sectionRows] of sections) {
+  for (const [side, sectionRows] of sections) {
+    const section = sectionRows[0].tile.force?.label || side;
+    const paired = showBlind && sectionRows.some(row => row.blindPosition);
     for (let start = 0; start < sectionRows.length; start += rowsPerPage) {
       const page = pdf.addPage([width, height]);
-      page.drawText('Unit key', { x: margin, y: height - 49, font: bold, size: 20 });
+      page.drawText(paired ? 'PRIVATE · Unit key' : 'Unit key', { x: margin, y: height - 49, font: bold, size: 20 });
       if (section) drawFittedText(page, section, { x: margin, y: height - 69, width: width - 2 * margin, font: bold, size: 12 });
       page.drawText('Use the same ID on the unit and its blind.', { x: margin, y: height - 87, font, size: 9 });
-      page.drawText('Count cutouts from the top left, one row at a time.', { x: margin, y: height - 101, font, size: 9 });
-      const columns = [margin + 6, 94, 347, 446, 514];
-      const headers = ['ID', 'Unit', 'Faction', 'Base (mm)', 'Sheet / cutout'];
+      page.drawText('Locations show sheet / cutout. Count from the top left, one row at a time.', { x: margin, y: height - 101, font, size: 9 });
+      const columns = [42, 86, paired ? 288 : 344, paired ? 388 : 444, paired ? 454 : 510];
+      const headers = ['ID', 'Unit', 'Faction', 'Base (mm)', 'Standee'];
+      if (paired) { columns.push(518); headers.push('Blind'); }
       page.drawRectangle({ x: margin, y: height - 130, width: width - 2 * margin, height: 17, color: lightGray });
       headers.forEach((header, index) => page.drawText(header, { x: columns[index], y: height - 125, font: bold, size: 9 }));
-      sectionRows.slice(start, start + rowsPerPage).forEach(({ id, tile, position }, index) => {
+      sectionRows.slice(start, start + rowsPerPage).forEach(({ id, tile, position, blindPosition }, index) => {
         const y = height - 143 - index * 15;
-        [id, tile.name, tile.faction, `${tile.baseWidth||40} × ${tile.base}`, position].forEach((text, column) => {
+        [id, tile.name, tile.faction, `${tile.baseWidth||40} × ${tile.base}`, position, ...(paired ? [blindPosition || '–'] : [])].forEach((text, column) => {
           const end = columns[column + 1] ?? width - margin;
           drawFittedText(page, text, { x: columns[column], y, width: end - columns[column] - 5, font: column === 0 ? bold : font, size: 9 });
         });

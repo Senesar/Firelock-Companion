@@ -102,7 +102,13 @@ const PaperLayouts = (() => {
 
   // Token sheets keep their artwork upright, regardless of standee settings.
   function arrangeTokens(tiles, paper) {
-    return pack([...tiles].sort((a, b) => b.h - a.h), ...sizes[paper], 'top', [false]);
+    // Keep each strip one size. Never fill gaps beside wrecks with small markers.
+    const sorted = [...tiles].sort((a,b) => b.h-a.h || b.w-a.w ||
+      String(a.faction).localeCompare(String(b.faction)) || String(a.id).localeCompare(String(b.id)));
+    const [w,h] = sizes[paper];
+    const portrait = straightRows(sorted,w,h,false,true);
+    const landscape = straightRows(sorted,h,w,false,true);
+    return landscape.length < portrait.length ? landscape : portrait;
   }
 
   // Retain only the winner. Prefer fewer sheets, then shared cuts and faction runs.
@@ -148,14 +154,14 @@ const PaperLayouts = (() => {
     return order.concat(large.slice(pairs), small.slice(pairs));
   }
 
-  function straightRows(sorted, width, height, rotated) {
+  function straightRows(sorted, width, height, rotated, tokens = false) {
     const pages = [];
-    const order = rotated ? sorted : rowOrder(sorted, width - 2 * margin);
-    let page, x = margin, y = margin, rowHeight = 0;
+    const order = rotated || tokens ? sorted : rowOrder(sorted, width - 2 * margin);
+    let lastWidth, page, x = margin, y = margin, rowHeight = 0;
     for (const tile of order) {
       const w = rotated ? tile.h : tile.w;
       const h = rotated ? tile.w : tile.h;
-      if (x + w > width - margin + tolerance || (rowHeight && Math.abs(rowHeight - h) > tolerance)) {
+      if ((tokens && lastWidth && lastWidth !== w) || x + w > width - margin + tolerance || (rowHeight && Math.abs(rowHeight - h) > tolerance)) {
         y += rowHeight;
         x = margin;
       }
@@ -166,6 +172,7 @@ const PaperLayouts = (() => {
       }
       page.slots.push({ tile, x, y, w, h, rotated });
       x += w;
+      lastWidth = w;
       rowHeight = h;
     }
     return pages;
