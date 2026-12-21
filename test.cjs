@@ -263,6 +263,43 @@ async function runTests() {
     assert(tile.profile?.source.includes('PDF p.'),tile.id);
     assert(Number.isInteger(tile.points)&&tile.points>=0,tile.id);
   }
+  // Audit core records as both catalog purchases and live pieces. Command
+  // ratings are separate from the number of free army-building slots.
+  {
+    let checked=0;
+    for(const tile of catalog.filter(t=>!t.blind&&!t.antipodes)) {
+      const profile=tile.profile;
+      const report=analyzeForce([[tile,1]],100);
+      if(!profile) {
+        assert(report.warnings.some(line=>line.includes('no verified profile')),tile.id);
+        continue;
+      }
+      const expected=profile.extraPrice?0:profile.pairPrice||tile.points;
+      assert.equal(report.total,expected,tile.id);
+      const rating=Number(profile.stats.match(/\bC(\d+)\b/)?.[1]||0);
+      const unit={id:tile.id,team:0};
+      assert.equal(commandAllocation({board:{},units:[unit]})[0],rating,tile.id);
+      unit.lost=true;
+      assert.equal(commandAllocation({board:{},units:[unit]})[0],0,tile.id);
+      const tags=profile.tags;
+      const missing=report.notes.find(n=>n.startsWith('No matching role tags'))||'';
+      for(const tag of ['Anti-air','Anti-tank','Reconnaissance'])
+        assert.equal(missing.includes(tag),!tags.includes(tag),tile.id+' '+tag);
+      checked++;
+    }
+    assert(checked>0);
+    console.log('Core records checked',checked);
+    assert.equal(towLoad({stats:'Vec, T2-/2/2+'}),2.25);
+    assert.equal(towLoad({stats:'Vec, T4-/3+'}),3.75);
+    assert(Number.isNaN(towLoad({stats:'Vec'})));
+    const mixed=[[nodes,2],[named('G1 “Ganglion”'),1]];
+    for(const cap of [99,100,101,200,201]) {
+      const summary=analyzeForce(mixed,cap);
+      const reversed=analyzeForce([...mixed].reverse(),cap);
+      assert.equal(summary.total,reversed.total);
+      assert.equal(summary.command,reversed.command);
+    }
+  }
   const wagon=named('War Wagon'),tractor=named('Steam Tractor');
   const packMules=named('PACK MULES'),cuttle=named('3/4 TONNE “CUTTLE”');
   for(const tile of [packMules,cuttle,named('CK-B “BASKET”'),named('“Vauban”'),named('CB.76 “Miséricorde”')]) {
@@ -270,6 +307,15 @@ async function runTests() {
   }
   assert.equal(transportTraits(packMules).spaces,2);
   assert(analyzeForce([[packMules,1],[tractor,1]],100).notes.some(n=>n.includes('1 internal transport space · 1 infantry')));
+  {
+    // Two equal-rated towers, one direct load and five potential wagon links.
+    const aircraft={...tractor,groupId:'test-air',profile:{...tractor.profile,stats:'Air, T3'}};
+    const loads=[[named('Field Gun'),1],[wagon,5]];
+    const estimate=units=>analyzeForce([...units,...loads],200).notes.find(n=>n.startsWith('War Wagon'));
+    const towers=[[tractor,1],[aircraft,1]];
+    assert.equal(estimate(towers),estimate([...towers].reverse()));
+    assert(estimate(towers).includes('5 of 5 fit'));
+  }
   const train=[tractor,wagon,wagon].map((tile,i)=>({team:0,key:String(i),id:tile.id}));
   setTransport(train,train[1],'0','Tow');
   setTransport(train,train[2],'1','Tow');
