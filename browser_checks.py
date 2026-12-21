@@ -976,6 +976,7 @@ PROBE = """
       const damaged=paths.find(path=>path.endsWith('.wasm'));
       await cache.put(damaged,new Response('damaged'));
       control('pack-save').click();
+      assert(control('pack-badge').textContent!=='Offline ready','premature repair status');
       await waitFor(()=>!control('pack-save').disabled,180,'offline repair');
       assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
       const repaired=await cache.match(damaged);

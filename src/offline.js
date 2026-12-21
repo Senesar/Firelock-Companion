@@ -122,6 +122,7 @@ async function initializeOffline() {
     if(busy) return;
     try {
       const pack=await fetchPack(true);
+      if(busy) return;
       if(pack.revision!==meta.content) {
         badge.textContent='Update available';
         save.textContent='Download update';
@@ -145,6 +146,7 @@ async function initializeOffline() {
     busy=save.disabled=check.disabled=remove.disabled=true;
     progress.removeAttribute('value');
     progress.hidden=false;
+    badge.textContent='Checking files…';
     say('Checking files…');
     try {
       const pack=await fetchPack();
