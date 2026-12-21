@@ -213,6 +213,11 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #chart-cursor { position:absolute; pointer-events:none; outline:2px solid black; box-shadow:0 0 0 4px white; }
 #chart-result { font-weight:bold; }
 #kill-image { display:block; width:100%; }
+.setup-step { border-inline-start:4px solid var(--action); padding:.7rem 1rem; background:var(--surface); overflow-wrap:anywhere }
+.setup-step h3 { margin:0; scroll-margin-top:calc(var(--nav-height,62px) + 1rem) }
+.setup-step .button { min-height:48px; max-width:100%; white-space:normal }
+.setup-step .battle-row span { flex:1 1 16rem; min-width:0 }
+.setup-step [aria-pressed="true"] { background:var(--action); color:var(--on-action) }
 /* Switching tools keeps the same roster mounted. */
 .builder-switch { display:flex; flex-wrap:wrap; gap:.4rem; min-width:0 }
 .builder-switch .button { min-height:48px; flex:1 1 auto }

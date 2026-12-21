@@ -149,15 +149,19 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
 function passDevice(team) {
   const dialog=control('orders');
   const heading=element('h2','','Pass to '+battle.names[team]);
-  dialog.replaceChildren(heading);
+  const recipient=teamTitle(playerSide(battle,team))+' · Seat '+(team+1);
+  dialog.replaceChildren(heading,element('strong','',recipient));
+  const prompt=element('p','','Hand over the device. Only the named player should reveal orders.');
   const toolbar=element('div','private-return');
   dialog.append(toolbar);
   const hide=battleButton(toolbar,'Hide and return',hideOrders);
+  dialog.append(prompt);
   const reveal=battleButton(dialog,'Show my orders',()=>{
     // The reveal button disappears. Keep the exit reachable by keyboard
     // and never move focus directly into concealed information.
     hide.focus();
     reveal.remove();
+    prompt.remove();
     heading.textContent='Private view · '+battle.names[team];
     const refreshCommand=showCommand(dialog,battle,team);
     showPrivateHandout(dialog,battle,team);
@@ -205,6 +209,7 @@ function passDevice(team) {
       return {card,summary};
     });
   },true);
+  reveal.setAttribute('aria-label','Show my orders · '+battle.names[team]+' · '+recipient);
   dialog.showModal();
   dialog.scrollTop=0;
   hide.focus({preventScroll:true});
@@ -398,7 +403,12 @@ function showSession() {
     persistBattle(); showSession();
   });
   battleField(setup,'Player clocks',battle.clocks?'On':'Off',v=>{battle.clocks=v==='On'; persistBattle(); tickBattle();},['Off','On']);
-  panel.append(setup);
+  if(b.step===0&&!b.result) {
+    // Keep player assignment next to the opening checks.
+    const anchor=panel.querySelector?.('.setup-step')||panel.querySelector?.('.action-receipt');
+    if(anchor) anchor.after(setup);
+    else panel.append(setup);
+  } else panel.append(setup);
   const history=element('details','unit-details');
   history.append(element('summary','','Recent table actions'));
   for(const entry of [...battle.past,b].reverse()) history.append(element('p','','R'+entry.round+' · '+battleSteps[entry.step][0]+' · '+entry.event));

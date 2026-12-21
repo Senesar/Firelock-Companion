@@ -45,12 +45,20 @@ PROBE = """
       const button=(parent,title)=>[...parent.querySelectorAll('button')].find(b=>b.textContent===title);
       const panel=control('session'), dialog=control('orders');
       assert(button(panel,'Done · Table'),'setup progress after reload');
+      const guide=()=>panel.querySelector('.setup-step');
+      assert(!guide().querySelector('details').open,'setup starts compact');
+      button(guide(),'Complete Forces').click();
+      assert(document.activeElement===guide().querySelector('h3')&&button(guide(),'Complete Terrain'),'next setup prompt');
+      guide().querySelector('details').open=true;
+      button(guide(),'Done · Forces').click();
+      assert(guide().querySelector('details').open&&document.activeElement===button(guide(),'Mark done · Forces'),'correction focus');
       button(panel,'Mark done · Terrain').click();
       assert(battle.board.setupDone.join()==='table,terrain','skip forces');
       button(panel,'Done · Terrain').click();
       assert(battle.board.setupDone.join()==='table','correct setup');
       for(const seat of [0,1,2]) {
         passDevice(seat);
+        assert(dialog.textContent.includes('Seat '+(seat+1))&&dialog.textContent.includes(battle.names[seat]),'handoff seat');
         assert(!/T[/]A-[23]/.test(dialog.textContent),'briefing before handoff');
         button(dialog,'Show my orders').click();
         assert(dialog.textContent.includes(seat===1?'T/A-3':'T/A-2'),'missing handout');
