@@ -125,7 +125,12 @@ function initializeTableRules() {
   const dialog=control('table-rules'), tools=control('reference-tools');
   const names=['manual','volley','chart'];
   const body=control('table-tool-body');
+  let manualReady=false;
   function choose(name) {
+    if(name==='manual'&&!manualReady) {
+      renderRules();
+      manualReady=true;
+    }
     for(const key of names) {
       control(key).hidden=key!==name;
       control('pick-'+key).setAttribute('aria-pressed',String(key===name));
@@ -137,6 +142,8 @@ function initializeTableRules() {
   function restore() {
     if(dialog.open||tools.parentElement!==body) return;
     control('reference-dock').append(tools);
+    manualReady=false;
+    if(control('reference').hidden) control('results').replaceChildren();
     for(const key of names) control(key).hidden=false;
   }
   for(const name of names)
@@ -146,7 +153,9 @@ function initializeTableRules() {
     hideOrders();
     const {round,step}=battle.board;
     control('table-rules-title').textContent='Round '+round+' · '+battleSteps[step][0];
-    renderRules();
+    // Volley still needs the current table's supplement options, even
+    // when no one opens the manual during this visit.
+    syncVolleyRules(usesAntipodes());
     body.append(tools);
     choose(step===4||step===7?'volley':'manual');
     dialog.showModal();

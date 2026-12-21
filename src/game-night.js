@@ -52,6 +52,24 @@ function showGameNight(panel,table,next,act) {
   player.append(element('span','',b.result?'Result':'Current turn · '+teamTitle(current)+' · Seat '+(b.active+1)),
     element('strong','',b.result||table.names[b.active]));
   const scores=element('div','night-scores');
+  // Passing and scoring leave phase controls (including pending rolls) in
+  // place. History navigation and phase changes still rebuild from the board.
+  const teams=[];
+  function refreshHistory() {
+    for(const key of ['undo','redo']) {
+      const button=panel.querySelector('[data-table-action="'+key+'"]');
+      button.disabled=!(key==='undo'?table.past:table.future).length;
+    }
+    tickBattle();
+  }
+  function refreshTurn() {
+    const seat=table.board.active;
+    const side=playerSide(table,seat);
+    player.firstElementChild.textContent='Current turn · '+teamTitle(side)+' · Seat '+(seat+1);
+    player.lastElementChild.textContent=table.names[seat];
+    teams.forEach((card,i)=>card.classList.toggle('acting',i===side));
+    refreshHistory();
+  }
   for(const team of [0,1]) {
     const name=teamTitle(team);
     const card=element('section','night-team'+(!b.result&&team===current?' acting':''));
@@ -62,14 +80,18 @@ function showGameNight(panel,table,next,act) {
     for(const delta of [-1,1]) {
       const label=delta>0?'+1 VP':'−1 VP';
       const button=tableButton(buttons,'night-'+team+'-'+delta,label,()=>{
-        const updated=b.scores.slice();
+        const updated=table.board.scores.slice();
         updated[team]+=delta;
-        act(name+' score '+updated[team],{scores:updated});
+        changeBoard(name+' score '+updated[team],{scores:updated});
+        value.textContent=String(updated[team]);
+        value.setAttribute('aria-label',name+' '+updated[team]+' VP');
+        refreshHistory();
       });
       button.disabled=Boolean(b.result);
       button.setAttribute('aria-label',name+' '+label);
     }
     card.append(heading,value,buttons);
+    teams.push(card);
     scores.append(card);
   }
   panel.append(phase,player);
@@ -81,7 +103,7 @@ function showGameNight(panel,table,next,act) {
   if(b.result) panel.append(postgameSummary(table));
   if(!b.result&&b.step===8&&table.limit&&b.round>=table.limit)
     panel.append(element('strong','night-limit','Round limit reached. Check victory before continuing.'));
-  tableActions(panel,b,next,act);
+  tableActions(panel,b,next,act,refreshTurn);
   panel.append(scores);
   if(teaching&&!b.result) panel.append(teachPhase(table));
   const order=playerOrder(b).map(i=>table.names[i]).join(' → ');
