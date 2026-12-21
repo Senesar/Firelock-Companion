@@ -97,7 +97,7 @@ function showGameNight(panel,table,next,act) {
   panel.append(phase,player);
   if(!b.result&&b.step===2&&table.missionId!=='bauza') {
     const initiative=initiativePanel(table,act);
-    initiative.open=false;
+    initiative.open=true;
     panel.append(initiative);
   }
   if(b.result) panel.append(postgameSummary(table));

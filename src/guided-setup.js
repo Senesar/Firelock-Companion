@@ -124,36 +124,44 @@ function showSetupGuide(panel,session) {
   const b=session.board;
   const steps=setupPlans.get(session.missionId);
   if(!steps||session.mode!=='Guided'||b.result||b.round!==1||b.step>2) return;
-  const box=element('details','unit-details');
-  box.open=true;
-  const summary=element('summary');
-  const hint=element('p');
-  box.append(summary,hint);
-  const controls=[];
-  function refresh() {
-    const done=session.board.setupDone||[];
-    summary.textContent=session.title+' setup · '+done.length+' / '+steps.length;
-    const next=steps.find(([key])=>!done.includes(key));
-    hint.textContent=next?'Next suggested step · '+next[1]+'. Skip any item or tap again to correct it.':'Setup complete. Use the phase controls to continue.';
-    controls.forEach(([key,label,button])=>{
-      button.textContent=(done.includes(key)?'Done · ':'Mark done · ')+label;
-      button.setAttribute('aria-pressed',String(done.includes(key)));
-    });
+  const done=b.setupDone||[];
+  const next=steps.find(([key])=>!done.includes(key));
+  const box=element('section','setup-step');
+  const review=element('details','unit-details');
+  review.append(element('summary','','All setup checks · '+done.length+' / '+steps.length));
+  function toggle(key,label,fromReview) {
+    const remove=done.includes(key);
+    changeBoard((remove?'Reopened · ':'Completed · ')+label,
+      {setupDone:remove?done.filter(item=>item!==key):[...done,key]});
+    showSession();
+    // Keep corrections local. A sequential check moves to the next prompt.
+    const section=panel.querySelector?.('.setup-step');
+    if(!section) return;
+    if(fromReview) {
+      section.querySelector('details').open=true;
+      section.querySelector('[data-check="'+key+'"]').focus();
+    } else section.querySelector('h3').focus();
+  }
+  const title=element('h3','',next?'Setup · '+next[1]:'Setup complete');
+  title.tabIndex=-1;
+  box.append(title);
+  if(next) {
+    const [key,label,description]=next;
+    box.append(element('p','',description));
+    const actions=element('div','battle-row');
+    battleButton(actions,'Complete '+label,()=>toggle(key,label,false),true);
+    box.append(actions);
   }
   for(const [key,label,description] of steps) {
     const row=element('div','battle-row');
-    const button=battleButton(row,label,()=>{
-      const done=session.board.setupDone||[];
-      const remove=done.includes(key);
-      changeBoard((remove?'Reopened · ':'Completed · ')+label,
-        {setupDone:remove?done.filter(item=>item!==key):[...done,key]});
-      showSession();
-    });
-    controls.push([key,label,button]);
+    const checked=done.includes(key);
+    const button=battleButton(row,(checked?'Done · ':'Mark done · ')+label,()=>toggle(key,label,true));
+    button.dataset.check=key;
+    button.setAttribute('aria-pressed',String(checked));
     row.append(element('span','',description));
-    box.append(row);
+    review.append(row);
   }
-  refresh();
+  box.append(review);
   panel.append(box);
 }
 

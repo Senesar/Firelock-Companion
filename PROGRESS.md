@@ -1,5 +1,9 @@
 # Development handoff
 
+## Guided table opening
+
+Guided presets show one suggested step and retain the full checklist for corrections. Table and players appears alongside setup. Initiative expands during its phase. The private handoff identifies the recipient by name, side and seat before reveal. Exercise with a shared physical tablet.
+
 ## In-game rendering
 
 Game Night reuses the scoreboard on passes, score changes and clock toggles. Phase changes and history navigation still rebuild from the saved board. Display ticks stop outside the visible table. Running games keep the 30-second recovery checkpoint. Closed rules lists release their cards, and Volley can open without constructing the manual. Browser probes cover control identity, accessible feedback, history and timer lifetimes. Physical memory and battery measurements remain open.

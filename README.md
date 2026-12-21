@@ -98,7 +98,7 @@ For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario
 
 ## Game Assistant
 
-For any of the nine presets, choose Guided under Table and players. Mark the scenario’s optional checks as you go. Tap again to correct one. The checklist stays available through first-round Initiative. Submit dice before changing the checklist. When deployment initiative is required, roll again for round one. Scripted deployments follow the guide instead. Bauza keeps Blue initiative and uses manual team turns. Checking a step never rolls dice, moves pieces or advances the phase.
+For any of the nine presets, choose Guided under Table and players. Complete the suggested step to see the next one. Open **All setup checks** to work out of order or correct a check. At Initiative, enter rolls in the open panel. Confirm the player and seat before revealing orders. The checklist stays available through first-round Initiative. Submit dice before changing the checklist. When deployment initiative is required, roll again for round one. Scripted deployments follow the guide instead. Bauza keeps Blue initiative and uses manual team turns. Checking a step never rolls dice, moves pieces or advances the phase.
 
 In any mode, choose Private view beside a player, pass the device, then select Show my orders for that side’s scenario handout summary. Choose Hide and return before passing it back.
 
