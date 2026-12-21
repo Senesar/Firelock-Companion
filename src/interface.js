@@ -57,8 +57,12 @@ function showView() {
   root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
   if(view==='scenarios') control('scenario-layout-hint').hidden=!state.pages.length;
-  if(view==='assistant') showSession();
-  else hideOrders();
+  if(view!=='assistant') hideOrders();
+  if(view!=='reference'&&!control('table-rules').open) {
+    // Reference lists are rebuilt on entry. Release cards and their handlers.
+    control('results').replaceChildren();
+    control('army-cards').replaceChildren();
+  }
   if(view==='reference') renderReference();
   for (const route of routes) {
     const active = route === view;
@@ -70,6 +74,8 @@ function showView() {
       link.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
   }
+  if(view==='assistant') showSession();
+  else syncBattleTimers();
   if(view==='builder') showBuilderTool(['sheet-panel','print'].includes(hash)?'sheets':'army');
   if (view === 'reference' && !control('kill-image').src) {
     control('kill-image').src = artworkSource(resources.killTable);

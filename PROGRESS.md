@@ -1,5 +1,9 @@
 # Development handoff
 
+## In-game rendering
+
+Game Night reuses the scoreboard on passes, score changes and clock toggles. Phase changes and history navigation still rebuild from the saved board. Display ticks stop outside the visible table. Running games keep the 30-second recovery checkpoint. Closed rules lists release their cards, and Volley can open without constructing the manual. Browser probes cover control identity, accessible feedback, history and timer lifetimes. Physical memory and battery measurements remain open.
+
 ## Hosted bandwidth
 
 Hosted PDF imports load the reader on demand. Offline downloads include the reader and decoders, reuse verified HTTP cache entries and check a small version file on restart. Standalone HTML retains all modules. Browser checks cover deferred startup and disconnected access. Measure network transfer separately on the deployed host.
