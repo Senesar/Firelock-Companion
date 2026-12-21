@@ -626,7 +626,16 @@ async function runTests() {
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
   const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
   const parsed = await PDFLib.PDFDocument.load(packet);
-  assert(parsed.getPageCount() >= 10);
+  const withoutBlindColumn = await makeStandeePdf(packetPages,{includeKey:true,options:{...options,privateKey:false}});
+  assert.equal(parsed.getPageCount(),(await PDFLib.PDFDocument.load(withoutBlindColumn)).getPageCount());
+  assert(parsed.getPageCount() > packetPages.length);
+  const strips = tokenLayouts({tiles:[{base:60},{base:40},{id:'pin'},{base:60}],paper:'letter',diameter:20});
+  assert.equal(strips.length,1);
+  const [longA,longB,short,pin] = strips[0].slots;
+  assert.equal(longA.y,longB.y);
+  assert.equal(longA.x+longA.w,longB.x);
+  assert.equal(short.y,longA.y+longA.h);
+  assert.equal(pin.y,short.y+short.h);
   assert.equal((await PDFLib.PDFDocument.load(await makeStandeePdf([],{calibration:true,paper:'a4',options}))).getPageCount(),1);
   const four = PaperLayouts.arrange(Array.from({length:4},(_,ordinal) => ({...infantry,ordinal})),'letter','auto',false);
   const partial = await PDFLib.PDFDocument.load(await makeStandeePdf(four,{includeKey:true,options:{start:30}}));

@@ -76,31 +76,45 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
   const [width,height] = PaperLayouts.sizes[paper];
   const rows = makeKeyRows(pages);
   // Each force begins on a separate sheet. Never combine opponents' private keys.
-  let page, y;
-  function section(title, lines, share = false) {
-    if (!share) page = undefined;
-    if (page && y < Math.min(height-90, lines.length*15+65)) page = undefined;
+  let page, y, heading;
+  function section(title, lines, keepTogether = false) {
+    const wrapped = [];
     for (const [line,size=10] of lines) {
-      const words = printable(line).split(/\s+/);
       let text = '';
-      function flush() {
-        if (!page || y < 48) {
-          page=pdf.addPage([width,height]);
-          drawPdfStamp(page,font,'Firelock Companion',stamp);
-          drawFittedText(page,printable(title),{x:34,y:height-52,font,size:18,width:width-68});
-          y=height-82;
+      for (const word of printable(line).trim().split(/\s+/)) {
+        if (text && font.widthOfTextAtSize(text+' '+word,size)>width-68) {
+          wrapped.push([text,size]);
+          text = '';
         }
-        drawFittedText(page,text || ' ',{x:34,y,font,size,width:width-68});
-        y-=size+5;
-      }
-      for (const word of words) {
-        if (text && font.widthOfTextAtSize(text+' '+word,size)>width-68) { flush(); text=''; }
         text += (text?' ':'')+word;
       }
-      flush();
+      wrapped.push([text,size]);
     }
+    if (!wrapped.length) return;
+    // Measure actual wrapped lines before moving a complete profile to the next sheet.
+    const depth = wrapped.reduce((sum,[,size])=>sum+size+4,0);
+    const reserve = keepTogether && depth <= height-110 ? depth : Math.min(depth,48);
+    if (!page || y < 36 + reserve + (heading === title ? 0 : 30)) page = undefined;
+    for (const [text,size] of wrapped) {
+      if (!page || y < 36+size) {
+        page = pdf.addPage([width,height]);
+        drawPdfStamp(page,font,'Firelock Companion',stamp);
+        heading = undefined;
+        y = height-44;
+      }
+      if (heading !== title) {
+        heading = title;
+        drawFittedText(page,title,{x:34,y,font,size:15,width:width-68});
+        page.drawLine({start:{x:34,y:y-6},end:{x:width-34,y:y-6},thickness:.6});
+        y -= 24;
+      }
+      drawFittedText(page,text || ' ',{x:34,y,font,size,width:width-68});
+      y -= size+4;
+    }
+    y -= 9;
   }
   for (const side of ['', 'blue', 'gray']) {
+    page = undefined;
     const units = rows.filter(r => !r.tile.blind && (r.tile.force?.side || '') === side);
     if (!units.length) continue;
     const label = units[0].tile.force?.label || 'Main force';
@@ -124,19 +138,19 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
     }
     if (options.references) {
       const abilities=new Set([...groups.values()].flatMap(([tile])=>linkedRules(tile)));
-      if(abilities.size) section('Field notes · '+label,[...abilities].map(name=>{
+      for (const name of abilities) {
         const [page,body]=details.rules[name];
-        return [ruleTitle(name)+' ('+ruleSource(page)+') - '+body];
-      }));
-      page = undefined;
+        section('Field notes · '+label,[[ruleTitle(name)+' ('+ruleSource(page)+')',12],[body,10]],true);
+      }
       for (const [tile] of groups.values()) {
         const p = tile.profile;
         const lines = p ? [[p.role+' · '+p.source],[p.stats,11],...p.lines.map(s => [s,9])] :
           [['No verified profile. Refer to the scenario instructions.']];
-        section('Unit references · '+label,[[tile.name,14],...lines,[' ',7]],true);
+        section('Unit references · '+label,[[tile.name,14],...lines],true);
       }
     }
   }
+  page = undefined; // Mission instructions are a public handout.
   const mission=byPreset.get(options.instructions);
   if(mission) section(mission.title,missionLines(mission).map(line=>[line]));
 
