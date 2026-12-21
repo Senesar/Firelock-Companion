@@ -365,11 +365,27 @@ PROBE = """
       control('attack-second').value='1+';
       control('attack-half').click();
       assert(control('threshold').textContent.includes('S1+'),'second grade preserved');
+      // A prepared expansion army must not change a core table. Favorites
+      // and history remain stored so a later expansion table can use them.
+      const coreUnits=battle.units;
+      const oldExpanded=state.expanded;
+      state.expanded=true;
+      renderRules();
+      assert(!control('results').textContent.includes('Mandate')&&control('option-immortals').hidden,'core rules isolation');
+      assert(!findPublicEntries('Mandate','Rules',usesAntipodes(),true).length,'core lookup isolation');
+      battle.units=[...coreUnits,{id:catalog.find(t=>t.antipodes&&!t.blind).id}];
+      renderRules();
+      assert(!control('option-immortals').hidden&&control('results').textContent.includes('Antipodes · Mandate'),'expansion label');
       control('attack-immortals').click();
       control('rolls').value='6 6 6';
       control('physical').click();
       assert(control('resolution').textContent.includes('1 prevented'),'Immortals save');
       control('clear-volley').click();
+      battle.units=coreUnits;
+      state.expanded=oldExpanded;
+      control('attack-kraken').click();
+      renderRules();
+      assert(!control('attack-kraken').checked&&control('attack-kraken').disabled,'stale expansion modifier');
       assert(!dialog.open&&!dialog.textContent,'orders survived navigation');
       control('return-table').click();showView();
       control('game-night').click();
@@ -393,13 +409,23 @@ PROBE = """
       assert(document.activeElement===control('night-rules')&&JSON.stringify(battle.board)===oldBoard,'table return');
       assert(control('reference').contains(control('volley'))&&!control('volley').hidden,'restore reference');
       assert(panel.querySelector('.night-player')&&panel.textContent.includes('Blue teammate'),'return to scoreboard');
-      button(panel,'Pass turn').focus();
-      button(panel,'Pass turn').click();
-      assert(document.activeElement===button(panel,'Pass turn'),'night turn focus');
+      const handoff=()=>panel.querySelector('[data-table-action="pass"]');
+      assert(handoff().textContent.includes(battle.names[nextPlayer(battle.board)]),'handoff recipient');
+      assert(panel.querySelector('.night-player').textContent.includes(battle.names[battle.board.active]),'current player');
+      const phaseBefore=battle.board.step;
+      handoff().focus();
+      handoff().click();
+      assert(document.activeElement===handoff()&&battle.board.step===phaseBefore,'night turn focus');
       assert(battle.board.active===1,'scoreboard pass');
-      assert(panel.querySelector('.action-receipt').textContent.includes('Pass turn'),'visible feedback');
+      assert(panel.querySelector('.action-receipt').textContent.includes('Turn passed'),'visible feedback');
       button(panel,'Undo').click();
       assert(battle.board.active===2,'scoreboard undo');
+      const phaseAction=panel.querySelector('[data-table-action="advance"]');
+      const upcoming=advanceBoard(battle.board);
+      assert(phaseAction.textContent.includes(battleSteps[upcoming.step][0]),'next phase label');
+      phaseAction.click();
+      assert(battle.board.step===upcoming.step&&battle.board.active===upcoming.active,'advance phase');
+      button(panel,'Undo').click();
       const nightPoint=()=>button(panel.querySelectorAll('.night-team')[1],'+1 VP');
       nightPoint().focus();
       nightPoint().click();
@@ -480,6 +506,13 @@ PROBE = """
       await changed;
     }
     await visitWorkspace('#builder');
+    const originalPages=state.pages;
+    control('build-sheets').click();
+    assert(!control('sheet-controls').hidden&&control('unit-browser').hidden,'sheet mode');
+    control('build-tokens').click();
+    assert(!control('tokens').hidden&&control('sheet-panel').hidden,'token mode');
+    control('build-army').click();
+    assert(!control('unit-browser').hidden&&state.pages===originalPages&&location.hash==='#builder','shared builder state');
     const checkPager=prefix=>{
       const next=control(prefix+'-next'),previous=control(prefix+'-prev');
       assert(previous.disabled&&!next.disabled,prefix+' initial buttons');
@@ -502,6 +535,7 @@ PROBE = """
       };
       const group=control('catalog').querySelector('.quantity-input').dataset.group;
       collection={favorite:[group],owned:{[group]:2},recent:[]};
+      filter.closest('details').open=true;
       filter.value='owned';
       filter.onchange();
       const profile=await firstProfile();
@@ -877,8 +911,9 @@ PROBE = """
         frame.style.width=width+'px';
         frame.style.height=height+'px';
         doc.documentElement.style.fontSize=scale+'%';
-        for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
-          go(route);
+        for(const route of ['home','builder','print','tokens','scenarios','maps','reference','assistant','settings']) {
+          go(route==='tokens'?'builder':route);
+          if(route==='tokens') byId('build-tokens').click();
           const root=doc.documentElement;
           if(route==='builder') {
             const bar=doc.querySelector('.routes');
@@ -905,6 +940,8 @@ PROBE = """
             byId('find-close').click();
           }
           if(route==='assistant') {
+            const primary=byId('session').querySelector('[data-table-action="pass"]');
+            assert(primary.getBoundingClientRect().height>=56&&primary.getBoundingClientRect().top<byId('session').querySelector('.night-scores').getBoundingClientRect().top,'night action priority');
             const points=byId('session').querySelectorAll('.night-points button');
             assert(points.length===4&&[...points].every(el=>el.getBoundingClientRect().height>=44),'score targets '+width);
             assert(byId('session').querySelector('.teach-question'),'rotated teaching '+width);
@@ -924,7 +961,7 @@ PROBE = """
               .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];
             failures.push(width+' '+scale+'% '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
           }
-          assert(byId('route-picker').value===route,'workspace selection');
+          assert(byId('route-picker').value===(['print','tokens'].includes(route)?'builder':route),'workspace selection');
           if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');
         }
       }

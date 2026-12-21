@@ -1,5 +1,11 @@
 # Firelock Companion development queue
 
+## Table readability
+
+- [x] Combine army selection and printing, name the next player and phase, and scope supplement rules to the table.
+- [ ] Watch a new group hand off turns and advance phases on a physical tablet.
+
+
 Track changes on [develop](https://github.com/Senesar/Firelock-Companion/tree/develop). App 10.0 targets Firelock 0.9.8. Milestone numbers group features, not release approvals. See the [original design scope](SCOPE.md) for detailed requirements and [handoff](PROGRESS.md) for the current starting point.
 
 Checked means present in source. Open means unfinished or awaiting the specified evidence. A browser pass alone cannot establish rules accuracy, physical scale or usability on hardware. Update the relevant items with each focused PR. Keep proposed additions distinct from original requirements.

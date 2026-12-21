@@ -47,10 +47,9 @@ function showGameNight(panel,table,next,act) {
   const current=playerSide(table,b.active);
   const phase=element('div','night-phase');
   phase.append(element('span','','Round '+b.round+(table.limit?' / '+table.limit:'')),
-    element('h2','',battleSteps[b.step][0]),
-    element('span','',b.result?'Finished':'Next · '+battleSteps[next.step][0]));
+    element('h2','',battleSteps[b.step][0]));
   const player=element('div','night-player');
-  player.append(element('span','',b.result?'Result':teamTitle(current)+' · Active player'),
+  player.append(element('span','',b.result?'Result':'Current turn · '+teamTitle(current)+' · Seat '+(b.active+1)),
     element('strong','',b.result||table.names[b.active]));
   const scores=element('div','night-scores');
   for(const team of [0,1]) {
@@ -73,14 +72,21 @@ function showGameNight(panel,table,next,act) {
     card.append(heading,value,buttons);
     scores.append(card);
   }
-  panel.append(phase,player,scores);
+  panel.append(phase,player);
+  if(!b.result&&b.step===2&&table.missionId!=='bauza') {
+    const initiative=initiativePanel(table,act);
+    initiative.open=false;
+    panel.append(initiative);
+  }
   if(b.result) panel.append(postgameSummary(table));
   if(!b.result&&b.step===8&&table.limit&&b.round>=table.limit)
     panel.append(element('strong','night-limit','Round limit reached. Check victory before continuing.'));
-  if(teaching&&!b.result) panel.append(teachPhase(table));
   tableActions(panel,b,next,act);
+  panel.append(scores);
+  if(teaching&&!b.result) panel.append(teachPhase(table));
   const order=playerOrder(b).map(i=>table.names[i]).join(' → ');
-  panel.append(element('p','night-order',table.title+' · '+(table.missionId==='bauza'?'Blue has initiative': 'Initiative · '+order)));
+  if(!b.result&&(table.names.length>2||table.missionId==='bauza'))
+    panel.append(element('p','night-order',table.missionId==='bauza'?'Blue has initiative':'Turn order · '+order));
   tickBattle();
 }
 

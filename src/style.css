@@ -96,7 +96,7 @@ select { min-height: 33px; }
 .status { font-size: .78rem; line-height: 1.4; margin-top: 7px; color: #195e53; }
 .status:empty { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.jump { display: none; }
+.jump { display: inline-flex; }
 @media (min-width: 1120px) { .unit-card { padding: 10px; } }
 @media (max-width: 1060px) and (min-width: 761px) { .catalog-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
@@ -213,11 +213,20 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #chart-cursor { position:absolute; pointer-events:none; outline:2px solid black; box-shadow:0 0 0 4px white; }
 #chart-result { font-weight:bold; }
 #kill-image { display:block; width:100%; }
-#builder.printing { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:start; gap:16px; }
+/* Switching tools keeps the same roster mounted. */
+.builder-switch { display:flex; flex-wrap:wrap; gap:.4rem; min-width:0 }
+.builder-switch .button { min-height:48px; flex:1 1 auto }
+.builder-switch [aria-pressed="true"] { background:var(--action); color:var(--on-action); font-weight:750 }
+#catalog-feedback { flex-basis:100%; order:4; text-align:center; overflow-wrap:anywhere; font-size:.9rem }
+#catalog-feedback:empty { display:none }
+#sheet-controls, .roster { min-width:0 }
+@media(min-width:65rem) {
+  .printing #sheet-panel { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:1rem; align-items:start }
+}
 .printing .intro { grid-column:1/-1; padding-bottom:0; }
 .printing .workspace { display:block; }
 .printing .token-panel { margin-top:0; }
-.printing .roster a[href="#print"] { display:none; }
+
 #scenarios .roster-actions { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
 .panel { container-type:inline-size; }
 @container (max-width:25rem) {
@@ -229,7 +238,7 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
   .sources select { max-width:100%; }
 }
 @media (max-width:58rem) {
-  .workspace, #builder.printing { grid-template-columns:minmax(0,1fr); }
+  .workspace { grid-template-columns:minmax(0,1fr); }
   .jump { display:inline-flex; }
   .routes .shell { padding-inline:6px; }
   .panel { padding:12px; }
@@ -504,3 +513,19 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #placement-status:empty { display:none }
 .placed[aria-pressed] { touch-action:manipulation; cursor:pointer }
 .placed[aria-pressed="true"] { z-index:2; outline:4px solid #054f84; outline-offset:-4px; background:#d8edff }
+
+/* The name and handoff stay together at every zoom level. */
+#assistant .display-options summary { display:flex; align-items:center; cursor:pointer; padding-inline:.6rem }
+#assistant .display-options summary::after { content:' +'; margin-left:.5rem }
+#assistant .display-options[open] summary::after { content:' −' }
+#assistant .display-options[open] { flex-basis:100% }
+#assistant .night-player { display:grid; gap:.25rem; padding:.75rem; border:2px solid var(--action); border-radius:.5rem }
+#assistant .night-player strong { font-size:clamp(2rem,5vw,3.5rem); overflow-wrap:anywhere }
+#assistant .night-phase { justify-content:space-between; text-align:left }
+#assistant.night-mode .phase-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); border:0; padding:0; margin:.5rem 0 0 }
+#assistant.night-mode .phase-actions .button { min-height:64px; width:100%; font-size:1.12rem; line-height:1.35; overflow-wrap:anywhere }
+#assistant.night-mode .night-utility { gap:.5rem; margin-block:.25rem }
+#assistant.night-mode .night-utility .button { margin:0; flex:1 1 6rem }
+#assistant.night-mode .action-receipt { text-align:center; display:block; min-height:1.6em; color:var(--heading) }
+#assistant.night-mode .night-team strong { font-size:clamp(2.2rem,6vw,4.5rem) }
+#assistant.night-mode .night-team { min-width:0; overflow-wrap:anywhere }

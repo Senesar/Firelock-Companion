@@ -1,5 +1,5 @@
 // Keep one mounted roster and preview so navigation preserves hand-placed pieces.
-const routes = ['home', 'builder', 'print', 'scenarios', 'reference', 'maps', 'assistant', 'settings'];
+const routes = ['home', 'builder', 'scenarios', 'reference', 'maps', 'assistant', 'settings'];
 
 // Show only public session information on the shared home screen.
 function renderHome() {
@@ -36,6 +36,18 @@ function focusWorkspace() {
   root.scrollIntoView?.({block:'start'});
 }
 
+// All three tools use one roster and one layout. Keep old print bookmarks
+// and scenario links working without a second top-level workspace.
+function showBuilderTool(tool) {
+  const army=tool==='army', sheets=tool==='sheets';
+  for(const key of ['army','sheets','tokens'])
+    control('build-'+key).setAttribute('aria-pressed',String(key===tool));
+  control('army-tools').hidden=control('unit-browser').hidden=!army;
+  control('sheet-panel').hidden=tool==='tokens';
+  control('sheet-controls').hidden=!sheets;
+  control('tokens').hidden=tool!=='tokens';
+  control('builder').classList.toggle('printing',!army);
+}
 function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
@@ -52,18 +64,13 @@ function showView() {
     const active = route === view;
     const link = control('nav-' + route);
     link.setAttribute('aria-current', active ? 'page' : 'false');
-    if (route !== 'print') control(route).hidden = !active && !(route === 'builder' && view === 'print');
+    control(route).hidden = !active;
     if (active) {
       document.title = link.textContent + ' · Firelock 198X ' + game.version;
       link.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
   }
-  const printing = view === 'print';
-  control('workspace-heading').textContent = printing ? 'Print Workshop' : 'Army Builder';
-  control('builder').classList.toggle('printing', printing);
-  control('unit-browser').hidden = printing;
-  control('jump').hidden = printing;
-  control('tokens').hidden = !printing;
+  if(view==='builder') showBuilderTool(['sheet-panel','print'].includes(hash)?'sheets':'army');
   if (view === 'reference' && !control('kill-image').src) {
     control('kill-image').src = artworkSource(resources.killTable);
   }
@@ -117,6 +124,15 @@ function trackNavigationHeight() {
 
 function initializeInterface() {
   trackNavigationHeight();
+  for(const tool of ['army','sheets','tokens'])
+    control('build-'+tool).onclick=()=>showBuilderTool(tool);
+  for(const [id,tool] of [['jump','sheets'],['edit-army','army']]) {
+    control(id).onclick=()=>{
+      showBuilderTool(tool);
+      control('build-'+tool).focus({preventScroll:true});
+      control('builder').scrollIntoView?.({block:'start'});
+    };
+  }
   const picker=control('route-picker');
   for(const route of routes) picker.add(new Option(control('nav-'+route).textContent,route));
   picker.addEventListener('change',()=>{location.hash='#'+picker.value;});

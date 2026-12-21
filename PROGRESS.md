@@ -1,8 +1,13 @@
 # Development handoff
 
+## Core table flow
+
+The shared builder, named turn controls and context-sensitive rules need a physical tablet playthrough. Check handoff clarity with three players and enlarged text.
+
+
 ## Last verified base before this change
 
-[PR #76](https://github.com/Senesar/Firelock-Companion/pull/76) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #78](https://github.com/Senesar/Firelock-Companion/pull/78) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
 
 ## Faction marker matching
 

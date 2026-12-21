@@ -68,6 +68,7 @@ function setQuantity(tile, side, input) {
   renderRoster();
   saveState();
   message();
+  control('catalog-feedback').textContent=tile.name+' × '+count+' · '+control('roster-count').textContent;
   for (const card of control('catalog').children) {
     const quantityInput = card.querySelector('.quantity-input');
     if (quantityInput?.dataset.group === tile.groupId && quantityInput.dataset.side === side) quantityInput.value = count;
@@ -179,6 +180,7 @@ function renderRoster() {
   }
   control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
   control('selection-summary').textContent = control('roster-count').textContent;
+  control('catalog-feedback').textContent=count?control('roster-count').textContent:'';
   const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
   control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
   control('clear-roster').disabled = count === 0;
@@ -206,6 +208,12 @@ function renderRoster() {
 
 function updateExpansion() {
   state.expanded=control('expansion').checked;
+  syncExpansionTags();
+  if(!state.expanded&&[...comparing.values()].some(tile=>tile.antipodes)) {
+    for(const [id,tile] of comparing) if(tile.antipodes) comparing.delete(id);
+    control('comparison').replaceChildren(...Array.from(comparing.values(),profilePanel));
+    control('compare-panel').hidden=!comparing.size;
+  }
   control('art-option').hidden=!state.expanded;
   if (!state.expanded && expansion.includes(state.faction)) state.faction='';
   state.catalogPage=0;

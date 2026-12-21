@@ -19,7 +19,9 @@ function findPublicEntries(query,category,expanded,scenario) {
     const rank=heading===terms.join(' ')?0:heading.startsWith(terms[0])?1:terms.every(t=>heading.includes(t))?2:3;
     results.push({kind,title,lines,rank});
   }
-  for(const [name,[page,body]] of Object.entries(details.rules)) add('Rules',name,[body,ruleSource(page)]);
+  for(const [name,[page,body]] of Object.entries(details.rules)) {
+    if(expanded||!expansionRule(page)) add('Rules',ruleTitle(name),[body,ruleSource(page)]);
+  }
   for(const preset of presets) if(!preset.custom&&missionGuides[preset.id])
     add('Scenarios',preset.title,missionLines(preset));
   if(!category||category==='Units') {
@@ -28,7 +30,7 @@ function findPublicEntries(query,category,expanded,scenario) {
       if(tile.blind||tile.antipodes&&!expanded||tile.scenario&&!scenario||seen.has(tile.groupId)) continue;
       seen.add(tile.groupId);
       const p=tile.profile;
-      add('Units',tile.name,[tile.faction+' · '+priceLabel(tile),...(p?
+      add('Units',(tile.antipodes?'Antipodes · ':'')+tile.name,[tile.faction+' · '+priceLabel(tile),...(p?
         [p.role,p.stats,p.tags.join(' · '),p.lines.join('\n'),p.source]:['No verified profile.'])]);
     }
   }
@@ -55,12 +57,12 @@ function initializeQuickFind() {
     control('find-reset').disabled=!searching;
     message.textContent=!searching?'Choose a category to browse or search all categories.':
       matches.length?shown+' of '+matches.length+' results':
-      'No matches. Try fewer words or another category. Unit results follow Army Builder filters.';
+      'No matches. Try fewer words or another category. Check the current army and scenario filters.';
     if(moveFocus&&shown>start) results.children[start].querySelector('summary').focus();
   }
   function search() {
     dialog.scrollTop=0;
-    matches=findPublicEntries(query.value,category.value,state.expanded,state.showScenario);
+    matches=findPublicEntries(query.value,category.value,usesAntipodes(),state.showScenario);
     shown=0;
     results.replaceChildren();
     more();

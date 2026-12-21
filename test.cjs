@@ -108,6 +108,17 @@ async function runTests() {
   }
   // Verify printed exceptions against the supplied manuals, independent of layout.
   const named = name => catalog.find(t => t.name === name);
+  {
+    const core=findPublicEntries('','Rules',false,false);
+    const extended=findPublicEntries('','Rules',true,false);
+    const extra=Object.entries(details.rules).filter(([,v])=>expansionRule(v[0]));
+    assert(extra.length>10);
+    assert.equal(extended.length-core.length,extra.length);
+    assert(!core.some(entry=>/Antipodes|-AP\b|Sandpiper/.test(entry.lines.join(' '))));
+    for(const [name] of extra) assert(extended.some(entry=>entry.title==='Antipodes · '+name));
+    for(const tile of catalog.filter(t=>!t.antipodes))
+      assert(!linkedRules(tile).some(name=>expansionRule(details.rules[name][0])),tile.name);
+  }
   const nodes = named('Node Team');
   const captain = named('DISTRICT CAPTAIN');
   for(const cap of [100,101,150,200,300,400,500]) {
