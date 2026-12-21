@@ -626,7 +626,20 @@ async function runTests() {
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
   const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
   const parsed = await PDFLib.PDFDocument.load(packet);
-  assert(parsed.getPageCount() >= 10);
+  // Standee sheets, two private forces, shared briefing and a single
+  // partial 5160 sheet. Long reference sections may need additional pages.
+  assert(parsed.getPageCount() >= packetPages.length+4);
+  const compactJob=async privateKey=>PDFLib.PDFDocument.load(await makeStandeePdf(packetPages,{
+    includeKey:true,paper:'a4',options:{privateKey,roster:true}
+  }));
+  for(const privateKey of [true,false]) {
+    const doc=await compactJob(privateKey);
+    assert.equal(doc.getPageCount(),packetPages.length+3);
+    assert.equal(doc.getPage(packetPages.length).getWidth(),PaperLayouts.sizes.a4[0]);
+    assert.equal(doc.getPages().at(-1).getWidth(),612);
+  }
+  const keyOnly=await PDFLib.PDFDocument.load(await makeStandeePdf(packetPages,{options:{privateKey:true}}));
+  assert.equal(keyOnly.getPageCount(),packetPages.length+2);
   assert.equal((await PDFLib.PDFDocument.load(await makeStandeePdf([],{calibration:true,paper:'a4',options}))).getPageCount(),1);
   const four = PaperLayouts.arrange(Array.from({length:4},(_,ordinal) => ({...infantry,ordinal})),'letter','auto',false);
   const partial = await PDFLib.PDFDocument.load(await makeStandeePdf(four,{includeKey:true,options:{start:30}}));
@@ -634,6 +647,30 @@ async function runTests() {
   const adjacent = {width:612,height:792,slots:[0,1].map(i => ({x:18+i*100,y:18,w:100,h:100,tile:infantry}))};
   const svg = cutTemplate(adjacent,false,{dx:0,dy:0});
   assert.equal(svg.match(/M[0-9]/g).length,5);
+  for(const paper of ['a4','letter']) {
+    const markers=[resources.pins[0],resources.husks.find(t=>t.base===60),
+      resources.husks.find(t=>t.base===40),resources.emplacements[0]];
+    const mixed=Array.from({length:109},(_,i)=>markers[i%markers.length]);
+    const layouts=tokenLayouts({tiles:mixed,paper,diameter:20});
+    assert.deepEqual(layouts.flatMap(p=>p.slots.map(s=>s.tile.id)).sort(),mixed.map(t=>t.id).sort());
+    for(const page of layouts) {
+      let last;
+      for(const slot of page.slots) {
+        assert(PaperLayouts.canPlace(page,slot,slot));
+        assert(!slot.rotated);
+        if(last&&last.y===slot.y) {
+          assert.equal(last.h,slot.h);
+          assert.equal(last.w,slot.w);
+          assert.equal(last.x+last.w,slot.x);
+          assert.equal(Boolean(last.tile.base),Boolean(slot.tile.base));
+        } else {
+          assert.equal(slot.x,PaperLayouts.margin);
+          if(last) assert.equal(last.y+last.h,slot.y);
+        }
+        last=slot;
+      }
+    }
+  }
   assert(cutTemplate(tokenLayouts({tiles:[resources.pins[0]],paper:'a4',diameter:20})[0],true,options).includes('<circle'));
   for (const [,items] of factionTokenGroups) {
     const numbers = items.filter(t => /^Time-to-target [0-9]+$/.test(t.name)).map(t=>Number(t.name.slice(-1)));
@@ -977,7 +1014,9 @@ async function runTests() {
     const labels=makeKeyRows(tutorialSheets).filter(row=>!row.tile.blind);
     assert(labels.length&&labels.every(row=>row.blindPosition));
     const packetBytes=await makeStandeePdf(tutorialSheets,{includeKey:true,options:{privateKey:true,roster:true,instructions:'hackensack'}});
-    assert((await PDFLib.PDFDocument.load(packetBytes)).getPageCount()>tutorialSheets.length);
+    const tutorialCount=(await PDFLib.PDFDocument.load(packetBytes)).getPageCount();
+    console.log('Hackensack packet',tutorialCount,'pages including',tutorialSheets.length,'standee sheets and',labels.length,'key rows');
+    assert.equal(tutorialCount,tutorialSheets.length+4);
     const printed=labels.map(row=>[row.id,row.blindPosition,row.tile.id]);
     assert.equal(new Set(labels.map(row=>row.id)).size,labels.length);
     addPlayer(tutorialGame,0,'Blue partner');

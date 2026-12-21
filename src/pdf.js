@@ -50,9 +50,12 @@ async function makeStandeePdf(pages, { options = {}, calibration = false, includ
       drawFinishing(page,item,source.height,font,options);
     }
   }
-  if (options.privateKey || options.roster || options.references || options.instructions)
-    appendPaperwork(pdf,pages,paper,font,stamp,options);
-  if (includeKey) await appendUnitKeyAndLabels(pdf, pages, font, stamp);
+  if (includeKey || options.privateKey || options.roster || options.references || options.instructions) {
+    const rows=makeKeyRows(pages);
+    const bold=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    appendPaperwork(pdf,rows,paper,font,bold,stamp,options,includeKey);
+    if(includeKey) appendIdLabels(pdf,rows,font,bold,stamp);
+  }
   if (tokens?.tiles.length) await appendTokenPages(pdf, tokens, font, stamp);
   if (labelSheets?.length) await appendReadyLabelPages(pdf, labelSheets);
   if (killTable) await appendKillTable(pdf, killTable, paper, font, stamp);
@@ -118,44 +121,9 @@ function unitStickerDetail(id,tile) {
   return [id,tile.force?.name,tile.faction].filter(Boolean).join(' / ');
 }
 
-async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
-  const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
-  const lightGray = PDFLib.grayscale(.88);
-  const rows = makeKeyRows(sheets);
-  const [width, height] = PaperLayouts.sizes.letter;
-  const margin = 36;
-  const rowsPerPage = 40;
-  const sections = new Map();
-  const hasForces = rows.some(row => row.tile.force);
-  for (const row of rows) {
-    const section = row.tile.force?.label || (hasForces ? 'Unassigned pieces' : '');
-    if (!sections.has(section)) sections.set(section, []);
-    sections.get(section).push(row);
-  }
-  let keyPage = 0;
-  for (const [section, sectionRows] of sections) {
-    for (let start = 0; start < sectionRows.length; start += rowsPerPage) {
-      const page = pdf.addPage([width, height]);
-      page.drawText('Unit key', { x: margin, y: height - 49, font: bold, size: 20 });
-      if (section) drawFittedText(page, section, { x: margin, y: height - 69, width: width - 2 * margin, font: bold, size: 12 });
-      page.drawText('Use the same ID on the unit and its blind.', { x: margin, y: height - 87, font, size: 9 });
-      page.drawText('Count cutouts from the top left, one row at a time.', { x: margin, y: height - 101, font, size: 9 });
-      const columns = [margin + 6, 94, 347, 446, 514];
-      const headers = ['ID', 'Unit', 'Faction', 'Base (mm)', 'Sheet / cutout'];
-      page.drawRectangle({ x: margin, y: height - 130, width: width - 2 * margin, height: 17, color: lightGray });
-      headers.forEach((header, index) => page.drawText(header, { x: columns[index], y: height - 125, font: bold, size: 9 }));
-      sectionRows.slice(start, start + rowsPerPage).forEach(({ id, tile, position }, index) => {
-        const y = height - 143 - index * 15;
-        [id, tile.name, tile.faction, `${tile.baseWidth||40} × ${tile.base}`, position].forEach((text, column) => {
-          const end = columns[column + 1] ?? width - margin;
-          drawFittedText(page, text, { x: columns[column], y, width: end - columns[column] - 5, font: column === 0 ? bold : font, size: 9 });
-        });
-        page.drawLine({ start: { x: margin, y: y - 4 }, end: { x: width - margin, y: y - 4 }, thickness: .35, color: lightGray });
-      });
-      drawPdfStamp(page, font, `Unit key ${++keyPage}`, stamp);
-    }
-  }
-
+function appendIdLabels(pdf,rows,font,bold,stamp) {
+  // Only the sticker stock is fixed to Letter. The key follows the job paper.
+  const [width,height]=PaperLayouts.sizes.letter;
   const ptPerMm = 72 / 25.4;
   const unitWidth = 30 * ptPerMm;
   const idWidth = 16 * ptPerMm;

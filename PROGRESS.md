@@ -1,5 +1,9 @@
 # Development handoff
 
+## Army packet pagination and token cutting
+
+Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.
+
 ## Release verification
 
 [PR #88 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50753807029) passed both packages in Chrome and Firefox without browser skips. GitHub Actions and local release runs now require both browsers. Verification compares packaged media, PDF modules, scripts, styles and catalog data. Physical testing and release approval remain open.

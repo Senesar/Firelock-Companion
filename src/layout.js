@@ -102,7 +102,47 @@ const PaperLayouts = (() => {
 
   // Token sheets keep their artwork upright, regardless of standee settings.
   function arrangeTokens(tiles, paper) {
-    return pack([...tiles].sort((a, b) => b.h - a.h), ...sizes[paper], 'top', [false]);
+    // Only stack complete strips. Never fill the end of a wreck row with
+    // smaller counters. Try both paper orientations without rotating artwork.
+    const [w,h]=sizes[paper];
+    let best,rank;
+    for(const [width,height] of [[w,h],[h,w]]) {
+      const pages=[];
+      let page,y;
+      for(const row of tokenStrips(tiles,width)) {
+        if(!page||y+row[0].h>height-bottomMargin+tolerance) {
+          page={width,height,slots:[]};
+          pages.push(page);
+          y=margin;
+        }
+        let x=margin;
+        for(const tile of row) {
+          page.slots.push({tile,x,y,w:tile.w,h:tile.h,rotated:false});
+          x+=tile.w;
+        }
+        y+=row[0].h;
+      }
+      const candidate=score(pages);
+      if(!best||compare(candidate,rank)<0) {best=pages;rank=candidate;}
+    }
+    return best;
+  }
+
+  function tokenStrips(tiles,width) {
+    const rows=[];
+    let used=0,previous;
+    for(const tile of tiles) {
+      const kind=tile.base?'base':tile.labelArt||'circle';
+      const key=[kind,tile.w,tile.h].join('/');
+      if(key!==previous||used+tile.w>width-2*margin+tolerance) {
+        rows.push([]);
+        used=0;
+        previous=key;
+      }
+      rows[rows.length-1].push(tile);
+      used+=tile.w;
+    }
+    return rows;
   }
 
   // Retain only the winner. Prefer fewer sheets, then shared cuts and faction runs.

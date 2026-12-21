@@ -1,5 +1,9 @@
 # Change history
 
+## Army packet pagination and token cutting
+
+Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.
+
 ## Release verification
 
 Release checks require both browsers and compare packaged assets, scripts, styles and game data between the hosted and standalone builds.

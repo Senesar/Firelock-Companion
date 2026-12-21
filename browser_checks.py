@@ -835,6 +835,26 @@ PROBE = """
     const samplePage=sampleBook.addPage([612,792]);
     samplePage.drawRectangle({x:0,y:0,width:612,height:396,color:PDFLib.rgb(1,0,0)});
     const bytesForCrop=await sampleBook.save();
+    // Read the emitted PDF, including its actual text and column placement.
+    {
+      const seed=catalog.find(t=>t.faction==='Federal'&&!t.blind&&!t.scenario&&t.base===40);
+      const parts=completeBlinds([{...seed,ordinal:0}],new Set());
+      const sheets=PaperLayouts.arrange(parts,'letter','portrait');
+      const [row]=makeKeyRows(sheets);
+      const data=await makeStandeePdf(sheets,{includeKey:true,options:{privateKey:true,roster:true}});
+      const reader=await loadMapRenderer();
+      const task=reader.getDocument({data,isEvalSupported:false,useWorkerFetch:false});
+      try {
+        const report=await task.promise;
+        assert(report.numPages===sheets.length+2,'one private page and one sticker page');
+        const key=await report.getPage(sheets.length+1);
+        const {items}=await key.getTextContent();
+        const text=items.map(item=>item.str).join(' ');
+        assert(text.includes('Unit key')&&text.includes('Army roster')&&text.includes(row.id),'key and roster');
+        assert(items.some(t=>t.str===row.position&&t.transform[4]>460)&&
+          items.some(t=>t.str===row.blindPosition&&t.transform[4]>520),'unit and blind locations');
+      } finally {await task.destroy();}
+    }
     let rejected=false;
     try {await bookletImage(new File([bytesForCrop],'other.pdf'),false,1);}
     catch {rejected=true;}
