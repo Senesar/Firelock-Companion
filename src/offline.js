@@ -18,30 +18,39 @@ async function fetchPack(summary=false) {
 }
 
 const installAssets=['manifest.webmanifest','field-192.png','field-512.png'];
-async function savePack(cache,pack,url,progress) {
+async function savePack(cache,pack,url,progress,verifyExisting=false) {
   const index=await fetch(url('index.html'),{cache:'no-store'});
   if(!index.ok||await fileDigest(await index.clone().arrayBuffer())!==pack.sha256)
     throw Error('The hosted page changed. Check for updates and retry.');
   const existing=new Set((await cache.keys()).map(r=>r.url));
-  const missing=pack.paths.filter(path=>!existing.has(url(path)));
-  const queue=[...missing,...installAssets];
-  let done=pack.paths.length-missing.length, failure;
+  const pending=pack.paths.filter(path=>verifyExisting||!existing.has(url(path)));
+  const queue=[...pending,...installAssets];
+  let done=pack.paths.length-pending.length, failure;
   const total=pack.paths.length+installAssets.length;
   async function download() {
     while(queue.length&&!failure) {
       const path=queue.pop();
       try {
         const asset=path.startsWith('assets/');
-        let response=await fetch(url(path),{cache:asset?'force-cache':'no-store'});
-        if(!response.ok) throw Error('Download interrupted. Retry to resume.');
-        if(asset) {
-          const expected=path.slice(7,31);
-          if(!(await fileDigest(await response.clone().arrayBuffer())).startsWith(expected)) {
-            // Bypass stale HTTP cache entries on a hash mismatch.
-            response=await fetch(url(path),{cache:'reload'});
-            if(!response.ok||!(await fileDigest(await response.clone().arrayBuffer())).startsWith(expected))
-              throw Error('Asset verification failed. Retry the download.');
+        // Explicit repair validates cached bytes locally. Never discard the
+        // old entry until a replacement has passed the same check.
+        const expected=path.slice(7,31);
+        const valid=async response=>response?.ok&&
+          (await fileDigest(await response.arrayBuffer())).startsWith(expected);
+        const cached=asset&&existing.has(url(path));
+        if(cached) {
+          const intact=await cache.match(url(path)).then(valid).catch(()=>false);
+          if(intact) {
+            progress(++done,total);
+            continue;
           }
+        }
+        let response=await fetch(url(path),{cache:cached?'reload':asset?'force-cache':'no-store'});
+        if(!response.ok) throw Error('Download interrupted. Retry to resume.');
+        if(asset&&!await valid(response.clone())) {
+          if(cached) throw Error('Asset verification failed. Retry the download.');
+          response=await fetch(url(path),{cache:'reload'});
+          if(!await valid(response.clone())) throw Error('Asset verification failed. Retry the download.');
         }
         await cache.put(url(path),response);
         progress(++done,total);
@@ -113,6 +122,7 @@ async function initializeOffline() {
     if(busy) return;
     try {
       const pack=await fetchPack(true);
+      if(busy) return;
       if(pack.revision!==meta.content) {
         badge.textContent='Update available';
         save.textContent='Download update';
@@ -136,18 +146,21 @@ async function initializeOffline() {
     busy=save.disabled=check.disabled=remove.disabled=true;
     progress.removeAttribute('value');
     progress.hidden=false;
+    badge.textContent='Checking files…';
     say('Checking files…');
     try {
       const pack=await fetchPack();
+      const repair=Boolean(await cache.match(url('index.html')));
       await savePack(cache,pack,url,(n,total)=>{
         progress.max=total;
         progress.value=n;
-        if(n%10===0||n===total) say('Saving '+n+' of '+total+' files…');
-      });
+        if(n%10===0||n===total) say((repair?'Checking ':'Saving ')+n+' of '+total+' files…');
+      },repair);
       displayState(true);
       reload.hidden=pack.revision===meta.content;
       say(reload.hidden?'Download complete. You can close and reopen the page offline.':'Update saved. Reload after play to switch builds.');
     } catch(error) {
+      badge.textContent='Check download';
       save.textContent='Retry download';
       say('Save incomplete. '+error.message+' Previously verified artwork can be reused.');
     } finally {

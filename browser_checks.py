@@ -971,6 +971,16 @@ PROBE = """
       const paths=JSON.parse(control('pack-files').textContent);
       const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
       assert((await cache.keys()).length>=paths.length+4,'incomplete cache');
+      // A stale entry can exist even though the file count is correct.
+      // Exercise the real worker, then prove the repaired decoder works offline.
+      const damaged=paths.find(path=>path.endsWith('.wasm'));
+      await cache.put(damaged,new Response('damaged'));
+      control('pack-save').click();
+      assert(control('pack-badge').textContent!=='Offline ready','premature repair status');
+      await waitFor(()=>!control('pack-save').disabled,180,'offline repair');
+      assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
+      const repaired=await cache.match(damaged);
+      assert((await fileDigest(await repaired.arrayBuffer())).startsWith(damaged.slice(7,31)),'repair decoder bytes');
       await fetch('/disconnect-test');
       const picture=await fetch(paths.find(path=>path.endsWith('.jpg')),{cache:'no-store'});
       assert(picture.ok&&picture.status===200,'cached artwork');

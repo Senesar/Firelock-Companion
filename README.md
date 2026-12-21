@@ -244,7 +244,7 @@ Choose **Trace polygon**. Enter X from the west and Y from the north in the curr
 
 ### Hosted offline access
 
-Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
+Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. If a saved image or the PDF reader fails, connect and choose **Repair download**. The app verifies stored artwork and reader files locally and fetches replacements for missing or damaged ones. Keep the tab open until **Offline ready** appears. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
 
 The service worker handles only this directory’s app page, icons, manifest, artwork and PDF reader files. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
 

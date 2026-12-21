@@ -1,5 +1,9 @@
 # Development handoff
 
+## Offline repair
+
+Explicit repair and updates validate existing artwork and PDF assets locally. Correct files stay in place. Replacements bypass the worker cache and must pass verification. Ordinary startup still uses the small version check. Browser probes damage a decoder before disconnected restart.
+
 ## Tablet map positioning
 
 Selected terrain exposes its center and one-step moves beside the preview. Moves preserve off-grid offsets and use the existing group, lock, boundary and undo logic. Browser checks cover exact trace coordinates, metric display, ruler mode and undo. Physical placement and scenario artwork still need verification.

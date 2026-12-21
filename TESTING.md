@@ -1,5 +1,9 @@
 # Verification
 
+## Offline repair
+
+The hosted probe replaces a cached decoder with invalid bytes in a disposable profile. Repair must restore the correct file before disconnecting and loading both codecs. The simulated test checks that invalid replacements preserve the saved index and that healthy artwork is never fetched during repair.
+
 ## Core table flow
 
 Switch between Army, Sheets and Tokens with a manual placement. Check that the placement survives. Save an Antipodes rule, then start a core game. Verify All, Recent, Favorites, Find and Volley hide supplement content. Restore an expansion game and check the saved label returns. Pass to a named seat, advance the phase, then undo each action.

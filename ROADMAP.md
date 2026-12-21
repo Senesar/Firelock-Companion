@@ -158,6 +158,7 @@ Evidence in [editor](src/map-editor.js), [vector import](src/map-vector.js), [de
 See [verification procedures](TESTING.md), [browser probes](browser_checks.py) and [backup handling](src/backup.js).
 
 - [x] Shared build source, hosted offline download, standalone HTML, update controls, edition backups and staged restore.
+- [x] Exercise a damaged decoder through Repair download and verify a disconnected reload in Chrome and Firefox.
 - [ ] Run python verify.py and record browser passes and skips separately. Exercise saved lists, privacy, connection loss, recovery and representative large maps and armies.
 - [ ] On a physical tablet, test install, offline restart, touch, speech, wake lock, fullscreen and shared-device handoff. Record device, OS and browser versions.
 - [ ] Print at actual size on Letter, A4 and Avery 5160. Measure 40 × 40 and 40 × 60 mm bases, label drift and folds. Check cutter alignment, tiled seams and plotter scale. A standard 72 × 48 inch field needs 74 × 50 inches including default margins.
