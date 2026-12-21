@@ -57,7 +57,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     costs.set(tile.category, (costs.get(tile.category) || 0) + cost);
     total += cost;
     if (!p) {
-      notes.push(tile.name + ' has no verified profile.');
+      warnings.push(tile.name + ' has no verified profile. Check cost and abilities manually.');
       continue;
     }
     const footprint=footprintWarning(tile);
@@ -80,11 +80,12 @@ function analyzeForce(entries, cap, exceptions = false) {
     }
     // Stationary unbounded links can extend an existing chain only.
     if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill({rating:tow,air:p.stats.startsWith('Air')}));
-    const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
-    if (toughness && /TOWED/.test(p.role)) {
-      // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
-      const highest = Math.max(...toughness.split('/').map(v =>
-        parseInt(v,10) + (v.endsWith('+') ? 0.25 : v.endsWith('-') ? -0.25 : 0)));
+    if (/TOWED/.test(p.role)) {
+      const highest=towLoad(p);
+      if(!Number.isFinite(highest)) {
+        warnings.push(tile.name+' · Cannot check Tow rating without a toughness value.');
+        continue;
+      }
       // FM 100-4-8X p. 29. A stationary War Wagon can extend a chain
       // but never serves as its own tractor. Each wagon adds T3.
       if(tile.faction==='Santagria'&&tile.name==='War Wagon') wagons+=count;
@@ -123,7 +124,9 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
         short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
-    towRatings.sort((a,b) => a.rating-b.rating);
+    // Tie-break identical ratings consistently. A ground tractor can use
+    // spare capacity in a chain, whereas an aircraft can take one direct tow.
+    towRatings.sort((a,b) => a.rating-b.rating || Number(b.air)-Number(a.air));
     let unmatched = 0, wagonSpace=0;
     for (const load of loads.sort((a,b) => b-a)) {
       const index = towRatings.findIndex(tower => tower.rating >= load);

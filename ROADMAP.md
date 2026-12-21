@@ -82,6 +82,7 @@ Evidence in [army analysis](src/army.js) and [saved lists](src/lists.js).
 - [x] Separate custom scenario links from portable rosters. Preserve published presets and full backup links.
 
 - [x] Check exterior riders separately from interior capacity, aircraft tow limits and Node Team and District Captain slot pricing at standard and intermediate caps.
+- [x] Check core catalog cost, command ratings after losses, and coverage reminders against the bundled profiles. Share highest-facing load calculation between roster and private view.
 - [ ] Verify organizational restrictions, special transports, towing chains, free allowances and tactical tags by faction. Keep unofficial source editions visible.
 - [x] Army folders, search, clipboard recovery, text validation and device sharing.
 - [x] Evaluate QR transfer using a large army. Tested 90 entries with 10 pieces each. Verify phone camera readability on hardware.

@@ -1,5 +1,9 @@
 # Development handoff
 
+## Core roster consistency
+
+The builder and private view share graded tow loads. Direct loads choose aircraft first on rating ties so the same pieces give the same wagon estimate in either order. Missing profiles prompt a manual check. Automated checks use bundled records, not independent source verification. Reunión still needs a verified profile.
+
 ## Army filters and print review
 
 Active filters can be removed individually or cleared together. The points display includes the first advisory check per force. Check sheets beside Download PDF opens the existing review without repacking. Browser probes cover empty results, retained selections and focus.

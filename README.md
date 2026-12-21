@@ -18,7 +18,7 @@ If you already have the pieces and do not need matching print IDs, choose **Star
 
 Remove any active filter with its × button. **Clear filters** appears when several filters are active. It preserves your roster, sheet layout and optional content settings. Each force shows its first warning beside its points. Open **Composition** for the full breakdown.
 
-Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Scenario exceptions suppress standard faction and TACOM warnings.
+Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Missing profiles need a manual cost and ability check. Tow estimates use the highest toughness facing, including its grade. Equal-rated aircraft take direct loads first to keep ground tractors available for chains. Check actual links in the private view. Scenario exceptions suppress standard faction and TACOM warnings.
 
 Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
 

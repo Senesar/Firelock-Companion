@@ -62,8 +62,7 @@ function transportReport(units) {
     const p=profile(u), traits=transportTraits(byId.get(u.id));
     const riders=children.get(u).filter(v=>v.link.kind==='Inside');
     const tows=children.get(u).filter(v=>v.link.kind==='Tow');
-    const arc=p?.stats.match(/\bT([0-9+\-/]+)/)?.[1];
-    const own=arc?Math.max(...arc.split('/').map(v=>parseInt(v)+(v.endsWith('+') ? .25 : v.endsWith('-') ? -.25 : 0))):NaN;
+    const own=towLoad(p);
     const load=tows.reduce((total,v)=>total+loads.get(v),0);
     loads.set(u,own+load);
     if(!children.get(u).length) continue;
