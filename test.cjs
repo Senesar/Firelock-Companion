@@ -626,6 +626,10 @@ async function runTests() {
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
   const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
   const parsed = await PDFLib.PDFDocument.load(packet);
+  const plan=packetPagePlan(packetPages,options,'letter',true,null,false);
+  assert.equal(plan.total,parsed.getPageCount());
+  assert(plan.ranges.at(-1).includes('Avery 5160'));
+  assert.equal(packetPagePlan(packetPages.slice(0,1),options,'letter',true,null,true,true).total,1);
   const withoutBlindColumn = await makeStandeePdf(packetPages,{includeKey:true,options:{...options,privateKey:false}});
   assert.equal(parsed.getPageCount(),(await PDFLib.PDFDocument.load(withoutBlindColumn)).getPageCount());
   assert(parsed.getPageCount() > packetPages.length);
