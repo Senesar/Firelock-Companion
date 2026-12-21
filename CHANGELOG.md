@@ -1,5 +1,9 @@
 # Change history
 
+## Hosted bandwidth
+
+Hosted PDF imports load the reader on demand. Offline downloads include the reader and decoders, reuse verified HTTP cache entries and check a small version file on restart. Standalone HTML retains all modules. Browser checks cover deferred startup and disconnected access. Measure network transfer separately on the deployed host.
+
 ## Core table flow
 
 Army & print combines roster editing, sheets and tokens. Game Night now distinguishes passing to another player from advancing the phase. Core games hide Antipodes rules and volley options while preserving saved favorites.

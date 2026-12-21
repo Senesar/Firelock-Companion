@@ -17,7 +17,7 @@ self.addEventListener('fetch', event=>{
   // Refresh manifest and icons from the host during an explicit save.
   if(request.cache==='no-store'&&['manifest.webmanifest','field-192.png','field-512.png'].includes(path)) return;
   const home=request.mode==='navigate'&&(path===''||path==='index.html');
-  if(!home&&!/^assets\/[a-f0-9]{24}\.jpg$/.test(path)&&
+  if(!home&&!/^assets\/[a-f0-9]{24}\.(?:jpg|js|wasm)$/.test(path)&&
     !['manifest.webmanifest','field-192.png','field-512.png'].includes(path)) return;
   const key=base+(home?'index.html':path);
   event.respondWith(caches.match(key,{cacheName}).catch(()=>null).then(hit=>hit||fetch(request)));

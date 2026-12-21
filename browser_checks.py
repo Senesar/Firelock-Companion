@@ -756,6 +756,11 @@ PROBE = """
     control('map-format').value='Letter';
     control('map-format').dispatchEvent(new Event('change'));
     assert(control('map-output-review').textContent.includes('56 sheets'),'map print review');
+    if(location.protocol==='http:') {
+      const scripts=['pdf.min.mjs','pdf.worker.min.mjs','openjpeg.wasm','jbig2.wasm'];
+      const requested=new Set(performance.getEntriesByType('resource').map(entry=>entry.name));
+      assert(scripts.every(name=>!requested.has(new URL(control('renderer-'+name).textContent,location.href).href)),'early PDF import');
+    }
     // Synthetic page verifies the crop and rotation without uploading rulebooks.
     const sampleBook=await PDFLib.PDFDocument.create();
     const samplePage=sampleBook.addPage([612,792]);
@@ -885,7 +890,7 @@ PROBE = """
       const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
       assert((await cache.keys()).length>=paths.length+4,'incomplete cache');
       await fetch('/disconnect-test');
-      const picture=await fetch(paths.at(-1),{cache:'no-store'});
+      const picture=await fetch(paths.find(path=>path.endsWith('.jpg')),{cache:'no-store'});
       assert(picture.ok&&picture.status===200,'cached artwork');
       const frame=document.createElement('iframe');
       const loaded=new Promise(resolve=>frame.onload=resolve);
@@ -898,6 +903,11 @@ PROBE = """
       // The real cached page runs at phone, tablet and desktop widths. Report
       // the element extending furthest right rather than hiding overflow.
       const view=frame.contentWindow, doc=frame.contentDocument;
+      const firstLoad=view.loadMapRenderer();
+      assert(firstLoad===view.loadMapRenderer(),'duplicate renderer startup');
+      assert((await firstLoad).getDocument,'cached PDF reader');
+      for(const name of ['jbig2.wasm','openjpeg.wasm'])
+        assert((await view.rendererBytes(name)).length>10000,'cached decoder '+name);
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
       const failures=[];
