@@ -79,7 +79,7 @@ function analyzeForce(entries, cap, exceptions = false) {
       else teams+=count;
     }
     // Stationary unbounded links can extend an existing chain only.
-    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill(tow));
+    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill({rating:tow,air:p.stats.startsWith('Air')}));
     const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
     if (toughness && /TOWED/.test(p.role)) {
       // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
@@ -123,18 +123,21 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
         short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
-    towRatings.sort((a,b) => a-b);
+    towRatings.sort((a,b) => a.rating-b.rating);
     let unmatched = 0, wagonSpace=0;
     for (const load of loads.sort((a,b) => b-a)) {
-      const index = towRatings.findIndex(rating => rating >= load);
+      const index = towRatings.findIndex(tower => tower.rating >= load);
       if (index === -1) unmatched++;
       else {
-        const [rating]=towRatings.splice(index,1);
-        wagonSpace+=Math.floor((rating-load)/3);
+        const [tower]=towRatings.splice(index,1);
+        // FM 1-8X p. 75. Aircraft can carry one direct tow but cannot
+        // extend that tow into a chain, regardless of spare rating.
+        const {rating,air}=tower;
+        if(!air) wagonSpace+=Math.floor((rating-load)/3);
       }
     }
     if(wagons) {
-      wagonSpace+=towRatings.reduce((n,rating)=>n+Math.floor(rating/3),0);
+      wagonSpace+=towRatings.reduce((n,{rating,air})=>n+(air?Number(rating>=3):Math.floor(rating/3)),0);
       notes.push('War Wagon · '+Math.min(wagons,wagonSpace)+' of '+wagons+' fit by Tow rating in this allocation. Check chain order and clearance.');
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
@@ -203,46 +206,71 @@ function profilePanel(tile) {
   if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
     element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
-  for(const name of linkedRules(tile)) {
-    const link=element('button','button small',name);
-    link.addEventListener('click',()=>{
-      control('lookup').value=name;
-      control('rule-filter').value='All';
-      renderRules();
-      openRuleSearch();
-    });
-    panel.append(link);
+  // Keep the unit, comparison and catalog position in view while reading.
+  const names=linkedRules(tile);
+  if(names.length) {
+    const notes=element('details','profile-rules');
+    notes.append(element('summary','','Related rules ('+names.length+')'));
+    for(const name of names) {
+      const [page,body]=details.rules[name];
+      const note=element('details');
+      note.append(element('summary','',name),element('p','',body),element('small','',ruleSource(page)));
+      notes.append(note);
+    }
+    panel.append(notes);
   }
   return panel;
 }
 
 function unitDetails(tile) {
   const box = element('details','unit-details');
-  box.append(element('summary','','Profile & collection'));
+  const identity=tile.name+' · '+tile.faction;
+  const summary=element('summary','','Profile & collection');
+  summary.setAttribute('aria-label','Profile & collection · '+identity);
+  box.append(summary);
+  // Rebuild only when this card stops matching the current collection.
+  // Keep the nearest profile reachable even when the last page disappears.
+  function removeFilteredCard() {
+    const grid=control('catalog');
+    const index=[...grid.querySelectorAll('.unit-card')].indexOf(box.closest('.unit-card'));
+    renderCatalog();
+    const remaining=grid.querySelectorAll('.unit-details > summary');
+    if(remaining.length) remaining[Math.min(index,remaining.length-1)].focus();
+    else {
+      const filter=control('collection');
+      filter.closest('details').open=true;
+      filter.focus();
+    }
+  }
   box.addEventListener('toggle', () => {
     if (!box.open || box.children.length > 1) return;
     const id = tile.groupId;
     const favorite = element('button','button',collection.favorite.includes(id) ? 'Unfavorite' : 'Favorite');
+    const labelFavorite=()=>favorite.setAttribute('aria-label',favorite.textContent+' · '+identity);
+    labelFavorite();
     favorite.onclick = () => {
       const add = !collection.favorite.includes(id);
       collection.favorite = add ? [...collection.favorite,id] : collection.favorite.filter(v => v !== id);
       favorite.textContent = add ? 'Unfavorite' : 'Favorite';
+      labelFavorite();
       storeCollection();
-      if (control('collection').value === 'favorite') renderCatalog();
+      if (!add && control('collection').value === 'favorite') removeFilteredCard();
     };
     const owned = element('label','','Owned ');
     const input = element('input');
     input.type = 'number';
     input.min = 0;
     input.max = maxQuantity;
+    input.setAttribute('aria-label','Owned · '+identity);
     input.value = collection.owned[id] || 0;
     input.onchange = () => {
       input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
       storeCollection();
-      if (control('collection').value === 'owned') renderCatalog();
+      if (!collection.owned[id] && control('collection').value === 'owned') removeFilteredCard();
     };
     owned.append(input);
     const compare = element('button','button','Compare');
+    compare.setAttribute('aria-label','Compare · '+identity);
     compare.onclick = () => {
       if (comparing.size === 2 && !comparing.has(id)) comparing.delete(comparing.keys().next().value);
       comparing.set(id,tile);
@@ -250,6 +278,7 @@ function unitDetails(tile) {
       panel.hidden = false;
       panel.open = true;
       control('comparison').replaceChildren(...Array.from(comparing.values(),profilePanel));
+      panel.querySelector('summary').focus({preventScroll:true});
       panel.scrollIntoView({block:'center'});
     };
     box.append(profilePanel(tile),favorite,compare,owned);

@@ -116,19 +116,100 @@ PROBE = """
       largeTable.units=playerArmy(largeTable,0,'999 FED_INF_PLT-1').units;
       largeTable.units[0].blind='shared-mark';
       largeTable.units[998].blind='SHARED-MARK';
+      largeTable.units[0].blindPosition='11 / 20';
+      largeTable.units[998].blindPosition='1 / 2';
       installBattle(largeTable);
       passDevice(0);
       button(dialog,'Show my orders').click();
+      const exitOrders=button(dialog,'Hide and return');
+      assert(document.activeElement===exitOrders,'lost focus after private reveal');
+      dialog.scrollTop=dialog.scrollHeight;
+      const exitRect=exitOrders.getBoundingClientRect();
+      assert(dialog.scrollTop>0&&document.elementFromPoint(exitRect.left+12,exitRect.top+12)===exitOrders,'private exit unreachable');
+      dialog.scrollTop=0;
       const privateCards=()=>dialog.querySelectorAll('.private-pieces details');
       assert(privateCards().length===40&&dialog.textContent.includes('duplicate blind IDs'),'large private list');
       button(dialog,'Next pieces').click();
       assert(privateCards()[0].textContent.includes('P1-41'),'roster page');
       const filterPieces=dialog.querySelector('.unit-details input[type=search]');
+      button(dialog,'Find piece').click();
+      assert(document.activeElement===filterPieces,'private search shortcut focus');
+      const visibility=filterPieces.closest('section').querySelector('select');
+      const filterBy=value=>{
+        visibility.value=value;
+        visibility.dispatchEvent(new Event('change'));
+      };
+      filterBy('Duplicate blind IDs');
+      assert(privateCards().length===2&&privateCards()[1].textContent.includes('P1-999'),'duplicates across pages');
+      filterPieces.value='1/2';
+      filterPieces.dispatchEvent(new Event('input'));
+      assert(privateCards().length===1&&privateCards()[0].textContent.includes('P1-999'),'exact compact position');
+      filterBy('Concealed');
+      privateCards()[0].open=true;
+      button(privateCards()[0],'Reveal on dashboard').click();
+      assert(!privateCards().length&&!panel.textContent.includes('SHARED-MARK'),'private filter after reveal');
+      filterBy('Revealed');
+      assert(privateCards().length===1&&privateCards()[0].querySelector('summary').textContent.includes('Revealed'),'revealed summary');
+      button(privateCards()[0],'Conceal').click();
+      button(dialog,'Clear search').click();
+      assert(privateCards().length===40&&!filterPieces.value&&visibility.value==='All pieces','reset private filters');
       filterPieces.value='P1-999';
       filterPieces.dispatchEvent(new Event('input'));
       assert(privateCards().length===1&&privateCards()[0].textContent.includes('P1-999'),'search beyond page');
       button(dialog,'Hide and return').click();
       assert(!dialog.textContent&&!panel.textContent.includes('SHARED-MARK'),'large roster privacy');
+      passDevice(0);
+      assert(!dialog.textContent.includes('SHARED-MARK')&&document.activeElement===button(dialog,'Hide and return'),'reopened private view');
+      button(dialog,'Show my orders').click();
+      window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+      assert(!dialog.open&&!dialog.textContent,'private content retained on page hide');
+      const replacement=newBattle(null,[]);
+      replacement.mode='Advanced';
+      replacement.board.step=3;
+      const sergeantId=catalog.find(t=>t.name==='SERGEANT AT ARMS').id;
+      replacement.units=playerArmy(replacement,0,'2 '+sergeantId).units;
+      installBattle(replacement);
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      const callers=()=>[...dialog.querySelectorAll('label')].filter(l=>l.textContent.includes('SERGEANT AT ARMS')&&l.textContent.includes('Unchecked'));
+      assert(callers().length===2,'acting caller choices');
+      const markCaller=value=>{
+        const field=callers()[0].querySelector('select');
+        field.value=value;
+        field.dispatchEvent(new Event('change'));
+      };
+      markCaller('Called');
+      assert(callers().length===1&&parseBattle(readPreference(battleKey)).units[0].calledRound===1,'acting call save');
+      markCaller('Unchecked');
+      assert(callers().length===2&&!battle.units[0].calledRound,'correct acting caller');
+      hideOrders();
+      assert(!panel.textContent.includes('SERGEANT AT ARMS'),'private replacement leaked');
+      const liveTest=newBattle(null,[]);
+      liveTest.mode='Advanced';
+      liveTest.units=playerArmy(liveTest,0,'1 '+catalog.find(t=>t.name==='Node Team').id).units;
+      installBattle(liveTest);
+      const casualty=value=>{
+        const field=[...dialog.querySelectorAll('label')].find(l=>l.textContent.startsWith('Status ')).querySelector('select');
+        field.value=value;
+        field.dispatchEvent(new Event('change'));
+      };
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      casualty('Casualty');
+      assert(dialog.textContent.includes('Blue · 0')&&dialog.textContent.includes('No surviving TACOM'),'stale private preview');
+      casualty('In play');
+      assert(dialog.textContent.includes('Blue · 2')&&!dialog.textContent.includes('No surviving TACOM'),'restored commander');
+      hideOrders();
+      liveTest.board.step=3;
+      startCommandRound(liveTest);
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      const draft=dialog.querySelector('input[maxlength="100"]');
+      draft.value='Private draft';
+      casualty('Casualty');
+      assert(draft.isConnected&&draft.value==='Private draft'&&dialog.textContent.includes('Blue · 2 remaining'),'casualty reset draft or pool');
+      hideOrders();
+      assert(!panel.textContent.includes('No surviving TACOM'),'command reminder leaked');
       const commandTest=newBattle(byPreset.get('manoel'),[]);
       addPlayer(commandTest,0,'Second Blue');
       commandTest.board.step=2;
@@ -223,7 +304,11 @@ PROBE = """
       battle.mode='Advanced';
       passDevice(2);
       button(dialog,'Show my orders').click();
+      button(dialog,'Desant').click();
+      assert(dialog.textContent.includes('Exterior ')&&!panel.textContent.includes('Exterior '),'private exterior report');
+      assert(parseBattle(readPreference(battleKey)).units[0].link.kind==='Desant','saved exterior link');
       button(dialog,'Embark').click();
+      assert(!dialog.textContent.includes('Exterior '),'embark replaced desant');
       assert(dialog.textContent.includes('Seats '),'passenger report');
       const blindFields=[...dialog.querySelectorAll('label')].filter(l=>l.textContent.startsWith('Blind ID')).map(l=>l.querySelector('input'));
       const setBlind=(index,value)=>{
@@ -292,14 +377,27 @@ PROBE = """
       assert(panel.querySelectorAll('.night-team').length===2,'score per team');
       assert(!panel.textContent.includes('Private test')&&!button(panel,'Private view'),'public scoreboard');
       assert(panel.querySelector('.teach-question'),'teaching prompt');
-      control('night-rules').click();showView();
-      assert(!button(control('army-cards'),'Show builder list'),'public list reveal');
-      control('return-table').click();showView();
+      const tableTools=control('table-rules');
+      const oldHash=location.hash;
+      const oldBoard=JSON.stringify(battle.board);
+      control('night-rules').focus();
+      control('night-rules').click();
+      assert(tableTools.open&&location.hash===oldHash&&!tableTools.contains(control('army-cards')),'public rules isolation');
+      assert(!tableTools.textContent.includes('Private test'),'private data in table rules');
+      control('pick-chart').click();
+      control('chart-strength').value='3';
+      control('chart-apply').click();
+      assert(!control('volley').hidden&&control('attack-strength').value==='3','chart to volley');
+      control('pick-manual').click();
+      control('close-table-rules').click();
+      assert(document.activeElement===control('night-rules')&&JSON.stringify(battle.board)===oldBoard,'table return');
+      assert(control('reference').contains(control('volley'))&&!control('volley').hidden,'restore reference');
       assert(panel.querySelector('.night-player')&&panel.textContent.includes('Blue teammate'),'return to scoreboard');
       button(panel,'Pass turn').focus();
       button(panel,'Pass turn').click();
       assert(document.activeElement===button(panel,'Pass turn'),'night turn focus');
       assert(battle.board.active===1,'scoreboard pass');
+      assert(panel.querySelector('.action-receipt').textContent.includes('Pass turn'),'visible feedback');
       button(panel,'Undo').click();
       assert(battle.board.active===2,'scoreboard undo');
       const nightPoint=()=>button(panel.querySelectorAll('.night-team')[1],'+1 VP');
@@ -339,6 +437,11 @@ PROBE = """
     control('army-text').value='2 FED_INF_PLT-1';
     control('check-army').click();
     assert(control('list-feedback').textContent.includes('2 pieces'),'roster check');
+    const legacyArmy={...armySnapshot(),preset:'custom-99',roster:{'blue:FED_INF_PLT-1':2}};
+    control('army-text').value=JSON.stringify(legacyArmy);
+    control('check-army').click();
+    assert(control('list-feedback').textContent.includes('2 pieces'),'portable scenario army');
+    assert(!armyQRText(legacyArmy).includes('custom-99'),'device-specific QR link');
     const originalRoster=state.roster;
     state.roster=new Map([['FED_INF_PLT-1',2]]);
     control('army-qr').click();
@@ -356,6 +459,16 @@ PROBE = """
     control('find-text').value='air-filling';
     control('find-text').dispatchEvent(new Event('input'));
     assert(control('find-results').textContent.includes('Air-Filling'),'lookup results');
+    control('find-reset').click();
+    assert(document.activeElement===control('find-text')&&!control('find-results').childElementCount,'clear lookup');
+    control('find-kind').value='Units';
+    control('find-kind').dispatchEvent(new Event('change'));
+    const found=control('find-results');
+    assert(found.children.length===20&&found.querySelector('summary small').textContent,'browse unit factions');
+    control('find-more').click();
+    assert(document.activeElement===found.children[20].querySelector('summary'),'next result focus');
+    control('find-refine').click();
+    assert(document.activeElement===control('find-text')&&control('quick-find').scrollTop===0,'refine lookup');
     control('find-close').click();
     assert(location.hash===previousHash,'lookup navigated');
     assert(/Build [a-f0-9]{12}/.test(control('build-info').textContent),'package identifier');
@@ -365,6 +478,99 @@ PROBE = """
       const changed=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
       location.hash=hash;
       await changed;
+    }
+    await visitWorkspace('#builder');
+    const checkPager=prefix=>{
+      const next=control(prefix+'-next'),previous=control(prefix+'-prev');
+      assert(previous.disabled&&!next.disabled,prefix+' initial buttons');
+      next.focus();
+      for(let i=0;i<100&&!next.disabled;i++) next.click();
+      assert(next.disabled&&document.activeElement===previous,prefix+' last page focus');
+      for(let i=0;i<100&&!previous.disabled;i++) previous.click();
+      assert(previous.disabled&&document.activeElement===next,prefix+' first page focus');
+    };
+    checkPager('catalog');
+    {
+      const prior=collection;
+      const filter=control('collection');
+      const firstProfile=async()=>{
+        const box=control('catalog').querySelector('.unit-details');
+        const ready=new Promise(done=>box.addEventListener('toggle',done,{once:true}));
+        box.open=true;
+        await ready;
+        return box;
+      };
+      const group=control('catalog').querySelector('.quantity-input').dataset.group;
+      collection={favorite:[group],owned:{[group]:2},recent:[]};
+      filter.value='owned';
+      filter.onchange();
+      const profile=await firstProfile();
+      const owned=profile.querySelector('input[type=number]');
+      owned.focus();
+      owned.value='3';
+      owned.dispatchEvent(new Event('change'));
+      assert(profile.open&&document.activeElement===owned&&collection.owned[group]===3,'owned count closed profile');
+      filter.closest('details').open=false;
+      owned.value='0';
+      owned.dispatchEvent(new Event('change'));
+      assert(document.activeElement===filter&&!control('catalog').querySelector('.unit-card'),'empty owned focus');
+      filter.value='favorite';
+      filter.onchange();
+      const favoriteBox=await firstProfile();
+      [...favoriteBox.querySelectorAll('button')].find(b=>b.textContent==='Unfavorite').click();
+      assert(document.activeElement===filter&&!collection.favorite.length,'empty favorites focus');
+      collection=prior;
+      storeCollection();
+      filter.value='';
+      filter.onchange();
+    }
+    {
+      const before=state.roster, caps=state.caps;
+      state.roster=new Map([['FED_INF_PLT-1',3],['blue:FED_INF_PLT-1',1]]);
+      state.caps={main:145,blue:220,gray:100};
+      const draftField=name=>[...control('mission-fields').querySelectorAll('label')].find(l=>l.textContent===name).querySelector('textarea');
+      control('copy-force-blue').click();
+      assert(draftField('BLUFOR list').value.startsWith('1 FED_INF_PLT-1')&&draftField('BLUFOR point limit').value==='220','mixed force copy');
+      draftField('GRAYFOR list').value='Existing draft';
+      control('copy-force-gray').click();
+      assert(draftField('GRAYFOR list').value==='Existing draft','missing source erased draft');
+      control('draft-source-gray').value='';
+      control('copy-force-gray').click();
+      assert(draftField('GRAYFOR list').value.startsWith('3 FED_INF_PLT-1')&&draftField('GRAYFOR point limit').value==='145','explicit main force copy');
+      state.roster=before;
+      state.caps=caps;
+      const limit=draftField('Turn limit');
+      const packet=control('mission-json');
+      draftField('Scenario title').value='Round limits';
+      limit.value='6';
+      draftField('Private BLUFOR notes').value='Private test order';
+      control('export-mission').click();
+      assert(JSON.parse(packet.value).fields.rounds==='6'&&!packet.value.includes('Private test order'),'public export');
+      limit.value='1000';
+      limit.dispatchEvent(new Event('input'));
+      assert(!packet.value,'stale scenario export');
+      control('export-mission').click();
+      assert(!packet.value&&control('mission-status').textContent.includes('999'),'invalid round limit');
+      packet.value='Unsaved incoming package';
+      packet.dispatchEvent(new Event('input'));
+      limit.value='5';
+      limit.dispatchEvent(new Event('input'));
+      assert(packet.value==='Unsaved incoming package','pasted package lost');
+      const storedKey='firelock.'+missionStore;
+      const initial=readStored(storedKey);
+      writeStored(storedKey,'[]');
+      control('save-mission').click();
+      assert(control('mission-status').textContent.includes('Another tab')&&readStored(storedKey)==='[]','scenario conflict');
+      if(initial===null) localStorage.removeItem(physicalKey(saveLocation.current,storedKey));
+      else writeStored(storedKey,initial);
+      const write=Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};
+        control('save-mission').click();
+      } finally {Storage.prototype.setItem=write;}
+      assert(selectedPreset().preset.sessionOnly&&readStored(storedKey)===initial,'temporary scenario');
+      control('save-mission').click();
+      assert(selectedPreset().preset.id==='custom-0'&&JSON.parse(readStored(storedKey)).length===1,'scenario retry');
     }
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
@@ -376,10 +582,15 @@ PROBE = """
       control('skip-workspace').click();
       assert(document.activeElement===main,'skip focus '+name);
     }
-    const enteredRules=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
-    openRuleSearch();
-    await enteredRules;
-    assert(document.activeElement===control('lookup'),'linked rule focus');
+    await visitWorkspace('#builder');
+    const card=control('catalog').querySelector('.unit-details');
+    const readyCard=new Promise(done=>card.addEventListener('toggle',done,{once:true}));
+    card.open=true;
+    await readyCard;
+    const inline=card.querySelector('.profile-rules');
+    inline.open=true;
+    inline.querySelector('details').querySelector('summary').click();
+    assert(inline.querySelector('details').open&&inline.querySelector('small').textContent.includes('FM ')&&location.hash==='#builder','inline unit rules');
     const ship=catalog.find(t=>unitBase(t)?.[1]==="50");
     const resized=bookletStandee(ship);
     const frame=previewStrips(resized,artworkSource(resized));
@@ -435,6 +646,7 @@ PROBE = """
     state.pages=PaperLayouts.arrange(Array.from({length:24},(_,ordinal)=>({...printTile,ordinal})),'letter','portrait');
     state.sheetPage=0;
     renderSheet();
+    checkPager('sheet');
     const placedButtons=()=>control('paper-preview').querySelectorAll('.placed');
     const firstSlot=state.pages[0].slots[0];
     const pressSheet=key=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey:true,cancelable:true}));
@@ -448,8 +660,58 @@ PROBE = """
     assert(!control('print-review').textContent,'stale placement review');
     pressSheet('PageUp');
     assert(state.pages[0].slots.includes(firstSlot)&&state.pages.flatMap(p=>p.slots).length===24,'keyboard return');
+    const geometry=()=>JSON.stringify(state.pages.map(p=>p.slots.map(s=>[s.tile.ordinal,s.x,s.y])));
+    const returned=geometry();
+    control('placement-undo').click();
+    assert(state.sheetPage===1&&geometry()!==returned,'undo page transfer');
+    control('placement-redo').focus();
+    control('placement-redo').click();
+    assert(geometry()===returned&&state.sheetPage===0&&document.activeElement===control('placement-undo'),'redo and focus');
+    control('tap-move').click();
+    placedButtons()[0].click();
+    assert(placedButtons()[0].getAttribute('aria-pressed')==='true'&&control('tap-place').disabled,'tap origin');
+    control('tap-cancel').click();
+    assert(geometry()===returned&&control('tap-tools').hidden,'cancel tap move');
+    placedButtons()[0].click();
+    placedButtons()[1].click();
+    assert(geometry()!==returned&&control('tap-tools').hidden,'tap occupied standee');
+    control('placement-undo').click();
+    assert(geometry()===returned,'undo tapped swap');
+    const tapped=state.pages[0].slots[0];
+    placedButtons()[0].click();
+    control('targets').children[1].click();
+    assert(!control('tap-place').disabled,'choose destination sheet');
+    control('tap-place').click();
+    assert(state.pages[1].slots.includes(tapped)&&state.pages.flatMap(p=>p.slots).length===24,'tap transfer');
+    control('placement-undo').click();
+    assert(geometry()===returned,'undo tap transfer');
+    control('tap-move').click();
     control('targets').children[1].click();
     assert(document.activeElement===control('targets').children[1],'lost sheet focus');
+    {
+      const prior=battle, arranged=state.pages;
+      const storageKey=physicalKey(saveLocation.current,'firelock.'+battleKey);
+      const savedTable=localStorage.getItem(storageKey);
+      const ids=makeKeyRows(arranged).map(row=>row.id);
+      battle=null;
+      control('play-layout').click();
+      assert(location.hash==='#assistant'&&state.pages===arranged&&battle.units.length===24&&
+        JSON.stringify(battle.units.map(u=>u.key))===JSON.stringify(ids),'start from arranged print layout');
+      renderHome();
+      assert(control('home-table').parentElement.firstElementChild===control('home-table'),'resume priority');
+      const current=battle;
+      control('play-layout').click();
+      const decision=control('decision');
+      assert(decision.open,'replace layout confirmation');
+      const dismissed=new Promise(resolve=>decision.addEventListener('close',resolve,{once:true}));
+      decision.close('no');
+      await dismissed;
+      assert(current===battle,'cancel kept active game');
+      battle=prior;
+      if(savedTable===null) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey,savedTable);
+      renderHome();
+    }
     state.pages=oldSheets;
     state.sheetPage=oldIndex;
     refreshReprints();
@@ -543,6 +805,9 @@ PROBE = """
     assert(control('entry-from').value==='','stale deployment reference');
     control('map-new').click();
     control('map-trace').click();
+    assert(control('map-measure').disabled&&control('map-undo').disabled&&
+      !control('map-cancel').hidden&&control('map-mode').textContent.includes('Trace'),'draft controls');
+    control('trace-coordinates').open=true;
     const traceAt=(x,y)=>{
       control('vertex-x').value=x;
       control('vertex-y').value=y;
@@ -565,6 +830,7 @@ PROBE = """
     traceAt(6.125,7);
     control('map-finish').click();
     const drawn=JSON.parse(readPreference(mapStorage)).items[0];
+    assert(!control('map-measure').disabled&&control('map-cancel').hidden,'restore map tools');
     assert(drawn.x===4.125&&drawn.vertices.length===3&&control('trace-entry').hidden,'exact trace');
     control('map-undo').click();
     if(location.protocol==='http:') {
@@ -577,7 +843,9 @@ PROBE = """
       };
       await waitFor(()=>!control('pack-save').hidden&&navigator.serviceWorker.controller,30,'worker registration');
       control('pack-save').click();
+      assert(!control('pack-progress').hidden,'download progress');
       await waitFor(()=>!control('pack-save').disabled,180,'offline save');
+      assert(control('pack-progress').hidden,'download completion');
       assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
       const paths=JSON.parse(control('pack-files').textContent);
       const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
@@ -601,6 +869,7 @@ PROBE = """
       const failures=[];
       go('assistant');
       byId('empty-table').click();
+      assert(!byId('decision').open,'unexpected saved game before offline checks');
       byId('game-night').click();
       byId('teach-game').click();
       assert(byId('session').querySelector('.night-team'),'offline scoreboard');
@@ -615,14 +884,23 @@ PROBE = """
             const bar=doc.querySelector('.routes');
             await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
             const field=byId('catalog').querySelector('.quantity-input');
+            const pager=byId('catalog-prev').parentElement;
+            await waitFor(()=>parseFloat(view.getComputedStyle(field).scrollMarginTop)>=bar.offsetHeight+pager.offsetHeight,20,'catalog focus clearance '+width);
             const probe=doc.createElement('canvas').getContext('2d');
             const style=view.getComputedStyle(field);
             probe.font=style.fontSize+' '+style.fontFamily;
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
           }
           if(route==='home') {
+            const guide=byId('first-game');
+            guide.open=true;
+            assert(guide.textContent.includes('Start with this layout')&&guide.scrollWidth<=guide.clientWidth+2,'first game guide '+width);
+            for(const link of guide.querySelectorAll('a')) assert(byId(link.hash.slice(1)),'guide destination');
+            guide.open=false;
             byId('find-open').click();
             const lookup=byId('quick-find');
+            byId('find-kind').value='Units';
+            byId('find-kind').dispatchEvent(new view.Event('change'));
             assert(lookup.open&&lookup.scrollWidth<=lookup.clientWidth+2,'lookup overflow '+width);
             byId('find-close').click();
           }
@@ -630,6 +908,16 @@ PROBE = """
             const points=byId('session').querySelectorAll('.night-points button');
             assert(points.length===4&&[...points].every(el=>el.getBoundingClientRect().height>=44),'score targets '+width);
             assert(byId('session').querySelector('.teach-question'),'rotated teaching '+width);
+            byId('night-rules').click();
+            const tools=byId('table-rules'),body=byId('table-tool-body');
+            for(const tool of ['manual','volley','chart']) {
+              byId('pick-'+tool).click();
+              assert(!byId(tool).hidden&&body.scrollWidth<=body.clientWidth+2,'table tool overflow '+tool+' '+width+' '+scale);
+              body.scrollTop=body.scrollHeight;
+              const exit=byId('close-table-rules').getBoundingClientRect();
+              assert(exit.height>=44&&exit.top>=0&&exit.bottom<=height,'table tool exit '+width);
+            }
+            byId('close-table-rules').click();
           }
           if(root.scrollWidth>root.clientWidth+2) {
             const offender=[...doc.querySelectorAll('main:not([hidden]) *')].filter(n=>n.getBoundingClientRect().right>root.clientWidth+2)

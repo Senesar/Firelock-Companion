@@ -4,6 +4,23 @@ Track changes on [develop](https://github.com/Senesar/Firelock-Companion/tree/de
 
 Checked means present in source. Open means unfinished or awaiting the specified evidence. A browser pass alone cannot establish rules accuracy, physical scale or usability on hardware. Update the relevant items with each focused PR. Keep proposed additions distinct from original requirements.
 
+## Tablet workflow review
+
+This review follows a player from Hackensack setup through printing, play and recovery. It uses source inspection and browser exercises. Test on a physical tablet before closing the accessibility item. Priorities reflect interruption frequency and risk of losing work.
+
+| Workspace | Friction observed | Change or acceptance check | Priority |
+|---|---|---|---|
+| Game Assistant | Looking up a rule left the game and fullscreen. Long briefings pushed actions down. | Rules & dice opens over the table. Keep its exit visible. Show the last action beside the controls and phase actions before the briefing. | Implemented |
+| Rules Reference | Players had to find the right section on a long page during play. | Open Volley during Fire and Close combat. Let players switch to Rules or Kill table without losing their inputs. | Implemented |
+| Army Builder | Opening a linked rule left the profile and changed the reference search. | Expand rule text and source within the card. Keep comparison and filters intact. | Implemented |
+| Print Workshop | The first-game instructions send players elsewhere to start from the printed sheet. | Offer a direct start from the current layout, preserving blind IDs. Require confirmation before replacing a live game. | Implemented |
+| Scenarios | The difference between loading forces, printing and starting a game is unclear. | Explain each destination beside the selected forces. Flag when loading would replace a custom layout. | Implemented |
+| Map Workshop | File actions and selection tools can be far from the canvas in portrait. | Group tools by current selection. Keep undo and active drawing mode beside the canvas. Keep conflicting tools unavailable during a polygon trace. | Implemented |
+| Home | The running table competes with five other destinations. | Prioritize resuming an unfinished game. Show round and phase only, with no concealed data. | Implemented |
+| Settings | Saving offline and installing a shortcut have separate effects. | Keep progress, readiness and retry beside the relevant action. Retest reconnect and storage errors on devices. | Implemented |
+
+For the next physical run, count workspace changes per turn, unintended phase changes and times the keyboard covers a control. Verify one-handed reach in both orientations before deciding on a fixed navigation bar.
+
 ## Next work in order
 
 Each item is a proposed PR. Keep existing manual controls available. Do not require players to record every action.
@@ -38,6 +55,12 @@ Evidence in [the interface](src/index.html), [startup](src/startup.js), [styles]
 
 - [x] Check preview annotations and representative workspace controls against their rendered backgrounds in all themes.
 
+- [x] Check the private exit after revealing orders and scrolling through a long roster. Test cleanup on page hide.
+
+- [x] Check keyboard focus at both boundaries for the standee catalog and print sheet controls.
+
+- [x] Maintain open profiles for owned quantity changes and retain a visible keyboard destination after removing the last favorite or owned item.
+
 - [ ] Verify keyboard order, screen-reader labels, contrast, target sizes and text scaling across every workspace.
 - [ ] Before adding a second rules edition, test old lists and saves against both datasets. Preserve original costs, stable IDs and source provenance.
 
@@ -48,6 +71,11 @@ Evidence in [army analysis](src/army.js) and [saved lists](src/lists.js).
 - [x] Force caps, command slots, paid and free allocations, paired pricing, seat and direct tow checks, advisory warnings and combined filters.
 - [x] Profiles, comparisons, favorites, collection counts, named revisions, duplication, text and JSON interchange.
 - [x] Check exterior rider limits, two-space passengers, hitched Cuttle capacity, Sandshell vehicles and unlimited intermediate tow links.
+- [x] Apply the Sergeant at Arms fallback to private Support checks across teammates and flag the District Captain deputy restriction.
+
+- [x] Separate custom scenario links from portable rosters. Preserve published presets and full backup links.
+
+- [x] Check exterior riders separately from interior capacity, aircraft tow limits and Node Team and District Captain slot pricing at standard and intermediate caps.
 - [ ] Verify organizational restrictions, special transports, towing chains, free allowances and tactical tags by faction. Keep unofficial source editions visible.
 - [x] Army folders, search, clipboard recovery, text validation and device sharing.
 - [x] Evaluate QR transfer using a large army. Tested 90 entries with 10 pieces each. Verify phone camera readability on hardware.
@@ -59,6 +87,7 @@ Evidence in [component selection](src/workshop.js), [packets](src/packet.js) and
 - [x] Matching blinds, suggested markers, manual adjustments, token sorting, labels, private keys, roster, references, scenario briefings and kill table.
 - [x] Aligned and condensed arrangements, movable pieces, reprints, offsets, printer profiles, calibration, grayscale, draft artwork and SVG cuts.
 - [x] Check digital placement, artwork proportions, label template coordinates and map output sizes. Generate plain-paper label proofs.
+- [x] Check PDF drawing calls for tab label fit, two 40 mm faces, equal end tabs and no unit captions on blinds. Include booklet sizes.
 - [ ] Inspect every standee tab, alternate art, faction marker, fold, credit and footprint against the source sheets. Check suggested counts for exceptional units.
 - [ ] Verify physical registration, including duplex alignment, partial label sheets and cutter imports. Record actual measurements under release checks.
 
@@ -70,8 +99,16 @@ Evidence in [reference](src/reference.js), [combat](src/combat.js) and [mission 
 - [x] Nine preset briefings, scenario launch, editable custom packages and optional private notes.
 - [x] Resolve Protection, Kraken and Immortals in the calculator. Link faction references and warn on Leviathan towing.
 - [x] Link exterior riders, embarkation, hitching, airborne tow, watercraft and eight faction entries to searchable and printed references.
+- [x] Link eleven core equipment and combat rules to unit profiles, searchable rules and printed field notes.
+
 - [ ] Expand definitions, faction mechanics, special abilities, printed references and supplied errata. Resolve the missing separate Reunión profile only with a verified source.
 - [x] Local private handouts for nine presets and ten booklet map pages for the first five Compendium scenarios.
+- [x] Copy one selected builder force and its own limit into each scenario side, including mixed rosters.
+
+- [x] Check point and round limits after copying all nine scenarios. Invalidate generated exports after edits.
+
+- [x] Test stale scenario writes, storage failure and retry without allocating another draft’s number.
+
 - [ ] Associate separately supplied map files for the remaining four scenarios.
 
 ## 9.4 — Game Assistant
@@ -88,7 +125,12 @@ Evidence in [dashboard](src/dashboard.js), [players](src/players.js), [objective
 - [x] Match new sessions to paired print IDs, search the private roster and check duplicate IDs and player transfers in browser tests.
 - [x] Limit the displayed private unit cards to 40 while searching all owned pieces. Exercise full-sized army imports and map exports.
 - [x] Rehearse six rounds of Hackensack from paired print selection through handoff, checkpoint, control correction and public recap in automated tests.
-- [ ] Test a complete game with printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
+- [x] Refresh living command in private views without resetting Support spending or draft calls. Keep loss reminders off public screens.
+
+- [x] Provide a Hackensack walkthrough for preserving printed IDs. Verify in-app destinations and packaged README navigation.
+
+- [x] Simulate Hackensack through round six with generated blind IDs, roster transfers and manual corrections. Exercise private lookup across pages.
+- [ ] Test a complete game with physically printed blind IDs. Verify player transfers, concealed data and manual overrides. Older sessions without mission IDs retain manual notes.
 
 ## 10.0 — Map Workshop
 

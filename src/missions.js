@@ -56,7 +56,10 @@ function customMission(record) {
   let total=0;
   for(const side of ['blue','gray']) {
     const units=new Map();
-    for(const [key,n] of parseArmy(custom[side]).roster) {
+    const army=parseArmy(custom[side]);
+    if(new Set([...army.roster.keys()].map(key=>rosterEntry(key).side)).size>1)
+      throw Error('Use one force per scenario list. Choose a source in the '+sideTitles[side]+' section.');
+    for(const [key,n] of army.roster) {
       const {tile}=rosterEntry(key);
       units.set(tile.id,(units.get(tile.id)||0)+n);
       total+=n;
@@ -79,39 +82,97 @@ function scenarioText(fields,includeNotes=false) {
   return JSON.stringify({format:'Firelock scenario 1',version:game.version,fields:copy},null,2);
 }
 
+// Copy one force with its own agreed limit. The last edited side and
+// preset selection can both differ from the actual roster after an import.
+function draftForce(roster,caps,destination,source='auto') {
+  const entries=Array.from(roster,([key,count])=>({...rosterEntry(key),count}));
+  const sides=new Set(entries.map(entry=>entry.side));
+  if(source==='auto') source=sides.size===1&&sides.has('')?'':destination;
+  const selected=entries.filter(entry=>entry.side===source);
+  if(!selected.length) throw Error('No pieces in '+(sideTitles[source]||'Main force')+'. Choose a different source. Draft unchanged.');
+  return {
+    label:sideTitles[source]||'Main force',
+    cap:String(caps[source||'main']),
+    text:selected.map(({tile,count})=>count+' '+tile.id+' # '+tile.name).join('\n')
+  };
+}
+
+// An unsaved draft must never become a numbered link in a roster or
+// backup. Another tab could later assign that number to a different game.
+function savedScenarioId(id) {
+  return byPreset.get(id)?.sessionOnly?'':id;
+}
+
 function initializeMissions() {
   const fields={}, status=control('mission-status'), transfer=control('mission-json');
+  // Only discard packages generated from this draft. A pasted package
+  // may be the player's only copy and is independent of subsequent edits.
+  let generated=false;
+  function invalidateExport() {
+    if(!generated) return;
+    transfer.value='';
+    generated=false;
+    status.textContent='Draft changed. Export again for an updated package.';
+  }
+  transfer.addEventListener('input',()=>{generated=false;});
   const saved=[];
-  let readable=true;
-  function register(preset) {
-    preset.id='custom-'+saved.length;
-    saved.push(preset.custom);
+  let readable=true, original, temporary=0;
+  function register(preset,stored=true) {
+    if(stored) {
+      preset.id='custom-'+saved.length;
+      saved.push(preset.custom);
+    } else {
+      preset.id='temporary-'+(++temporary);
+      preset.sessionOnly=true;
+    }
     byPreset.set(preset.id,preset);
-    control('preset').add(new Option('Custom '+saved.length+' · '+preset.title,preset.id));
+    const label=stored?'Custom '+saved.length:'Session only '+temporary;
+    control('preset').add(new Option(label+' · '+preset.title,preset.id));
   }
   try {
-    const records=JSON.parse(readPreference(missionStore)||'[]');
+    original=readStored('firelock.'+missionStore);
+    const records=JSON.parse(original??'[]');
+    if(!Array.isArray(records)) throw Error('Invalid scenario library.');
     for(const fields of records) register(customMission(JSON.parse(scenarioText(fields,true))));
   } catch {readable=false; status.textContent='Stored scenarios could not be read. New drafts will be session only.';}
   for(const [key,label] of Object.entries(scenarioFields)) {
     const wrapper=element('label','',label);
     const input=fields[key]=element('textarea');
     input.rows=['blue','gray'].includes(key)?5:2;
+    input.addEventListener('input',invalidateExport);
+    if(key==='rounds') {
+      input.inputMode='numeric';
+      input.placeholder='1–999 rounds, blank or 0 for no limit';
+    }
     if(key.endsWith('Cap')) input.value='100';
     wrapper.append(input);
     control('mission-fields').append(wrapper);
     if(key==='blue'||key==='gray') {
-      const button=element('button','button small','Copy current army to '+sideTitles[key]);
+      const tools=element('div','army-fields');
+      const label=element('label','','Source for '+sideTitles[key]);
+      const source=element('select');
+      source.id='draft-source-'+key;
+      for(const [value,title] of [['auto','Matching side or sole main force'],['','Main force'],['blue','BLUFOR'],['gray','GRAYFOR']])
+        source.add(new Option(title,value));
+      label.append(source);
+      const button=element('button','button small','Copy into '+sideTitles[key]);
+      button.id='copy-force-'+key;
       button.addEventListener('click',()=>{
-        fields[key+'Cap'].value=String(state.caps[state.loadedSide?key:'main']);
-        input.value=[...state.roster].filter(([k])=>!rosterEntry(k).side||rosterEntry(k).side===key)
-          .map(([k,n])=>n+' '+rosterEntry(k).tile.id+' # '+rosterEntry(k).tile.name).join('\n');
+        try {
+          const force=draftForce(state.roster,state.caps,key,source.value);
+          fields[key+'Cap'].value=force.cap;
+          input.value=force.text;
+          invalidateExport();
+          status.textContent=force.label+' copied into '+sideTitles[key]+' with a '+force.cap+' point limit.';
+        } catch(error) {status.textContent=error.message;}
       });
-      control('mission-fields').append(button);
+      tools.append(label,button);
+      control('mission-fields').append(tools);
     }
   }
   function fill(values) {
     for(const key of Object.keys(fields)) fields[key].value=String(values[key]??'');
+    generated=false;
     transfer.value='';
     control('share-orders').checked=false;
     status.textContent='Draft loaded. Save to add it to the selector.';
@@ -119,6 +180,7 @@ function initializeMissions() {
   control('link-table').addEventListener('click',()=>{
     try {
       const m=validateMap(JSON.parse(readPreference(mapStorage)));
+      invalidateExport();
       fields.map.value=m.title+' / r'+m.revision;
       fields.board.value=m.width+' × '+m.height+' inches';
       status.textContent='Map reference copied. Share the map separately.';
@@ -130,24 +192,37 @@ function initializeMissions() {
     if(preset.custom) return fill(preset.custom);
     const [board,,rules]=missionGuides[preset.id];
     const [,deployment,objectives]=briefings[preset.id];
-    const draft={title:preset.title,board,objectives,deployment,rules,blueCap:preset.blue.points,grayCap:preset.gray.points,map:missionLines(preset).at(-1)};
+    const draft={
+      title:preset.title,board,objectives,deployment,rules,rounds:battleLimits[preset.id]??'',
+      blueCap:preset.blue.cap??preset.blue.points,grayCap:preset.gray.cap??preset.gray.points,
+      map:missionLines(preset).at(-1)
+    };
     for(const side of ['blue','gray']) draft[side]=Object.entries(preset[side].units).map(([id,n])=>n+' '+id+' # '+byId.get(id).name).join('\n');
     fill(draft);
   });
-  control('share-orders').addEventListener('change',()=>{transfer.value='';});
+  control('share-orders').addEventListener('change',invalidateExport);
   for(const action of ['save','export','import']) control(action+'-mission').addEventListener('click',()=>{
     try {
       if(action==='import') return fill(customMission(JSON.parse(transfer.value)).custom);
       const values=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value]));
+      // Validate new edits here so older free-text briefing limits remain readable.
+      const rounds=values.rounds.trim();
+      if(rounds&&(!/^\d+$/.test(rounds)||Number(rounds)>999))
+        throw Error('Use a whole round limit from 0 to 999 or leave it blank. Put conditional endings in Objectives.');
       const preset=customMission(JSON.parse(scenarioText(values,true)));
       if(action==='export') {
         transfer.value=scenarioText(preset.custom,control('share-orders').checked);
+        generated=true;
         transfer.focus();
-        status.textContent='Package ready to copy.';
+        status.textContent=control('share-orders').checked?'Private package includes orders. Keep it with the game runner.':'Package ready to copy. Private orders omitted.';
         return;
       }
-      const stored=readable && savePreference(missionStore,JSON.stringify([...saved,preset.custom]));
-      register(preset);
+      if(readable&&readStored('firelock.'+missionStore)!==original)
+        throw Error('Another tab changed the scenarios. Export your draft before reloading. Nothing was overwritten.');
+      const next=JSON.stringify([...saved,preset.custom]);
+      const stored=readable&&savePreference(missionStore,next);
+      if(stored) original=next;
+      register(preset,stored);
       control('preset').value=preset.id;
       control('preset-side').value='both';
       updatePresetDetails();

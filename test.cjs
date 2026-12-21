@@ -59,6 +59,10 @@ for (const [, attributes, script] of html.matchAll(/<script([^>]*)>([^]*?)<\/scr
 
 async function runTests() {
   assert(versions.includes('0.9.8'));
+  assert.deepEqual(findPublicEntries('','',true,true),[]);
+  assert(findPublicEntries('','Rules',false,false).length>20);
+  assert(findPublicEntries('','Scenarios',true,true).every(entry=>entry.kind==='Scenarios'));
+  assert(!findPublicEntries('','Units',false,true).some(entry=>entry.title.includes('WEST WIND')));
   assert.equal(findPublicEntries('west wind','Units',false,true).length,0);
   assert(findPublicEntries('west wind','Units',true,true).some(r=>r.title.includes('WEST WIND')));
   assert(findPublicEntries('hackensack','Scenarios',false,false).some(r=>r.title.toLowerCase().includes('hackensack')));
@@ -106,6 +110,14 @@ async function runTests() {
   const named = name => catalog.find(t => t.name === name);
   const nodes = named('Node Team');
   const captain = named('DISTRICT CAPTAIN');
+  for(const cap of [100,101,150,200,300,400,500]) {
+    const required=Math.ceil(cap/100);
+    for(const [leader,price] of [[nodes,20],[captain,10]]) {
+      const force=analyzeForce([[leader,required+2]],cap);
+      assert.equal(force.command,required);
+      assert.equal(force.total,2*price);
+    }
+  }
   const rifles = named('CONSTITUTION RIFLES');
   assert.equal(analyzeForce([[nodes,3]],150).total,20);
   assert.equal(analyzeForce([[nodes,2],[named('G1 “Ganglion”'),1]],200).total,40);
@@ -154,8 +166,50 @@ async function runTests() {
   assert.deepEqual(commandAllocation(fleetTable),[18,9]);
   fleetTable.units[0].lost=true;
   assert.equal(livingMandate(fleetTable,0).total,0);
+  {
+    const lead={id:prefect.id,team:2,lost:true};
+    const relay={id:named('RELAY TEAM').id,team:0};
+    const other={id:captain.id,team:1};
+    const table={teams:[0,1,0],board:{},units:[lead,relay,other]};
+    assert(commandLossReminder(table,0).includes('round end'));
+    assert(!commandLossReminder(table,1));
+    lead.id=witness.id;
+    lead.lost=false;
+    assert(!commandLossReminder(table,0));
+    lead.lost=true;
+    table.missionId='hackensack';
+    assert(!commandLossReminder(table,0));
+    table.missionId='';
+    relay.id=named('SERGEANT AT ARMS').id;
+    assert(!commandLossReminder(table,0));
+    relay.lost=true;
+    assert(commandLossReminder(table,0));
+  }
   assert.equal(testPool(['POLITICAL OFFICERS','MILITARY PREFECTS']),0);
   assert.equal(testPool(['SERGEANT AT ARMS','SERGEANT AT ARMS']),1);
+  {
+    const gameTable=newBattle(null,[]);
+    addPlayer(gameTable,0,'Ally');
+    gameTable.board.step=3;
+    const sergeant=named('SERGEANT AT ARMS');
+    for(const [owner,tile] of [[0,sergeant],[1,captain],[2,sergeant]])
+      gameTable.units=playerArmy(gameTable,owner,'1 '+tile.id).units;
+    const [own,enemy,ally]=gameTable.units;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[own]);
+    assert.deepEqual(actingCallerOptions(gameTable,2),[ally]);
+    ally.calledRound=1;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[]);
+    assert.deepEqual(actingCallerOptions(gameTable,2),[ally]);
+    gameTable.board.round++;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[own]);
+    enemy.team=2;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[]);
+    enemy.lost=true;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[own]);
+    own.lost=true;
+    assert.deepEqual(actingCallerOptions(gameTable,0),[]);
+    assert.equal(commandAllocation(gameTable)[0],1);
+  }
   assert.equal(testPool(['DISTRICT CAPTAIN','SERGEANT AT ARMS']),2);
   assert.equal(analyzeForce([[named('SERGEANT AT ARMS'),2]],100).command,1);
   assert.equal(analyzeForce([[captain,1],[named('SERGEANT AT ARMS'),1]],100).command,1);
@@ -220,7 +274,38 @@ async function runTests() {
   assert(transportReport(train).join(' ').includes('Seats 2 / 2'));
   train[1].lost=true;
   assert(transportReport(train).join(' ').includes('Seats 2 / 1'));
+  // Interior, exterior and tow links share an ownership graph, but never
+  // share a capacity calculation. Use actual profiles from both editions.
+  {
+    const team=catalog.find(t=>t.profile?.stats.startsWith('Inf,')&&!t.blind&&desantTraits(t).eligible);
+    const squad=catalog.find(t=>t.profile?.stats.startsWith('Inf (S)')&&!t.blind&&desantTraits(t).eligible);
+    const outside=(carrier,passengers,inside=false)=>{
+      const units=[named(carrier),...passengers].map((t,i)=>({id:t.id,team:0,key:String(i)}));
+      units.slice(1).forEach((u,i)=>setTransport(units,u,'0',inside&&i===0?'Inside':'Desant'));
+      return transportReport(units).join(' ');
+    };
+    assert.match(outside('“Vauban”',[squad,squad]),/Exterior 4 \/ 4/);
+    assert.match(outside('CK-B “BASKET”',[squad,squad,squad]),/Exterior 6 \/ 6/);
+    assert.match(outside('CB.76 “Miséricorde”',[squad,team]),/Exterior 3 \/ 3.*may fire/);
+    assert.match(outside('T.K-3 “OGOGORO”',[squad]),/Carrier may fire/);
+    assert.match(outside('Y1 “Yardfish”',[squad,team]),/capacity exceeded.*share Active Camouflage/);
+    assert.match(outside('VBD-U “Denmother”',[team,squad],true),/Seats 1 \/ 1.*Exterior 2 \/ 2.*never both/);
+    for(const name of ['RAJA VCI “OSUANG-II”','RAJA VCC “KAPPA”','CK-B SPECIAL “AMPHORA”','BOA33 “Nail” (Prisoner Barge)','HzN-22 “Hugag”'])
+      assert.match(outside(name,[team]),/Cannot carry exterior riders/,name);
+    assert.match(outside('ANWAN OSH-K “SANDPIPER”',[team]),/even while airborne.*0.9.7/);
+    for(const name of ['PACK MULES','PRIZEHOUNDS','Mounted Serjeants'])
+      assert.match(outside('“Vauban”',[named(name)]),/cannot desant/,name);
+  }
   const boat=named('VN/E.11 “SANDSHELL”');
+  for(const [term,page] of Object.entries({"Ammo": 36, "Amphibious": 71, "Assault Specialist": 71, "NBC": 72, "Resupply": 74, "Melee": 78, "Multi-Gun": 78, "No CC": 78, "Slow Round": 80, "Turret": 81, "Underbarrel": 81})) {
+    const result=findPublicEntries(term,'Rules',false,false)[0];
+    assert.equal(result.title,term);
+    assert(result.lines.includes('FM 1-8X · 0.9.8 p. '+page));
+    assert(catalog.some(tile=>linkedRules(tile).includes(term)),term);
+  }
+  const paddleNotes=linkedRules(named('S36 “Paddle”'));
+  for(const tag of ['Multi-Gun','Turret','Slow Round']) assert(paddleNotes.includes(tag));
+  assert(!paddleNotes.includes('Amphibious'));
   assert(linkedRules(cuttle).includes('Cuttle'));
   assert(linkedRules(tractor).includes('Hitching · tow chains'));
   assert(linkedRules(boat).includes('Embarkation · disembarkation'));
@@ -239,6 +324,9 @@ async function runTests() {
     assert(analysis.notes.some(n=>n.includes('1 infantry unit without seats')));
   }
   assert(analyzeForce([[wagon,1]],100).notes.some(n=>n.includes('0 of 1 fit')));
+  const backbone=named('AES514 “Backbone”');
+  assert(analyzeForce([[backbone,1],[wagon,3]],200).notes.some(n=>n.includes('1 of 3 fit')));
+  assert(analyzeForce([[backbone,1],[wagon,3],[named('Field Gun'),1]],200).notes.some(n=>n.includes('0 of 3 fit')));
   assert(analyzeForce([[tractor,1],[wagon,6]],100).notes.some(n=>n.includes('5 of 6 fit')));
   assert(analyzeForce([[tractor,1],[wagon,5],[named('Field Gun'),1]],100).notes.some(n=>n.includes('4 of 5 fit')));
   assert(ruleSource(details.rules.Mandate[0]).startsWith('FM 100-1-AP'));
@@ -319,6 +407,26 @@ async function runTests() {
   assert.equal(setQuantity(catalog[0], '', 2), 2);
   assert.equal(setQuantity(catalog[0], '', 0), 0);
   const pieces = catalog.map((tile, ordinal) => ({ ...tile, ordinal }));
+  // Inspect the actual PDF drawing calls in local coordinates before any
+  // sheet rotation. Each folded piece has two 40 mm faces and equal tabs.
+  {
+    const proof=await PDFLib.PDFDocument.create();
+    const font=await proof.embedFont(PDFLib.StandardFonts.Helvetica);
+    for(const tile of [...pieces,...printCopies]) {
+      const folds=[],captions=[];
+      const page={pushOperators(){},drawRectangle(){},drawLine(line){folds.push(line.start.x/pointsPerMm);},
+        drawText(text,options){captions.push(text);assert(font.widthOfTextAtSize(text,options.size)<=tile.h-4,tile.id);}};
+      drawFinishing(page,{tile,x:0,y:0,w:tile.w,h:tile.h},792,font,{guides:true});
+      const boundaries=[0,...folds,tile.w/pointsPerMm];
+      const spans=boundaries.slice(1).map((n,i)=>Math.round((n-boundaries[i])*100)/100);
+      assert.deepEqual(spans,[tile.base/2,40,40,tile.base/2],tile.id);
+      assert.equal(captions.length,tile.blind?0:2,tile.id);
+      if(!tile.blind) {
+        assert(captions[0].includes(' pts')&&!/undefined|NaN/.test(captions[0]),tile.id);
+        assert(captions[1].includes(printable(tile.faction)),tile.id);
+      }
+    }
+  }
   const proofOptions={dx:0,dy:0};
   const reviewedSheets=PaperLayouts.arrange(pieces,'letter','auto',false);
   assert(!reviewSheets(reviewedSheets,proofOptions).some(note=>/overlap|differ from/.test(note)));
@@ -370,8 +478,29 @@ async function runTests() {
   assert.equal(control('extra-factions').children.length, expansion.length);
   for (const tile of catalog.filter(t => t.antipodes)) state.roster.set(tile.id, 1);
   repackRoster();
+  const layoutSignature=()=>JSON.stringify(state.pages.map(page=>page.slots.map(s=>[s.tile.ordinal,s.x,s.y,s.w,s.h])));
+  const originalLayout=layoutSignature();
+  {
+    const page=state.pages[0], piece=page.slots[0];
+    const rect={left:0,top:0,width:200,height:300,right:200,bottom:300};
+    const edge=placementPoint({clientX:200,clientY:300},rect,page,piece,0,0);
+    assert(edge.inside);
+    assert.equal(edge.x,page.width-PaperLayouts.margin-piece.w);
+    assert.equal(edge.y,page.height-PaperLayouts.bottomMargin-piece.h);
+  }
   const [first, second] = state.pages;
   moveStandee(first.slots[0], first, second, { x: 18, y: 18 });
+  const displacedLayout=layoutSignature();
+  assert.notEqual(originalLayout,displacedLayout);
+  restorePlacement(false);
+  assert.equal(layoutSignature(),originalLayout);
+  restorePlacement(true);
+  assert.equal(layoutSignature(),displacedLayout);
+  restorePlacement(false);
+  moveStandee(state.pages[0].slots[0],state.pages[0],state.pages[1],null);
+  assert(control('placement-redo').disabled);
+  repackRoster();
+  assert(control('placement-undo').disabled&&control('placement-redo').disabled);
   checkPages(state.pages, state.roster.size);
   for (const checked of [true, false]) {
     officialArt.checked = checked;
@@ -398,6 +527,14 @@ async function runTests() {
   const packetPages = PaperLayouts.arrange(expanded,'letter','auto',false);
   const paired = makeKeyRows(packetPages);
   assert.equal(paired.length,3);
+  assert.equal(unitStickerDetail('GR01',{faction:'Federal',force:{name:'GRAYFOR'}}),'GR01 / GRAYFOR / Federal');
+  assert.equal(unitStickerDetail('F01',{faction:'Federal'}),'F01 / Federal');
+  assert.match(reviewBlindPairs(paired,false).join(' '),/3 matched.*Private blind key/);
+  assert.equal(reviewBlindPairs(paired,true).length,1);
+  const mismatched=[selected[1],selected[3]];
+  const mismatch=reviewBlindPairs(makeKeyRows(PaperLayouts.arrange(mismatched,'letter','auto')),true).join(' ');
+  assert.match(mismatch,/0 matched.*1 unit without a blind.*1 spare faction blind.*No private blind key/);
+  assert(!mismatch.includes(infantry.name));
   assert.equal(new Set(paired.map(r => r.blindPosition)).size,3);
   const options = {...workshopOptions(),start:30,guides:true,registration:true,privateKey:true,
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
@@ -484,6 +621,19 @@ async function runTests() {
   renderRules();
   assert.equal(control('results').children.length,1);
   const draft={title:'Training',blue:'1 '+infantry.id,gray:'2 '+infantry.id,blueNotes:'Hidden orders',objectives:'Hold'};
+  {
+    const caps={main:155,blue:210,gray:90};
+    const roster=new Map([[infantry.id,3],['blue:'+infantry.id,1],['gray:'+infantry.id,2]]);
+    const blue=draftForce(roster,caps,'blue');
+    assert.equal(blue.cap,'210');
+    assert(blue.text.startsWith('1 '));
+    assert.equal(draftForce(roster,caps,'gray','').cap,'155');
+    assert.equal(draftForce(roster,caps,'blue','gray').cap,'90');
+    assert.equal(draftForce(new Map([[infantry.id,1]]),caps,'gray').cap,'155');
+    assert.throws(()=>draftForce(new Map([['blue:'+infantry.id,1]]),caps,'gray'),/unchanged/);
+    const mixed={...draft,blue:'1 blue:'+infantry.id+'\n2 gray:'+infantry.id};
+    assert.throws(()=>customMission(JSON.parse(scenarioText(mixed))),/one force/);
+  }
   const share=scenarioText(draft);
   assert(!share.includes('Hidden orders'));
   const mission=customMission(JSON.parse(scenarioText(draft,true)));
@@ -496,12 +646,60 @@ async function runTests() {
   control('import-mission').click();
   control('save-mission').click();
   assert.equal(selectedPreset()?.preset.title,'Training');
+  {
+    const local={...sample,preset:selectedPreset().preset.id};
+    const legacy=armyText(sample).replace('"preset":""','"preset":"custom-0"');
+    assert.equal(validateArmy(local).preset,'custom-0');
+    assert(!armyText(local).includes('custom-0'));
+    for(const text of [armyText(local),armyQRText(local),JSON.stringify(local),legacy,JSON.stringify({...local,preset:'custom-99'})]) {
+      const incoming=parseArmy(text);
+      assert.equal(incoming.preset,'');
+      assert.deepEqual(Object.fromEntries(incoming.roster),local.roster);
+      assert.deepEqual(incoming.caps,local.caps);
+    }
+    assert.equal(local.preset,'custom-0');
+    assert.equal(parseArmy(armyText({...sample,preset:'hackensack'})).preset,'hackensack');
+    assert.throws(()=>parseArmy(JSON.stringify({...sample,preset:'bad-preset'})));
+  }
   for(const preset of presets) {
     assert(missionLines(preset).length>=5);
     control('preset').value=preset.id;
     control('edit-mission').click();
     control('export-mission').click();
     assert(control('mission-json').value, preset.title+' '+control('mission-status').textContent);
+    const copied=customMission(JSON.parse(control('mission-json').value));
+    assert.equal(newBattle(copied,[]).limit,newBattle(preset,[]).limit,preset.title);
+    assert.equal(copied.blue.cap,preset.blue.cap??preset.blue.points);
+    assert.equal(copied.gray.cap,preset.gray.cap??preset.gray.points);
+  }
+  {
+    const key='firelock.'+missionStore;
+    const before=readStored(key);
+    const other=JSON.stringify([...JSON.parse(before),draft]);
+    const selected=control('preset').value;
+    writeStored(key,other);
+    control('save-mission').click();
+    assert.match(control('mission-status').textContent,/Another tab/);
+    assert.equal(readStored(key),other);
+    assert.equal(control('preset').value,selected);
+    writeStored(key,before);
+    const write=localStorage.setItem;
+    try {
+      localStorage.setItem=()=>{throw Error('quota');};
+      control('save-mission').click();
+    } finally {localStorage.setItem=write;}
+    const temp=selectedPreset().preset;
+    assert(temp.sessionOnly);
+    const old=state.loadedPreset;
+    state.loadedPreset=temp.id;
+    assert.equal(armySnapshot().preset,'');
+    assert.equal(rosterSnapshot().loadedPreset,'');
+    state.loadedPreset=old;
+    assert.equal(readStored(key),before);
+    control('save-mission').click();
+    assert.equal(selectedPreset().preset.id,'custom-1');
+    assert.equal(JSON.parse(readStored(key)).length,2);
+    control('preset').value=selected;
   }
   const gameSave=newBattle(mission,four);
   {

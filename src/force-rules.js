@@ -43,12 +43,16 @@ function mandateSummary(result) {
 
 // FM 100-2-AP p. 23. A single Sergeant can take over when no TACOM
 // remains. It never supplies a second command alongside a living TACOM.
+function isActingCandidate(tile) {
+  return tile.faction==='New Constitution Army'&&tile.name==='SERGEANT AT ARMS';
+}
+
 function fallbackCommand(entries) {
   let sergeant=false;
   for(const [tile,count] of entries) {
     if(!count) continue;
     if(tile.profile?.tags.includes('Command')) return 0;
-    if(tile.faction==='New Constitution Army'&&tile.name==='SERGEANT AT ARMS') sergeant=true;
+    if(isActingCandidate(tile)) sergeant=true;
   }
   return Number(sergeant);
 }
@@ -96,4 +100,23 @@ function transportTraits(tile) {
   const sandshell=tile.faction==='Sinh Lam Ta'&&tile.name==='VN/E.11 “SANDSHELL”';
   const barred=/\bMay not embark\b/i.test(text);
   return {seats,spaces,cuttle,mules,sandshell,barred,tow:tow==='∞'?Infinity:Number(tow||0)};
+}
+
+// FM 1-8X pp. 41, 44, 74. An exterior allowance is independent of PC
+// compartments. Match the carrier's own exception, never a weapon stat.
+function desantTraits(tile) {
+  const stats=tile.profile?.stats||'';
+  const text=tile.profile?.lines.join(' ')||'';
+  const vehicle=stats.startsWith('Vec');
+  const airborne=text.includes('Infantry may desant, even while airborne');
+  const closed=/Infantry may not desant|cannot be targeted or carry desant/i.test(text);
+  const special=text.match(/(?:may desant (?:up to|at)|carries up to) PC \((\d+)\)/i);
+  return {
+    capacity:closed?0:special?Number(special[1]):vehicle?2:null,
+    airborne,
+    exclusive:text.includes('Cannot have embarked units and desants'),
+    mayFire:text.includes('May fire while carrying desant'),
+    camouflage:text.includes('Active Camouflage'),
+    eligible:stats.startsWith('Inf')&&!/may not (?:embark(?: or|,) )?desant/i.test(text)
+  };
 }

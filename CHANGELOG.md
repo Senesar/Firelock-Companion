@@ -1,5 +1,81 @@
 # Change history
 
+## Print pairing and fold checks
+
+Scenario unit stickers include the side and faction. Print Workshop counts matched pairs, spare faction blinds and units without blinds. It warns when a requested private blind key would be empty.
+
+## Exterior transport and towing
+
+Advanced private transport now tracks exterior riders separately from seats and tows. Army Builder limits aircraft to a single direct tow when estimating War Wagon capacity.
+
+## Private piece lookup
+
+Find a piece from the private toolbar. Search by compact sheet/cutout number and filter by duplicate blind IDs or whether a piece is revealed on the dashboard.
+
+## Tap to move
+
+Print Workshop now supports moving a piece without dragging. Tap a destination or let the app position it on another sheet. Undo and Redo apply to either method.
+
+## Standee placement history
+
+Undo or redo manual standee moves beside the preview. Each step restores the full layout, including displaced standees. Repacking clears this history.
+
+## Quick lookup and keyboard navigation
+
+Browse public categories without typing, compare faction and cost in result headings and return to the search field. Keyboard navigation accounts for wrapped catalog and print pagers.
+
+## Tablet setup
+
+Resume a game from the first Home card. Start directly from Print Workshop with the printed IDs or choose a new scenario with the destination explained. Settings shows offline download progress and retry. Map Workshop shows the active tool beside the canvas and protects unfinished polygons.
+
+## Tablet play
+
+Read linked rules in unit profiles and use Rules & dice from Game Assistant. Keep core actions above long briefings and confirm the latest table action next to the controls.
+
+## Hackensack first game guide
+
+Add a first-game guide to Home, including how to start a game from the printed layout. Organize player and test documentation by task.
+
+## Scenario save recovery
+
+Protect scenarios saved from another tab and isolate session-only drafts when storage is unavailable.
+
+## Portable custom armies
+
+Avoid attaching another device’s private scenario to a transferred army. Enable roster-only QR sharing for custom games.
+
+## Scenario round limits and exports
+
+Keep round limits when copying scenarios, validate edited limits and clear outdated generated packages without deleting pasted imports.
+
+## Scenario force selection
+
+Choose the source army for each side of a scenario. Preserve its point limit and prevent accidental combinations of the main force and named sides.
+
+## Living command preview
+
+Update private command previews immediately on loss or restoration. Show a nonblocking end-of-round check after losing the last recorded leader outside published presets.
+
+## Equipment field notes
+
+Add ammunition, movement, protection, close combat and weapon mount guidance to search and army references.
+
+## Acting TACOM checklist
+
+Show eligible Sergeants at Arms in Advanced mode, share a single acting call across teammates and flag paid deputies.
+
+## Collection editing
+
+Keep open profiles during quantity edits and distinguish repeated profile controls by unit and faction. Move keyboard focus into comparisons.
+
+## Page navigation
+
+Distinguish sheet and catalog navigation by name and retain keyboard focus at both ends.
+
+## Private orders
+
+Keep Hide and return available throughout private rosters and clear the dialog when leaving the page.
+
 ## Print preview readability
 
 Make empty-sheet text and margin guides visible in every theme. Use a light focus outline on the dark top bar. Exported files are unchanged.

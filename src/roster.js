@@ -117,7 +117,7 @@ function rosterSnapshot() {
   return {
     caps:state.caps,exceptions:state.exceptions,version:game.version,schema:1,
     paper:state.paper,orientation:state.orientation,includeKey:state.includeKey,includeKill:state.includeKill,
-    roster:Object.fromEntries(state.roster),loadedPreset:state.loadedPreset,
+    roster:Object.fromEntries(state.roster),loadedPreset:savedScenarioId(state.loadedPreset),
     loadedSide:state.loadedSide,catalogSide:state.catalogSide
   };
 }

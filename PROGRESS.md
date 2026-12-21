@@ -2,7 +2,83 @@
 
 ## Last verified base before this change
 
-[PR #55](https://github.com/Senesar/Firelock-Companion/pull/55) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+[PR #75](https://github.com/Senesar/Firelock-Companion/pull/75) merged into develop. Firelock Companion 10.0 supports the 0.9.8 rules edition. Both distributions share one source. The [roadmap](ROADMAP.md) is the working checklist. [Scope](SCOPE.md) preserves the original requirements and exclusions. See [change history](CHANGELOG.md) for earlier work.
+
+## Print pairing and fold checks
+
+[Transport and command verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50677155967) passed. Check selection now reports unmatched blinds before printing. Drawing-call tests cover the catalog and booklet size overrides. Visual art and physical registration checks remain open.
+
+## Exterior transport and towing
+
+The previous [private search checks](https://github.com/Senesar/Firelock-Companion/actions/runs/50664973361) passed. Desant links use the existing private transport graph. Earlier readers reject this new link type. Test transfer and offline restore before promoting. The Sandpiper numeric allowance and combined Witness rule remain unresolved.
+
+## Private piece lookup
+
+[Tap to move](https://github.com/Senesar/Firelock-Companion/actions/runs/50663629398) passed on both builds. The existing six-round Hackensack simulation covers printed pairings, handoffs and overrides. The new private lookup checks exercise 999 pieces. A physical tabletop rehearsal is still due.
+
+## Tap to move
+
+The [placement history checks](https://github.com/Senesar/Firelock-Companion/actions/runs/50609981687) passed on both builds. Tap to move shares placement and history with dragging. Verify finger scrolling and placement on physical hardware.
+
+## Standee placement history
+
+Sheet history captures only placement and order. The twenty-step limit bounds memory. Check touch transfers, hover and undo across pages on a physical tablet.
+
+## Tablet lookup
+
+The previous [tablet setup checks](https://github.com/Senesar/Firelock-Companion/actions/runs/50591310321) passed. Verify lookup with the software keyboard and actual tablet rotation before closing accessibility review.
+
+## Tablet setup
+
+The [browser checks for tablet play](https://github.com/Senesar/Firelock-Companion/actions/runs/50590777465) passed on both packages. This follow-up covers Home, Scenarios, Print Workshop, Settings and Map Workshop. Check touch placement and recovery on physical hardware before release.
+
+## Tablet play
+
+The [eight-workspace review](ROADMAP.md#tablet-workflow-review) prioritizes keeping the table visible. Profile rules expand inline. Game Assistant uses the same public rule and combat controls as Rules Reference, with a persistent exit. Check fullscreen and touch reach on physical tablets.
+
+## Hackensack first game guide
+
+Home now includes a collapsible Hackensack walkthrough. The README groups tasks by workspace and links to printing, private play, maps, backup and builds. Verification checks packaged guide destinations. A physical game remains unverified.
+
+## Scenario save recovery
+
+Guard the scenario library against stale tabs. A session-only scenario gets a temporary ID and cannot leave a broken link in an army revision or backup. Retrying a failed save writes only the requested draft.
+
+## Portable custom armies
+
+Text, JSON and QR transfers keep the forces but detach local custom scenario numbers. Local revisions and full backups preserve links. Published preset IDs travel as before.
+
+## Scenario round limits and exports
+
+Copying a published scenario into a draft retains the game assistant round limit. Older free-text limits still load. Move conditional endings into Objectives before saving those drafts again.
+
+## Scenario force selection
+
+Scenario drafts now copy exactly one source and its cap. A missing source leaves the destination unchanged. Validation rejects mixed-side lists in one field. Saved scenarios already use normalized single-force fields.
+
+## Living command preview
+
+Advanced casualty changes refresh private command previews and Mandate without resetting the current Support pool or pending mission text. Open and custom games have a private end-of-round TACOM reminder. Published scenarios retain their own victory checks.
+
+## Equipment field notes
+
+Eleven additional core rules bring the reference to 56 entries. Unit cards and printed field notes share the same lookup. Verify exceptional loadouts at the table.
+
+## Acting TACOM checklist
+
+The private Support checklist now uses the side-wide Sergeant fallback. District Captain deputy status remains a manual check because saved games do not distinguish paid copies.
+
+## Collection filters
+
+Changing a positive owned quantity keeps the profile mounted. When a card leaves the filtered set, focus moves to a nearby profile or the collection filter.
+
+## Catalog and sheet paging
+
+Follow the enabled direction at each page boundary. Return to the start of the catalog when explicitly paging, keeping drag and edit behavior separate.
+
+## Private handoff
+
+Keep Hide and return at the top of long private views. Check keyboard focus, hit testing after scrolling and private content cleanup on simulated page hide. Physical device switching remains open.
 
 ## Preview contrast
 
@@ -18,7 +94,7 @@ Quantity controls now identify the force and faction. Removing a row moves focus
 
 ## Workspace navigation
 
-The browser probe follows native hash changes across all eight workspaces and checks the print jump, Skip to workspace and linked rule search. Screen reader and physical keyboard review remain open.
+The browser probe follows native hash changes across all eight workspaces and checks the print jump, Skip to workspace and inline profile rules. Screen reader and physical keyboard review remain open.
 
 ## Game save recovery
 
@@ -150,7 +226,7 @@ Check remaining organizational restrictions, diagram-only limits and physical pr
 
 ## Evidence and limits
 
-[PR #55 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50549723482) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
+[PR #67 verification](https://github.com/Senesar/Firelock-Companion/actions/runs/50575978083) passed package checks for 630 entries and nine scenarios, plus Chrome and Firefox checks on hosted and standalone builds. These checks do not establish physical print accuracy, tablet behavior or full rules coverage. Run python verify.py for each change and report skipped browser runs explicitly.
 
 All nine presets provide prompts. Players still resolve dice, movement, TACOM losses and final results. Private views prevent accidental disclosure on a shared device. Backups and game exports can contain both sides’ information. Imported armies use local IDs. Check printed blind assignments manually.
 

@@ -1,9 +1,103 @@
+// A drop can move several pieces and remove a whole sheet. Store geometry
+// and order together, sharing tile data so artwork changes apply to every step.
+const placementPast=[], placementFuture=[];
+function placementSnapshot(index) {
+  return {index,pages:state.pages.map(page=>({...page,slots:page.slots.map(slot=>({...slot}))}))};
+}
+function placementControls() {
+  control('placement-undo').disabled=!placementPast.length;
+  control('placement-redo').disabled=!placementFuture.length;
+}
+function rememberPlacement(source) {
+  cancelTapMove();
+  placementPast.push(placementSnapshot(state.pages.indexOf(source)));
+  if(placementPast.length>20) placementPast.shift();
+  placementFuture.length=0;
+  placementControls();
+}
+function placementFeedback(text) {
+  control('placement-status').textContent=text;
+}
+function restorePlacement(redo) {
+  const from=redo?placementFuture:placementPast;
+  if(!from.length) return;
+  const action=control(redo?'placement-redo':'placement-undo');
+  const focused=document.activeElement===action;
+  cancelTapMove();
+  const saved=from.pop();
+  (redo?placementPast:placementFuture).push(placementSnapshot(state.sheetPage));
+  state.pages=saved.pages;
+  state.sheetPage=saved.index;
+  control('print-review').textContent='';
+  refreshReprints();
+  renderSheet();
+  placementFeedback((redo?'Move redone':'Move undone')+' · Sheet '+(state.sheetPage+1)+'.');
+  if(focused&&action.disabled) control(redo?'placement-undo':'placement-redo').focus({preventScroll:true});
+}
+
 // Store placement in PDF points. Convert to CSS percentages only for display.
 function positionOnSheet(button, page, x, y, width, height) {
   button.style.left = `${x / page.width * 100}%`;
   button.style.top = `${y / page.height * 100}%`;
   button.style.width = `${width / page.width * 100}%`;
   button.style.height = `${height / page.height * 100}%`;
+}
+
+// Drag uses the original grab point. A tap on blank paper centers the
+// standee on the finger. Both modes use the same margins and edge snapping.
+function placementPoint(e,rect,dest,item,dx,dy) {
+  function snap(axis, size, raw, limit) {
+    const edges = [PaperLayouts.margin,limit-size];
+    for (const other of dest.slots) {
+      if (other===item) continue;
+      const low=other[axis], high=low+other[axis==='x'?'w':'h'];
+      edges.push(low,high,low-size,high-size);
+    }
+    const nearest = edges.reduce((a,b)=>Math.abs(b-raw)<Math.abs(a-raw)?b:a);
+    return Math.min(limit-size,Math.max(PaperLayouts.margin,Math.abs(nearest-raw)<10*dest.width/rect.width?nearest:raw));
+  }
+  return {inside:e.clientX>=rect.left && e.clientX<=rect.right && e.clientY>=rect.top && e.clientY<=rect.bottom,
+    x:snap('x',item.w,(e.clientX-rect.left-dx)*dest.width/rect.width,dest.width-PaperLayouts.margin),
+    y:snap('y',item.h,(e.clientY-rect.top-dy)*dest.height/rect.height,dest.height - PaperLayouts.bottomMargin)};
+}
+
+let tapSelection=null;
+function cancelTapMove() {
+  if(tapSelection) control('paper-preview').querySelector('.placed[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+  tapSelection=null;
+  control('tap-tools').hidden=true;
+  placementFeedback('');
+}
+function placeSelection(point) {
+  if(!tapSelection) return;
+  const {item,source}=tapSelection;
+  const dest=state.pages[state.sheetPage];
+  if(!dest||!state.pages.includes(source)||!source.slots.includes(item)) return cancelTapMove();
+  moveStandee(item,source,dest,point);
+  renderSheet();
+  control('paper-preview').querySelectorAll('.placed')[dest.slots.indexOf(item)].focus({preventScroll:true});
+}
+function initializeTapPlacement() {
+  const mode=control('tap-move');
+  mode.onchange=()=>{
+    cancelTapMove();
+    renderSheet();
+    placementFeedback(mode.checked?'Select a standee, then tap its destination.':'Drag to move standees.');
+  };
+  control('tap-place').onclick=()=>placeSelection(null);
+  control('tap-cancel').onclick=()=>{
+    cancelTapMove();
+    renderSheet();
+    mode.focus({preventScroll:true});
+  };
+  const preview=control('paper-preview');
+  preview.onclick=event=>{
+    if(!tapSelection||event.target.closest('.placed')) return;
+    const rect=preview.getBoundingClientRect(), dest=state.pages[state.sheetPage];
+    const {item}=tapSelection;
+    const point=placementPoint(event,rect,dest,item,item.w*rect.width/dest.width/2,item.h*rect.height/dest.height/2);
+    if(point.inside) placeSelection(point);
+  };
 }
 
 function makePlacedStandee(item, page, preview) {
@@ -40,15 +134,34 @@ function makePlacedStandee(item, page, preview) {
     const valid = PaperLayouts.canPlace(page, item, next);
     button.classList.toggle('invalid', !valid && !commit);
     if (valid && commit) {
+      rememberPlacement(page);
       Object.assign(item, next);
       control('print-review').textContent='';
     }
     positionOnSheet(button, page, commit ? item.x : x, commit ? item.y : y, item.w, item.h);
-    if (commit) message(valid ? name+' · '+(item.x/pointsPerMm).toFixed(1)+' mm from left, '+(item.y/pointsPerMm).toFixed(1)+' mm from top.' : 'Keep standees within the margins and clear of other pieces.');
+    if (commit) placementFeedback(valid ? name+' · '+(item.x/pointsPerMm).toFixed(1)+' mm from left, '+(item.y/pointsPerMm).toFixed(1)+' mm from top.' : 'Keep standees within the margins and clear of other pieces.');
   }
 
+  if(control('tap-move').checked) {
+    button.setAttribute('aria-pressed',String(tapSelection?.item===item));
+    button.onclick=()=>{
+      if(tapSelection&&tapSelection.item!==item) {
+        const x=Math.min(item.x,page.width-PaperLayouts.margin-tapSelection.item.w);
+        const y=Math.min(item.y,page.height-PaperLayouts.bottomMargin-tapSelection.item.h);
+        return placeSelection({x,y});
+      }
+      if(tapSelection) cancelTapMove();
+      else {
+        tapSelection={item,source:page};
+        placementFeedback(name+' selected on sheet '+(state.sheetPage+1)+'. Tap a destination or choose another sheet.');
+      }
+      renderSheet();
+      preview.querySelectorAll('.placed')[page.slots.indexOf(item)].focus({preventScroll:true});
+    };
+  }
   button.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || preview.hasPointerCapture(event.pointerId)) return;
+    if(control('tap-move').checked) return;
+    if (!event.isPrimary || event.button !== 0 || preview.hasPointerCapture(event.pointerId)) return;
     event.preventDefault();
     const origin = state.sheetPage;
     const initial = button.getBoundingClientRect();
@@ -89,25 +202,15 @@ function makePlacedStandee(item, page, preview) {
     function coordinates(e) {
       const rect = preview.getBoundingClientRect();
       const dest = state.pages[state.sheetPage];
-      function snap(axis, size, raw, limit) {
-        const edges = [PaperLayouts.margin,limit-size];
-        for (const other of dest.slots) {
-          if (other===item) continue;
-          const low=other[axis], high=low+other[axis==='x'?'w':'h'];
-          edges.push(low,high,low-size,high-size);
-        }
-        const nearest = edges.reduce((a,b)=>Math.abs(b-raw)<Math.abs(a-raw)?b:a);
-        return Math.min(limit-size,Math.max(PaperLayouts.margin,Math.abs(nearest-raw)<10*page.width/rect.width?nearest:raw));
-      }
-      return {inside:e.clientX>=rect.left && e.clientX<=rect.right && e.clientY>=rect.top && e.clientY<=rect.bottom,
-        x:snap('x',item.w,(e.clientX-rect.left-dx)*page.width/rect.width,page.width-PaperLayouts.margin),
-        y:snap('y',item.h,(e.clientY-rect.top-dy)*page.height/rect.height,page.height - PaperLayouts.bottomMargin)};
+      return placementPoint(e,rect,dest,item,dx,dy);
     }
     function finish(e) {
       if (e.pointerId!==event.pointerId) return;
       clearTimeout(timer);
       controller.abort();
       ghost.remove();
+      // A second touch may have restored a different layout during a drag.
+      if(!state.pages.includes(page)||!page.slots.includes(item)) return;
       const pos=coordinates(e);
       if (moved && e.type==='pointerup' && (pos.inside || targetPage !== undefined)) {
         if (targetPage !== undefined) state.sheetPage = targetPage;
@@ -127,7 +230,7 @@ function makePlacedStandee(item, page, preview) {
       const index=state.pages.indexOf(page);
       const dest=state.pages[index+(event.key==='PageDown'?1:-1)];
       if(!dest) {
-        message('No adjacent sheet in that direction.');
+        placementFeedback('No adjacent sheet in that direction.');
         return;
       }
       // Dropping on a page may remove the source sheet or displace pieces.
@@ -135,7 +238,7 @@ function makePlacedStandee(item, page, preview) {
       const displaced=moveStandee(item,page,dest,null);
       renderSheet();
       preview.querySelectorAll('.placed')[dest.slots.indexOf(item)].focus();
-      message(name+' moved to sheet '+(state.sheetPage+1)+'.'+
+      placementFeedback(name+' moved to sheet '+(state.sheetPage+1)+'.'+
         (displaced?' Repositioned '+displaced+' other pieces.':''));
       return;
     }
@@ -150,6 +253,7 @@ function makePlacedStandee(item, page, preview) {
 }
 
 function renderSheet() {
+  placementControls();
   control('targets').replaceChildren(...(state.pages.length>1?state.pages.map((_,index)=>{
     const b=element('button','button small filter',String(index+1));
     b.dataset.sheet=index;
@@ -164,6 +268,8 @@ function renderSheet() {
   }):[]));
   const preview = control('paper-preview');
   const page = state.pages[state.sheetPage];
+  control('tap-tools').hidden=!tapSelection;
+  control('tap-place').disabled=tapSelection?.source===page;
   let display = page;
   if (!display) {
     const [w, h] = PaperLayouts.sizes[state.paper];
@@ -185,6 +291,9 @@ function renderSheet() {
 }
 
 function repackRoster() {
+  // Paper, roster and component changes invalidate earlier sheet coordinates.
+  cancelTapMove();
+  placementPast.length=placementFuture.length=0;
   let ordinal = 0;
   const tiles = [...state.roster].flatMap(([key, count]) => {
     const { tile, side } = rosterEntry(key);
@@ -200,6 +309,7 @@ function repackRoster() {
 
 // Preserve every displaced piece, spilling onto a fresh sheet only as a last resort.
 function moveStandee(item,source,dest,pos) {
+  rememberPlacement(source);
   const remove = (page,slot) => page.slots.splice(page.slots.indexOf(slot),1);
   const old = {x:item.x,y:item.y};
   remove(source,item);
@@ -229,7 +339,8 @@ function moveStandee(item,source,dest,pos) {
   state.pages=state.pages.filter(p=>p.slots.length);
   state.sheetPage=state.pages.indexOf(dest);
   refreshReprints();
-  message(displaced.length ? 'Repositioned '+displaced.length+' standee(s).':'');
+  placementFeedback(item.tile.name+' moved to sheet '+(state.sheetPage+1)+'.'+
+    (displaced.length?' Repositioned '+displaced.length+' other pieces.':''));
   return displaced.length;
 }
 

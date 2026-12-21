@@ -2,6 +2,50 @@
   "weapons": {},
   "abilities": {},
   "rules": {
+    "Ammo": [
+      "FM 1-8X · 0.9.8 p. 36",
+      "Spend one Ammo to fire a weapon with a listed ammunition supply. Choose the shot type before resolving the attack. Check special rules for additional costs."
+    ],
+    "Amphibious": [
+      "FM 1-8X · 0.9.8 p. 71",
+      "Pay 1 inch of movement each time the unit enters or exits a swamp or deep water. Swimming through deep water has no further movement penalty."
+    ],
+    "Assault Specialist": [
+      "FM 1-8X · 0.9.8 p. 71",
+      "A charging specialist may attack first in each beat. Opposing specialists acting first resolve together. Defenders, embarked troops and exterior riders receive no priority."
+    ],
+    "NBC": [
+      "FM 1-8X · 0.9.8 p. 72",
+      "The protected unit and passengers inside it avoid kill rolls from chemical weapons and scorched terrain. This protection does not extend to exterior riders."
+    ],
+    "Resupply": [
+      "FM 1-8X · 0.9.8 p. 74",
+      "During Upkeep choose one friendly unit within 6 inches. Spend one supply point per Ammo restored across its weapons, up to the rating. No spotting or LOS is needed. Exclude yourself and airborne recipients. The supplier may fire but gives up its Maneuver move."
+    ],
+    "Melee": [
+      "FM 1-8X · 0.9.8 p. 78",
+      "Attack in any arc during close combat only. Do not apply the half-range bonus. Impassable terrain prevents the attack."
+    ],
+    "Multi-Gun": [
+      "FM 1-8X · 0.9.8 p. 78",
+      "Fire this weapon alongside other weapons in one fire action. It can engage a different target from the main weapon."
+    ],
+    "No CC": [
+      "FM 1-8X · 0.9.8 p. 78",
+      "A weapon marked No CC cannot fire in close combat. The narrower No CC (Inf.) restriction still permits attacks against aircraft and vehicles."
+    ],
+    "Slow Round": [
+      "FM 1-8X · 0.9.8 p. 80",
+      "This projectile can trigger Active Protection. Slow Round alone does not add a time-to-target delay."
+    ],
+    "Turret": [
+      "FM 1-8X · 0.9.8 p. 81",
+      "This weapon can engage targets in any arc. Its mount traverses 360 degrees."
+    ],
+    "Underbarrel": [
+      "FM 1-8X · 0.9.8 p. 81",
+      "May fire with the named parent weapon at the same target. Use the parent’s accuracy and half-range modifier. Inherit Thermal Sights, Small Arm and Scoped when present."
+    ],
     "Air-Filling": [
       "FM 1-8X · 0.9.8 pp. 37, 76",
       "Misses give two pins when a kill is possible. Roll variable strength on misses too. A 7+ kill gives one pin per miss with a two-pin ceiling. Weapons without strength give no pins."
@@ -88,7 +132,7 @@
     ],
     "Desanting · exterior riders": [
       "FM 1-8X pp. 41, 44",
-      "A vehicle normally carries two teams or one squad outside. Aircraft cannot carry exterior riders. Place infantry in full base contact, set it aside and mark the vehicle. Hits also strike riders. The vehicle normally cannot fire with riders aboard. If all riders are dummies it can fire and removes them."
+      "A vehicle normally carries two teams or one squad outside. Aircraft normally cannot carry exterior riders. The Sandpiper explicitly permits them even while airborne (FM 100-2-AP, 0.9.7 p. 46). Place infantry in full base contact, set it aside and mark the vehicle. Hits also strike riders. The vehicle normally cannot fire with riders aboard. If all riders are dummies it can fire and removes them."
     ],
     "Embarkation · disembarkation": [
       "FM 1-8X pp. 44, 74",

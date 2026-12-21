@@ -4,6 +4,15 @@ const routes = ['home', 'builder', 'print', 'scenarios', 'reference', 'maps', 'a
 // Show only public session information on the shared home screen.
 function renderHome() {
   const board=battle?.board;
+  const active=Boolean(board&&!board.result);
+  const card=control('home-table');
+  card.classList.toggle('resume-table',active);
+  // DOM order should agree with the first visible action for keyboard users.
+  const desk=card.parentElement;
+  if(desk) {
+    if(active) desk.prepend(card);
+    else control('resume').parentElement.after(card);
+  }
   control('home-game').textContent=board?
     [battle.title,'Round '+board.round,battleSteps[board.step][0],board.result?'Finished':runningSince===null?'Paused':'In play'].join(' · '):
     'Choose a scenario or start with your current roster.';
@@ -27,14 +36,6 @@ function focusWorkspace() {
   root.scrollIntoView?.({block:'start'});
 }
 
-// A linked rule can only receive focus once Reference is visible.
-let pendingRuleFocus=false;
-function openRuleSearch() {
-  pendingRuleFocus=location.hash!=='#reference';
-  if(pendingRuleFocus) location.hash='#reference';
-  else control('lookup').focus();
-}
-
 function showView() {
   const hash = location.hash.slice(1);
   const view = routes.includes(hash) ? hash : 'builder';
@@ -43,6 +44,7 @@ function showView() {
   root.tabIndex=-1;
   root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
+  if(view==='scenarios') control('scenario-layout-hint').hidden=!state.pages.length;
   if(view==='assistant') showSession();
   else hideOrders();
   if(view==='reference') renderReference();
@@ -104,6 +106,13 @@ function trackNavigationHeight() {
   const measure=()=>document.documentElement.style.setProperty('--nav-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
   measure();
   new ResizeObserver(measure).observe(bar,{box:'border-box'});
+  // Each pager wraps independently as text size and tablet orientation change.
+  for(const [id,target] of [['catalog-prev','catalog'],['sheet-prev','paper-preview']]) {
+    const pager=control(id).parentElement;
+    new ResizeObserver(()=>{
+      control(target).style.setProperty('--pager-height',pager.offsetHeight+'px');
+    }).observe(pager,{box:'border-box'});
+  }
 }
 
 function initializeInterface() {
@@ -157,10 +166,7 @@ function initializeInterface() {
   control('reference-download').onclick = () => downloadPdf('reference');
   window.addEventListener('hashchange',()=>{
     showView();
-    const focusRule=pendingRuleFocus&&location.hash==='#reference';
-    pendingRuleFocus=false;
-    if(focusRule) control('lookup').focus();
-    else if(location.hash==='#sheet-panel') control('sheet-panel').focus();
+    if(location.hash==='#sheet-panel') control('sheet-panel').focus();
     else workspaceRoot(picker.value).focus({preventScroll:true});
   });
   showView();
