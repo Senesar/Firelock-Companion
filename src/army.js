@@ -162,9 +162,12 @@ function renderAnalysis() {
     const balance = cap-report.total;
     totals.push(element('strong','',label + ' · ' + report.total + '/' + cap + ' pts · ' +
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
-    totals.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
+
     if (entries.length) {
       messages.push(element('strong','',label + ' · ' + report.command + ' TACOM slots filled' + (state.exceptions ? '' : ' / ' + report.slots)));
+      messages.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
+      if(report.warnings.length) totals.push(element('span','force-warning',report.warnings[0]+
+        (report.warnings.length>1?' · '+(report.warnings.length-1)+' more':'')));
       for (const warning of report.warnings) messages.push(element('p','warning','Check · ' + warning));
       for (const note of report.notes) messages.push(element('p','',note));
     }
@@ -317,6 +320,7 @@ function initializeArmy() {
     const label = element('label','export-option');
     const input = element('input');
     input.type = 'checkbox';
+    input.value=tag;
     input.onchange = () => {
       if (input.checked) activeTags.add(tag);
       else activeTags.delete(tag);

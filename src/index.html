@@ -332,7 +332,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
       <label class="export-option"><input id="exceptions" type="checkbox">Scenario / custom exceptions</label>
     </div>
-    <div id="breakdown"></div>
+    <div id="breakdown" role="status" aria-atomic="true"></div>
     <details id="advice"><summary id="advice-summary">Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
     <details id="library-panel"><summary>Save, load or share armies</summary>
       <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Folder<input id="army-folder" maxlength="60" list="folder-options" placeholder="Unfiled"></label><datalist id="folder-options"></datalist><button class="button" id="move-army">Move to folder</button></div>
@@ -351,6 +351,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <label class="sr-only" for="search">Search standees</label>
       <input type="search" id="search" class="search" placeholder="Search by unit, vehicle, or source sheet" autocomplete="off">
       <div class="filters" aria-label="Filter by faction" id="factions"></div><div id="extra-factions" class="filters" hidden></div>
+      <div id="active-filters" class="filters" hidden></div>
       <details><summary>More filters</summary><div class="sources">
         <label for="source">Source sheet</label>
         <select id="source"><option value="">All source sheets</option></select>
@@ -380,6 +381,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <div id="sheet-controls">
       <div class="section-heading export-heading">
         <h2 id="sheet-title">Print sheets</h2>
+        <button type="button" class="button" id="quick-review" aria-controls="print-checks">Check sheets</button>
         <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
       </div>
       <div class="toggles">
@@ -435,10 +437,10 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       </details>
       <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
 
-      <details class="print-tools"><summary>Print checks and label alignment</summary>
+      <details class="print-tools" id="print-checks"><summary>Print checks and label alignment</summary>
       <p>Check the current selection after changing placement or settings. Use plain paper for alignment proofs.</p>
       <div class="toggles"><button class="button" id="review-job">Check selection</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
-      <p id="print-review" class="weapon-lines" role="status"></p></details>
+      <p tabindex="-1" id="print-review" class="weapon-lines" role="status"></p></details>
       <div class="sheet-options">
         <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
         <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>

@@ -16,6 +16,8 @@ If you already have the pieces and do not need matching print IDs, choose **Star
 
 ## Building an army
 
+Remove any active filter with its × button. **Clear filters** appears when several filters are active. It preserves your roster, sheet layout and optional content settings. Each force shows its first warning beside its points. Open **Composition** for the full breakdown.
+
 Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Scenario exceptions suppress standard faction and TACOM warnings.
 
 Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
@@ -50,7 +52,7 @@ Print the calibration square first. Adjust printer offsets in millimeters, then 
 
 ### Checking print alignment
 
-Under **Print checks and label alignment**, select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
+Select **Check sheets** beside Download PDF, or open **Print checks and label alignment** and select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
 
 ### Booklet base sizes
 

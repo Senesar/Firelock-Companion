@@ -130,6 +130,13 @@ function trackNavigationHeight() {
 
 function initializeInterface() {
   trackNavigationHeight();
+  control('quick-review').onclick=()=>{
+    control('print-checks').open=true;
+    reviewPrintJob();
+    const status=control('print-review');
+    status.focus({preventScroll:true});
+    status.scrollIntoView({block:'center'});
+  };
   for(const tool of ['army','sheets','tokens'])
     control('build-'+tool).onclick=()=>showBuilderTool(tool);
   for(const [id,tool] of [['jump','sheets'],['edit-army','army']]) {
