@@ -1411,6 +1411,24 @@ async function runTests() {
       await savePack(cache,sample,x=>x,()=>{});
       assert.equal(entries.get('index.html').headers.get('X-Firelock-Revision'),pack.revision);
       assert.equal(entries.size,7);
+      cache.match=async path=>entries.get(path)?.clone();
+      const damaged=sample.paths[1];
+      entries.set(damaged,new Response('damaged'));
+      const requests=[];
+      const priorIndex=entries.get('index.html');
+      global.fetch=async (url,options)=>{
+        if(url.startsWith('assets/')) requests.push([url,options.cache]);
+        return new Response(fail&&url===damaged?'broken replacement':fs.readFileSync(path.join(root,url)));
+      };
+      fail=true;
+      await assert.rejects(savePack(cache,sample,x=>x,()=>{},true),/verification failed/);
+      assert.equal(entries.get('index.html'),priorIndex);
+      assert.equal(await entries.get(damaged).clone().text(),'damaged');
+      fail=false;
+      requests.length=0;
+      await savePack(cache,sample,x=>x,()=>{},true);
+      assert.deepEqual(requests,[[damaged,'reload']]);
+      assert((await fileDigest(await entries.get(damaged).arrayBuffer())).startsWith(damaged.slice(7,31)));
     } finally {global.fetch=oldFetch;}
   } else assert(!html.includes('rel="manifest"'));
   global.crypto ||= require('node:crypto').webcrypto;
