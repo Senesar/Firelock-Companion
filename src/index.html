@@ -245,14 +245,22 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div></details>
 <p id="trace-progress" role="status"></p>
 </div>
-<p id="map-mode" role="status"></p>
+<p id="map-mode" tabindex="-1" role="status"></p>
+<div id="map-position" hidden>
+  <div class="battle-row"><strong id="map-location"></strong><button id="map-inspect" class="button">Edit selection</button></div>
+  <div class="battle-row" role="group" aria-label="Move terrain">
+    <span id="map-distance"></span>
+    <button class="button" id="map-west">West</button><button class="button" id="map-east">East</button>
+    <button class="button" id="map-north">North</button><button class="button" id="map-south">South</button>
+  </div>
+</div>
 <div class="trace-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
 <img alt="" id="trace-image" hidden><span id="map-live-line" hidden></span></div>
 <p id="map-message" role="status"></p>
 
 </section>
 <section class="panel">
-<label>Layer <select id="map-layers"></select></label>
+<button class="button" id="map-return">Back to map</button><label>Layer <select id="map-layers"></select></label>
 <div class="map-fields" id="terrain-tools"></div>
 <p id="terrain-info"></p>
 <details id="boundary" hidden><summary>Edit polygon points</summary>

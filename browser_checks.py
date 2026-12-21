@@ -938,6 +938,21 @@ PROBE = """
     const drawn=JSON.parse(readPreference(mapStorage)).items[0];
     assert(!control('map-measure').disabled&&control('map-cancel').hidden,'restore map tools');
     assert(drawn.x===4.125&&drawn.vertices.length===3&&control('trace-entry').hidden,'exact trace');
+    const readTerrain=()=>JSON.parse(readPreference(mapStorage));
+    const delta=readTerrain().snap||.125;
+    assert(!control('map-position').hidden,'selected terrain shortcuts');
+    control('map-measure').click();
+    assert(control('map-position').hidden,'no moves in ruler mode');
+    control('map-measure').click();
+    control('map-east').click();
+    assert(readTerrain().items[0].x===drawn.x+delta,'relative nudge');
+    tableUnits.value='mm';tableUnits.dispatchEvent(new Event('change'));
+    assert(control('map-location').textContent.includes('mm'),'metric position');
+    control('map-west').click();
+    assert(JSON.stringify(readTerrain().items[0])===JSON.stringify(drawn),'exact reverse move');
+    control('map-undo').click();
+    assert(readTerrain().items[0].x===drawn.x+delta&&control('map-position').hidden,'undo nudge');
+    control('map-undo').click();
     control('map-undo').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{

@@ -337,6 +337,36 @@ function initializeMaps() {
     const rect=picture.getBoundingClientRect(), size=mapSize(m);
     return [(event.clientX-rect.left)*size.w/rect.width-size.left,(event.clientY-rect.top)*size.h/rect.height-size.top];
   }
+  // Translate relative to the exact anchor. Snapping the destination to an
+  // absolute grid would shift traced or imported terrain on its first tap.
+  const directions={west:[-1,0],east:[1,0],north:[0,-1],south:[0,1]};
+  const stepSize=()=>m.snap||.125;
+  function movementControls(piece) {
+    const box=control('map-position');
+    box.hidden=!piece||Boolean(tracing)||['map-brush','map-measure','entry-preview'].some(id=>control(id).checked);
+    const position=control('map-location');
+    position.textContent='';
+    if(box.hidden) return;
+    const group=groupMembers(m,selected);
+    const locked=group.some(item=>item.locked);
+    const format=value=>rounded(value*metric())+' '+fields.units.value;
+    position.textContent='X '+format(piece.x)+' · Y '+format(piece.y);
+    control('map-distance').textContent=locked?'Unlock to move':
+      (group.length>1?'Move '+group.length+' pieces':'Move')+' · '+format(stepSize());
+    for(const key in directions) control('map-'+key).disabled=locked;
+  }
+  for(const [key,[dx,dy]] of Object.entries(directions)) on(key,()=>{
+    if(control('map-position').hidden) return;
+    const step=stepSize();
+    const next=transformGroup(m,selected,'Move',dx*step,dy*step);
+    commit(next,selected);
+  });
+  on('inspect',()=>fields.type.focus());
+  on('return',()=>{
+    control('map-mode').focus({preventScroll:true});
+    control('map-mode').scrollIntoView({block:'start'});
+  });
+
   function traceControls() {
     // A draft lives outside history. Keep its coordinates until Finish or Cancel.
     const drawing=Boolean(tracing);
@@ -347,6 +377,7 @@ function initializeMaps() {
     for(const action of ['finish','back','cancel']) control('map-'+action).hidden=!drawing;
     control('map-trace').hidden=drawing;
     const piece=m.items[selected];
+    movementControls(piece);
     const hint=drawing?'Trace · Tap corners, then finish or cancel before changing tools.':
       control('entry-preview').checked?'Deployment · Tap a point to check entry.':
       control('map-measure').checked?'Sight ruler · Drag between two points.':

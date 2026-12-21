@@ -1,5 +1,9 @@
 # Change history
 
+## Tablet map positioning
+
+Selected terrain exposes its center and one-step moves beside the preview. Moves preserve off-grid offsets and use the existing group, lock, boundary and undo logic. Browser checks cover exact trace coordinates, metric display, ruler mode and undo. Physical placement and scenario artwork still need verification.
+
 ## Core roster consistency
 
 The builder and private view share graded tow loads. Direct loads choose aircraft first on rating ties so the same pieces give the same wagon estimate in either order. Missing profiles prompt a manual check. Automated checks use bundled records, not independent source verification. Reunión still needs a verified profile.
