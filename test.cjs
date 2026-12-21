@@ -522,12 +522,20 @@ async function runTests() {
     const total = forces.flatMap(force => Object.values(force.units)).reduce((a, b) => a + b, 0);
     checkPages(state.pages, total);
     assert.equal(makeKeyRows(state.pages).length, total);
-    if(preset.id==='hackensack') {
-      control('equal-blinds').checked=true;
-      repackRoster();
-      tutorialSheets=state.pages;
-      control('equal-blinds').checked=false;
+    control('equal-blinds').checked=true;
+    repackRoster();
+    if(preset.id==='hackensack') tutorialSheets=state.pages;
+    control('equal-blinds').checked=false;
+    const packetOptions={...workshopOptions(),privateKey:true,roster:true,references:true,instructions:preset.id};
+    const paper=state.paper;
+    const preview=packetPagePlan(state.pages,packetOptions,paper,true,null,false);
+    for(const side of ['Blue','Gray']) {
+      assert(preview.ranges.some(line=>line.endsWith('Private army pages · '+side)),preset.id);
+      assert(preview.ranges.some(line=>line.endsWith('Private unit key (Letter) · '+side)),preset.id);
     }
+    assert(preview.ranges.some(line=>line.endsWith('Public mission instructions')),preset.id);
+    const exported=await makeStandeePdf(state.pages,{paper,includeKey:true,options:packetOptions});
+    assert.equal((await PDFLib.PDFDocument.load(exported)).getPageCount(),preview.total,preset.id);
   }
   state.roster.clear();
   control('expansion').checked = true;

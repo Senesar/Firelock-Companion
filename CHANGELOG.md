@@ -1,5 +1,9 @@
 # Change history
 
+## Sorting printed packets
+
+Check selection separates each side’s private paperwork and unit key from public instructions. Paperwork footers identify the recipient. Preset tests compare preview totals with exported PDFs.
+
 ## Print page ranges
 
 Check selection lists the full PDF page count and ranges for paper and label stock. Reference counts use the export layout without loading art. Reprints count only the selected sheet.

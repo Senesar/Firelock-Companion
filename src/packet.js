@@ -72,11 +72,17 @@ function addCalibration(pdf,paper,font,stamp) {
   drawPdfStamp(page,font,'Calibration',stamp);
 }
 
+// Use seat names only so a shared screen never lists private units.
+function printSideName(side) {
+  return side==='blue'?'Blue':side==='gray'?'Gray':'Main force';
+}
+
 function appendPaperwork(pdf, pages, paper, font, stamp, options) {
   const [width,height] = PaperLayouts.sizes[paper];
   const rows = makeKeyRows(pages);
   // Each force begins on a separate sheet. Never combine opponents' private keys.
-  let page, y, heading;
+  const handouts = new Map();
+  let page, y, heading, handout;
   function section(title, lines, keepTogether = false) {
     const wrapped = [];
     for (const [line,size=10] of lines) {
@@ -98,7 +104,8 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
     for (const [text,size] of wrapped) {
       if (!page || y < 36+size) {
         page = pdf.addPage([width,height]);
-        drawPdfStamp(page,font,'Firelock Companion',stamp);
+        handouts.set(handout,(handouts.get(handout)||0)+1);
+        drawPdfStamp(page,font,handout,stamp);
         heading = undefined;
         y = height-44;
       }
@@ -115,6 +122,7 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
   }
   for (const side of ['', 'blue', 'gray']) {
     page = undefined;
+    handout = 'Private army pages · '+printSideName(side);
     const units = rows.filter(r => !r.tile.blind && (r.tile.force?.side || '') === side);
     if (!units.length) continue;
     const label = units[0].tile.force?.label || 'Main force';
@@ -151,8 +159,10 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
     }
   }
   page = undefined; // Mission instructions are a public handout.
+  handout = 'Public mission instructions';
   const mission=byPreset.get(options.instructions);
   if(mission) section(mission.title,missionLines(mission).map(line=>[line]));
+  return handouts;
 
 }
 
