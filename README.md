@@ -192,6 +192,8 @@ After a score or turn change, focus stays on the action you used. When Undo or R
 
 ## Map Workshop
 
+Select terrain to see its center beside the map. West, East, North and South move the selection by one snap interval, or ⅛ inch when snapping is off. Each tap moves the entire same-layer group and can be undone. Locked pieces prevent group movement. Choose **Edit selection** for detailed changes or **Back to map** to return.
+
 Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.
 
 Print plotter PDFs at 100%. The default 72 × 48 inch play area requires 74 × 50 inches of paper including margins. Extra deployment depth extends both ends. Letter and A4 choose the orientation with fewer tiles. Trim at registration marks and match the quarter-inch overlap. Verify the one-inch bar before assembling.

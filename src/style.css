@@ -223,6 +223,11 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
   #assistant:fullscreen .turn-strip { top:0 }
   #session :is(button,input,select,summary,textarea) { scroll-margin-top:calc(var(--nav-height,62px) + 20vh + .5rem) }
 }
+#map-mode, #terrain-tools select { scroll-margin-top:calc(var(--nav-height,62px) + .6rem) }
+#map-position .button, #map-return { min-height:48px; white-space:normal; overflow-wrap:anywhere }
+#map-position .button { flex:1 1 5rem; min-width:0 }
+#map-position .battle-row { margin-block:.4rem }
+#map-location, #map-distance { overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
 .setup-step { border-inline-start:4px solid var(--action); padding:.7rem 1rem; background:var(--surface); overflow-wrap:anywhere }
 .setup-step h3 { margin:0; scroll-margin-top:calc(var(--nav-height,62px) + 1rem) }
 .setup-step .button { min-height:48px; max-width:100%; white-space:normal }
