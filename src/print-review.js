@@ -55,18 +55,18 @@ function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false
   add('Standees',pages.length);
   if(!reprint) {
     if(options.roster||options.references||options.instructions||(options.privateKey&&!includeKey)) {
-      let count=0;
       const page={getWidth:()=>PaperLayouts.sizes[paper][0],drawLine(){},drawText(){}};
-      const counter={addPage(){count++;return page;}};
+      const counter={addPage(){return page;}};
       const font=PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica);
-      appendPaperwork(counter,pages,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey});
-      add('Army paperwork',count);
+      const handouts=appendPaperwork(counter,pages,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey});
+      for(const [label,count] of handouts) add(label,count);
     }
     if(includeKey && pages.length) {
       const rows=makeKeyRows(pages);
-      let keys=0;
-      for(const group of unitKeySections(rows).values()) keys+=Math.ceil(group.length/unitKeyRowsPerPage);
-      add('Unit keys (Letter)',keys);
+      for(const [side,group] of unitKeySections(rows)) {
+        const owner=side==='Unassigned pieces'?side:printSideName(side);
+        add('Private unit key (Letter) · '+owner,Math.ceil(group.length/unitKeyRowsPerPage));
+      }
       if(rows.length) add('Avery 5160 ID labels (Letter)',Math.ceil((rows.length+3*(options.start-1))/idPairsPerPage));
     }
     if(tokens?.tiles.length) {
