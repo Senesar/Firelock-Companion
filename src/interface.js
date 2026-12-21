@@ -40,6 +40,9 @@ function focusWorkspace() {
 // and scenario links working without a second top-level workspace.
 function showBuilderTool(tool) {
   const army=tool==='army', sheets=tool==='sheets';
+  // All tools share a workspace. Identify the active one in the browser tab
+  // without including private roster or scenario data.
+  document.title=control('build-'+tool).textContent+' · Army & print · Firelock 198X '+game.version;
   for(const key of ['army','sheets','tokens'])
     control('build-'+key).setAttribute('aria-pressed',String(key===tool));
   control('army-tools').hidden=control('unit-browser').hidden=!army;

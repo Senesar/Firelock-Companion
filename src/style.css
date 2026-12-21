@@ -513,7 +513,7 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #scenario-layout-hint a { color:var(--heading) }
 #layout-start { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; padding-block:.65rem; border-bottom:1px solid var(--line) }
 #layout-start small { flex:1 1 13rem; color:var(--muted); line-height:1.45 }
-#sheet-panel #status:not(:empty) { background:var(--surface); padding:.65rem; border-inline-start:3px solid var(--action); font-size:1rem }
+#builder #status:not(:empty) { background:var(--surface); padding:.65rem; border-inline-start:3px solid var(--action); font-size:1rem }
 
 /* Keep the first focused control below both sticky bars after rotation. */
 #catalog, :is(#catalog,#paper-preview) :is(a,button,input,select,summary,textarea) {

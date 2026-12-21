@@ -1,5 +1,9 @@
 # Change history
 
+## Workspace accessibility checks
+
+The Army & print tools name their controlled sections and identify the active tool in the page title. Shared feedback remains available outside Sheets. Cached browser probes check visible control names, target references and standard button heights. Manual screen reader and touch checks remain open.
+
 ## Offline repair
 
 Explicit repair and updates validate existing artwork and PDF assets locally. Correct files stay in place. Replacements bypass the worker cache and must pass verification. Ordinary startup still uses the small version check. Browser probes damage a decoder before disconnected restart.

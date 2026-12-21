@@ -329,11 +329,12 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <h1 id="workspace-heading">Army &amp; print</h1><p id="selection-summary" role="status"></p>
     </div>
     <div class="builder-switch" role="group" aria-label="Army and print tools">
-      <button class="button" id="build-army">Army</button>
-      <button class="button" id="build-sheets">Sheets</button>
-      <button class="button" id="build-tokens">Tokens</button>
+      <button class="button" id="build-army" aria-controls="army-tools unit-browser">Army</button>
+      <button class="button" id="build-sheets" aria-controls="sheet-controls">Sheets</button>
+      <button class="button" id="build-tokens" aria-controls="tokens">Tokens</button>
     </div>
   </div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
   <section class="panel army-tools" id="army-tools">
     <div class="army-fields">
       <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
@@ -380,7 +381,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button class="button small" id="catalog-prev" aria-label="Previous catalog page" aria-controls="catalog" type="button">Previous</button>
         <span id="catalog-page" aria-live="polite"></span>
         <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button">Next</button>
-        <button type="button" id="jump" class="button small">Review sheets</button>
+        <button type="button" id="jump" aria-controls="sheet-controls" class="button small">Review sheets</button>
         <small id="catalog-feedback" role="status"></small>
       </nav>
       <div id="catalog" class="catalog-grid"></div>
@@ -401,7 +402,6 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button type="button" class="button" id="play-layout">Start with this layout</button>
         <small>Use the entire army and its current blind IDs, including sheets outside a reprint.</small>
       </div>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
       <p class="sheet-helper" id="sheet-estimate" role="status"></p>
       <p id="component-note" class="sheet-helper"></p>
       <details class="print-tools"><summary>Packet contents</summary>
@@ -479,7 +479,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <details class="placement-guide"><summary>Moving standees</summary><p class="sheet-helper" id="placement-help">With Tap to move, select a piece, change sheets if needed and tap the destination. Repacking clears move history. Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p></details>
       </div>
       <div class="roster">
-        <button id="edit-army" class="button edit-army">Edit army</button>
+        <button id="edit-army" aria-controls="army-tools unit-browser" class="button edit-army">Edit army</button>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
         <a class="button" href="#scenarios">Scenario presets</a>
                   <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>
