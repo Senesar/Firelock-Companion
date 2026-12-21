@@ -1,5 +1,9 @@
 # Change history
 
+## Release verification
+
+Release checks require both browsers and compare packaged assets, scripts, styles and game data between the hosted and standalone builds.
+
 ## Workspace accessibility checks
 
 The Army & print tools name their controlled sections and identify the active tool in the page title. Shared feedback remains available outside Sheets. Cached browser probes check visible control names, target references and standard button heights. Manual screen reader and touch checks remain open.
