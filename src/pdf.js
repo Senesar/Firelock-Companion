@@ -56,6 +56,9 @@ async function makeStandeePdf(pages, { options = {}, calibration = false, includ
     appendPaperwork(pdf,rows,paper,font,bold,stamp,options,includeKey);
     if(includeKey) appendIdLabels(pdf,rows,font,bold,stamp);
   }
+  if (options.privateKey || options.roster || options.references || options.instructions)
+    appendPaperwork(pdf,pages,paper,font,stamp,{...options, privateKey: options.privateKey && !includeKey});
+  if (includeKey) await appendUnitKeyAndLabels(pdf, pages, font, stamp);
   if (tokens?.tiles.length) await appendTokenPages(pdf, tokens, font, stamp);
   if (labelSheets?.length) await appendReadyLabelPages(pdf, labelSheets);
   if (killTable) await appendKillTable(pdf, killTable, paper, font, stamp);
@@ -124,13 +127,60 @@ function unitStickerDetail(id,tile) {
 function appendIdLabels(pdf,rows,font,bold,stamp) {
   // Only the sticker stock is fixed to Letter. The key follows the job paper.
   const [width,height]=PaperLayouts.sizes.letter;
+const unitKeyRowsPerPage = 40;
+const idPairsPerPage = 90;
+function unitKeySections(rows) {
+  const sections = new Map();
+  const hasForces = rows.some(row => row.tile.force);
+  for (const row of rows) {
+    const section = row.tile.force?.side || (hasForces ? 'Unassigned pieces' : '');
+    if (!sections.has(section)) sections.set(section, []);
+    sections.get(section).push(row);
+  }
+  return sections;
+}
+
+async function appendUnitKeyAndLabels(pdf, sheets, font, stamp) {
+  const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  const lightGray = PDFLib.grayscale(.88);
+  const rows = makeKeyRows(sheets);
+  const [width, height] = PaperLayouts.sizes.letter;
+  const margin = 36;
+  const showBlind = printJobs.get(pdf)?.privateKey;
+  const sections = unitKeySections(rows);
+  let keyPage = 0;
+  for (const [side, sectionRows] of sections) {
+    const section = sectionRows[0].tile.force?.label || side;
+    const paired = showBlind && sectionRows.some(row => row.blindPosition);
+    for (let start = 0; start < sectionRows.length; start += unitKeyRowsPerPage) {
+      const page = pdf.addPage([width, height]);
+      page.drawText(paired ? 'PRIVATE · Unit key' : 'Unit key', { x: margin, y: height - 49, font: bold, size: 20 });
+      if (section) drawFittedText(page, section, { x: margin, y: height - 69, width: width - 2 * margin, font: bold, size: 12 });
+      page.drawText('Use the same ID on the unit and its blind.', { x: margin, y: height - 87, font, size: 9 });
+      page.drawText('Locations show sheet / cutout. Count from the top left, one row at a time.', { x: margin, y: height - 101, font, size: 9 });
+      const columns = [42, 86, paired ? 288 : 344, paired ? 388 : 444, paired ? 454 : 510];
+      const headers = ['ID', 'Unit', 'Faction', 'Base (mm)', 'Standee'];
+      if (paired) { columns.push(518); headers.push('Blind'); }
+      page.drawRectangle({ x: margin, y: height - 130, width: width - 2 * margin, height: 17, color: lightGray });
+      headers.forEach((header, index) => page.drawText(header, { x: columns[index], y: height - 125, font: bold, size: 9 }));
+      sectionRows.slice(start, start + unitKeyRowsPerPage).forEach(({ id, tile, position, blindPosition }, index) => {
+        const y = height - 143 - index * 15;
+        [id, tile.name, tile.faction, `${tile.baseWidth||40} × ${tile.base}`, position, ...(paired ? [blindPosition || '–'] : [])].forEach((text, column) => {
+          const end = columns[column + 1] ?? width - margin;
+          drawFittedText(page, text, { x: columns[column], y, width: end - columns[column] - 5, font: column === 0 ? bold : font, size: 9 });
+        });
+        page.drawLine({ start: { x: margin, y: y - 4 }, end: { x: width - margin, y: y - 4 }, thickness: .35, color: lightGray });
+      });
+      drawPdfStamp(page, font, `Unit key ${++keyPage}`, stamp);
+    }
+  }
+
   const ptPerMm = 72 / 25.4;
   const unitWidth = 30 * ptPerMm;
   const idWidth = 16 * ptPerMm;
   const labelHeight = 7 * ptPerMm;
   const pairGap = 1.2 * ptPerMm;
   const rowGap = .6 * ptPerMm;
-  const pairsPerPage = 90;
   const positions = labelPositions(tokenStock["5160"]);
   const {w:stockWidth,h:stockHeight} = positions[0];
   const pairWidth = unitWidth + pairGap + idWidth;
@@ -145,11 +195,11 @@ function appendIdLabels(pdf,rows,font,bold,stamp) {
   }
 
   const skipped = ((printJobs.get(pdf)?.start || 1)-1)*3;
-  for (let start = 0; start < rows.length+skipped && rows.length; start += pairsPerPage) {
+  for (let start = 0; start < rows.length+skipped && rows.length; start += idPairsPerPage) {
     const page = pdf.addPage([width, height]);
-    drawPdfStamp(page, font, `Avery 5160 ID labels ${start / pairsPerPage + 1}`, stamp, height - 24);
+    drawPdfStamp(page, font, `Avery 5160 ID labels ${start / idPairsPerPage + 1}`, stamp, height - 24);
     const first = Math.max(0,start-skipped);
-    rows.slice(first, start + pairsPerPage-skipped).forEach(({ id, tile }, i) => {
+    rows.slice(first, start + idPairsPerPage-skipped).forEach(({ id, tile }, i) => {
       const index = first+i+skipped-start;
       const stock = Math.floor(index / 3);
       const {x:stockX,y:stockY} = positions[stock];

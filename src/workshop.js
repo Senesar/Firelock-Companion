@@ -150,9 +150,9 @@ function updateEstimate() {
     }
     if (state.includeKey && pages.length) {
       const start = workshopOptions().start;
-      result += ' · ' + Math.ceil((makeKeyRows(pages).length+3*(start-1))/90) + ' label sheets';
+      result += ' · ' + Math.ceil((makeKeyRows(pages).length+3*(start-1))/idPairsPerPage) + ' label sheets';
     }
-    target.textContent = result + ' · excludes reference and key pages';
+    target.textContent = result + ' · Use Check selection for the full PDF page count.';
   } catch (error) { target.textContent = error.message; }
 }
 
@@ -206,6 +206,9 @@ function initializeWorkshop() {
   control('tokens').addEventListener('change',updateEstimate);
   control('reprint').onchange = updateEstimate;
   control('id-first').onchange = updateEstimate;
+  for(const id of ['blind-key','print-roster','unit-reference','instructions','include-kill','include-key','include-tokens']) {
+    control(id).addEventListener('change',updateEstimate);
+  }
   control('review-job').onclick=reviewPrintJob;
   control('proof-ids').onclick=()=>downloadProof(true);
   control('proof-tokens').onclick=()=>downloadProof(false);

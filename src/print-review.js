@@ -41,11 +41,53 @@ function reviewBlindPairs(rows,privateKey,fullKey=false) {
   return lines;
 }
 
+// Measure the same wrapped text and section breaks as the exporter, without
+// loading artwork or creating PDF objects on the player's device.
+function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false) {
+  const ranges=[];
+  let total=0;
+  function add(label,count) {
+    if(!count) return;
+    const start=total+1;
+    total+=count;
+    ranges.push((count===1?'p. '+start:'pp. '+start+'–'+total)+' · '+label);
+  }
+  add('Standees',pages.length);
+  if(!reprint) {
+    if(options.roster||options.references||options.instructions||(options.privateKey&&!includeKey)) {
+      const page={getWidth:()=>PaperLayouts.sizes[paper][0],drawLine(){},drawText(){}};
+      const counter={addPage(){return page;}};
+      const font=PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica);
+      const handouts=appendPaperwork(counter,pages,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey});
+      for(const [label,count] of handouts) add(label,count);
+    }
+    if(includeKey && pages.length) {
+      const rows=makeKeyRows(pages);
+      for(const [side,group] of unitKeySections(rows)) {
+        const owner=side==='Unassigned pieces'?side:printSideName(side);
+        add('Private unit key (Letter) · '+owner,Math.ceil(group.length/unitKeyRowsPerPage));
+      }
+      if(rows.length) add('Avery 5160 ID labels (Letter)',Math.ceil((rows.length+3*(options.start-1))/idPairsPerPage));
+    }
+    if(tokens?.tiles.length) {
+      const {tiles,first,stock}=tokens;
+      if(stock.shape) add('Token labels · '+(stock.name||'Custom stock'),Math.ceil((tiles.length+first-1)/labelPositions(stock).length));
+      else add('Tokens on plain paper',tokenLayouts(tokens).length);
+    }
+    if(kill) add('Kill table',1);
+  }
+  return {total,ranges};
+}
+
 function reviewPrintJob() {
   const status=control('print-review');
   try {
     const options=workshopOptions(),pages=selectedSheets(),lines=reviewSheets(pages,options);
-    if(!control('reprint').value) {
+    const reprint=Boolean(control('reprint').value);
+    const tokens=!reprint&&state.includeTokens&&!control('export-tokens').disabled?readTokenSettings():undefined;
+    const plan=packetPagePlan(pages,options,state.paper,state.includeKey,tokens,state.includeKill,reprint);
+    if(plan.total) lines.unshift('PDF · '+plan.total+(plan.total===1?' page':' pages'),...plan.ranges);
+    if(!reprint) {
       const rows=makeKeyRows(pages);
       if(pages.length&&(options.privateKey||state.includeKey||pages.some(page=>page.slots.some(s=>s.tile.blind==='faction'))))
         lines.push(...reviewBlindPairs(rows,options.privateKey||state.includeKey,state.includeKey));
@@ -53,8 +95,8 @@ function reviewPrintJob() {
         const count=rows.length;
         lines.push('Avery 5160 · Letter · start '+options.start+' · '+Math.ceil(count/3)+' labels used.');
       }
-      if(state.includeTokens) {
-        const {tiles,stock,first}=readTokenSettings();
+      if(tokens) {
+        const {tiles,stock,first}=tokens;
         if(tiles.length&&stock.shape) {
           lines.push('Token labels · '+stock.paper.toUpperCase()+' · start '+first+' · '+tiles.length+' positions.');
           if(tiles.some(tile=>tile.base)) lines.push('Wrecks or emplacements scale to the labels. Choose plain paper for full size.');

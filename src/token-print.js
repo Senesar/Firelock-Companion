@@ -49,6 +49,7 @@ function drawToken(page, tile, box, image) {
   const areaHeight = (shape === 'circle' ? inscribed : h) - 2 * padding;
   const size = image.scaleToFit(areaWidth, areaHeight);
   page.drawImage(image, { x: centerX - size.width / 2, y: centerY - size.height / 2, ...size });
+  if (box.cut) drawUtilityCutLine(page, box);
   if (box.cut && shape === 'circle') page.drawCircle({ x: centerX, y: centerY, size: diameter / 2, borderWidth: .45, borderColor: PDFLib.grayscale(.55) });
 }
 

@@ -522,12 +522,20 @@ async function runTests() {
     const total = forces.flatMap(force => Object.values(force.units)).reduce((a, b) => a + b, 0);
     checkPages(state.pages, total);
     assert.equal(makeKeyRows(state.pages).length, total);
-    if(preset.id==='hackensack') {
-      control('equal-blinds').checked=true;
-      repackRoster();
-      tutorialSheets=state.pages;
-      control('equal-blinds').checked=false;
+    control('equal-blinds').checked=true;
+    repackRoster();
+    if(preset.id==='hackensack') tutorialSheets=state.pages;
+    control('equal-blinds').checked=false;
+    const packetOptions={...workshopOptions(),privateKey:true,roster:true,references:true,instructions:preset.id};
+    const paper=state.paper;
+    const preview=packetPagePlan(state.pages,packetOptions,paper,true,null,false);
+    for(const side of ['Blue','Gray']) {
+      assert(preview.ranges.some(line=>line.endsWith('Private army pages · '+side)),preset.id);
+      assert(preview.ranges.some(line=>line.endsWith('Private unit key (Letter) · '+side)),preset.id);
     }
+    assert(preview.ranges.some(line=>line.endsWith('Public mission instructions')),preset.id);
+    const exported=await makeStandeePdf(state.pages,{paper,includeKey:true,options:packetOptions});
+    assert.equal((await PDFLib.PDFDocument.load(exported)).getPageCount(),preview.total,preset.id);
   }
   state.roster.clear();
   control('expansion').checked = true;
@@ -624,6 +632,23 @@ async function runTests() {
   assert.equal(new Set(paired.map(r => r.blindPosition)).size,3);
   const options = {...workshopOptions(),start:30,guides:true,registration:true,privateKey:true,
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
+  // Stress continuation headers and paired blind locations on both paper sizes.
+  for(const paper of ['letter','a4']) {
+    const repeated=Array.from({length:24},()=>packetPages).flat();
+    const drawn=[];
+    const counter={addPage([width]) {
+      const lines=[];
+      drawn.push(lines);
+      return {getWidth:()=>width,drawLine(){},drawText(text,{x,y}){lines.push({text,x,y});}};
+    }};
+    appendPaperwork(counter,repeated,paper,PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica),
+      '',{...options,references:false,instructions:''});
+    const keys=drawn.filter(lines=>lines.some(line=>line.text==='ID'));
+    assert(keys.length>=2);
+    for(const lines of keys) assert(lines.some(line=>line.text==='Blind sheet / cutout'&&line.x===86));
+    assert.equal(drawn.flat().filter(line=>line.x===86 && line.text.split(' / ').every(value=>Number(value)>0) && line.text.includes(' / ')).length,72);
+    assert(drawn.flat().some(line=>line.text==='Cost'&&line.x===409));
+  }
   const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
   const parsed = await PDFLib.PDFDocument.load(packet);
   // Standee sheets, two private forces, shared briefing and a single
@@ -640,6 +665,20 @@ async function runTests() {
   }
   const keyOnly=await PDFLib.PDFDocument.load(await makeStandeePdf(packetPages,{options:{privateKey:true}}));
   assert.equal(keyOnly.getPageCount(),packetPages.length+2);
+  const plan=packetPagePlan(packetPages,options,'letter',true,null,false);
+  assert.equal(plan.total,parsed.getPageCount());
+  assert(plan.ranges.at(-1).includes('Avery 5160'));
+  assert.equal(packetPagePlan(packetPages.slice(0,1),options,'letter',true,null,true,true).total,1);
+  const withoutBlindColumn = await makeStandeePdf(packetPages,{includeKey:true,options:{...options,privateKey:false}});
+  assert.equal(parsed.getPageCount(),(await PDFLib.PDFDocument.load(withoutBlindColumn)).getPageCount());
+  assert(parsed.getPageCount() > packetPages.length);
+  const strips = tokenLayouts({tiles:[{base:60},{base:40},{id:'pin'},{base:60}],paper:'letter',diameter:20});
+  assert.equal(strips.length,1);
+  const [longA,longB,short,pin] = strips[0].slots;
+  assert.equal(longA.y,longB.y);
+  assert.equal(longA.x+longA.w,longB.x);
+  assert.equal(short.y,longA.y+longA.h);
+  assert.equal(pin.y,short.y+short.h);
   assert.equal((await PDFLib.PDFDocument.load(await makeStandeePdf([],{calibration:true,paper:'a4',options}))).getPageCount(),1);
   const four = PaperLayouts.arrange(Array.from({length:4},(_,ordinal) => ({...infantry,ordinal})),'letter','auto',false);
   const partial = await PDFLib.PDFDocument.load(await makeStandeePdf(four,{includeKey:true,options:{start:30}}));
