@@ -26,7 +26,7 @@ function reviewSheets(pages,options) {
 
 // Use the exporter's actual pairing, including side and footprint, without
 // showing any secret unit-to-blind mapping on a shared tablet.
-function reviewBlindPairs(rows,privateKey) {
+function reviewBlindPairs(rows,privateKey,fullKey=false) {
   let paired=0,unpaired=0,spare=0;
   for(const row of rows) {
     if(row.tile.blind==='faction') spare++;
@@ -36,7 +36,7 @@ function reviewBlindPairs(rows,privateKey) {
     }
   }
   const lines=['Blind pairs · '+paired+' matched · '+unpaired+(unpaired===1?' unit':' units')+' without a blind · '+spare+' spare faction '+(spare===1?'blind.':'blinds.')];
-  if(privateKey&&!paired) lines.push('No private blind key will print. Add matching faction blinds first.');
+  if(privateKey&&!paired&&!fullKey) lines.push('No private blind key will print. Add matching faction blinds first.');
   if(paired&&!privateKey) lines.push('Select Private blind key for the sheet and cutout numbers of paired blinds.');
   return lines;
 }
@@ -90,7 +90,7 @@ function reviewPrintJob() {
     if(!reprint) {
       const rows=makeKeyRows(pages);
       if(pages.length&&(options.privateKey||state.includeKey||pages.some(page=>page.slots.some(s=>s.tile.blind==='faction'))))
-        lines.push(...reviewBlindPairs(rows,options.privateKey));
+        lines.push(...reviewBlindPairs(rows,options.privateKey||state.includeKey,state.includeKey));
       if(state.includeKey&&pages.length) {
         const count=rows.length;
         lines.push('Avery 5160 · Letter · start '+options.start+' · '+Math.ceil(count/3)+' labels used.');

@@ -194,7 +194,7 @@ function initializeWorkshop() {
   control('complete').onclick = () => {
     const needsBlinds = !checked('equal-blinds');
     for (const id of ['equal-blinds','auto-casualties','auto-wrecks','auto-pins','auto-special',
-      'auto-ammo','include-key','print-roster','unit-reference','blind-key','include-kill']) control(id).checked = true;
+      'auto-ammo','include-key','print-roster','unit-reference','include-kill']) control(id).checked = true;
     control('instructions').checked = Boolean(state.loadedPreset);
     state.includeKill = state.includeKey = true;
     if (needsBlinds) {

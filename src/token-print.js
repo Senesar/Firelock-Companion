@@ -57,8 +57,16 @@ function drawUtilityCutLine(page, box) {
   page.drawRectangle({ x: box.x + .2, y: box.y + .2, width: box.w - .4, height: box.h - .4, borderWidth: .4, borderColor: PDFLib.grayscale(.35) });
 }
 
+// Use the same grouping for sticker sheets, PDF cut lines and cutter SVGs.
+// Keep built-in order within a faction so numbered markers stay sequential.
+function orderedMarkers(tiles) {
+  const kind=t=>t.base?'base':t.labelArt||'circle';
+  return [...tiles].sort((a,b)=>(b.base||0)-(a.base||0)||
+    kind(a).localeCompare(kind(b))||numericOrder.compare(a.faction||'',b.faction||''));
+}
+
 function tokenLayouts({tiles,diameter,paper}) {
-  const fullSize = tiles.map(tile => ({
+  const fullSize = orderedMarkers(tiles).map(tile => ({
     ...tile, w: (tile.base ? 40 : diameter)*pointsPerMm, h:(tile.base || diameter)*pointsPerMm
   }));
   return PaperLayouts.arrangeTokens(fullSize,paper);
@@ -86,6 +94,7 @@ async function appendTokenPages(pdf, settings, font, stamp) {
     }
     return;
   }
+  const ordered=orderedMarkers(tiles);
   const positions = labelPositions(stock);
   let start = 0;
   let offset = first - 1;
@@ -93,7 +102,7 @@ async function appendTokenPages(pdf, settings, font, stamp) {
     const page = pdf.addPage(PaperLayouts.sizes[stock.paper]);
     for (const position of positions.slice(offset)) {
       if (start >= tiles.length) break;
-      const tile = tiles[start++];
+      const tile = ordered[start++];
       drawToken(page, tile, position, images.get(tile.id));
     }
     offset = 0;

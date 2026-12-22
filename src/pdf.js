@@ -50,6 +50,12 @@ async function makeStandeePdf(pages, { options = {}, calibration = false, includ
       drawFinishing(page,item,source.height,font,options);
     }
   }
+  if (includeKey || options.privateKey || options.roster || options.references || options.instructions) {
+    const rows=makeKeyRows(pages);
+    const bold=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    appendPaperwork(pdf,rows,paper,font,bold,stamp,options,includeKey);
+    if(includeKey) appendIdLabels(pdf,rows,font,bold,stamp);
+  }
   if (options.privateKey || options.roster || options.references || options.instructions)
     appendPaperwork(pdf,pages,paper,font,stamp,{...options, privateKey: options.privateKey && !includeKey});
   if (includeKey) await appendUnitKeyAndLabels(pdf, pages, font, stamp);
@@ -118,6 +124,9 @@ function unitStickerDetail(id,tile) {
   return [id,tile.force?.name,tile.faction].filter(Boolean).join(' / ');
 }
 
+function appendIdLabels(pdf,rows,font,bold,stamp) {
+  // Only the sticker stock is fixed to Letter. The key follows the job paper.
+  const [width,height]=PaperLayouts.sizes.letter;
 const unitKeyRowsPerPage = 40;
 const idPairsPerPage = 90;
 function unitKeySections(rows) {

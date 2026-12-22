@@ -1,20 +1,8 @@
 # Change history
 
-## Printed tables
+## Army packet pagination and token cutting
 
-Army lists and standalone private blind keys use aligned columns with repeating headers. Long fields wrap within their rows. Physical print testing remains open.
-
-## Sorting printed packets
-
-Check selection separates each side’s private paperwork and unit key from public instructions. Paperwork footers identify the recipient. Preset tests compare preview totals with exported PDFs.
-
-## Print page ranges
-
-Check selection lists the full PDF page count and ranges for paper and label stock. Reference counts use the export layout without loading art. Reprints count only the selected sheet.
-
-## Army packet layout
-
-Combined keys include paired blind locations. Rosters and references share space within each force. Plain-paper markers use uniform cutting strips. Physical print verification remains open.
+Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.
 
 ## Release verification
 
