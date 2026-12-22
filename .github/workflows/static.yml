@@ -28,6 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Build hosted package
         run: |
+          python prepare.py
           python build.py --out dist
           python -c "from pathlib import Path; from zipfile import ZipFile; ZipFile(next(Path('dist').glob('*_Web.zip'))).extractall('dist/site')"
       - name: Setup Pages
