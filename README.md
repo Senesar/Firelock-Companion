@@ -1,6 +1,6 @@
 # Firelock Companion
 
-Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the hosted site and [save it before leaving Wi-Fi](#hosted-offline-access).
+Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the [hosted site](https://senesar.github.io/Firelock-Companion/) and [save it before leaving Wi-Fi](#hosted-offline-access).
 
 [Army & print](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -264,9 +264,9 @@ Choose **Check backup** to validate a file and preview its contents. **Restore a
 
 [Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
 
-Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep release artifacts private.
+Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep exported game saves and private backups private.
 
-The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, deploy the entire extracted web ZIP atomically to an HTTPS directory. Keep the supplied file names and disable HTML rewriting or script injection because the download verifies the page checksum.
+The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. The Pages workflow builds the hosted Web ZIP from the shared source and deploys its complete contents at the public site URL above. For other HTTPS hosts, deploy the entire extracted Web ZIP atomically, keep the supplied file names, and disable HTML rewriting or script injection because the download verifies the page checksum.
 
 **Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For release verification use `python verify.py --release` with Chrome or Chromium and Firefox on PATH. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
 

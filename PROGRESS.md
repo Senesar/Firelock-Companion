@@ -1,5 +1,9 @@
 # Development handoff
 
+## GitHub Pages hosting
+
+The Pages workflow builds the hosted Web package and publishes its extracted contents to `https://senesar.github.io/Firelock-Companion/`. Deployment needs a successful GitHub Actions run; the standalone and source archives are not uploaded.
+
 ## Army packet pagination and token cutting
 
 Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.

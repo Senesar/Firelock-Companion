@@ -1,5 +1,9 @@
 # Change history
 
+## GitHub Pages hosting
+
+The Pages workflow now builds and deploys the hosted Web package instead of publishing the repository root. The live site is linked from the README.
+
 ## Army packet pagination and token cutting
 
 Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.
