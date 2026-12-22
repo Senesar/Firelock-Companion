@@ -21,15 +21,36 @@ function clockText(ms) {
   const seconds=Math.floor(ms/1000);
   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
+// Elapsed time is computed from timestamps. Only the display depends on
+// visibility. Keep the running game's recovery checkpoint across workspaces.
+let displayTimer=null, checkpointTimer=null;
+function syncBattleTimers() {
+  const running=battle!==null&&runningSince!==null;
+  const visible=running&&!document.hidden&&!control('assistant').hidden;
+  if(visible&&displayTimer===null) displayTimer=setInterval(tickBattle,1000);
+  if(!visible&&displayTimer!==null) {
+    clearInterval(displayTimer);
+    displayTimer=null;
+  }
+  if(running&&checkpointTimer===null) checkpointTimer=setInterval(persistBattle,30000);
+  if(!running&&checkpointTimer!==null) {
+    clearInterval(checkpointTimer);
+    checkpointTimer=null;
+  }
+}
+
 function tickBattle() {
   if(!battle) return;
-  const times=[...battle.elapsed];
-  if(runningSince!==null) times[battle.board.active]+=Math.max(0,Date.now()-runningSince);
-  const total=clockText(times.reduce((sum,n)=>sum+n,0));
-  const paused=gameNight&&runningSince===null?'Paused · ':'';
-  const playerTimes=gameNight?'Active '+clockText(times[battle.board.active]):
-    times.map((ms,i)=>battle.names[i]+' '+clockText(ms)).join(' · ');
-  control('elapsed').textContent=paused+total+(battle.clocks?' · '+playerTimes:'');
+  const active=battle.board.active;
+  const extra=runningSince===null?0:Math.max(0,Date.now()-runningSince);
+  let label=gameNight&&runningSince===null?'Paused · ':'';
+  label+=clockText(battle.elapsed.reduce((sum,n)=>sum+n,extra));
+  if(battle.clocks) {
+    label+=' · '+(gameNight?'Active '+clockText(battle.elapsed[active]+extra):
+      battle.elapsed.map((ms,i)=>battle.names[i]+' '+clockText(ms+(i===active?extra:0))).join(' · '));
+  }
+  const output=control('elapsed');
+  if(output.textContent!==label) output.textContent=label;
 }
 function hideOrders() {
   const dialog=control('orders');
@@ -128,15 +149,19 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
 function passDevice(team) {
   const dialog=control('orders');
   const heading=element('h2','','Pass to '+battle.names[team]);
-  dialog.replaceChildren(heading);
+  const recipient=teamTitle(playerSide(battle,team))+' · Seat '+(team+1);
+  dialog.replaceChildren(heading,element('strong','',recipient));
+  const prompt=element('p','','Hand over the device. Only the named player should reveal orders.');
   const toolbar=element('div','private-return');
   dialog.append(toolbar);
   const hide=battleButton(toolbar,'Hide and return',hideOrders);
+  dialog.append(prompt);
   const reveal=battleButton(dialog,'Show my orders',()=>{
     // The reveal button disappears. Keep the exit reachable by keyboard
     // and never move focus directly into concealed information.
     hide.focus();
     reveal.remove();
+    prompt.remove();
     heading.textContent='Private view · '+battle.names[team];
     const refreshCommand=showCommand(dialog,battle,team);
     showPrivateHandout(dialog,battle,team);
@@ -184,6 +209,7 @@ function passDevice(team) {
       return {card,summary};
     });
   },true);
+  reveal.setAttribute('aria-label','Show my orders · '+battle.names[team]+' · '+recipient);
   dialog.showModal();
   dialog.scrollTop=0;
   hide.focus({preventScroll:true});
@@ -203,8 +229,13 @@ function tableButton(parent,key,label,action,primary=false) {
       key==='clock'?(runningSince===null?'Clock paused':'Clock running'):''
     ].filter(Boolean).join(' · ');
     const receipt=control('session').querySelector('.action-receipt');
-    if(receipt) receipt.textContent=label+' · '+(key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
-      key.startsWith('score-')||key.startsWith('night-')?board.scores.join(' – '):turn);
+    if(receipt) {
+      receipt.textContent=key==='pass'?'Turn passed · '+turn:
+        key==='advance'?'Phase changed · '+battleSteps[board.step][0]:
+        key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
+        key.startsWith('night-')?teamTitle(Number(key.split('-')[1]))+' · '+label:
+        key.startsWith('score-')?label+' · '+board.scores.join(' – '):label+' applied';
+    }
     if(!focused) return;
     const find=id=>control('session').querySelector('[data-table-action="'+id+'"]');
     let target=find(key);
@@ -216,28 +247,75 @@ function tableButton(parent,key,label,action,primary=false) {
   return button;
 }
 
-function tableActions(panel,b,next,act) {
+function tableActions(panel,b,next,act,refreshTurn) {
   const actions=element('div','battle-row phase-actions');
-  tableButton(actions,'clock',runningSince===null?'Resume clock':'Pause',()=>{
+  const utility=element('div','battle-row night-utility');
+  const receiver=nextPlayer(b);
+  const passLabel='Pass turn to '+battle.names[receiver];
+  const nextPhase=battleSteps[next.step][0];
+  const advanceLabel=next.round!==b.round?'Start round '+next.round+' · '+nextPhase:'Next phase · '+nextPhase;
+  const clock=tableButton(utility,'clock',runningSince===null?'Resume clock':'Pause',()=>{
     settleClock();
     runningSince=runningSince===null?Date.now():null;
-    persistBattle(); showSession();
-  }).disabled=Boolean(b.result);
-  tableButton(actions,'pass','Pass turn',()=>act('Pass turn',passTurnPatch(b))).disabled=Boolean(b.result);
-  tableButton(actions,'advance','Next · '+battleSteps[next.step][0],()=>{
+    persistBattle();
+    clock.textContent=runningSince===null?'Resume clock':'Pause';
+    syncBattleTimers();
+    tickBattle();
+  });
+  clock.disabled=Boolean(b.result);
+  const pass=tableButton(actions,'pass',passLabel,()=>{
+    const patch=passTurnPatch(battle.board);
+    if(!refreshTurn) return act('Pass turn',patch);
+    changeBoard('Pass turn',patch);
+    refreshTurn();
+    pass.textContent='Pass turn to '+battle.names[nextPlayer(battle.board)];
+  },b.step>=3&&b.step<8);
+  pass.disabled=Boolean(b.result);
+  tableButton(actions,'advance',advanceLabel,()=>{
     // Notes can change without redrawing the controls. Advance the live board.
     act(battleSteps[next.step][0],advanceBoard(battle.board));
     if(control('announce').checked && window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(battleSteps[next.step][0]));
-  },true).disabled=Boolean(b.result);
-  for(const redo of [false,true]) tableButton(actions,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
+  },b.step<3||b.step===8).disabled=Boolean(b.result);
+  for(const redo of [false,true]) tableButton(utility,redo?'redo':'undo',redo?'Redo':'Undo',()=>{
     rewindBoard(redo); showSession();
   }).disabled=!(redo?battle.future:battle.past).length;
   const receipt=element('small','action-receipt');
   receipt.setAttribute('aria-hidden','true'); // Full announcement is in table-feedback.
-  panel.append(actions,receipt);
+  actions.hidden=Boolean(b.result);
+  panel.append(actions,receipt,utility);
+}
+
+// Only shared information belongs here. Let the players adjudicate victory
+// and retain an explicit option to continue past a scenario's round limit.
+function roundReview(panel,table,act) {
+  const box=element('section','round-review');
+  const b=table.board;
+  const limit=table.limit&&b.round>=table.limit;
+  box.append(element('h3','',limit?'Round limit reached':'Round review'),
+    element('p','','Check objectives, casualties and pending arrivals before continuing.'));
+  const scores=element('strong','review-scores');
+  box.append(scores);
+  function refresh() {
+    scores.textContent=table.board.scores.map((vp,i)=>teamTitle(i)+' '+vp+' VP').join(' · ');
+  }
+  refresh();
+  const row=element('div','battle-row');
+  const choice=battleField(row,'Result','Choose outcome',()=>{record.disabled=choice.selectedIndex<1;},
+    ['Choose outcome',teamTitle(0)+' victory',teamTitle(1)+' victory','Draw']);
+  const record=battleButton(row,'End game',()=>{
+    if(choice.selectedIndex<1) return;
+    act('Result',{result:choice.value});
+    control('table-feedback').textContent='Game ended · '+choice.value;
+    control('session').querySelector?.('[data-table-action="undo"]')?.focus();
+  });
+  record.disabled=true;
+  box.append(row);
+  panel.append(box);
+  return refresh;
 }
 
 function showSession() {
+  syncBattleTimers();
   const panel=control('session');
   control('table-feedback').textContent='';
   panel.replaceChildren();
@@ -246,6 +324,7 @@ function showSession() {
   control('assistant').classList.toggle('night-mode',Boolean(battle&&gameNight));
   control('game-night').textContent=gameNight?'Exit Game Night':'Game Night';
   control('game-night').setAttribute('aria-pressed',String(gameNight));
+  control('teach-game').textContent=teaching?'Teaching on':'Teaching off';
   control('teach-game').setAttribute('aria-pressed',String(teaching));
   if(!battle) {
     panel.append(element('p','','Choose a scenario or open New game and saves to start a table. A single unassigned army goes to BLUFOR.'));
@@ -258,10 +337,14 @@ function showSession() {
   if(gameNight) return showGameNight(panel,battle,next,act);
 
   const banner=element('div','battle-banner');
-  banner.append(element('p','',battle.title+' · Firelock '+battle.version+' · '+battle.table),
-    element('h2','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
-    element('strong','',b.result||battle.names[b.active]+' active'),
-    element('p','','Initiative · '+playerOrder(b).map(i=>battle.names[i]).join(' → ')+'   /   Next · '+battleSteps[next.step][0]));
+  const turn=element('div','turn-strip');
+  turn.setAttribute('role','heading');
+  turn.setAttribute('aria-level','2');
+  turn.append(element('span','','Round '+b.round+(battle.limit?' / '+battle.limit:'')+' · '+phase),
+    element('strong','',b.result||battle.names[b.active]+' · '+teamTitle(playerSide(battle,b.active))+' · Seat '+(b.active+1)));
+  panel.append(turn);
+  const order=playerOrder(b).map(i=>battle.names[i]).join(' → ');
+  banner.append(element('small','',battle.title+' · '+battle.table+' · Initiative · '+order));
   const fixedInitiative=battle.missionId==='bauza';
   const scriptedDeployment=openingPlans.has(battle.missionId)&&
     !openingPlans.get(battle.missionId).some(([key])=>key==='deploymentRoll');
@@ -273,21 +356,29 @@ function showSession() {
   if(!b.result&&[3,4].includes(b.step)) banner.append(element('p','',b.step===3?
     'Private view · Record calls and withdrawals before Fire.':
     'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
-  panel.append(banner);
+  if(!b.result&&b.step===8) roundReview(panel,battle,act);
   tableActions(panel,b,next,act);
+  if(!b.result&&b.step>=3&&b.step<=7) {
+    const tools=element('div','battle-row phase-tools');
+    const orders=battleButton(tools,'Private view · '+battle.names[b.active],()=>passDevice(b.active));
+    orders.setAttribute('aria-haspopup','dialog');
+    if(b.step===4||b.step===7) {
+      const volley=battleButton(tools,'Open volley',()=>{volley.focus();control('night-rules').click();});
+      volley.setAttribute('aria-haspopup','dialog');
+    }
+    panel.append(tools);
+  }
+  panel.append(banner);
   if(teaching&&!b.result) panel.append(teachPhase(battle));
   if(b.result) panel.append(postgameSummary(battle));
   showSetupGuide(panel,battle);
   if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(battle.brief.length) {
     const briefing=element('details','unit-details');
-    briefing.open=b.step===1||b.step===8;
+    briefing.open=false;
     briefing.append(element('summary','','Scenario briefing'));
     for(const line of battle.brief) briefing.append(element('p','',line));
     panel.append(briefing);
-  }
-  if(b.step===8) {
-    panel.append(element('strong','',(battle.limit&&b.round>=battle.limit?'Round limit reached. ':'')+'Check victory and record the result or continue.'));
   }
   const reminders=element('div');
   function updateReminders() {
@@ -330,7 +421,12 @@ function showSession() {
   const statusLine=control('battle-status');
   const fields=element('div','battle-row');
   for(const [key,title] of Object.entries({objectives:'Objective ownership',reserves:'Reinforcements',result:'Result'})) {
-    battleField(fields,title,b[key],v=>{
+    const target=key==='result'?element('details','unit-details'):fields;
+    if(key==='result') {
+      target.append(element('summary','','Custom result'));
+      fields.append(target);
+    }
+    battleField(target,title,b[key],v=>{
       const saved=changeBoard(title,{[key]:v});
       if(key==='result') showSession();
       else {updateReminders(); statusLine.textContent=title+(saved?' saved.':' updated in memory.');}
@@ -351,7 +447,12 @@ function showSession() {
     persistBattle(); showSession();
   });
   battleField(setup,'Player clocks',battle.clocks?'On':'Off',v=>{battle.clocks=v==='On'; persistBattle(); tickBattle();},['Off','On']);
-  panel.append(setup);
+  if(b.step===0&&!b.result) {
+    // Keep player assignment next to the opening checks.
+    const anchor=panel.querySelector?.('.setup-step')||panel.querySelector?.('.action-receipt');
+    if(anchor) anchor.after(setup);
+    else panel.append(setup);
+  } else panel.append(setup);
   const history=element('details','unit-details');
   history.append(element('summary','','Recent table actions'));
   for(const entry of [...battle.past,b].reverse()) history.append(element('p','','R'+entry.round+' · '+battleSteps[entry.step][0]+' · '+entry.event));
@@ -423,13 +524,10 @@ function initializeDashboard() {
   control('orders').addEventListener('close',()=>{if(!control('orders').open) control('orders').replaceChildren();});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) {hideOrders(); if(battle) persistBattle();}
+    else if(!control('assistant').hidden) tickBattle();
+    syncBattleTimers();
   });
   window.addEventListener('pagehide',()=>{hideOrders(); if(battle) persistBattle();});
-  // Save running clocks periodically without writing the roster on every tick.
-  const timer=setInterval(tickBattle,1000);
-  timer.unref?.();
-  const autosave=setInterval(()=>{if(runningSince!==null) persistBattle();},30000);
-  autosave.unref?.();
   const full=control('table-full');
   full.hidden=!document.fullscreenEnabled;
   full.addEventListener('click',async()=>{

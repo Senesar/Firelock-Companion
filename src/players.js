@@ -39,9 +39,11 @@ function resolveInitiative(groups,rolls) {
 
 function initiativePanel(table,apply) {
   const box=element('details','unit-details');
-  box.open=table.board.step===2&&table.names.length>2;
+  box.open=table.board.step===2;
   const body=element('div');
-  box.append(element('summary','','Enter initiative rolls · FM 1-8X p. 31'),body);
+  const order=playerOrder(table.board).map(i=>table.names[i]).join(' → ');
+  box.append(element('summary','','Enter initiative rolls'),
+    element('p','','Current order · '+order),body,element('small','','FM 1-8X p. 31'));
   let groups=[playerOrder(table.board)];
   function draw() {
     body.replaceChildren();

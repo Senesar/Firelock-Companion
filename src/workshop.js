@@ -59,7 +59,9 @@ function recommendMarkers(pieces, enabled, missing) {
       const preferred = air ? (/HELICOPTER|GUNSHIP/.test(profile.role) ? /Helicopter/ : /Aircraft/) :
         profile.tags.includes('Watercraft') ? /Watercraft/ : /TANK/.test(profile.role) ? /Tank/ : /Vehicle/;
       const token = options.find(t => preferred.test(t.name)) ||
-        options.find(t => (air ? /Aircraft/ : /Vehicle/).test(t.name));
+        options.find(t => (air ? /Aircraft/ : /Vehicle/).test(t.name)) ||
+        // Antipodes square wrecks use debris artwork, shared across vehicle roles.
+        options.find(t => t.name.startsWith('Wreck debris ·'));
       if (token) add(token);
       else missing.add('No matching ' + unit.base + ' mm wreck for ' + unit.name);
     }
@@ -67,8 +69,14 @@ function recommendMarkers(pieces, enabled, missing) {
       add(resources.status.find(t => t.id === 'spent-ammo'));
     if (enabled.special) {
       const markers = resources.command.filter(same);
+      // Print one marker per physical piece. Command cancellation affects
+      // the live token pool, never the rating printed on a unit's marker.
       for (const tag of ['Command','Tyranny','Mandate','Rygonet']) {
-        if (profile.tags.includes(tag)) add(markers.find(t => t.name === tag));
+        if (!profile.tags.includes(tag)) continue;
+        const name = tag === 'Mandate' ? 'Mandate ' + printedMandate(unit) : tag;
+        const marker = markers.find(t => t.name === name);
+        if (marker) add(marker);
+        else missing.add(unit.faction+' · no matching '+tag+' marker. Check manually.');
       }
       if (profile.tags.includes('Designator')) add(resources.status.find(t => t.id === 'designator'));
       if (profile.tags.includes('Paradrop')) add(resources.status.find(t => t.id === 'airborne'));
@@ -142,9 +150,9 @@ function updateEstimate() {
     }
     if (state.includeKey && pages.length) {
       const start = workshopOptions().start;
-      result += ' · ' + Math.ceil((makeKeyRows(pages).length+3*(start-1))/90) + ' label sheets';
+      result += ' · ' + Math.ceil((makeKeyRows(pages).length+3*(start-1))/idPairsPerPage) + ' label sheets';
     }
-    target.textContent = result + ' · excludes reference and key pages';
+    target.textContent = result + ' · Use Check selection for the full PDF page count.';
   } catch (error) { target.textContent = error.message; }
 }
 
@@ -186,7 +194,7 @@ function initializeWorkshop() {
   control('complete').onclick = () => {
     const needsBlinds = !checked('equal-blinds');
     for (const id of ['equal-blinds','auto-casualties','auto-wrecks','auto-pins','auto-special',
-      'auto-ammo','include-key','print-roster','unit-reference','blind-key','include-kill']) control(id).checked = true;
+      'auto-ammo','include-key','print-roster','unit-reference','include-kill']) control(id).checked = true;
     control('instructions').checked = Boolean(state.loadedPreset);
     state.includeKill = state.includeKey = true;
     if (needsBlinds) {
@@ -198,6 +206,9 @@ function initializeWorkshop() {
   control('tokens').addEventListener('change',updateEstimate);
   control('reprint').onchange = updateEstimate;
   control('id-first').onchange = updateEstimate;
+  for(const id of ['blind-key','print-roster','unit-reference','instructions','include-kill','include-key','include-tokens']) {
+    control(id).addEventListener('change',updateEstimate);
+  }
   control('review-job').onclick=reviewPrintJob;
   control('proof-ids').onclick=()=>downloadProof(true);
   control('proof-tokens').onclick=()=>downloadProof(false);

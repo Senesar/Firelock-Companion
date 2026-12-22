@@ -1,5 +1,58 @@
 # Change history
 
+## Army packet pagination and token cutting
+
+Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.
+
+## Release verification
+
+Release checks require both browsers and compare packaged assets, scripts, styles and game data between the hosted and standalone builds.
+
+## Workspace accessibility checks
+
+The Army & print tools name their controlled sections and identify the active tool in the page title. Shared feedback remains available outside Sheets. Cached browser probes check visible control names, target references and standard button heights. Manual screen reader and touch checks remain open.
+
+## Offline repair
+
+Explicit repair and updates validate existing artwork and PDF assets locally. Correct files stay in place. Replacements bypass the worker cache and must pass verification. Ordinary startup still uses the small version check. Browser probes damage a decoder before disconnected restart.
+
+## Tablet map positioning
+
+Selected terrain exposes its center and one-step moves beside the preview. Moves preserve off-grid offsets and use the existing group, lock, boundary and undo logic. Browser checks cover exact trace coordinates, metric display, ruler mode and undo. Physical placement and scenario artwork still need verification.
+
+## Core roster consistency
+
+The builder and private view share graded tow loads. Direct loads choose aircraft first on rating ties so the same pieces give the same wagon estimate in either order. Missing profiles prompt a manual check. Automated checks use bundled records, not independent source verification. Reunión still needs a verified profile.
+
+## Army filters and print review
+
+Active filters can be removed individually or cleared together. The points display includes the first advisory check per force. Check sheets beside Download PDF opens the existing review without repacking. Browser probes cover empty results, retained selections and focus.
+
+## Turn and round controls
+
+The standard view identifies the active seat, separates phase and handoff actions from utility controls, and offers phase-specific private and volley shortcuts. Both views support an optional Objective review, explicit result selection and undo. Players still adjudicate victory and outstanding actions.
+
+## Guided table opening
+
+Guided presets show one suggested step and retain the full checklist for corrections. Table and players appears alongside setup. Initiative expands during its phase. The private handoff identifies the recipient by name, side and seat before reveal. Exercise with a shared physical tablet.
+
+## In-game rendering
+
+Game Night reuses the scoreboard on passes, score changes and clock toggles. Phase changes and history navigation still rebuild from the saved board. Display ticks stop outside the visible table. Running games keep the 30-second recovery checkpoint. Closed rules lists release their cards, and Volley can open without constructing the manual. Browser probes cover control identity, accessible feedback, history and timer lifetimes. Physical memory and battery measurements remain open.
+
+## Hosted bandwidth
+
+Hosted PDF imports load the reader on demand. Offline downloads include the reader and decoders, reuse verified HTTP cache entries and check a small version file on restart. Standalone HTML retains all modules. Browser checks cover deferred startup and disconnected access. Measure network transfer separately on the deployed host.
+
+## Core table flow
+
+Army & print combines roster editing, sheets and tokens. Game Night now distinguishes passing to another player from advancing the phase. Core games hide Antipodes rules and volley options while preserving saved favorites.
+
+
+## Faction marker matching
+
+Print Workshop now selects numbered Mandate markers and square Antipodes wreck debris. Missing Rygonet artwork produces an advisory.
+
 ## Print pairing and fold checks
 
 Scenario unit stickers include the side and faction. Print Workshop counts matched pairs, spare faction blinds and units without blinds. It warns when a requested private blind key would be empty.

@@ -7,6 +7,19 @@ function ruleHistory(key) {
 }
 
 // Faction supplements carry their own edition and page reference.
+// The table owns the shared rules context, even when the builder is
+// preparing a different army. Never expose which seat owns an expansion unit.
+function usesAntipodes() {
+  const isUnit=tile=>tile?.antipodes&&!tile.blind;
+  if(battle) return battle.units.some(unit=>isUnit(byId.get(unit.id)));
+  return [...state.roster.keys()].some(key=>isUnit(rosterEntry(key).tile));
+}
+function expansionRule(page) {
+  return /-AP\b/.test(String(page));
+}
+function ruleTitle(name) {
+  return expansionRule(details.rules[name][0])?'Antipodes · '+name:name;
+}
 function ruleSource(page) {
   return String(page).startsWith('FM ')?page:'FM 1-8X p. '+page;
 }
@@ -21,11 +34,14 @@ function linkedRules(tile) {
     related.add('Hitching · tow chains');
     if(stats.startsWith('Air')) related.add('Towing aircraft · airborne tow');
   }
-  return Object.keys(details.rules).filter(name=>related.has(name)||name.split(' · ').some(term=>
+  return Object.keys(details.rules).filter(name=>!expansionRule(details.rules[name][0])||tile.antipodes)
+    .filter(name=>related.has(name)||name.split(' · ').some(term=>
     new RegExp('\\b'+term.toLowerCase()+'\\b').test(text)));
 }
 
 function renderRules() {
+  const expanded=usesAntipodes();
+  syncVolleyRules(expanded);
   const output=control('results'), search=foldLookup(control('lookup').value.trim());
   const favorites=ruleHistory('favorites');
   const filter=control('rule-filter').value;
@@ -33,7 +49,8 @@ function renderRules() {
   output.replaceChildren();
   for(const name of names) {
     const [page,body]=details.rules[name];
-    if(!foldLookup([name,page,body].join(' ')).includes(search)) continue;
+    if(!expanded&&expansionRule(page)) continue;
+    if(!foldLookup([ruleTitle(name),page,body].join(' ')).includes(search)) continue;
     const item=element('details','unit-details');
     const star=element('button','button small',favorites.includes(name)?'Remove favorite':'Save favorite');
     star.addEventListener('click',()=>{
@@ -41,7 +58,7 @@ function renderRules() {
       savePreference(game.version+'.favorites',JSON.stringify(next));
       renderRules();
     });
-    item.append(element('summary','',name+' · '+ruleSource(page)),element('p','',body),star);
+    item.append(element('summary','',ruleTitle(name)+' · '+ruleSource(page)),element('p','',body),star);
     item.addEventListener('toggle',()=>{
       if(item.open) savePreference(game.version+'.recent',JSON.stringify([name,...ruleHistory('recent').filter(n=>n!==name)].slice(0,10)));
     });
@@ -91,6 +108,7 @@ function renderArmyCards() {
   const query=control('profile-search').value.trim().toLowerCase();
   for(const key of state.roster.keys()) {
     const {tile}=rosterEntry(key);
+    if(tile.antipodes&&!usesAntipodes()) continue;
     const text=[tile.searchText,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
     if(!text.includes(query)) continue;
     if(!tile.blind && !seen.has(tile.groupId)) {
@@ -107,7 +125,12 @@ function initializeTableRules() {
   const dialog=control('table-rules'), tools=control('reference-tools');
   const names=['manual','volley','chart'];
   const body=control('table-tool-body');
+  let manualReady=false;
   function choose(name) {
+    if(name==='manual'&&!manualReady) {
+      renderRules();
+      manualReady=true;
+    }
     for(const key of names) {
       control(key).hidden=key!==name;
       control('pick-'+key).setAttribute('aria-pressed',String(key===name));
@@ -119,6 +142,8 @@ function initializeTableRules() {
   function restore() {
     if(dialog.open||tools.parentElement!==body) return;
     control('reference-dock').append(tools);
+    manualReady=false;
+    if(control('reference').hidden) control('results').replaceChildren();
     for(const key of names) control(key).hidden=false;
   }
   for(const name of names)
@@ -128,7 +153,9 @@ function initializeTableRules() {
     hideOrders();
     const {round,step}=battle.board;
     control('table-rules-title').textContent='Round '+round+' · '+battleSteps[step][0];
-    renderRules();
+    // Volley still needs the current table's supplement options, even
+    // when no one opens the manual during this visit.
+    syncVolleyRules(usesAntipodes());
     body.append(tools);
     choose(step===4||step===7?'volley':'manual');
     dialog.showModal();

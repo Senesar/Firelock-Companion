@@ -1,18 +1,32 @@
-// Load the bundled PDF.js modules on demand. Blob URLs also work from local files.
+// Standalone copies carry base64. Hosted copies reference immutable files
+// that are also included in the explicit offline download.
 let mapRenderer;
-function rendererURL(name,type='text/javascript') {
-  const binary=atob(control('renderer-'+name).textContent);
-  return URL.createObjectURL(new Blob([Uint8Array.from(binary,c=>c.charCodeAt(0))],{type}));
+async function rendererBytes(name) {
+  const source=control('renderer-'+name).textContent;
+  if(!/^assets\/[a-f0-9]{24}\.(js|wasm)$/.test(source))
+    return Uint8Array.from(atob(source),c=>c.charCodeAt(0));
+  const response=await fetch(source,{cache:'force-cache'});
+  if(!response.ok) throw Error('PDF reader unavailable. Connect or repair the offline download.');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(!(await fileDigest(bytes)).startsWith(source.slice(7,31)))
+    throw Error('PDF reader verification failed. Repair the offline download.');
+  return bytes;
 }
-async function loadMapRenderer() {
-  if(!mapRenderer) {
-    const url=rendererURL('pdf.min.mjs');
-    try {
-      mapRenderer=await import(url);
-      mapRenderer.GlobalWorkerOptions.workerSrc=rendererURL('pdf.worker.min.mjs');
-    } finally {URL.revokeObjectURL(url);}
-  }
-  return mapRenderer;
+
+async function startMapRenderer() {
+  const [main,worker]=await Promise.all(['pdf.min.mjs','pdf.worker.min.mjs'].map(rendererBytes));
+  const script=bytes=>URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+  const url=script(main);
+  try {
+    const lib=await import(url);
+    lib.GlobalWorkerOptions.workerSrc=script(worker);
+    return lib;
+  } finally {URL.revokeObjectURL(url);}
+}
+
+function loadMapRenderer() {
+  // Share concurrent imports and allow a later retry after a failed fetch.
+  return mapRenderer??=startMapRenderer().catch(error=>{mapRenderer=null;throw error;});
 }
 
 // PDF.js 5.6 normalizes path geometry to these five opcodes. Reject unknown
@@ -82,7 +96,7 @@ function traceScale(w,h) {
 class MapBinaryData {
   async fetch({kind,filename}) {
     if(kind!=='wasmUrl'||!['openjpeg.wasm','jbig2.wasm'].includes(filename)) throw Error('Unbundled PDF resource.');
-    return Uint8Array.from(atob(control('renderer-'+filename).textContent),c=>c.charCodeAt(0));
+    return rendererBytes(filename);
   }
 }
 async function renderReferencePage(file,number) {

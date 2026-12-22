@@ -57,7 +57,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     costs.set(tile.category, (costs.get(tile.category) || 0) + cost);
     total += cost;
     if (!p) {
-      notes.push(tile.name + ' has no verified profile.');
+      warnings.push(tile.name + ' has no verified profile. Check cost and abilities manually.');
       continue;
     }
     const footprint=footprintWarning(tile);
@@ -80,11 +80,12 @@ function analyzeForce(entries, cap, exceptions = false) {
     }
     // Stationary unbounded links can extend an existing chain only.
     if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill({rating:tow,air:p.stats.startsWith('Air')}));
-    const toughness = p.stats.match(/\bT([0-9+\-/]+)/)?.[1];
-    if (toughness && /TOWED/.test(p.role)) {
-      // Compare the +/- suffix too. A 2+ facing exceeds a Tow (2) rating.
-      const highest = Math.max(...toughness.split('/').map(v =>
-        parseInt(v,10) + (v.endsWith('+') ? 0.25 : v.endsWith('-') ? -0.25 : 0)));
+    if (/TOWED/.test(p.role)) {
+      const highest=towLoad(p);
+      if(!Number.isFinite(highest)) {
+        warnings.push(tile.name+' · Cannot check Tow rating without a toughness value.');
+        continue;
+      }
       // FM 100-4-8X p. 29. A stationary War Wagon can extend a chain
       // but never serves as its own tractor. Each wagon adds T3.
       if(tile.faction==='Santagria'&&tile.name==='War Wagon') wagons+=count;
@@ -123,7 +124,9 @@ function analyzeForce(entries, cap, exceptions = false) {
       notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
         short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
-    towRatings.sort((a,b) => a.rating-b.rating);
+    // Tie-break identical ratings consistently. A ground tractor can use
+    // spare capacity in a chain, whereas an aircraft can take one direct tow.
+    towRatings.sort((a,b) => a.rating-b.rating || Number(b.air)-Number(a.air));
     let unmatched = 0, wagonSpace=0;
     for (const load of loads.sort((a,b) => b-a)) {
       const index = towRatings.findIndex(tower => tower.rating >= load);
@@ -162,9 +165,12 @@ function renderAnalysis() {
     const balance = cap-report.total;
     totals.push(element('strong','',label + ' · ' + report.total + '/' + cap + ' pts · ' +
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
-    totals.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
+
     if (entries.length) {
       messages.push(element('strong','',label + ' · ' + report.command + ' TACOM slots filled' + (state.exceptions ? '' : ' / ' + report.slots)));
+      messages.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
+      if(report.warnings.length) totals.push(element('span','force-warning',report.warnings[0]+
+        (report.warnings.length>1?' · '+(report.warnings.length-1)+' more':'')));
       for (const warning of report.warnings) messages.push(element('p','warning','Check · ' + warning));
       for (const note of report.notes) messages.push(element('p','',note));
     }
@@ -172,6 +178,8 @@ function renderAnalysis() {
   control('breakdown').replaceChildren(...totals);
   control('warnings').replaceChildren(...messages);
   control('advice').hidden = !messages.length;
+  const checks=messages.filter(node=>node.className==='warning').length;
+  control('advice-summary').textContent=checks?'Composition · '+checks+' to check':'Composition notes';
   return sum;
 }
 
@@ -205,16 +213,16 @@ function profilePanel(tile) {
   const footprint=footprintWarning(tile);
   if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
-    element('div','weapon-lines',p.lines.join('\n')),element('small','',p.source));
+    element('div','weapon-lines',p.lines.join('\n')),element('small','',(tile.antipodes?'Antipodes · ':'')+p.source));
   // Keep the unit, comparison and catalog position in view while reading.
-  const names=linkedRules(tile);
+  const names=linkedRules(tile).filter(name=>!expansionRule(details.rules[name][0])||!battle||usesAntipodes());
   if(names.length) {
     const notes=element('details','profile-rules');
     notes.append(element('summary','','Related rules ('+names.length+')'));
     for(const name of names) {
       const [page,body]=details.rules[name];
       const note=element('details');
-      note.append(element('summary','',name),element('p','',body),element('small','',ruleSource(page)));
+      note.append(element('summary','',ruleTitle(name)),element('p','',body),element('small','',ruleSource(page)));
       notes.append(note);
     }
     panel.append(notes);
@@ -286,6 +294,17 @@ function unitDetails(tile) {
   return box;
 }
 
+const expansionTags=[];
+function syncExpansionTags() {
+  for(const {tag,input,label} of expansionTags) {
+    label.hidden=!state.expanded;
+    if(label.hidden) {
+      activeTags.delete(tag);
+      input.checked=false;
+    }
+  }
+  control('tag-count').textContent=activeTags.size||'';
+}
 function initializeArmy() {
   try {
     const saved = JSON.parse(readPreference(collectionKey));
@@ -298,18 +317,21 @@ function initializeArmy() {
   };
   for (const name of categories) control('category').add(new Option(name,name));
   control('category').onchange = control('collection').onchange = refresh;
+  const coreTags=new Set(catalog.filter(t=>!t.antipodes).flatMap(t=>t.profile?.tags||[]));
   const boxes = [];
   for (const tag of [...new Set(catalog.flatMap(t => t.profile?.tags || []))].sort()) {
     const label = element('label','export-option');
     const input = element('input');
     input.type = 'checkbox';
+    input.value=tag;
     input.onchange = () => {
       if (input.checked) activeTags.add(tag);
       else activeTags.delete(tag);
       refresh();
     };
     boxes.push(input);
-    label.append(input,tag);
+    if(!coreTags.has(tag)) expansionTags.push({tag,input,label});
+    label.append(input,coreTags.has(tag)?tag:'Antipodes · '+tag);
     control('abilities').append(label);
   }
   control('reset-tags').onclick = () => {

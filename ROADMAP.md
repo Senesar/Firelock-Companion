@@ -1,5 +1,11 @@
 # Firelock Companion development queue
 
+## Table readability
+
+- [x] Combine army selection and printing, name the next player and phase, and scope supplement rules to the table.
+- [ ] Watch a new group hand off turns and advance phases on a physical tablet.
+
+
 Track changes on [develop](https://github.com/Senesar/Firelock-Companion/tree/develop). App 10.0 targets Firelock 0.9.8. Milestone numbers group features, not release approvals. See the [original design scope](SCOPE.md) for detailed requirements and [handoff](PROGRESS.md) for the current starting point.
 
 Checked means present in source. Open means unfinished or awaiting the specified evidence. A browser pass alone cannot establish rules accuracy, physical scale or usability on hardware. Update the relevant items with each focused PR. Keep proposed additions distinct from original requirements.
@@ -76,6 +82,7 @@ Evidence in [army analysis](src/army.js) and [saved lists](src/lists.js).
 - [x] Separate custom scenario links from portable rosters. Preserve published presets and full backup links.
 
 - [x] Check exterior riders separately from interior capacity, aircraft tow limits and Node Team and District Captain slot pricing at standard and intermediate caps.
+- [x] Check core catalog cost, command ratings after losses, and coverage reminders against the bundled profiles. Share highest-facing load calculation between roster and private view.
 - [ ] Verify organizational restrictions, special transports, towing chains, free allowances and tactical tags by faction. Keep unofficial source editions visible.
 - [x] Army folders, search, clipboard recovery, text validation and device sharing.
 - [x] Evaluate QR transfer using a large army. Tested 90 entries with 10 pieces each. Verify phone camera readability on hardware.
@@ -88,6 +95,7 @@ Evidence in [component selection](src/workshop.js), [packets](src/packet.js) and
 - [x] Aligned and condensed arrangements, movable pieces, reprints, offsets, printer profiles, calibration, grayscale, draft artwork and SVG cuts.
 - [x] Check digital placement, artwork proportions, label template coordinates and map output sizes. Generate plain-paper label proofs.
 - [x] Check PDF drawing calls for tab label fit, two 40 mm faces, equal end tabs and no unit captions on blinds. Include booklet sizes.
+- [x] Check all seven faction rockets, numbered Mandate artwork, casualty and wreck thumbnails. Test square Antipodes wreck selection and missing marker warnings.
 - [ ] Inspect every standee tab, alternate art, faction marker, fold, credit and footprint against the source sheets. Check suggested counts for exceptional units.
 - [ ] Verify physical registration, including duplex alignment, partial label sheets and cutter imports. Record actual measurements under release checks.
 
@@ -150,6 +158,7 @@ Evidence in [editor](src/map-editor.js), [vector import](src/map-vector.js), [de
 See [verification procedures](TESTING.md), [browser probes](browser_checks.py) and [backup handling](src/backup.js).
 
 - [x] Shared build source, hosted offline download, standalone HTML, update controls, edition backups and staged restore.
+- [x] Exercise a damaged decoder through Repair download and verify a disconnected reload in Chrome and Firefox.
 - [ ] Run python verify.py and record browser passes and skips separately. Exercise saved lists, privacy, connection loss, recovery and representative large maps and armies.
 - [ ] On a physical tablet, test install, offline restart, touch, speech, wake lock, fullscreen and shared-device handoff. Record device, OS and browser versions.
 - [ ] Print at actual size on Letter, A4 and Avery 5160. Measure 40 × 40 and 40 × 60 mm bases, label drift and folds. Check cutter alignment, tiled seams and plotter scale. A standard 72 × 48 inch field needs 74 × 50 inches including default margins.

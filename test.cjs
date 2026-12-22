@@ -108,6 +108,17 @@ async function runTests() {
   }
   // Verify printed exceptions against the supplied manuals, independent of layout.
   const named = name => catalog.find(t => t.name === name);
+  {
+    const core=findPublicEntries('','Rules',false,false);
+    const extended=findPublicEntries('','Rules',true,false);
+    const extra=Object.entries(details.rules).filter(([,v])=>expansionRule(v[0]));
+    assert(extra.length>10);
+    assert.equal(extended.length-core.length,extra.length);
+    assert(!core.some(entry=>/Antipodes|-AP\b|Sandpiper/.test(entry.lines.join(' '))));
+    for(const [name] of extra) assert(extended.some(entry=>entry.title==='Antipodes · '+name));
+    for(const tile of catalog.filter(t=>!t.antipodes))
+      assert(!linkedRules(tile).some(name=>expansionRule(details.rules[name][0])),tile.name);
+  }
   const nodes = named('Node Team');
   const captain = named('DISTRICT CAPTAIN');
   for(const cap of [100,101,150,200,300,400,500]) {
@@ -252,6 +263,43 @@ async function runTests() {
     assert(tile.profile?.source.includes('PDF p.'),tile.id);
     assert(Number.isInteger(tile.points)&&tile.points>=0,tile.id);
   }
+  // Audit core records as both catalog purchases and live pieces. Command
+  // ratings are separate from the number of free army-building slots.
+  {
+    let checked=0;
+    for(const tile of catalog.filter(t=>!t.blind&&!t.antipodes)) {
+      const profile=tile.profile;
+      const report=analyzeForce([[tile,1]],100);
+      if(!profile) {
+        assert(report.warnings.some(line=>line.includes('no verified profile')),tile.id);
+        continue;
+      }
+      const expected=profile.extraPrice?0:profile.pairPrice||tile.points;
+      assert.equal(report.total,expected,tile.id);
+      const rating=Number(profile.stats.match(/\bC(\d+)\b/)?.[1]||0);
+      const unit={id:tile.id,team:0};
+      assert.equal(commandAllocation({board:{},units:[unit]})[0],rating,tile.id);
+      unit.lost=true;
+      assert.equal(commandAllocation({board:{},units:[unit]})[0],0,tile.id);
+      const tags=profile.tags;
+      const missing=report.notes.find(n=>n.startsWith('No matching role tags'))||'';
+      for(const tag of ['Anti-air','Anti-tank','Reconnaissance'])
+        assert.equal(missing.includes(tag),!tags.includes(tag),tile.id+' '+tag);
+      checked++;
+    }
+    assert(checked>0);
+    console.log('Core records checked',checked);
+    assert.equal(towLoad({stats:'Vec, T2-/2/2+'}),2.25);
+    assert.equal(towLoad({stats:'Vec, T4-/3+'}),3.75);
+    assert(Number.isNaN(towLoad({stats:'Vec'})));
+    const mixed=[[nodes,2],[named('G1 “Ganglion”'),1]];
+    for(const cap of [99,100,101,200,201]) {
+      const summary=analyzeForce(mixed,cap);
+      const reversed=analyzeForce([...mixed].reverse(),cap);
+      assert.equal(summary.total,reversed.total);
+      assert.equal(summary.command,reversed.command);
+    }
+  }
   const wagon=named('War Wagon'),tractor=named('Steam Tractor');
   const packMules=named('PACK MULES'),cuttle=named('3/4 TONNE “CUTTLE”');
   for(const tile of [packMules,cuttle,named('CK-B “BASKET”'),named('“Vauban”'),named('CB.76 “Miséricorde”')]) {
@@ -259,6 +307,15 @@ async function runTests() {
   }
   assert.equal(transportTraits(packMules).spaces,2);
   assert(analyzeForce([[packMules,1],[tractor,1]],100).notes.some(n=>n.includes('1 internal transport space · 1 infantry')));
+  {
+    // Two equal-rated towers, one direct load and five potential wagon links.
+    const aircraft={...tractor,groupId:'test-air',profile:{...tractor.profile,stats:'Air, T3'}};
+    const loads=[[named('Field Gun'),1],[wagon,5]];
+    const estimate=units=>analyzeForce([...units,...loads],200).notes.find(n=>n.startsWith('War Wagon'));
+    const towers=[[tractor,1],[aircraft,1]];
+    assert.equal(estimate(towers),estimate([...towers].reverse()));
+    assert(estimate(towers).includes('5 of 5 fit'));
+  }
   const train=[tractor,wagon,wagon].map((tile,i)=>({team:0,key:String(i),id:tile.id}));
   setTransport(train,train[1],'0','Tow');
   setTransport(train,train[2],'1','Tow');
@@ -465,12 +522,20 @@ async function runTests() {
     const total = forces.flatMap(force => Object.values(force.units)).reduce((a, b) => a + b, 0);
     checkPages(state.pages, total);
     assert.equal(makeKeyRows(state.pages).length, total);
-    if(preset.id==='hackensack') {
-      control('equal-blinds').checked=true;
-      repackRoster();
-      tutorialSheets=state.pages;
-      control('equal-blinds').checked=false;
+    control('equal-blinds').checked=true;
+    repackRoster();
+    if(preset.id==='hackensack') tutorialSheets=state.pages;
+    control('equal-blinds').checked=false;
+    const packetOptions={...workshopOptions(),privateKey:true,roster:true,references:true,instructions:preset.id};
+    const paper=state.paper;
+    const preview=packetPagePlan(state.pages,packetOptions,paper,true,null,false);
+    for(const side of ['Blue','Gray']) {
+      assert(preview.ranges.some(line=>line.endsWith('Private army pages · '+side)),preset.id);
+      assert(preview.ranges.some(line=>line.endsWith('Private unit key (Letter) · '+side)),preset.id);
     }
+    assert(preview.ranges.some(line=>line.endsWith('Public mission instructions')),preset.id);
+    const exported=await makeStandeePdf(state.pages,{paper,includeKey:true,options:packetOptions});
+    assert.equal((await PDFLib.PDFDocument.load(exported)).getPageCount(),preview.total,preset.id);
   }
   state.roster.clear();
   control('expansion').checked = true;
@@ -520,6 +585,35 @@ async function runTests() {
   assert.equal(expanded.filter(t => t.generated && t.force.side==='gray').length,1);
   assert.equal(completeBlinds([named('BOA33 “Nail” (Prisoner Barge)')],new Set()).length,1);
   for (const f of factionNames) for (const size of [40,60]) assert(matchingBlind.has(f+'/'+size));
+  // Faction markers must match the selected print footprint and profile.
+  {
+    const units=[prefect,prefect,named('POLITICAL OFFICERS'),named('ROYAL NAVY COMMANDANT'),grandRiver,witness,westWind];
+    const missing=new Set();
+    const suggested=recommendMarkers(units,{special:true},missing);
+    for(const [rating,count] of [[3,3],[5,1],[9,2],[18,1]]) {
+      const token=resources.command.find(t=>t.faction==='Sinh Lam Ta'&&t.name==='Mandate '+rating);
+      assert.equal(suggested.get(token.id),count,token.name);
+    }
+    assert.equal(missing.size,0);
+    assert(!recommendMarkers(units,{},missing).size);
+    for(const faction of factionNames) {
+      const rocket=resources.command.find(t=>t.faction===faction&&t.name==='Rocket');
+      const launcher=catalog.find(t=>t.faction===faction&&t.profile?.tags.includes('Guided Missile'));
+      assert(rocket&&launcher,faction);
+      assert.equal(recommendMarkers([launcher],{special:true},new Set()).get(rocket.id),1);
+    }
+    for(const tile of corrected.filter(t=>t.base===40)) {
+      const wrecks=recommendMarkers([tile],{wrecks:true},new Set());
+      const match=resources.husks.find(t=>t.faction===tile.faction&&t.base===40&&wrecks.get(t.id)===1);
+      assert(match,tile.name);
+    }
+    const oversize=new Set();
+    assert.equal(recommendMarkers([bigShip],{wrecks:true},oversize).size,0);
+    assert([...oversize].some(note=>note.includes('100 mm wreck')));
+    const network=new Set();
+    recommendMarkers([nodes],{special:true},network);
+    assert([...network].some(note=>note.includes('Rygonet')));
+  }
   const recommended = recommendMarkers(selected,{casualties:true,wrecks:true,pins:true},new Set());
   assert.equal(recommended.get('pin'),3);
   assert.equal(recommended.get('corpse-federal-40'),2);
@@ -538,9 +632,53 @@ async function runTests() {
   assert.equal(new Set(paired.map(r => r.blindPosition)).size,3);
   const options = {...workshopOptions(),start:30,guides:true,registration:true,privateKey:true,
     roster:true,references:true,instructions:'hackensack',dx:0.2,dy:-0.2};
+  // Stress continuation headers and paired blind locations on both paper sizes.
+  for(const paper of ['letter','a4']) {
+    const repeated=Array.from({length:24},()=>packetPages).flat();
+    const drawn=[];
+    const counter={addPage([width]) {
+      const lines=[];
+      drawn.push(lines);
+      return {getWidth:()=>width,drawLine(){},drawText(text,{x,y}){lines.push({text,x,y});}};
+    }};
+    appendPaperwork(counter,repeated,paper,PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica),
+      '',{...options,references:false,instructions:''});
+    const keys=drawn.filter(lines=>lines.some(line=>line.text==='ID'));
+    assert(keys.length>=2);
+    for(const lines of keys) assert(lines.some(line=>line.text==='Blind sheet / cutout'&&line.x===86));
+    assert.equal(drawn.flat().filter(line=>line.x===86 && line.text.split(' / ').every(value=>Number(value)>0) && line.text.includes(' / ')).length,72);
+    assert(drawn.flat().some(line=>line.text==='Cost'&&line.x===409));
+  }
   const packet = await makeStandeePdf(packetPages,{includeKey:true,options});
   const parsed = await PDFLib.PDFDocument.load(packet);
-  assert(parsed.getPageCount() >= 10);
+  // Standee sheets, two private forces, shared briefing and a single
+  // partial 5160 sheet. Long reference sections may need additional pages.
+  assert(parsed.getPageCount() >= packetPages.length+4);
+  const compactJob=async privateKey=>PDFLib.PDFDocument.load(await makeStandeePdf(packetPages,{
+    includeKey:true,paper:'a4',options:{privateKey,roster:true}
+  }));
+  for(const privateKey of [true,false]) {
+    const doc=await compactJob(privateKey);
+    assert.equal(doc.getPageCount(),packetPages.length+3);
+    assert.equal(doc.getPage(packetPages.length).getWidth(),PaperLayouts.sizes.a4[0]);
+    assert.equal(doc.getPages().at(-1).getWidth(),612);
+  }
+  const keyOnly=await PDFLib.PDFDocument.load(await makeStandeePdf(packetPages,{options:{privateKey:true}}));
+  assert.equal(keyOnly.getPageCount(),packetPages.length+2);
+  const plan=packetPagePlan(packetPages,options,'letter',true,null,false);
+  assert.equal(plan.total,parsed.getPageCount());
+  assert(plan.ranges.at(-1).includes('Avery 5160'));
+  assert.equal(packetPagePlan(packetPages.slice(0,1),options,'letter',true,null,true,true).total,1);
+  const withoutBlindColumn = await makeStandeePdf(packetPages,{includeKey:true,options:{...options,privateKey:false}});
+  assert.equal(parsed.getPageCount(),(await PDFLib.PDFDocument.load(withoutBlindColumn)).getPageCount());
+  assert(parsed.getPageCount() > packetPages.length);
+  const strips = tokenLayouts({tiles:[{base:60},{base:40},{id:'pin'},{base:60}],paper:'letter',diameter:20});
+  assert.equal(strips.length,1);
+  const [longA,longB,short,pin] = strips[0].slots;
+  assert.equal(longA.y,longB.y);
+  assert.equal(longA.x+longA.w,longB.x);
+  assert.equal(short.y,longA.y+longA.h);
+  assert.equal(pin.y,short.y+short.h);
   assert.equal((await PDFLib.PDFDocument.load(await makeStandeePdf([],{calibration:true,paper:'a4',options}))).getPageCount(),1);
   const four = PaperLayouts.arrange(Array.from({length:4},(_,ordinal) => ({...infantry,ordinal})),'letter','auto',false);
   const partial = await PDFLib.PDFDocument.load(await makeStandeePdf(four,{includeKey:true,options:{start:30}}));
@@ -548,6 +686,30 @@ async function runTests() {
   const adjacent = {width:612,height:792,slots:[0,1].map(i => ({x:18+i*100,y:18,w:100,h:100,tile:infantry}))};
   const svg = cutTemplate(adjacent,false,{dx:0,dy:0});
   assert.equal(svg.match(/M[0-9]/g).length,5);
+  for(const paper of ['a4','letter']) {
+    const markers=[resources.pins[0],resources.husks.find(t=>t.base===60),
+      resources.husks.find(t=>t.base===40),resources.emplacements[0]];
+    const mixed=Array.from({length:109},(_,i)=>markers[i%markers.length]);
+    const layouts=tokenLayouts({tiles:mixed,paper,diameter:20});
+    assert.deepEqual(layouts.flatMap(p=>p.slots.map(s=>s.tile.id)).sort(),mixed.map(t=>t.id).sort());
+    for(const page of layouts) {
+      let last;
+      for(const slot of page.slots) {
+        assert(PaperLayouts.canPlace(page,slot,slot));
+        assert(!slot.rotated);
+        if(last&&last.y===slot.y) {
+          assert.equal(last.h,slot.h);
+          assert.equal(last.w,slot.w);
+          assert.equal(last.x+last.w,slot.x);
+          assert.equal(Boolean(last.tile.base),Boolean(slot.tile.base));
+        } else {
+          assert.equal(slot.x,PaperLayouts.margin);
+          if(last) assert.equal(last.y+last.h,slot.y);
+        }
+        last=slot;
+      }
+    }
+  }
   assert(cutTemplate(tokenLayouts({tiles:[resources.pins[0]],paper:'a4',diameter:20})[0],true,options).includes('<circle'));
   for (const [,items] of factionTokenGroups) {
     const numbers = items.filter(t => /^Time-to-target [0-9]+$/.test(t.name)).map(t=>Number(t.name.slice(-1)));
@@ -891,7 +1053,9 @@ async function runTests() {
     const labels=makeKeyRows(tutorialSheets).filter(row=>!row.tile.blind);
     assert(labels.length&&labels.every(row=>row.blindPosition));
     const packetBytes=await makeStandeePdf(tutorialSheets,{includeKey:true,options:{privateKey:true,roster:true,instructions:'hackensack'}});
-    assert((await PDFLib.PDFDocument.load(packetBytes)).getPageCount()>tutorialSheets.length);
+    const tutorialCount=(await PDFLib.PDFDocument.load(packetBytes)).getPageCount();
+    console.log('Hackensack packet',tutorialCount,'pages including',tutorialSheets.length,'standee sheets and',labels.length,'key rows');
+    assert.equal(tutorialCount,tutorialSheets.length+4);
     const printed=labels.map(row=>[row.id,row.blindPosition,row.tile.id]);
     assert.equal(new Set(labels.map(row=>row.id)).size,labels.length);
     addPlayer(tutorialGame,0,'Blue partner');
@@ -994,12 +1158,12 @@ async function runTests() {
   }
   passDevice(0);
   assert(!visible(control('orders')).includes('Hidden orders'));
-  control('orders').children[2].click();
+  control('orders').children.find(node=>node.textContent==='Show my orders').click();
   assert(visible(control('orders')).includes('Hidden orders'));
   hideOrders();
   assert.equal(control('orders').children.length,0);
   passDevice(1);
-  control('orders').children[2].click();
+  control('orders').children.find(node=>node.textContent==='Show my orders').click();
   assert(!visible(control('orders')).includes('Hidden orders'));
   hideOrders();
   renderReference();
@@ -1100,18 +1264,18 @@ async function runTests() {
   installBattle(seatsGame);
   const dialogNode=control('orders');
   passDevice(0);
-  dialogNode.children[2].click();
+  dialogNode.children.find(node=>node.textContent==='Show my orders').click();
   const unitCard=dialogNode.children.find(e=>e.className==='private-pieces').children.find(e=>e.children?.some(button=>button.textContent==='Assign to Second Blue'));
   unitCard.children.find(button=>button.textContent==='Assign to Second Blue').click();
   assert.equal(battle.units.filter(u=>u.team===2).length,1);
   assert(!dialogNode.open);
   passDevice(2);
-  dialogNode.children[2].click();
+  dialogNode.children.find(node=>node.textContent==='Show my orders').click();
   assert(visible(dialogNode).includes('Hidden orders'));
   assert(!visible(dialogNode).includes('P4-01'));
   hideOrders();
   passDevice(3);
-  dialogNode.children[2].click();
+  dialogNode.children.find(node=>node.textContent==='Show my orders').click();
   assert(!visible(dialogNode).includes('Hidden orders'));
   assert(visible(dialogNode).includes('P4-01'));
   hideOrders();
@@ -1181,7 +1345,14 @@ async function runTests() {
   assert(vector.includes('fill="#12aafe"'));
   assert.throws(()=>vectorPage({...ops,fnArray:[6]},traceView,traceOps));
   assert(traceScale(24000,12000)*24000<=6144);
-  for(const module of ['pdf.min.mjs','pdf.worker.min.mjs','LICENSE']) assert(control('renderer-'+module).textContent.length>10000);
+  global.crypto ||= require('node:crypto').webcrypto;
+  assert(control('renderer-LICENSE').textContent.length>10000);
+  for(const name of ['pdf.min.mjs','pdf.worker.min.mjs','openjpeg.wasm','jbig2.wasm']) {
+    const src=control('renderer-'+name).textContent;
+    if(filename.endsWith('index.html')) assert.match(src,/^assets\/[a-f0-9]{24}\.(js|wasm)$/);
+    else assert(src.length>10000);
+    assert((await rendererBytes(name)).length>10000);
+  }
   const outline=[[2,2],[8,2],[8,4],[4,4],[4,8],[2,8]];
   const traced={...tree,...tracedShape(outline)};
   assert.deepEqual(mapVertices(traced),outline);
@@ -1296,7 +1467,13 @@ async function runTests() {
     const pack=JSON.parse(fs.readFileSync(path.join(root,'pack.json')));
     assert.equal(pack.sha256,require('node:crypto').createHash('sha256').update(html).digest('hex'));
     assert.deepEqual(pack.paths,JSON.parse(control('pack-files').textContent));
-    assert.equal(pack.paths.length,1760);
+    assert.equal(pack.paths.filter(p=>p.endsWith('.jpg')).length,1760);
+    const deferred=pack.paths.filter(p=>!p.endsWith('.jpg'));
+    assert.equal(deferred.length,4);
+    const removed=deferred.reduce((sum,p)=>sum+4*Math.ceil(fs.statSync(path.join(root,p)).size/3)-p.length,0);
+    const version=fs.readFileSync(path.join(root,'version.json'));
+    assert.deepEqual(JSON.parse(version),{revision:pack.revision,size:pack.size});
+    console.log('Hosted HTML bytes',Buffer.byteLength(html),'deferred base64 bytes',removed,'update bytes',version.length,'vs',fs.statSync(path.join(root,'pack.json')).size);
     assert(html.includes('content="'+pack.revision+'"'));
     const oldFetch=global.fetch;
     const entries=new Map([['index.html','old build']]);
@@ -1312,6 +1489,24 @@ async function runTests() {
       await savePack(cache,sample,x=>x,()=>{});
       assert.equal(entries.get('index.html').headers.get('X-Firelock-Revision'),pack.revision);
       assert.equal(entries.size,7);
+      cache.match=async path=>entries.get(path)?.clone();
+      const damaged=sample.paths[1];
+      entries.set(damaged,new Response('damaged'));
+      const requests=[];
+      const priorIndex=entries.get('index.html');
+      global.fetch=async (url,options)=>{
+        if(url.startsWith('assets/')) requests.push([url,options.cache]);
+        return new Response(fail&&url===damaged?'broken replacement':fs.readFileSync(path.join(root,url)));
+      };
+      fail=true;
+      await assert.rejects(savePack(cache,sample,x=>x,()=>{},true),/verification failed/);
+      assert.equal(entries.get('index.html'),priorIndex);
+      assert.equal(await entries.get(damaged).clone().text(),'damaged');
+      fail=false;
+      requests.length=0;
+      await savePack(cache,sample,x=>x,()=>{},true);
+      assert.deepEqual(requests,[[damaged,'reload']]);
+      assert((await fileDigest(await entries.get(damaged).arrayBuffer())).startsWith(damaged.slice(7,31)));
     } finally {global.fetch=oldFetch;}
   } else assert(!html.includes('rel="manifest"'));
   global.crypto ||= require('node:crypto').webcrypto;

@@ -1,5 +1,22 @@
 # Verification
 
+## Workspace controls
+
+The disconnected browser probe checks visible buttons, links, disclosures and fields for label text across all seven workspaces and all three builder tools. It checks declared control targets and the height of standard buttons and quantity steppers. Exercise physical touch and assistive technology separately, including hidden panels once expanded.
+
+## Offline repair
+
+The hosted probe replaces a cached decoder with invalid bytes in a disposable profile. Repair must restore the correct file before disconnecting and loading both codecs. The simulated test checks that invalid replacements preserve the saved index and that healthy artwork is never fetched during repair.
+
+## Core table flow
+
+Switch between Army, Sheets and Tokens with a manual placement. Check that the placement survives. Save an Antipodes rule, then start a core game. Verify All, Recent, Favorites, Find and Volley hide supplement content. Restore an expansion game and check the saved label returns. Pass to a named seat, advance the phase, then undo each action.
+
+
+## Faction marker matching
+
+Check ratings 3, 5, 9 and 18, including duplicates. Select booklet bases and compare square Antipodes wrecks with larger ships. Confirm that missing Rygonet markers produce one advisory per faction.
+
 ## Print pairing and fold checks
 
 Use Check selection with unmatched opposing forces and a spare faction blind. Confirm the review shows counts only. Check the unit sticker for both side and faction, then measure the two 40 mm faces and equal end tabs at actual size.
@@ -26,7 +43,7 @@ Open Find, choose Units without typing and check the faction and cost. Load More
 
 ## Tablet workflow
 
-Move a standee across sheets, start from Print Workshop and compare the table IDs with the key. Cancel a second start and confirm the original game remains. Check the Home card first in portrait and landscape. Interrupt a pack download and retry. Trace by tapping without raising the keyboard, inspect the point count, then finish or cancel and check Undo. Repeat with exact coordinates.
+Move a standee across sheets, start from Army & print → Sheets and compare the table IDs with the key. Cancel a second start and confirm the original game remains. Check the Home card first in portrait and landscape. Interrupt a pack download and retry. Trace by tapping without raising the keyboard, inspect the point count, then finish or cancel and check Undo. Repeat with exact coordinates.
 
 From a clean checkout with Python 3.10+ and Node 18+ run python verify.py. It validates the original art, builds both distributions, checks archive integrity and executes test.cjs against each extracted HTML file using a simulated DOM and actual PDF library. The first build retrieves pinned PDF.js files. Local browser checks can be skipped when executables are missing. Check the workflow logs for both Chrome and Firefox on each distribution. Run python prepare.py then python build.py for a local build alone.
 
@@ -62,9 +79,9 @@ Browser checks calculate contrast from computed colors in all three themes. Requ
 
 At 768 × 1024 with 200% root text and 1024 × 768 with 150%, check the sticky navigation offset, quantity width and page overflow. Repeat with device font scaling during tablet review.
 
-Add the same unit to both sides. In Print Workshop reduce one side to zero and check that focus moves to a quantity field. After the final removal verify Edit army receives focus.
+Add the same unit to both sides. In Army & print → Sheets reduce one side to zero and check that focus moves to a quantity field. After the final removal verify Edit army receives focus.
 
-Check Tab after changing workspaces, jumping to sheets or opening a rule inside a unit profile. Verify screen reader announcements for both Army Builder and Print Workshop, which share a region.
+Check Tab after changing workspaces, jumping to sheets or opening a rule inside a unit profile. Verify screen reader announcements for both Army & print and Army & print → Sheets, which share a region.
 
 The table recovery check simulates exhausted storage during an objective edit. Verify the previous save survives and Retry save persists the new notes. Also check a private export before closing a storage-restricted browser.
 
@@ -90,13 +107,13 @@ For tracing, load the scenario compendium page 11 and verify JPEG 2000 imagery, 
 
 Table tools fixtures cover all nine template sizes, the scenario draft reference, alignment by bounds, duplicate groups, lock handling, visibility isolation, crossing order and exclusion of editor guides from export. Manually check touch stamping, fine grid settings and rotation on a tablet.
 
-Vector checks cover straight outlines, scale, rotation, color assignment, hidden layers and invalid boundaries. Deployment fixtures exercise the nine published templates and exact distances. When Chrome or Firefox is installed on PATH, verify.py uses a temporary profile and local server to test hosted and local-file variants. The browser probe loads synthetic SVG geometry and verifies conversion and undo. A skip means that browser was not tested.
+Vector checks cover straight outlines, scale, rotation, color assignment, hidden layers and invalid boundaries. Deployment fixtures exercise the nine published templates and exact distances. When Chrome or Firefox is installed on PATH, verify.py uses a temporary profile and local server to test hosted and local-file variants. The browser probe loads synthetic SVG geometry and verifies conversion and undo. A skip means that browser was not tested. Run `python verify.py --release` for a local release check. GitHub Actions enforces the same requirement automatically. Both Chrome (or Chromium) and Firefox must be available. The verifier compares artwork, PDF resources, scripts, styles and catalog bytes across the extracted Web and Offline distributions.
 
 Hosted checks use a disposable profile, cache the full artwork set, then make the server reject all application requests. The test must load an artwork file and open the app in a new frame from the saved cache. Node checks corrupt a download, verify that the previous page survives and resume the transfer. Manually check install prompts, storage eviction and updating during play.
 
 Backup fixtures exercise hidden orders, checkpoints, army revisions referencing incoming custom scenarios, invalid settings, schema and checksum errors, quota rollback, stale pointers and preservation of unrelated data. Browser probes reload after restore and again after switching back. Check real quota limits, file picker cancellation, download handling and a second open tab on target tablets.
 
-The hosted browser probe checks all eight workspaces after going offline at 390 × 844, 768 × 1024 (130% and 200% text), 1024 × 768 (100% and 150% text) and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
+The hosted browser probe checks all seven workspaces including all three builder tools after going offline at 390 × 844, 768 × 1024 (130% and 200% text), 1024 × 768 (100% and 150% text) and 1440 × 900. It checks document overflow, navigation selection, and synthetic touch stamping with undo. Real touch and screen reader checks remain separate. The package test rejects duplicate IDs and exercises reference filtering and concealed profiles.
 
 Multiplayer checks cover distinct player clocks, turn order, repeated ties, shared team scores, side-isolated orders, individual roster imports, teammate transfers and compatibility with legacy saves. A three-player browser fixture exercises the dashboard and private import after a backup reload.
 

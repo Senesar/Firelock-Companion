@@ -68,6 +68,7 @@ function setQuantity(tile, side, input) {
   renderRoster();
   saveState();
   message();
+  control('catalog-feedback').textContent=tile.name+' × '+count+' · '+control('roster-count').textContent;
   for (const card of control('catalog').children) {
     const quantityInput = card.querySelector('.quantity-input');
     if (quantityInput?.dataset.group === tile.groupId && quantityInput.dataset.side === side) quantityInput.value = count;
@@ -124,6 +125,8 @@ function renderCard(tile) {
   const thumb = tile.proxy ? element('div', 'thumbnail proxy-thumb', tile.blind ? 'Blind' : 'Proxy') : element('img', 'thumbnail');
   if (!tile.proxy) {
     thumb.alt = '';
+    thumb.loading='lazy';
+    thumb.decoding='async';
     thumb.src = assetSource(tile.thumbUrl);
   }
   const desc = element('div', 'unit-description');
@@ -140,7 +143,58 @@ function visibleInCatalog(tile) {
   return (!tile.antipodes || state.expanded) && (state.showScenario || !tile.scenario) && (!state.faction || tile.faction === state.faction);
 }
 
+// Catalog constraints are temporary. Clearing them must never change the
+// selected force, expansion opt-in, scenario permissions or sheet layout.
+function renderActiveFilters() {
+  const row=control('active-filters');
+  const chips=[];
+  function add(title,remove) {
+    const chip=element('button','button small',title+' ×');
+    chip.setAttribute('aria-label','Remove filter · '+title);
+    const index=chips.length;
+    chip.onclick=()=>{
+      remove();
+      state.catalogPage=0;
+      renderCatalog();
+      (row.children[index]||row.children[index-1]||control('search')).focus();
+    };
+    chips.push(chip);
+  }
+  if(state.search) add(state.search,()=>{control('search').value=state.search='';});
+  if(state.faction) add(state.faction,()=>{
+    state.faction='';
+    renderFactionFilters();
+    renderSourceOptions();
+  });
+  if(state.source) add(state.source,()=>{control('source').value=state.source='';});
+  for(const id of ['category','collection']) {
+    const select=control(id);
+    if(select.value) add(select.selectedOptions?.[0]?.textContent||select.value,()=>{select.value='';});
+  }
+  for(const tag of activeTags) add(tag,()=>{
+    activeTags.delete(tag);
+    for(const input of control('abilities').querySelectorAll('input'))
+      if(input.value===tag) input.checked=false;
+    control('tag-count').textContent=activeTags.size||'';
+  });
+  if(chips.length>1) {
+    const clear=element('button','button small','Clear filters');
+    clear.onclick=()=>{
+      state.search=state.faction=state.source='';
+      for(const id of ['search','category','collection']) control(id).value='';
+      renderFactionFilters();
+      renderSourceOptions();
+      control('reset-tags').click();
+      control('search').focus();
+    };
+    chips.push(clear);
+  }
+  row.replaceChildren(...chips);
+  row.hidden=!chips.length;
+}
+
 function renderCatalog() {
+  renderActiveFilters();
   const tokens = state.search.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = [];
   for (const [, options] of groups) {
@@ -179,6 +233,7 @@ function renderRoster() {
   }
   control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
   control('selection-summary').textContent = control('roster-count').textContent;
+  control('catalog-feedback').textContent=count?control('roster-count').textContent:'';
   const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
   control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
   control('clear-roster').disabled = count === 0;
@@ -206,6 +261,12 @@ function renderRoster() {
 
 function updateExpansion() {
   state.expanded=control('expansion').checked;
+  syncExpansionTags();
+  if(!state.expanded&&[...comparing.values()].some(tile=>tile.antipodes)) {
+    for(const [id,tile] of comparing) if(tile.antipodes) comparing.delete(id);
+    control('comparison').replaceChildren(...Array.from(comparing.values(),profilePanel));
+    control('compare-panel').hidden=!comparing.size;
+  }
   control('art-option').hidden=!state.expanded;
   if (!state.expanded && expansion.includes(state.faction)) state.faction='';
   state.catalogPage=0;

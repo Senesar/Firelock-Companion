@@ -2,13 +2,13 @@
 
 Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the hosted site and [save it before leaving Wi-Fi](#hosted-offline-access).
 
-[Army Builder](#building-an-army) · [Printing](#print-workshop) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+[Army & print](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
 ## First game on the Hackensack
 
 1. In **Scenarios**, choose **Skirmish on the Hackensack**, **Both sides** and **Load for printing**. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
-2. In **Print Workshop**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
-3. Choose **Start with this layout** in Print Workshop. You can also use **Start from builder** under **New game and saves** in Game Assistant. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
+2. In **Army & print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
+3. Choose **Start with this layout** in Army & print → Sheets. You can also use **Start from builder** under **New game and saves** in Game Assistant. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
 4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
 5. Use **Save checkpoint** before a break. **Export private save** creates a separate recovery file for the game runner. Check the crossings at the end of each round and review the result by round six.
 
@@ -16,13 +16,15 @@ If you already have the pieces and do not need matching print IDs, choose **Star
 
 ## Building an army
 
-Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Scenario exceptions suppress standard faction and TACOM warnings.
+Remove any active filter with its × button. **Clear filters** appears when several filters are active. It preserves your roster, sheet layout and optional content settings. Each force shows its first warning beside its points. Open **Composition** for the full breakdown.
+
+Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Missing profiles need a manual cost and ability check. Tow estimates use the highest toughness facing, including its grade. Equal-rated aircraft take direct loads first to keep ground tractors available for chains. Check actual links in the private view. Scenario exceptions suppress standard faction and TACOM warnings.
 
 Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
 
 Open Save, load or share armies to save a named revision. For duplication or renaming, select the saved army, enter a new name and choose the action. Text export includes stable IDs, quantities, version and force settings. Simple lines such as `2 FED_INF_PLT-1` are also accepted. Use JSON to transfer a snapshot between devices. Local saves depend on browser storage and origin.
 
-**Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Print Workshop to return to the catalog.
+**Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Army & print → Sheets to return to the catalog.
 
 ### Army folders and sharing
 
@@ -34,19 +36,23 @@ Enter a folder when saving a new army. Move to folder moves the selected army wi
 
 The bundled encoder uses Kazuhiko Arase’s QRCode from qrcode-terminal 0.12.0. The MIT and Apache 2.0 license text is included in vendor/army-qr.js.
 
-## Print Workshop
+## Printing sheets
 
-Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
+Army, Sheets and Tokens share a roster. Switch tools at the top of Army & print. Existing print bookmarks open Sheets.
+
+Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Plain-paper markers print in straight strips by size and shape, then faction. Cut the horizontal strips first, then stack matching strips for the crosscuts. The PDF and cutter SVG use the same layout. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
+
+Special markers follow each piece’s printed Mandate rating, even when duplicate ratings cancel for command. Square Antipodes vehicles use matching faction wreck debris. Check the packet notes for missing Rygonet markers and oversized wrecks.
 
 Use one pin per unit and one spent-ammo marker per eligible unit as starting estimates. Check special rules for additional markers. A manual adjustment of a suggested token overrides the suggestion until reset. The printer dialog should use actual size. Label position counts from 1 at top left, across rows. Avery 5160 ID sheets always use Letter. Keep private keys and army-specific pages separate from opposing players.
 
-Choose **Check selection** to count matched blind pairs and spare blinds before printing a full packet. The wide unit sticker includes faction and scenario side. Choose **Private blind key** for the blind cutout numbers.
+Choose **Check selection** to count matched blind pairs and spare blinds before printing a full packet. The wide unit sticker includes faction and scenario side. The **Unit key** lists the stand and its blind in separate sheet / cutout columns. Count from the top left across each row. Select **Private blind key** alone for a paired list without stickers. Selecting both produces one key per force. Rosters, unit profiles and field notes share space within each force. A shared scenario briefing and Avery sticker stock start separately.
 
 Print the calibration square first. Adjust printer offsets in millimeters, then save the named profile. Select a reprint scope for one sheet or cutout only. SVG contains blade paths for the displayed standee sheet or a numbered plain-paper token sheet. Preserve document size and positioning in cutter software. This is a cut template, not an optical registration file. Registration crosses are manual alignment aids. Offsets can clip edge artwork on preformatted stock.
 
 ### Checking print alignment
 
-Under **Print checks and label alignment**, select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
+Select **Check sheets** beside Download PDF, or open **Print checks and label alignment** and select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
 
 ### Booklet base sizes
 
@@ -54,9 +60,11 @@ Use booklet base sizes repacks the sheets for ten Antipodes profiles with explic
 
 ### Keyboard placement
 
-In Print Workshop, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
+In Army & print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
 
 ## Rules and scenarios
+
+Antipodes entries are labeled. During play, the table’s units determine whether they appear in rules, saved lookups and volley options. Before a game the selected roster determines visibility.
 
 Search Rules Reference by name or phrase. Accents are optional. Unit reference pages include ammunition and weapon rules alongside related field notes for carrying infantry, hitching vehicles and special transport rules. Check the cited edition for exceptions.
 
@@ -92,7 +100,7 @@ For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario
 
 ## Game Assistant
 
-For any of the nine presets, choose Guided under Table and players. Mark the scenario’s optional checks as you go. Tap again to correct one. The checklist stays available through first-round Initiative. Submit dice before changing the checklist. When deployment initiative is required, roll again for round one. Scripted deployments follow the guide instead. Bauza keeps Blue initiative and uses manual team turns. Checking a step never rolls dice, moves pieces or advances the phase.
+For any of the nine presets, choose Guided under Table and players. Complete the suggested step to see the next one. Open **All setup checks** to work out of order or correct a check. At Initiative, enter rolls in the open panel. Confirm the player and seat before revealing orders. The checklist stays available through first-round Initiative. Submit dice before changing the checklist. When deployment initiative is required, roll again for round one. Scripted deployments follow the guide instead. Bauza keeps Blue initiative and uses manual team turns. Checking a step never rolls dice, moves pieces or advances the phase.
 
 In any mode, choose Private view beside a player, pass the device, then select Show my orders for that side’s scenario handout summary. Choose Hide and return before passing it back.
 
@@ -100,15 +108,19 @@ Start a scenario or open New game and saves to copy the current builder list. Ch
 
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
 
-Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print Workshop and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
+Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Army & print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
+
+The turn strip shows the round, phase and active seat. Use **Pass turn to** to change players or the phase button to move everyone forward. Support through Close combat offer a shortcut to the current player’s private handoff. Fire and Close combat also offer **Open volley**.
+
+At Objective, check both scores and any pending actions. Choose a result and **End game**, or start the next round. Undo reopens a game ended in error. The round limit is advisory.
 
 ### Game Night and Teaching
 
-Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Use Pass turn for the next player and Next for the next phase. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.
+Start or resume a game and choose Game Night for the shared scoreboard. It shows the phase, round, active player, initiative, clocks and one score per team. Pass turn names the next player. The phase button advances the whole table. Undo reverses the last action. These actions and score corrections use the same game history as the regular dashboard. Use Toggle fullscreen and Keep awake where supported.
 
 Teaching adds a short explanation, a question for the table and a manual reference. Use it with or without Game Night. Choose **Rules & dice** to stay at the table. During Fire and Close combat the panel opens on Volley. In other phases it starts on Rules. Use Kill table to check grades and **Use in volley** to apply them. **Back to table** closes the panel. The same calculator is available in Rules Reference. Only the full workspace includes army profiles.
 
-Choose Exit Game Night to resolve scenario events, enter initiative or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
+Choose Exit Game Night to resolve scenario events or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
 
 At the next round, control selections, Fire turn counters and tripwire checks reset. Objective and reinforcement notes remain. When a game ends in the Objective Phase, the public summary includes the current control selections. Check older saves against the table if a previous version carried selections forward.
 
@@ -122,7 +134,7 @@ Use the workspace selector on narrow screens. Home links back to the current gam
 
 Choose Game Assistant → New game and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
 
-Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army Builder. Save a checkpoint before making private changes.
+Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army & print. Save a checkpoint before making private changes.
 
 Enter physical initiative results in the order panel. Only tied players roll again. Set initiative moves a player to the front for manual corrections or scenario exceptions. Advancing to another phase restores the first player. Finish tie resolution before changing the dashboard. Unsubmitted rolls are temporary.
 
@@ -180,6 +192,8 @@ After a score or turn change, focus stays on the action you used. When Undo or R
 
 ## Map Workshop
 
+Select terrain to see its center beside the map. West, East, North and South move the selection by one snap interval, or ⅛ inch when snapping is off. Each tap moves the entire same-layer group and can be undone. Locked pieces prevent group movement. Choose **Edit selection** for detailed changes or **Back to map** to return.
+
 Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.
 
 Print plotter PDFs at 100%. The default 72 × 48 inch play area requires 74 × 50 inches of paper including margins. Extra deployment depth extends both ends. Letter and A4 choose the orientation with fewer tiles. Trim at registration marks and match the quarter-inch overlap. Verify the one-inch bar before assembling.
@@ -230,11 +244,11 @@ Choose **Trace polygon**. Enter X from the west and Y from the north in the curr
 
 ### Hosted offline access
 
-Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
+Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. If a saved image or the PDF reader fails, connect and choose **Repair download**. The app verifies stored artwork and reader files locally and fetches replacements for missing or damaged ones. Keep the tab open until **Offline ready** appears. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
 
-The service worker handles only this directory’s app page, icons, manifest and artwork. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
+The service worker handles only this directory’s app page, icons, manifest, artwork and PDF reader files. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
 
-The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Every deployment must include pack.json and the web manifest. The standalone HTML does not register a service worker.
+The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Deploy the complete Web ZIP together. PDF map and booklet imports load their reader on first use. Save for offline use includes it. For an offline installation from before this change, remove the old offline download in Settings while connected, close the app, reopen it and save again. Every deployment must include version.json, pack.json and the web manifest. The standalone HTML does not register a service worker.
 
 ### Backup and recovery
 
@@ -254,7 +268,7 @@ Use baseline/v8.7 for historical comparison, develop for integration and main fo
 
 The builder release and game rules version are independent. Both packages use the same scripts, styles, roster and print geometry. Players need only a browser. Extract the offline HTML before opening it. For hosting, deploy the entire extracted web ZIP atomically to an HTTPS directory. Keep the supplied file names and disable HTML rewriting or script injection because the download verifies the page checksum.
 
-**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
+**Fresh checkout** — Run `python verify.py` with Python 3.10+ and Node 18+. For release verification use `python verify.py --release` with Chrome or Chromium and Firefox on PATH. For a build alone run `python prepare.py` followed by `python build.py`. The ZIPs appear in dist/. Players only need a browser. The first Git checkout build retrieves checksum-pinned PDF.js 5.6.205 from the npm registry. Source ZIPs include this cache and can rebuild offline with Python.
 
 The source ZIP ships with artwork expanded and needs only `python build.py --offline`. The source ZIP includes the linked documentation and browser probes. Run the full verification workflow from a Git checkout.
 

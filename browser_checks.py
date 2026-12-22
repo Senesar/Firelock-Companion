@@ -45,12 +45,20 @@ PROBE = """
       const button=(parent,title)=>[...parent.querySelectorAll('button')].find(b=>b.textContent===title);
       const panel=control('session'), dialog=control('orders');
       assert(button(panel,'Done · Table'),'setup progress after reload');
+      const guide=()=>panel.querySelector('.setup-step');
+      assert(!guide().querySelector('details').open,'setup starts compact');
+      button(guide(),'Complete Forces').click();
+      assert(document.activeElement===guide().querySelector('h3')&&button(guide(),'Complete Terrain'),'next setup prompt');
+      guide().querySelector('details').open=true;
+      button(guide(),'Done · Forces').click();
+      assert(guide().querySelector('details').open&&document.activeElement===button(guide(),'Mark done · Forces'),'correction focus');
       button(panel,'Mark done · Terrain').click();
       assert(battle.board.setupDone.join()==='table,terrain','skip forces');
       button(panel,'Done · Terrain').click();
       assert(battle.board.setupDone.join()==='table','correct setup');
       for(const seat of [0,1,2]) {
         passDevice(seat);
+        assert(dialog.textContent.includes('Seat '+(seat+1))&&dialog.textContent.includes(battle.names[seat]),'handoff seat');
         assert(!/T[/]A-[23]/.test(dialog.textContent),'briefing before handoff');
         button(dialog,'Show my orders').click();
         assert(dialog.textContent.includes(seat===1?'T/A-3':'T/A-2'),'missing handout');
@@ -104,7 +112,20 @@ PROBE = """
       control('retry-table').click();
       assert(control('table-unsaved').hidden,'save warning after retry');
       assert(parseBattle(readPreference(battleKey)).board.objectives===objectiveNotes.value,'retry lost notes');
-      button(panel,'Next · Initiative').click();
+      control('game-night').click();
+      button(panel.querySelector('.night-team'),'+1 VP').click();
+      assert(panel.querySelector('.review-scores').textContent.includes('BLUFOR 1 VP'),'live review score');
+      button(panel,'Undo').click();
+      control('game-night').click();
+      const outcome=panel.querySelector('.round-review select');
+      assert(button(panel,'End game').disabled,'choose a result first');
+      outcome.value='Draw';
+      outcome.dispatchEvent(new Event('change'));
+      button(panel,'End game').click();
+      assert(battle.board.result==='Draw'&&panel.querySelector('.phase-actions').hidden,'record end');
+      button(panel,'Undo').click();
+      assert(!battle.board.result&&panel.querySelector('.round-review'),'undo end');
+      button(panel,'Start round 2 · Initiative').click();
       const nextRound=parseBattle(readPreference(battleKey));
       assert(nextRound.board.round===2&&!nextRound.board.controlReport&&!nextRound.board.fireTurns,'round fields survived');
       assert(nextRound.board.objectives==='Verify east crossing','latest notes lost');
@@ -214,7 +235,7 @@ PROBE = """
       addPlayer(commandTest,0,'Second Blue');
       commandTest.board.step=2;
       installBattle(commandTest);
-      button(panel,'Next · Support').click();
+      button(panel,'Next phase · Support').click();
       button(panel,'Undo').focus();
       button(panel,'Undo').click();
       assert(document.activeElement===button(panel,'Redo'),'empty undo focus');
@@ -247,7 +268,12 @@ PROBE = """
       assert(!dialog.textContent.includes('Blue · 8 remaining'),'other side command leaked');
       button(dialog,'Hide and return').click();
       assert(!panel.textContent.includes('Private support test'),'public mission disclosure');
-      button(panel,'Next · Fire').click();
+      button(panel,'Next phase · Fire').click();
+      assert(panel.querySelector('.turn-strip').textContent.includes(battle.names[battle.board.active]),'active seat strip');
+      button(panel,'Open volley').click();
+      assert(control('table-rules').open&&!control('volley').hidden,'fire shortcut');
+      control('close-table-rules').click();
+      assert(document.activeElement===button(panel,'Open volley'),'return to fire shortcut');
       passDevice(0);
       button(dialog,'Show my orders').click();
       fieldFor('Time to target').value='1';
@@ -267,7 +293,7 @@ PROBE = """
       battle=null;
       button(sessions,'Open copy').click();
       assert(battle.board.step===4&&runningSince===null,'open snapshot');
-      for(let n=0;n<3;n++) button(panel,'Pass turn').click();
+      for(let n=0;n<3;n++) button(panel,'Pass turn to '+battle.names[nextPlayer(battle.board)]).click();
       passDevice(0);
       button(dialog,'Show my orders').click();
       assert(dialog.textContent.includes('Resolve now'),'due on next own turn');
@@ -284,7 +310,7 @@ PROBE = """
       roll([5,3,3]);
       roll([2,6]);
       assert(battle.board.order.join()==='0,2,1','physical tie order');
-      button(panel,'Pass turn').click();
+      button(panel,'Pass turn to '+battle.names[nextPlayer(battle.board)]).click();
       assert(battle.board.active===2,'individual turn');
       const extra=panel.querySelectorAll('.battle-sides section')[2];
       assert(button(extra,'Private view').getAttribute('aria-label').includes('Blue teammate'),'seat label');
@@ -365,11 +391,27 @@ PROBE = """
       control('attack-second').value='1+';
       control('attack-half').click();
       assert(control('threshold').textContent.includes('S1+'),'second grade preserved');
+      // A prepared expansion army must not change a core table. Favorites
+      // and history remain stored so a later expansion table can use them.
+      const coreUnits=battle.units;
+      const oldExpanded=state.expanded;
+      state.expanded=true;
+      renderRules();
+      assert(!control('results').textContent.includes('Mandate')&&control('option-immortals').hidden,'core rules isolation');
+      assert(!findPublicEntries('Mandate','Rules',usesAntipodes(),true).length,'core lookup isolation');
+      battle.units=[...coreUnits,{id:catalog.find(t=>t.antipodes&&!t.blind).id}];
+      renderRules();
+      assert(!control('option-immortals').hidden&&control('results').textContent.includes('Antipodes · Mandate'),'expansion label');
       control('attack-immortals').click();
       control('rolls').value='6 6 6';
       control('physical').click();
       assert(control('resolution').textContent.includes('1 prevented'),'Immortals save');
       control('clear-volley').click();
+      battle.units=coreUnits;
+      state.expanded=oldExpanded;
+      control('attack-kraken').click();
+      renderRules();
+      assert(!control('attack-kraken').checked&&control('attack-kraken').disabled,'stale expansion modifier');
       assert(!dialog.open&&!dialog.textContent,'orders survived navigation');
       control('return-table').click();showView();
       control('game-night').click();
@@ -393,20 +435,54 @@ PROBE = """
       assert(document.activeElement===control('night-rules')&&JSON.stringify(battle.board)===oldBoard,'table return');
       assert(control('reference').contains(control('volley'))&&!control('volley').hidden,'restore reference');
       assert(panel.querySelector('.night-player')&&panel.textContent.includes('Blue teammate'),'return to scoreboard');
-      button(panel,'Pass turn').focus();
-      button(panel,'Pass turn').click();
-      assert(document.activeElement===button(panel,'Pass turn'),'night turn focus');
+      const handoff=()=>panel.querySelector('[data-table-action="pass"]');
+      assert(handoff().textContent.includes(battle.names[nextPlayer(battle.board)]),'handoff recipient');
+      assert(panel.querySelector('.night-player').textContent.includes(battle.names[battle.board.active]),'current player');
+      assert(!control('results').childElementCount,'released manual cards');
+      const originalPass=handoff();
+      const clock=panel.querySelector('[data-table-action="clock"]');
+      assert(displayTimer===null&&checkpointTimer===null,'idle timers');
+      clock.click();
+      assert(checkpointTimer!==null&&clock.textContent==='Pause','running checkpoint');
+      const checkpoint=checkpointTimer;
+      control('assistant').hidden=true;
+      syncBattleTimers();
+      assert(displayTimer===null&&checkpointTimer===checkpoint,'hidden clock work');
+      control('assistant').hidden=false;
+      syncBattleTimers();
+      assert(document.hidden||displayTimer!==null,'resume display');
+      clock.click();
+      assert(displayTimer===null&&checkpointTimer===null&&clock.isConnected,'pause without redraw');
+      const phaseBefore=battle.board.step;
+      handoff().focus();
+      handoff().click();
+      assert(document.activeElement===handoff()&&battle.board.step===phaseBefore,'night turn focus');
       assert(battle.board.active===1,'scoreboard pass');
-      assert(panel.querySelector('.action-receipt').textContent.includes('Pass turn'),'visible feedback');
+      assert(originalPass===handoff()&&handoff().textContent.includes(battle.names[nextPlayer(battle.board)]),'reuse turn button');
+      assert(panel.querySelector('.night-player strong').textContent===battle.names[1],'updated active name');
+      assert(panel.querySelectorAll('.night-team')[playerSide(battle,1)].classList.contains('acting'),'updated side');
+      assert(panel.querySelector('.action-receipt').textContent.includes('Turn passed'),'visible feedback');
       button(panel,'Undo').click();
       assert(battle.board.active===2,'scoreboard undo');
+      const phaseAction=panel.querySelector('[data-table-action="advance"]');
+      const upcoming=advanceBoard(battle.board);
+      assert(phaseAction.textContent.includes(battleSteps[upcoming.step][0]),'next phase label');
+      phaseAction.click();
+      assert(battle.board.step===upcoming.step&&battle.board.active===upcoming.active,'advance phase');
+      button(panel,'Undo').click();
       const nightPoint=()=>button(panel.querySelectorAll('.night-team')[1],'+1 VP');
+      const originalPoint=nightPoint();
       nightPoint().focus();
       nightPoint().click();
       assert(document.activeElement===nightPoint(),'night score focus');
       const feedback=control('table-feedback').textContent;
       assert(feedback.includes('GRAYFOR 1 VP')&&!feedback.includes('Private test'),'public score feedback');
       assert(battle.board.scores.join()==='1,1','night score');
+      originalPoint.click();
+      assert(originalPoint===nightPoint()&&battle.board.scores[1]===2,'increment live score');
+      assert(panel.querySelectorAll('.night-team strong')[1].getAttribute('aria-label')==='GRAYFOR 2 VP','accessible score');
+      button(panel,'Undo').click();
+      assert(battle.board.scores[1]===1,'undo in-place scoring');
       control('game-night').click();
       control('teach-game').click();
       assert(button(panel,'Private view')&&!dialog.open,'exit scoreboard');
@@ -480,6 +556,32 @@ PROBE = """
       await changed;
     }
     await visitWorkspace('#builder');
+    const originalPages=state.pages;
+    const beforeFilters=JSON.stringify([...state.roster]);
+    const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
+    abilityBox.click();
+    control('search').value='no-match-8492';
+    control('search').dispatchEvent(new Event('input'));
+    const filtersRow=control('active-filters');
+    assert(control('catalog-page').textContent==='0 results'&&filtersRow.textContent.includes(abilityBox.value),'visible hidden filters');
+    filtersRow.querySelector('[aria-label="Remove filter · no-match-8492"]').click();
+    assert(!state.search&&abilityBox.checked,'remove just search');
+    control('search').value='test';
+    control('search').dispatchEvent(new Event('input'));
+    filtersRow.lastElementChild.click();
+    assert(!abilityBox.checked&&filtersRow.hidden&&document.activeElement===control('search'),'clear and return');
+    assert(JSON.stringify([...state.roster])===beforeFilters&&state.pages===originalPages,'preserve roster and sheets');
+    control('build-sheets').click();
+    assert(!control('sheet-controls').hidden&&control('unit-browser').hidden,'sheet mode');
+    control('quick-review').click();
+    assert(control('print-checks').open&&document.activeElement===control('print-review')&&control('print-review').textContent,'direct sheet review');
+    control('print-checks').open=false;
+    control('build-tokens').click();
+    assert(!control('tokens').hidden&&control('sheet-panel').hidden,'token mode');
+    assert(document.title.startsWith('Tokens')&&!control('status').closest('[hidden]'),'token title and feedback');
+    assert(control('build-tokens').getAttribute('aria-controls')==='tokens','token switch target');
+    control('build-army').click();
+    assert(!control('unit-browser').hidden&&state.pages===originalPages&&location.hash==='#builder','shared builder state');
     const checkPager=prefix=>{
       const next=control(prefix+'-next'),previous=control(prefix+'-prev');
       assert(previous.disabled&&!next.disabled,prefix+' initial buttons');
@@ -502,6 +604,7 @@ PROBE = """
       };
       const group=control('catalog').querySelector('.quantity-input').dataset.group;
       collection={favorite:[group],owned:{[group]:2},recent:[]};
+      filter.closest('details').open=true;
       filter.value='owned';
       filter.onchange();
       const profile=await firstProfile();
@@ -722,11 +825,36 @@ PROBE = """
     control('map-format').value='Letter';
     control('map-format').dispatchEvent(new Event('change'));
     assert(control('map-output-review').textContent.includes('56 sheets'),'map print review');
+    if(location.protocol==='http:') {
+      const scripts=['pdf.min.mjs','pdf.worker.min.mjs','openjpeg.wasm','jbig2.wasm'];
+      const requested=new Set(performance.getEntriesByType('resource').map(entry=>entry.name));
+      assert(scripts.every(name=>!requested.has(new URL(control('renderer-'+name).textContent,location.href).href)),'early PDF import');
+    }
     // Synthetic page verifies the crop and rotation without uploading rulebooks.
     const sampleBook=await PDFLib.PDFDocument.create();
     const samplePage=sampleBook.addPage([612,792]);
     samplePage.drawRectangle({x:0,y:0,width:612,height:396,color:PDFLib.rgb(1,0,0)});
     const bytesForCrop=await sampleBook.save();
+    // Read the emitted PDF, including its actual text and column placement.
+    {
+      const seed=catalog.find(t=>t.faction==='Federal'&&!t.blind&&!t.scenario&&t.base===40);
+      const parts=completeBlinds([{...seed,ordinal:0}],new Set());
+      const sheets=PaperLayouts.arrange(parts,'letter','portrait');
+      const [row]=makeKeyRows(sheets);
+      const data=await makeStandeePdf(sheets,{includeKey:true,options:{privateKey:true,roster:true}});
+      const reader=await loadMapRenderer();
+      const task=reader.getDocument({data,isEvalSupported:false,useWorkerFetch:false});
+      try {
+        const report=await task.promise;
+        assert(report.numPages===sheets.length+2,'one private page and one sticker page');
+        const key=await report.getPage(sheets.length+1);
+        const {items}=await key.getTextContent();
+        const text=items.map(item=>item.str).join(' ');
+        assert(text.includes('Unit key')&&text.includes('Army roster')&&text.includes(row.id),'key and roster');
+        assert(items.some(t=>t.str===row.position&&t.transform[4]>460)&&
+          items.some(t=>t.str===row.blindPosition&&t.transform[4]>520),'unit and blind locations');
+      } finally {await task.destroy();}
+    }
     let rejected=false;
     try {await bookletImage(new File([bytesForCrop],'other.pdf'),false,1);}
     catch {rejected=true;}
@@ -832,6 +960,21 @@ PROBE = """
     const drawn=JSON.parse(readPreference(mapStorage)).items[0];
     assert(!control('map-measure').disabled&&control('map-cancel').hidden,'restore map tools');
     assert(drawn.x===4.125&&drawn.vertices.length===3&&control('trace-entry').hidden,'exact trace');
+    const readTerrain=()=>JSON.parse(readPreference(mapStorage));
+    const delta=readTerrain().snap||.125;
+    assert(!control('map-position').hidden,'selected terrain shortcuts');
+    control('map-measure').click();
+    assert(control('map-position').hidden,'no moves in ruler mode');
+    control('map-measure').click();
+    control('map-east').click();
+    assert(readTerrain().items[0].x===drawn.x+delta,'relative nudge');
+    tableUnits.value='mm';tableUnits.dispatchEvent(new Event('change'));
+    assert(control('map-location').textContent.includes('mm'),'metric position');
+    control('map-west').click();
+    assert(JSON.stringify(readTerrain().items[0])===JSON.stringify(drawn),'exact reverse move');
+    control('map-undo').click();
+    assert(readTerrain().items[0].x===drawn.x+delta&&control('map-position').hidden,'undo nudge');
+    control('map-undo').click();
     control('map-undo').click();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{
@@ -850,8 +993,18 @@ PROBE = """
       const paths=JSON.parse(control('pack-files').textContent);
       const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
       assert((await cache.keys()).length>=paths.length+4,'incomplete cache');
+      // A stale entry can exist even though the file count is correct.
+      // Exercise the real worker, then prove the repaired decoder works offline.
+      const damaged=paths.find(path=>path.endsWith('.wasm'));
+      await cache.put(damaged,new Response('damaged'));
+      control('pack-save').click();
+      assert(control('pack-badge').textContent!=='Offline ready','premature repair status');
+      await waitFor(()=>!control('pack-save').disabled,180,'offline repair');
+      assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
+      const repaired=await cache.match(damaged);
+      assert((await fileDigest(await repaired.arrayBuffer())).startsWith(damaged.slice(7,31)),'repair decoder bytes');
       await fetch('/disconnect-test');
-      const picture=await fetch(paths.at(-1),{cache:'no-store'});
+      const picture=await fetch(paths.find(path=>path.endsWith('.jpg')),{cache:'no-store'});
       assert(picture.ok&&picture.status===200,'cached artwork');
       const frame=document.createElement('iframe');
       const loaded=new Promise(resolve=>frame.onload=resolve);
@@ -864,9 +1017,40 @@ PROBE = """
       // The real cached page runs at phone, tablet and desktop widths. Report
       // the element extending furthest right rather than hiding overflow.
       const view=frame.contentWindow, doc=frame.contentDocument;
+      const firstLoad=view.loadMapRenderer();
+      assert(firstLoad===view.loadMapRenderer(),'duplicate renderer startup');
+      assert((await firstLoad).getDocument,'cached PDF reader');
+      for(const name of ['jbig2.wasm','openjpeg.wasm'])
+        assert((await view.rendererBytes(name)).length>10000,'cached decoder '+name);
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
       const failures=[];
+      // Check rendered names and target sizes, including dynamic fields. A
+      // select's options are not a label. Strip form contents from wrappers.
+      function hasControlName(node) {
+        if(node.getAttribute('aria-label')?.trim()) return true;
+        if(node.getAttribute('aria-labelledby')?.split(/\\s+/).some(id=>byId(id)?.textContent.trim())) return true;
+        if(node.matches('button,summary,a')) return Boolean(node.textContent.trim());
+        return [...(node.labels||[])].some(label=>{
+          const copy=label.cloneNode(true);
+          copy.querySelectorAll('input,select,textarea').forEach(field=>field.remove());
+          return Boolean(copy.textContent.trim());
+        });
+      }
+      function auditControls(route,width,scale) {
+        const workspace=doc.querySelector('main:not([hidden])');
+        assert(workspace?.getAttribute('aria-label'),'workspace name '+route);
+        for(const node of workspace.querySelectorAll('button,summary,select,textarea,input,a[href]')) {
+          const rect=node.getBoundingClientRect();
+          if(!rect.width||!rect.height) continue;
+          const key=route+' '+(node.id||node.className||node.tagName);
+          if(!hasControlName(node)) failures.push('missing label '+key);
+          if(node.matches('button.button,button.stepper')&&rect.height<43.9)
+            failures.push('short button '+key+' '+width+' '+scale);
+          for(const id of (node.getAttribute('aria-controls')||'').split(/\\s+/))
+            if(id&&!byId(id)) failures.push('missing target '+key+' '+id);
+        }
+      }
       go('assistant');
       byId('empty-table').click();
       assert(!byId('decision').open,'unexpected saved game before offline checks');
@@ -877,9 +1061,11 @@ PROBE = """
         frame.style.width=width+'px';
         frame.style.height=height+'px';
         doc.documentElement.style.fontSize=scale+'%';
-        for(const route of ['home','builder','print','scenarios','maps','reference','assistant','settings']) {
-          go(route);
+        for(const route of ['home','builder','print','tokens','scenarios','maps','reference','assistant','settings']) {
+          go(route==='tokens'?'builder':route);
+          if(route==='tokens') byId('build-tokens').click();
           const root=doc.documentElement;
+          auditControls(route,width,scale);
           if(route==='builder') {
             const bar=doc.querySelector('.routes');
             await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
@@ -905,6 +1091,8 @@ PROBE = """
             byId('find-close').click();
           }
           if(route==='assistant') {
+            const primary=byId('session').querySelector('[data-table-action="pass"]');
+            assert(primary.getBoundingClientRect().height>=56&&primary.getBoundingClientRect().top<byId('session').querySelector('.night-scores').getBoundingClientRect().top,'night action priority');
             const points=byId('session').querySelectorAll('.night-points button');
             assert(points.length===4&&[...points].every(el=>el.getBoundingClientRect().height>=44),'score targets '+width);
             assert(byId('session').querySelector('.teach-question'),'rotated teaching '+width);
@@ -924,11 +1112,11 @@ PROBE = """
               .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];
             failures.push(width+' '+scale+'% '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
           }
-          assert(byId('route-picker').value===route,'workspace selection');
+          assert(byId('route-picker').value===(['print','tokens'].includes(route)?'builder':route),'workspace selection');
           if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');
         }
       }
-      assert(!failures.length,'layout overflow '+failures.join(', '));
+      assert(!failures.length,'layout or controls '+[...new Set(failures)].join(', '));
       go('maps');
       byId('map-brush').click();
       const preview=byId('map-preview');

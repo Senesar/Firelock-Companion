@@ -102,7 +102,54 @@ const PaperLayouts = (() => {
 
   // Token sheets keep their artwork upright, regardless of standee settings.
   function arrangeTokens(tiles, paper) {
-    return pack([...tiles].sort((a, b) => b.h - a.h), ...sizes[paper], 'top', [false]);
+    // Only stack complete strips. Never fill the end of a wreck row with
+    // smaller counters. Try both paper orientations without rotating artwork.
+    const [w,h]=sizes[paper];
+    let best,rank;
+    for(const [width,height] of [[w,h],[h,w]]) {
+      const pages=[];
+      let page,y;
+      for(const row of tokenStrips(tiles,width)) {
+        if(!page||y+row[0].h>height-bottomMargin+tolerance) {
+          page={width,height,slots:[]};
+          pages.push(page);
+          y=margin;
+        }
+        let x=margin;
+        for(const tile of row) {
+          page.slots.push({tile,x,y,w:tile.w,h:tile.h,rotated:false});
+          x+=tile.w;
+        }
+        y+=row[0].h;
+      }
+      const candidate=score(pages);
+      if(!best||compare(candidate,rank)<0) {best=pages;rank=candidate;}
+    }
+    return best;
+  }
+
+  function tokenStrips(tiles,width) {
+    const rows=[];
+    let used=0,previous;
+    for(const tile of tiles) {
+      const kind=tile.base?'base':tile.labelArt||'circle';
+      const key=[kind,tile.w,tile.h].join('/');
+      if(key!==previous||used+tile.w>width-2*margin+tolerance) {
+        rows.push([]);
+        used=0;
+        previous=key;
+      }
+      rows[rows.length-1].push(tile);
+      used+=tile.w;
+    }
+    return rows;
+    // Keep each strip one size. Never fill gaps beside wrecks with small markers.
+    const sorted = [...tiles].sort((a,b) => b.h-a.h || b.w-a.w ||
+      String(a.faction).localeCompare(String(b.faction)) || String(a.id).localeCompare(String(b.id)));
+    const [w,h] = sizes[paper];
+    const portrait = straightRows(sorted,w,h,false,true);
+    const landscape = straightRows(sorted,h,w,false,true);
+    return landscape.length < portrait.length ? landscape : portrait;
   }
 
   // Retain only the winner. Prefer fewer sheets, then shared cuts and faction runs.
@@ -148,14 +195,14 @@ const PaperLayouts = (() => {
     return order.concat(large.slice(pairs), small.slice(pairs));
   }
 
-  function straightRows(sorted, width, height, rotated) {
+  function straightRows(sorted, width, height, rotated, tokens = false) {
     const pages = [];
-    const order = rotated ? sorted : rowOrder(sorted, width - 2 * margin);
-    let page, x = margin, y = margin, rowHeight = 0;
+    const order = rotated || tokens ? sorted : rowOrder(sorted, width - 2 * margin);
+    let lastWidth, page, x = margin, y = margin, rowHeight = 0;
     for (const tile of order) {
       const w = rotated ? tile.h : tile.w;
       const h = rotated ? tile.w : tile.h;
-      if (x + w > width - margin + tolerance || (rowHeight && Math.abs(rowHeight - h) > tolerance)) {
+      if ((tokens && lastWidth && lastWidth !== w) || x + w > width - margin + tolerance || (rowHeight && Math.abs(rowHeight - h) > tolerance)) {
         y += rowHeight;
         x = margin;
       }
@@ -166,6 +213,7 @@ const PaperLayouts = (() => {
       }
       page.slots.push({ tile, x, y, w, h, rotated });
       x += w;
+      lastWidth = w;
       rowHeight = h;
     }
     return pages;

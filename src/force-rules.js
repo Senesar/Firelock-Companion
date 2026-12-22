@@ -1,11 +1,15 @@
 // FM 100-1-AP pp. 8–13, 24–25, 70, 74. Mandate is separate from
 // printed C ratings. Political Officers compete but do not fill TACOM slots.
+function printedMandate(tile) {
+  return Number(tile.profile?.lines.join(' ').match(/\bMandate\s*\((\d+)\)/)?.[1]);
+}
+
 function mandateBreakdown(entries) {
   const levels=new Map();
   let witness=false,protectedTokens=0;
   for(const [tile,count] of entries) {
     if(!count||tile.faction!=='Sinh Lam Ta') continue;
-    const value=Number(tile.profile?.lines.join(' ').match(/\bMandate\s*\((\d+)\)/)?.[1]);
+    const value=printedMandate(tile);
     if(!value) continue;
     if(tile.name==='INNER COURT WITNESS') witness=true;
     levels.set(value,(levels.get(value)||0)+count);
@@ -86,6 +90,18 @@ function bookletStandee(tile) {
 function standeeStrips(tile) {
   const from=tile.originalBase/2,to=tile.base/2;
   return [[0,from,0,to],[from,80,to,80],[from+80,from,to+80,to]];
+}
+
+// Both the army estimate and the private hitch report compare the highest
+// facing, including its grade. The fractional offset preserves the existing
+// ordering of minus, plain and plus grades. Unknown profiles stay unknown.
+function towLoad(profile) {
+  const facing=profile?.stats.match(/\bT([0-9+\-/]+)/)?.[1];
+  if(!facing) return NaN;
+  return Math.max(...facing.split('/').map(value=>{
+    const grade=value.endsWith('+') ? .25 : value.endsWith('-') ? -.25 : 0;
+    return parseInt(value,10)+grade;
+  }));
 }
 
 // FM 1-8X, PC (X, Arcs). Only a rated compartment has a disembarkation
