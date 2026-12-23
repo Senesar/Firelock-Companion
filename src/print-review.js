@@ -52,20 +52,23 @@ function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false
     total+=count;
     ranges.push((count===1?'p. '+start:'pp. '+start+'–'+total)+' · '+label);
   }
+  const compactKey = includeKey && options.roster && !options.references && !options.instructions;
   add('Standees',pages.length);
   if(!reprint) {
-    if(options.roster||options.references||options.instructions||(options.privateKey&&!includeKey)) {
-      const page={getWidth:()=>PaperLayouts.sizes[paper][0],drawLine(){},drawText(){}};
+    if(includeKey||options.roster||options.references||options.instructions||(options.privateKey&&!includeKey)) {
+      const page={getWidth:()=>PaperLayouts.sizes[paper][0],drawLine(){},drawText(){},drawRectangle(){}};
       const counter={addPage(){return page;}};
       const font=PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica);
-      const handouts=appendPaperwork(counter,pages,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey});
+      const handouts=appendPaperwork(counter,pages,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey},compactKey);
       for(const [label,count] of handouts) add(label,count);
     }
     if(includeKey && pages.length) {
       const rows=makeKeyRows(pages);
-      for(const [side,group] of unitKeySections(rows)) {
-        const owner=side==='Unassigned pieces'?side:printSideName(side);
-        add('Private unit key (Letter) · '+owner,Math.ceil(group.length/unitKeyRowsPerPage));
+      if(!compactKey) {
+        for(const [side,group] of unitKeySections(rows)) {
+          const owner=side==='Unassigned pieces'?side:printSideName(side);
+          add('Private unit key (Letter) · '+owner,Math.ceil(group.length/unitKeyRowsPerPage));
+        }
       }
       if(rows.length) add('Avery 5160 ID labels (Letter)',Math.ceil((rows.length+3*(options.start-1))/idPairsPerPage));
     }

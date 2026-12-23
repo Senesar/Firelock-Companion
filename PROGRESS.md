@@ -1,5 +1,9 @@
 # Development handoff
 
+## Hosted JavaScript repair
+
+The bundled `src/packet.js` and `src/pdf.js` contained duplicate remnants that made the generated app fail JavaScript parsing. The hosted and standalone package regression tests now pass, and packet page estimates include the applicable private key sheets. `python verify.py` passes package and simulated app checks but times out in Chrome; Firefox is not available in this environment.
+
 ## GitHub Pages hosting
 
 The Pages workflow builds the hosted Web package and publishes its extracted contents to `https://senesar.github.io/Firelock-Companion/`. Deployment needs a successful GitHub Actions run; the standalone and source archives are not uploaded.

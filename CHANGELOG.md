@@ -1,5 +1,9 @@
 # Change history
 
+## Hosted JavaScript repair
+
+Removed duplicate packet and PDF code from the bundled source so the hosted and standalone apps parse and run their regression checks. Print review now accounts for separate unit-key pages.
+
 ## GitHub Pages hosting
 
 The Pages workflow now builds and deploys the hosted Web package instead of publishing the repository root. The live site is linked from the README.

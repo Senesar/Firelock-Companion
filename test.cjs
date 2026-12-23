@@ -2021,7 +2021,8 @@ async function runTests() {
       labels.length,
       "key rows",
     );
-    assert.equal(tutorialCount, tutorialSheets.length + 4);
+    // Two private handouts, two Letter unit keys, public briefing and labels.
+    assert.equal(tutorialCount, tutorialSheets.length + 6);
     const printed = labels.map((row) => [
       row.id,
       row.blindPosition,
