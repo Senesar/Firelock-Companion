@@ -55,12 +55,9 @@ const PaperLayouts = (() => {
         const short = Math.min(widthLeft, heightLeft);
         const long = Math.max(widthLeft, heightLeft);
         const areaLeft = rect.w * rect.h - w * h;
-        const scores = {
-          short: [short, long, rect.y, rect.x],
-          area: [areaLeft, short, rect.y, rect.x],
-          top: [rect.y + h, rect.x, short, long],
-        };
-        const score = scores[method];
+        // Only the active heuristic needs a score in this hot loop.
+        const score = method==='short' ? [short,long,rect.y,rect.x] :
+          method==='area' ? [areaLeft,short,rect.y,rect.x] : [rect.y+h,rect.x,short,long];
         if (!best || compare(score, best.score) < 0) {
           best = { x: rect.x, y: rect.y, w, h, rotated, score };
         }
@@ -69,7 +66,7 @@ const PaperLayouts = (() => {
     return best;
   }
 
-  function pack(tiles, width, height, method, rotations) {
+  function pack(tiles, width, height, method, rotations, limit) {
     const pages = [];
     // A space narrower than every piece can never be used, even after rotation.
     const minimum = tiles.reduce((size, tile) => Math.min(size, tile.w, tile.h), Infinity);
@@ -85,6 +82,8 @@ const PaperLayouts = (() => {
         }
       }
       if (!page) {
+        // Pages are append-only. A strictly larger result cannot win on cuts.
+        if (pages.length >= limit) return;
         page = { width, height, slots: [], spaces: [openSpace] };
         pages.push(page);
         openPages.add(page);
@@ -165,6 +164,7 @@ const PaperLayouts = (() => {
   function arrange(tiles, paper, orientation, compact = false) {
     let best, bestScore;
     function consider(pages) {
+      if (!pages || (best && pages.length>best.length)) return;
       const rank = score(pages);
       if (!best || compare(rank, bestScore) < 0) {
         best = pages;
@@ -179,13 +179,21 @@ const PaperLayouts = (() => {
     };
     const byFaction = (a, b) => a.faction.localeCompare(b.faction) || a.ordinal - b.ordinal;
     const sorted = [...tiles].sort((a, b) => b.w - a.w || byFaction(a, b));
-    const orders = compact ? [sorted, [...tiles].sort(byFaction), [...sorted].reverse()] : [];
+    const orders = [];
+    if (compact) {
+      // Geometry and faction determine placement and score. A tied repeat
+      // always loses to the first order, even with different unit IDs.
+      for (const order of [sorted, [...tiles].sort(byFaction), [...sorted].reverse()]) {
+        if (!orders.some(prior=>prior.every((t,i)=>t.w===order[i].w &&
+          t.h===order[i].h && t.faction===order[i].faction))) orders.push(order);
+      }
+    }
     for (const [w, h] of directions[orientation]) {
       consider(straightRows(sorted, w, h, false));
       consider(straightRows(sorted, w, h, true));
       for (const order of orders) {
         for (const method of ['top', 'area', 'short']) {
-          consider(pack(order, w, h, method, [false, true]));
+          consider(pack(order, w, h, method, [false, true], best.length));
         }
       }
     }

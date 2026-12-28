@@ -1018,6 +1018,44 @@ async function runTests() {
       }
     }
   }
+  // At actual size the first cuts span the entire sheet. Each resulting
+  // strip must then separate into pieces with no gaps or partial cuts.
+  function checkStrips(layouts,markers,expected) {
+    const near=(a,b)=>assert(Math.abs(a-b)<.001,a+" vs "+b);
+    let count=0;
+    for(const page of layouts) {
+      let bottom=PaperLayouts.margin,previous;
+      assert(page.slots.length);
+      for(const slot of page.slots) {
+        const {tile,w,h,x,y,rotated}=slot;
+        const kind=tile.base?"base":tile.labelArt||"circle";
+        assert(PaperLayouts.canPlace(page,slot,slot));
+        if(!previous || previous.y!==y) {
+          near(bottom,y);
+          near(x,PaperLayouts.margin);
+          bottom=y+h;
+        } else {
+          near(previous.x+previous.w,x);
+          near(previous.h,h);
+          if(markers) {
+            near(previous.w,w);
+            assert.equal(previous.kind,kind);
+          }
+        }
+        if(markers) {
+          assert(!rotated);
+          near(w/pointsPerMm,tile.base?40:20);
+          near(h/pointsPerMm,tile.base||20);
+        } else {
+          near((rotated?h:w)/pointsPerMm,80+tile.base);
+          near((rotated?w:h)/pointsPerMm,tile.baseWidth||40);
+        }
+        previous={x,y,w,h,kind};
+        count++;
+      }
+    }
+    assert.equal(count,expected);
+  }
   // FM 1-8X-2 pp. 9–54 and Group Demo pp. 3–4. Count printed pieces,
   // including the Nail, excluding the three Shot-caller objective markers.
   // Fixed allocations use their listed costs, not ordinary purchase prices.
@@ -1097,7 +1135,20 @@ async function runTests() {
       const exported=await makeStandeePdf(pages,{
         paper,includeKey:true,options:packetOptions,tokens,killTable:resources.killTable
       });
-      const total=(await PDFLib.PDFDocument.load(exported)).getPageCount();
+      const output=(await PDFLib.PDFDocument.load(exported)).getPages();
+      const total=output.length;
+      checkStrips(pages,false,pieces.length);
+      checkStrips(markerPages,true,tiles.length);
+      // The kill table follows the markers in this packet.
+      const tokenRange=preview.ranges.find(line=>line.endsWith("Tokens on plain paper"));
+      const firstToken=Number(tokenRange.match(/[0-9]+/)[0])-1;
+      for(const [layouts,start] of [[pages,0],[markerPages,firstToken]]) {
+        for(const [i,source] of layouts.entries()) {
+          const size=output[start+i].getSize();
+          assert(Math.abs(size.width-source.width)<.001);
+          assert(Math.abs(size.height-source.height)<.001);
+        }
+      }
       assert.equal(total,preview.total,preset.id);
       const limits={
         hackensack:[19,18],hill9:[23,22],dowager:[29,28],ghent:[19,17],beast:[23,23],
