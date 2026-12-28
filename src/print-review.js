@@ -43,7 +43,7 @@ function reviewBlindPairs(rows,privateKey,fullKey=false) {
 
 // Measure the same wrapped text and section breaks as the exporter, without
 // loading artwork or creating PDF objects on the player's device.
-function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false) {
+function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false,rows=reprint?[]:makeKeyRows(pages)) {
   const ranges=[];
   let total=0;
   function add(label,count) {
@@ -52,18 +52,17 @@ function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false
     total+=count;
     ranges.push((count===1?'p. '+start:'pp. '+start+'–'+total)+' · '+label);
   }
-  const compactKey = includeKey && options.roster && !options.references && !options.instructions;
+  const compactKey = compactUnitKey(includeKey,options);
   add('Standees',pages.length);
   if(!reprint) {
     if(includeKey||options.roster||options.references||options.instructions||(options.privateKey&&!includeKey)) {
       const page={getWidth:()=>PaperLayouts.sizes[paper][0],drawLine(){},drawText(){},drawRectangle(){}};
       const counter={addPage(){return page;}};
       const font=PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica);
-      const handouts=appendPaperwork(counter,pages,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey},compactKey);
+      const handouts=appendPaperwork(counter,rows,paper,font,'',{...options,privateKey:options.privateKey&&!includeKey},compactKey);
       for(const [label,count] of handouts) add(label,count);
     }
     if(includeKey && pages.length) {
-      const rows=makeKeyRows(pages);
       if(!compactKey) {
         for(const [side,group] of unitKeySections(rows)) {
           const owner=side==='Unassigned pieces'?side:printSideName(side);
@@ -88,10 +87,10 @@ function reviewPrintJob() {
     const options=workshopOptions(),pages=selectedSheets(),lines=reviewSheets(pages,options);
     const reprint=Boolean(control('reprint').value);
     const tokens=!reprint&&state.includeTokens&&!control('export-tokens').disabled?readTokenSettings():undefined;
-    const plan=packetPagePlan(pages,options,state.paper,state.includeKey,tokens,state.includeKill,reprint);
+    const rows=reprint?[]:makeKeyRows(pages);
+    const plan=packetPagePlan(pages,options,state.paper,state.includeKey,tokens,state.includeKill,reprint,rows);
     if(plan.total) lines.unshift('PDF · '+plan.total+(plan.total===1?' page':' pages'),...plan.ranges);
     if(!reprint) {
-      const rows=makeKeyRows(pages);
       if(pages.length&&(options.privateKey||state.includeKey||pages.some(page=>page.slots.some(s=>s.tile.blind==='faction'))))
         lines.push(...reviewBlindPairs(rows,options.privateKey||state.includeKey,state.includeKey));
       if(state.includeKey&&pages.length) {

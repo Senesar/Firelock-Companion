@@ -50,10 +50,13 @@ async function makeStandeePdf(pages, { options = {}, calibration = false, includ
       drawFinishing(page,item,source.height,font,options);
     }
   }
-  const compactKey = includeKey && options.roster && !options.references && !options.instructions;
-  if (includeKey || options.privateKey || options.roster || options.references || options.instructions)
-    appendPaperwork(pdf,pages,paper,font,stamp,{...options, privateKey: options.privateKey && !includeKey},compactKey);
-  if (includeKey) await appendUnitKeyAndLabels(pdf, pages, font, stamp, !compactKey);
+  // Compute physical IDs once per job. Never cache them across manual moves.
+  if (includeKey || options.privateKey || options.roster || options.references || options.instructions) {
+    const rows = makeKeyRows(pages);
+    const compactKey = compactUnitKey(includeKey,options);
+    appendPaperwork(pdf,rows,paper,font,stamp,{...options, privateKey: options.privateKey && !includeKey},compactKey);
+    if (includeKey) await appendUnitKeyAndLabels(pdf,rows,font,stamp,!compactKey);
+  }
   if (tokens?.tiles.length) await appendTokenPages(pdf, tokens, font, stamp);
   if (labelSheets?.length) await appendReadyLabelPages(pdf, labelSheets);
   if (killTable) await appendKillTable(pdf, killTable, paper, font, stamp);
@@ -132,10 +135,13 @@ function unitKeySections(rows) {
   return sections;
 }
 
-async function appendUnitKeyAndLabels(pdf, sheets, font, stamp, includeUnitKeys = true) {
+function compactUnitKey(includeKey,options) {
+  return includeKey && options.roster && !options.references && !options.instructions;
+}
+
+async function appendUnitKeyAndLabels(pdf, rows, font, stamp, includeUnitKeys = true) {
   const bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
   const lightGray = PDFLib.grayscale(.88);
-  const rows = makeKeyRows(sheets);
   const [width, height] = PaperLayouts.sizes.letter;
   const margin = 36;
   const sections = unitKeySections(rows);

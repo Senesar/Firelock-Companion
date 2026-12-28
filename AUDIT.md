@@ -26,3 +26,9 @@ Baseline 14f7c86, rules 0.9.8, 2026-12-28. Maintain one row per finding. Severit
 Run `python audit_profiles.py /path/to/manuals` with PyMuPDF, the seven faction books, FM 3-AP and both scenario books. Use only one edition of each. The initial run checked 314 profiles. The updated run checked 315 with zero unexpected mismatches plus five derived purchase prices. Four previously documented paraphrases still require judgment. Page-level matches cannot establish every qualifier, omission or column association. Keep expansion edition labels. See [data notes](GAME_DATA.md).
 
 Run `python verify.py --release` for packaged and browser checks. A passing test is separate from a rulebook decision. See [delivery ledger](DESIGN_DECISIONS.md) and [testing](TESTING.md).
+
+## Print and compatibility checks
+
+The nine complete packets at #99 totalled 280 Letter and 274 A4 pages. Measure each separately. Keep profile type sizes and reading order, use a 16 pt gutter, and keep private sides and public instructions separate. Cutout bounding boxes measure placement, not ink coverage. Physical calibration and guillotine trials remain open.
+
+TACOM 198X is the selected name. Defer visible changes until design review. Keep existing firelock.* storage keys, schema 1 Firelock Companion backups, Firelock scenario 1 imports, stable unit IDs and Pages paths during migration. Before release, restore a pre-rename backup and test both hosted and offline copies. Keep map work focused on preparing existing images for play.

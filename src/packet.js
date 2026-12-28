@@ -79,9 +79,8 @@ function printSideName(side) {
   return side==='blue'?'Blue':side==='gray'?'Gray':'Main force';
 }
 
-function appendPaperwork(pdf, pages, paper, font, stamp, options, includeKey = false) {
+function appendPaperwork(pdf, rows, paper, font, stamp, options, includeKey = false) {
   const [width,height] = PaperLayouts.sizes[paper];
-  const rows = makeKeyRows(pages);
   // Each force begins on a separate sheet. Never combine opponents' private keys.
   const handouts = new Map();
   let page, y, heading, handout;
@@ -144,12 +143,12 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options, includeKey = f
     y-=9;
   }
 
-  function section(title, lines, keepTogether = false) {
+  function wrapLines(lines, available) {
     const wrapped = [];
     for (const [line,size=10] of lines) {
       let text = '';
       for (const word of printable(line).trim().split(/\s+/)) {
-        if (text && font.widthOfTextAtSize(text+' '+word,size)>width-68) {
+        if (text && font.widthOfTextAtSize(text+' '+word,size)>available) {
           wrapped.push([text,size]);
           text = '';
         }
@@ -157,6 +156,11 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options, includeKey = f
       }
       wrapped.push([text,size]);
     }
+    return wrapped;
+  }
+
+  function section(title, lines, keepTogether = false) {
+    const wrapped = wrapLines(lines,width-68);
     if (!wrapped.length) return;
     // Measure actual wrapped lines before moving a complete profile to the next sheet.
     const depth = wrapped.reduce((sum,[,size])=>sum+size+4,0);
@@ -169,6 +173,50 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options, includeKey = f
     }
     y -= 9;
   }
+  // Profiles end the private handout. Fill down each column in roster order.
+  function references(title,blocks) {
+    function plan(columns) {
+      const available=(width-68-16*(columns-1))/columns;
+      let top=page ? y-24 : 0, cursor=top, column=0, sheets=0;
+      const placements=[];
+      for(const block of blocks) {
+        const lines=wrapLines(block,available);
+        const depth=lines.reduce((sum,[,size])=>sum+size+4,0);
+        if(depth>height-110 || lines.some(([s,size])=>font.widthOfTextAtSize(s,size)>available)) return;
+        if(cursor<36+depth && column+1<columns && top>=36+depth) {
+          column++;
+          cursor=top;
+        }
+        if(cursor<36+depth) {
+          sheets++;
+          column=0;
+          cursor=top=height-68;
+        }
+        placements.push({lines,sheets,x:34+column*(available+16),cursor});
+        cursor-=depth+9;
+      }
+      return {placements,sheets,available};
+    }
+    const wide=plan(1);
+    const narrow=wide && blocks.length>1 && plan(2);
+    if(!wide) {
+      for(const block of blocks) section(title,block,true);
+      return;
+    }
+    const layout=narrow && narrow.sheets<wide.sheets ? narrow : wide;
+    let sheet=0;
+    for(const placement of layout.placements) {
+      if(placement.sheets!==sheet) page=undefined;
+      sheet=placement.sheets;
+      if(!page || heading!==title) ensureSpace(title,0);
+      y=placement.cursor;
+      for(const [text,size] of placement.lines) {
+        drawFittedText(page,text || ' ',{x:placement.x,y,font,size,width:layout.available});
+        y-=size+4;
+      }
+    }
+  }
+
   for (const side of ['', 'blue', 'gray']) {
     page = undefined;
     handout = 'Private army pages · '+printSideName(side);
@@ -209,12 +257,13 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options, includeKey = f
         const [page,body]=details.rules[name];
         section('Field notes · '+label,[[ruleTitle(name)+' ('+ruleSource(page)+')',12],[body,10]],true);
       }
-      for (const [tile] of groups.values()) {
+      const blocks = Array.from(groups.values(),([tile])=>{
         const p = tile.profile;
         const lines = p ? [[p.role+' · '+p.source],[p.stats,11],...p.lines.map(s => [s,9])] :
           [['No verified profile. Refer to the scenario instructions.']];
-        section('Unit references · '+label,[[tile.name,14],...lines],true);
-      }
+        return [[tile.name,14],...lines];
+      });
+      references('Unit references · '+label,blocks);
     }
   }
   page = undefined; // Mission instructions are a public handout.

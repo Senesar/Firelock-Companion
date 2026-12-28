@@ -138,3 +138,5 @@ The simulated suite loads 10,000 pieces into a session, verifies unique IDs and 
 The automated fixture creates a paired print packet, transfers a piece to a teammate, advances six rounds and restores a round-three checkpoint. It checks command allocations, final control corrections, print key identity and private text exclusion. Browser probes cover edits immediately before a round change, undo and redo.
 
 For the physical check, compare one unit and blind per faction with the printed key, pass the device between players, reload after an Objective Phase and compare the public summary against the recorded crossings. Record actual results separately.
+
+Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
