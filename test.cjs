@@ -1023,8 +1023,8 @@ async function runTests() {
   // Fixed allocations use their listed costs, not ordinary purchase prices.
   const scenarioAudit = {
     hackensack:[10,100,9,100], hill9:[14,200,14,200], dowager:[18,300,27,300],
-    ghent:[9,100,6,100], beast:[12,150,17,120], tabchak:[21,380,21,400],
-    zaroj:[33,575,42,550], manoel:[21,300,16,290], bauza:[23,400,43,400]
+    ghent:[9,100,6,100], beast:[12,150,17,120], tabchak:[23,400,21,400],
+    zaroj:[33,575,42,550], manoel:[21,300,17,300], bauza:[23,400,43,400]
   };
   for (const [id,expected] of Object.entries(scenarioAudit)) {
     const preset=byPreset.get(id);
@@ -1048,6 +1048,11 @@ async function runTests() {
     }
     assert.deepEqual(actual,expected,id);
   }
+  const security=byPreset.get("tabchak").blue.units;
+  assert.equal(security["FED_INF_PLT-5"],3);
+  assert.equal(Object.entries(security).reduce((sum,[id,n])=>
+    sum+(id.includes("FED")?byId.get(id).points*n:0),0),205);
+  assert.equal(byPreset.get("manoel").gray.units["SANTI_TOW_PLT-1"],2);
   let tutorialSheets;
   for (const preset of presets) {
     control("preset").value = preset.id;
@@ -1096,7 +1101,7 @@ async function runTests() {
       assert.equal(total,preview.total,preset.id);
       const limits={
         hackensack:[19,18],hill9:[23,22],dowager:[29,28],ghent:[19,17],beast:[23,23],
-        tabchak:[29,29],zaroj:[39,39],manoel:[28,27],bauza:[39,38]
+        tabchak:[32,32],zaroj:[39,39],manoel:[31,30],bauza:[39,38]
       };
       assert(total<=limits[preset.id][paper==="letter"?0:1],preset.id+" "+paper+" "+total);
       const keyRows=makeKeyRows(pages);

@@ -235,7 +235,7 @@
         "FED_MECH_PLT-1": 1,
         "FED_MECH_PLT-2": 1,
         "FED_MECH_PLT-3": 1,
-        "FED_INF_PLT-5": 1,
+        "FED_INF_PLT-5": 3,
         "SANTI_GUN_PLT-4": 1,
         "SANTI_FAST_PLT-7": 1,
         "SANTI_HELO_PLT-7": 1,
@@ -245,8 +245,8 @@
         "SANTI_FAST_PLT-5": 1,
         "SANTI_NOBLE_PLT-6": 1
       },
-      "note": "Includes the Tusker-KC and reserves. Add two Torpedoes and two Crockpots from Emplacements. The listed units add to 380 pts. The scenario header lists 400 pts.",
-      "points": 380,
+      "note": "Includes the Tusker-KC and reserves. Add two Torpedoes and two Crockpots from Emplacements. Counts one embarked MANPADS Team per Bantam to match the 205-point active force.",
+      "points": 400,
       "name": "Hoyt-Merola Security & IX. Grupo"
     },
     "gray": {
@@ -393,11 +393,11 @@
         "SANTI_HEAVY_PLT-1": 1,
         "SANTI_VELD_PLT-1": 1,
         "SANTI_VELD_PLT-2": 1,
-        "SANTI_TOW_PLT-1": 1,
+        "SANTI_TOW_PLT-1": 2,
         "SANTI_SPC_PLT-7": 1
       },
-      "note": "The listed units add to 290 pts. The scenario header lists 300 pts.",
-      "points": 290,
+      "note": "Counts one towed Field Gun per Veldjen to match the 300-point force.",
+      "points": 300,
       "name": "El Arrancador’s Force"
     }
   },
