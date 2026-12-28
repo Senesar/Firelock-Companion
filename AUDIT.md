@@ -32,3 +32,22 @@ Run `python verify.py --release` for packaged and browser checks. A passing test
 The nine complete packets at #99 totalled 280 Letter and 274 A4 pages. Measure each separately. Keep profile type sizes and reading order, use a 16 pt gutter, and keep private sides and public instructions separate. Cutout bounding boxes measure placement, not ink coverage. Physical calibration and guillotine trials remain open.
 
 TACOM 198X is the selected name. Defer visible changes until design review. Keep existing firelock.* storage keys, schema 1 Firelock Companion backups, Firelock scenario 1 imports, stable unit IDs and Pages paths during migration. Before release, restore a pre-rename backup and test both hosted and offline copies. Keep map work focused on preparing existing images for play.
+
+### Full packet measurements
+
+[Run 52401508034](https://github.com/Senesar/Firelock-Companion/actions/runs/52401508034) agreed across hosted and offline builds. Counts include unchanged cutout sheets. The savings here come from private references. Use the new totals as per-scenario ceilings in test.cjs.
+
+| Scenario ID | Letter before | Letter after | A4 before | A4 after |
+| --- | ---: | ---: | ---: | ---: |
+| hackensack | 20 | 19 | 20 | 18 |
+| hill9 | 27 | 23 | 26 | 22 |
+| dowager | 33 | 29 | 32 | 28 |
+| ghent | 21 | 19 | 19 | 17 |
+| beast | 26 | 23 | 26 | 23 |
+| tabchak | 33 | 29 | 33 | 29 |
+| zaroj | 43 | 39 | 43 | 39 |
+| manoel | 32 | 28 | 32 | 27 |
+| bauza | 45 | 39 | 43 | 38 |
+| Total | 280 | 248 | 274 | 241 |
+
+Hosted HTML increased from 1,575,366 to 1,577,208 bytes. Deferred base64 stayed at 2,859,512 bytes. These are build sizes, not measured mobile transfer times.

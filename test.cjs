@@ -1095,8 +1095,8 @@ async function runTests() {
       const total=(await PDFLib.PDFDocument.load(exported)).getPageCount();
       assert.equal(total,preview.total,preset.id);
       const limits={
-        hackensack:[20,20],hill9:[27,26],dowager:[33,32],ghent:[21,19],beast:[26,26],
-        tabchak:[33,33],zaroj:[43,43],manoel:[32,32],bauza:[45,43]
+        hackensack:[19,18],hill9:[23,22],dowager:[29,28],ghent:[19,17],beast:[23,23],
+        tabchak:[29,29],zaroj:[39,39],manoel:[28,27],bauza:[39,38]
       };
       assert(total<=limits[preset.id][paper==="letter"?0:1],preset.id+" "+paper+" "+total);
       const keyRows=makeKeyRows(pages);
