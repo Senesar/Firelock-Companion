@@ -1101,7 +1101,7 @@ async function runTests() {
       assert.equal(total,preview.total,preset.id);
       const limits={
         hackensack:[19,18],hill9:[23,22],dowager:[29,28],ghent:[19,17],beast:[23,23],
-        tabchak:[32,32],zaroj:[39,39],manoel:[31,30],bauza:[39,38]
+        tabchak:[29,29],zaroj:[39,39],manoel:[28,27],bauza:[39,38]
       };
       assert(total<=limits[preset.id][paper==="letter"?0:1],preset.id+" "+paper+" "+total);
       const keyRows=makeKeyRows(pages);
