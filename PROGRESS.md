@@ -1,5 +1,9 @@
 # Development handoff
 
+## Verified scenario gunship
+
+A01–A04. Reunión now uses its own FM 1-8X-1 p. 22 card. The independent audit checked 315 profiles. Bauza still uses the p. 3 roster. See [audit](AUDIT.md).
+
 ## TACOM 198X — 2026-12-28
 
 Start with the [decision register](DESIGN_DECISIONS.md) and [roadmap](ROADMAP.md). The name is confirmed. Public branding and UI changes await review. [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96) integrates the main repair at 2597309, preserves the Pages setup, includes this plan in source archives and corrects the standalone unit key when private-key output is disabled. Consult the PR for merge and CI status. Release and physical sign-off remain separate.

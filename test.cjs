@@ -460,9 +460,19 @@ async function runTests() {
     assert(adjustedPdf.getPageCount() > sheets.length);
   }
   for (const tile of catalog.filter((t) => !t.blind)) {
-    if (tile.id === "ALL-SCN-REUNION") continue;
     assert(tile.profile?.source.includes("PDF p."), tile.id);
     assert(Number.isInteger(tile.points) && tile.points >= 0, tile.id);
+  }
+  {
+    const reunion = byId.get("ALL-SCN-REUNION");
+    assert.equal(reunion.points, 25);
+    assert(reunion.scenario);
+    assert.equal(reunion.profile.source, "FM 1-8X-1 · PDF p. 22");
+    assert(reunion.profile.lines.some(line=>line.startsWith("Vec/Air, R60")));
+    assert(reunion.profile.lines.some(line=>line.startsWith("Inf/Vec, R16")));
+    assert(!byPreset.get("bauza").blue.units[reunion.id]);
+    assert(!findPublicEntries("reunion", "Units", false, false).length);
+    assert(findPublicEntries("reunion", "Units", false, true).some(r=>r.title===reunion.name));
   }
   // Audit core records as both catalog purchases and live pieces. Command
   // ratings are separate from the number of free army-building slots.

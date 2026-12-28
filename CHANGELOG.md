@@ -1,5 +1,9 @@
 # Change history
 
+## Verified scenario gunship
+
+A01–A04. Reunión now uses its own FM 1-8X-1 p. 22 card. The independent audit checked 315 profiles. Bauza still uses the p. 3 roster. See [audit](AUDIT.md).
+
 ## Unreleased — TACOM 198X integration
 
 - Consolidated the [decision register](DESIGN_DECISIONS.md), historical scope and outstanding checks. The public app retains its current name during review.

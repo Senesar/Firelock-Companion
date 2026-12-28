@@ -15,6 +15,7 @@ BOOKS = {
     'FM 100-3-8X': 'FM 100-3', 'FM 100-4-8X': 'FM 100-4',
     'FM 100-1-AP': 'IMMORTAL', 'FM 100-2-AP': 'THE NEW ',
     'FM 100-3-AP': 'HAMA TYR', 'FM 3-AP': 'OVERSEAS',
+    'FM 1-8X-1': 'FM 1-8X-1',
     'FM 1-8X-2': 'FM 1-8X-2',
 }
 # Display aliases and paraphrased notes require separate manual review.
@@ -31,6 +32,9 @@ def audit(folder):
     for code, prefix in BOOKS.items():
         path, = folder.glob(prefix + '*.pdf')
         books[code] = fitz.open(path)
+    demo = books['FM 1-8X-1']
+    if len(demo) < 22 or 'REUNIÓN' not in demo[21].get_text().upper():
+        raise ValueError('Supply the updated Group Demo Packet with Reunión on PDF page 22.')
     errors = []
     reviewed = []
     count = 0
@@ -41,16 +45,13 @@ def audit(folder):
             if not unit.get('blind'):
                 prices[unit['name']].add(unit['points'])
         for name in prices.keys() - profiles.keys():
-            if (faction, name) == ('Santagria', 'UNI.28-AC “Reunión”'):
-                print('Unverified scenario standee:', name)
-            else:
-                errors.append((name, 'missing profile'))
+            errors.append((name, 'missing profile'))
         for name, card in profiles.items():
             count += 1
             source = card['source']
             code = source.split(' · ')[0]
             book = books[code]
-            if code != 'FM 1-8X-2':
+            if code not in ('FM 1-8X-1', 'FM 1-8X-2'):
                 edition = re.search(r'Edition ([0-9.]+)', book[2].get_text())[1]
                 if edition not in source:
                     errors.append((name, 'edition'))

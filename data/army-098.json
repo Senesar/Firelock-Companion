@@ -3621,6 +3621,35 @@
   }
  },
  "Santagria": {
+  "UNI.28-AC “Reunión”": {
+   "category": "Scenario",
+   "role": "XINETE’S COMMAND GUNSHIP",
+   "stats": "Air, H2, S32”, M24”, Q4, T4/3/3, C3",
+   "lines": [
+    "Brigade (3, 12”), Leviathan (2), NBC",
+    "Allant 1.8-lber Rotary Cannon",
+    "All, R32”, A4+/4+, S4/6, D3, Ammo 3",
+    "SUR-4 127mm IR Missile, modified*",
+    "Vec/Air, R60’’, A3+/3+, S6, D1,",
+    "Ammo 2, Air-Filling,",
+    "Guided Missile (1), Homing,",
+    "Thermal Sights",
+    "120dB Megaphone Array",
+    "Inf/Vec, R16”, A++/++, D1,",
+    "Radius (3”), Rally, Turret",
+    "* This weapon has been modified from the standard rules."
+   ],
+   "tags": [
+    "Anti-air",
+    "Anti-tank",
+    "Command",
+    "NBC",
+    "Thermal Sights",
+    "Guided Missile",
+    "Brigade"
+   ],
+   "source": "FM 1-8X-1 · PDF p. 22"
+  },
   "MC.17-86 “Spada-Fresco”": {
    "category": "Aircraft",
    "role": "FIGHTER-BOMBER",

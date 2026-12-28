@@ -92,3 +92,5 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 
 - 2026-12-28 — Owner retired Quartermaster, suggested TACOM 198X and required 198X in the name. UI paused for desktop review. Phone and tablet use takes priority across all workspaces. Existing image preparation for gameplay is the map scope.
 - 2026-12-28 — Owner confirmed TACOM 198X. Desktop reference review is still pending. This supersedes the earlier naming proposals.
+
+- 2026-12-28 — A01–A04. Reunión now uses its own FM 1-8X-1 p. 22 card. The independent audit checked 315 profiles. Bauza still uses the p. 3 roster. [Audit](AUDIT.md). No UI or branding changes.
