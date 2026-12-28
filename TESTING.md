@@ -144,3 +144,10 @@ Check per-packet page ceilings and profile heading counts and bounds on both sto
 ## Physical verification pending
 
 Print Letter and A4 calibration pages at actual size without fit or shrink. Measure the reference marks along both axes and record printer, stock, driver scaling and offsets. For each stock, print a mixed plain-paper token page and a straight-row standee page. Cut full horizontal strips first, then individual pieces. Check 20 mm token boxes, 40 × 40 and 40 × 60 mm bases, fold alignment, registration and clipped edges. Record the measured deviations before changing offsets. Compact packing can mix rotations and is outside this straight-row guarantee.
+
+Reproduce the compact layout comparison from the repository root with a trusted baseline. Timings are informational and depend on the runtime.
+
+```sh
+git show 102021f163be3e7d81bed4775ee7ce17da861acd:src/layout.js > /tmp/previous-layout.js
+node benchmark-layout.cjs /tmp/previous-layout.js
+```

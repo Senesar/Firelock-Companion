@@ -106,3 +106,5 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 [PR #101](https://github.com/Senesar/Firelock-Companion/pull/101) [verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52410512668) confirmed the extra assignments fit within the original packet limits for both stock sizes.
 
 - 2026-12-28 — Skip equivalent compact orders and stop strictly losing candidates. Check actual PDF page sizes and modelled strip geometry for all 18 full packets. Physical calibration and mobile device timing remain open. [Audit](AUDIT.md).
+
+[PR #102](https://github.com/Senesar/Firelock-Companion/pull/102) includes the repeatable placement comparison against #101. All 240 local cases matched before submission. Keep runtime measurements informational.
