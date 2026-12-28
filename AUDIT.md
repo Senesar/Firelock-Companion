@@ -17,7 +17,7 @@ Baseline 14f7c86, rules 0.9.8, 2026-12-28. Maintain one row per finding. Severit
 
 - Army accounting checks free and paid Node Teams, District Captain deputies, Constitution Rifles pairs across split rows, and fixed command choices in both orders. FM 100-3-8X p. 8 and FM 100-2-AP pp. 8, 12. Rounding partial hundreds up is an existing convention, not a newly verified ruling.
 - Transport checks the multiplied tow load through a War Wagon chain, aircraft restrictions, separate exterior and compartment seats, and rollback after cyclic or cross-seat links. FM 1-8X pp. 44, 74–75 and FM 100-4-8X p. 29. Movement history and physical contact remain player checks.
-- All nine fixed rosters have count and item-cost fixtures for both sides. These protect totals, not every individual deployment. The Nail counts as a standee. Manoel’s three Shot-callers are markers. The tripwire matrix exercises 168 combinations, including the round-five boundary and the automatic arrival outside the dice pool.
+- All nine fixed rosters have count and item-cost fixtures for both sides. These protect totals, not every individual deployment. Zarój Blue includes five infantry dummies and one vehicle dummy in its 33 pieces. They are printed but never active units. The Nail counts as a standee. Manoel’s three Shot-callers are markers. The tripwire matrix exercises 168 combinations, including the round-five boundary and the automatic arrival outside the dice pool.
 - Verify public lookup with a core battle and a different expansion roster, then an expansion unit joining and leaving. Existing tests cover linked rules and public entries. Physical shared-device handoff remains open.
 
 ## Reproduction

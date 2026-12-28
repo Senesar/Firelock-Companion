@@ -1033,7 +1033,13 @@ async function runTests() {
       let count=0, points=0;
       for (const [key,n] of Object.entries(side.units)) {
         const tile=byId.get(key);
-        assert(tile && !tile.blind && !tile.antipodes, id+" "+key);
+        assert(tile && !tile.antipodes, id+" "+key);
+        if (tile.blind) {
+          assert.equal(id,"zaroj");
+          assert.equal(side,preset.blue);
+          assert.equal(tile.blind,"dummy");
+          assert.equal(n,{"PROXY-RYGO-DUMMY-INF":5,"PROXY-RYGO-DUMMY-VEC":1}[key]);
+        }
         count+=n;
         points+=n*tile.points;
       }
