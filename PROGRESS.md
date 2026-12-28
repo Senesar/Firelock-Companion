@@ -1,5 +1,9 @@
 # Development handoff
 
+## Repeated vehicle assignments
+
+New Tabchak Blue and Manoel Gray presets repeat their indented assignment per vehicle, matching 400 and 300 points. Preserve saved quantities. This follows the Tanner precedent and remains an interpretation. See [audit](AUDIT.md).
+
 ## Private reference pagination and restore checks
 
 Compare complete profile layouts per force and use two columns only for a sheet saving. Reuse key rows within preview and export. Exercise interrupted restores and invalid checkpoints. See [audit](AUDIT.md).
