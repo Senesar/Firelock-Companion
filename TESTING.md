@@ -4,7 +4,7 @@
 
 Run `python verify.py --release` with Chrome and Firefox available. GitHub Actions requires both. CI builds also syntax-check the source modules before packaging, including the independent Pages build. This guard does not replace browser checks.
 
-- Compare preset page plans with PDF exports. The existing scenario loop uses the selected paper. Dual-size blind-key drawing checks are separate from the planned all-scenario Letter/A4 benchmark.
+- Compare preset page plans with PDF exports. Each fixed scenario exports Letter and A4 packets with automatic orientation, matching blinds, roster, private keys, references, instructions, fresh Letter ID labels, suggested 20 mm markers (including full-size bases) and the kill table. Optional emplacements are excluded. Each Packet audit line reports ID, paper, total pages, standee pages, marker pages, cutout bounding-box area as a percentage of those two sheet groups, and PDF bytes. The preview must equal the physical PDF page count.
 - Check the full key with standalone private key off. Every matched blind must have its sheet and cutout location. Repeat with both keys enabled and check for duplicate sheets.
 - Verify [the decision record](DESIGN_DECISIONS.md) is included in the source ZIP and all relative documentation links resolve. Physical printer registration, cuts and touch handoff still require direct testing.
 

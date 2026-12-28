@@ -96,3 +96,5 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 - 2026-12-28 — A01–A04. Reunión now uses its own FM 1-8X-1 p. 22 card. The independent audit checked 315 profiles. Bauza still uses the p. 3 roster. [Audit](AUDIT.md). No UI or branding changes.
 
 - 2026-12-28 — [PR 97](https://github.com/Senesar/Firelock-Companion/pull/97) merged the verified profile. A05–A08 cover game-save identity, mission state and scenario exceptions. Added pricing, towing, reinforcement and expansion regression cases. [Audit](AUDIT.md). No UI or branding changes.
+
+- 2026-12-28 — [PR 98](https://github.com/Senesar/Firelock-Companion/pull/98) merged the force and scenario checks. The print audit now covers both paper sizes per preset and reuses space for complete cutting strips. [Audit](AUDIT.md). No UI or branding changes.

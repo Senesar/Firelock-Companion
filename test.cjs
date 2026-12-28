@@ -1072,45 +1072,34 @@ async function runTests() {
       references: true,
       instructions: preset.id,
     };
-    const paper = state.paper;
-    const preview = packetPagePlan(
-      state.pages,
-      packetOptions,
-      paper,
-      true,
-      null,
-      false,
-    );
-    for (const side of ["Blue", "Gray"]) {
-      assert(
-        preview.ranges.some((line) =>
-          line.endsWith("Private army pages · " + side),
-        ),
-        preset.id,
-      );
-      assert(
-        preview.ranges.some((line) =>
-          line.endsWith("Private unit key (Letter) · " + side),
-        ),
-        preset.id,
-      );
+    const pieces=state.pages.flatMap(page=>page.slots.map(slot=>slot.tile));
+    const markers=recommendMarkers(pieces,{
+      casualties:true,wrecks:true,pins:true,special:true,ammo:true
+    },new Set());
+    const tiles=tokenGroups.flatMap(([,items])=>items.flatMap(t=>Array(markers.get(t.id)||0).fill(t)));
+    assert.equal(tiles.length,[...markers.values()].reduce((a,b)=>a+b,0));
+    packetOptions.start=1;
+    for (const paper of ["letter","a4"]) {
+      const pages=PaperLayouts.arrange(pieces,paper,"auto",false);
+      const tokens={tiles,paper,diameter:20,first:1,stock:tokenStock.paper};
+      const markerPages=tokenLayouts(tokens);
+      const preview=packetPagePlan(pages,packetOptions,paper,true,tokens,true);
+      for (const side of ["Blue","Gray"]) {
+        assert(preview.ranges.some(line=>line.endsWith("Private army pages · "+side)),preset.id);
+        assert(preview.ranges.some(line=>line.endsWith("Private unit key (Letter) · "+side)),preset.id);
+      }
+      assert(preview.ranges.some(line=>line.endsWith("Public mission instructions")),preset.id);
+      const exported=await makeStandeePdf(pages,{
+        paper,includeKey:true,options:packetOptions,tokens,killTable:resources.killTable
+      });
+      const total=(await PDFLib.PDFDocument.load(exported)).getPageCount();
+      assert.equal(total,preview.total,preset.id);
+      const cuts=[...pages,...markerPages];
+      const used=cuts.flatMap(page=>page.slots).reduce((a,t)=>a+t.w*t.h,0);
+      const area=cuts.reduce((a,p)=>a+p.width*p.height,0);
+      console.log("Packet audit",preset.id,paper,total,pages.length,markerPages.length,
+        Math.round(100*used/area),exported.length);
     }
-    assert(
-      preview.ranges.some((line) =>
-        line.endsWith("Public mission instructions"),
-      ),
-      preset.id,
-    );
-    const exported = await makeStandeePdf(state.pages, {
-      paper,
-      includeKey: true,
-      options: packetOptions,
-    });
-    assert.equal(
-      (await PDFLib.PDFDocument.load(exported)).getPageCount(),
-      preview.total,
-      preset.id,
-    );
   }
   state.roster.clear();
   control("expansion").checked = true;
@@ -1442,6 +1431,19 @@ async function runTests() {
     (await PDFLib.PDFDocument.load(withoutStandaloneKey)).getPageCount(),
   );
   assert(parsed.getPageCount() > packetPages.length);
+  // Each job used three sheets with sequential-only placement.
+  for(const [paper,long,short,small] of [["letter",6,17,120],["a4",1,23,113]]) {
+    const tiles=[...Array(long).fill(60),...Array(short).fill(40),...Array(small).fill(0)]
+      .map((base,id)=>({id,base}));
+    const filled=tokenLayouts({tiles,paper,diameter:20});
+    assert.equal(filled.length,2);
+    const ids=filled.flatMap(p=>p.slots.map(s=>s.tile.id));
+    assert.deepEqual(ids.sort((a,b)=>a-b),tiles.map(t=>t.id));
+    for(const p of filled) for(const slot of p.slots) {
+      assert(PaperLayouts.canPlace(p,slot,slot));
+      assert(p.slots.every(t=>t.y!==slot.y||t.h===slot.h&&t.w===slot.w));
+    }
+  }
   const strips = tokenLayouts({
     tiles: [{ base: 60 }, { base: 40 }, { id: "pin" }, { base: 60 }],
     paper: "letter",
