@@ -1094,6 +1094,27 @@ async function runTests() {
       });
       const total=(await PDFLib.PDFDocument.load(exported)).getPageCount();
       assert.equal(total,preview.total,preset.id);
+      const limits={
+        hackensack:[19,18],hill9:[23,22],dowager:[29,28],ghent:[19,17],beast:[23,23],
+        tabchak:[29,29],zaroj:[39,39],manoel:[28,27],bauza:[39,38]
+      };
+      assert(total<=limits[preset.id][paper==="letter"?0:1],preset.id+" "+paper+" "+total);
+      const keyRows=makeKeyRows(pages);
+      const profiles=new Set(keyRows.filter(r=>!r.tile.blind).map(r=>[r.tile.force?.side,r.tile.groupId].join("/")));
+      const font=PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica);
+      const [width,height]=PaperLayouts.sizes[paper];
+      let titles=0;
+      const counter={addPage(){return {
+        getWidth:()=>width,drawLine(){},drawRectangle(){},
+        drawText(text,{x,y,size}) {
+          if(size!==14) return;
+          titles++;
+          assert(x>=34 && y>=36 && y<=height-68);
+          assert(x+font.widthOfTextAtSize(text,size)<=width-34+.01);
+        }
+      };}};
+      appendPaperwork(counter,keyRows,paper,font,"",{references:true});
+      assert.equal(titles,profiles.size,preset.id);
       const cuts=[...pages,...markerPages];
       const used=cuts.flatMap(page=>page.slots).reduce((a,t)=>a+t.w*t.h,0);
       const area=cuts.reduce((a,p)=>a+p.width*p.height,0);
@@ -1323,7 +1344,7 @@ async function runTests() {
     };
     appendPaperwork(
       counter,
-      repeated,
+      makeKeyRows(repeated),
       paper,
       PDFLib.StandardFontEmbedder.for(PDFLib.StandardFonts.Helvetica),
       "",
@@ -1419,7 +1440,7 @@ async function runTests() {
       };
       return page;
     };
-    await appendUnitKeyAndLabels(proof, packetPages, font, "test");
+    await appendUnitKeyAndLabels(proof, paired, font, "test");
     assert.deepEqual(locations.sort(), paired.map(row => row.blindPosition).sort());
   }
   const withoutStandaloneKey = await makeStandeePdf(packetPages, {
@@ -3084,19 +3105,27 @@ async function runTests() {
     setItem: (key, value) => stagedData.set(key, value),
     removeItem: (key) => stagedData.delete(key),
   };
-  const failingStore = {
-    ...store,
-    setItem(key, value) {
-      if (stagedData.size === 4) throw Error("quota exceeded");
-      store.setItem(key, value);
-    },
-  };
-  assert.throws(
-    () => stageBackup(restored, saveLocation, failingStore),
-    /quota/,
-  );
-  assert.equal(stagedData.size, 2);
-  assert.equal(stagedData.get(storageKey), "original");
+  // Exercise every interrupted record write and the final pointer commit.
+  const originalStore=new Map(stagedData);
+  for (let failAt=0;failAt<=Object.keys(restored.records).length;failAt++) {
+    let writes=0;
+    const failingStore={
+      ...store,
+      setItem(key,value) {
+        if(writes++===failAt) throw Error("quota exceeded");
+        store.setItem(key,value);
+      }
+    };
+    assert.throws(()=>stageBackup(restored,saveLocation,failingStore), /quota/);
+    assert.deepEqual(stagedData,originalStore);
+  }
+  const brokenGame=JSON.parse(JSON.stringify(restored.records.game));
+  brokenGame.units=[{key:""}];
+  for (const field of ["game","gameCheckpoint"]) {
+    const bad={...restored,records:{...restored.records,[field]:brokenGame}};
+    assert.throws(()=>stageBackup(bad,saveLocation,store), /Invalid game save/);
+    assert.deepEqual(stagedData,originalStore);
+  }
   stageBackup(restored, saveLocation, store);
   const raw = store.getItem(saveLocation.key);
   const slot = { key: saveLocation.key, raw, ...JSON.parse(raw) };

@@ -1,5 +1,9 @@
 # Change history
 
+## Private reference pagination and restore checks
+
+Compare complete profile layouts per force and use two columns only for a sheet saving. Reuse key rows within preview and export. Exercise interrupted restores and invalid checkpoints. See [audit](AUDIT.md).
+
 ## Physical sheet benchmarks
 
 [PR 98](https://github.com/Senesar/Firelock-Companion/pull/98) merged the force and scenario checks. The print audit now covers both paper sizes per preset and reuses space for complete cutting strips. See [audit](AUDIT.md).

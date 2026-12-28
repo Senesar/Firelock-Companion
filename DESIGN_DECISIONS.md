@@ -98,3 +98,5 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 - 2026-12-28 — [PR 97](https://github.com/Senesar/Firelock-Companion/pull/97) merged the verified profile. A05–A08 cover game-save identity, mission state and scenario exceptions. Added pricing, towing, reinforcement and expansion regression cases. [Audit](AUDIT.md). No UI or branding changes.
 
 - 2026-12-28 — [PR 98](https://github.com/Senesar/Firelock-Companion/pull/98) merged the force and scenario checks. The print audit now covers both paper sizes per preset and reuses space for complete cutting strips. [Audit](AUDIT.md). No UI or branding changes.
+
+- 2026-12-28 — Compare complete profile layouts per force and use two columns only for a sheet saving. Reuse key rows within preview and export. Exercise interrupted restores and invalid checkpoints. [Audit](AUDIT.md). No UI or branding changes.
