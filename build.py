@@ -204,7 +204,7 @@ def build(out, *, offline=False):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
         for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'test.cjs', 'browser_checks.py',
-                             'README.md', 'DESIGN_DECISIONS.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
+                             'README.md', 'DESIGN_DECISIONS.md', 'AUDIT.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
                              'ARCHITECTURE.md', 'SCOPE.md', 'TESTING.md', 'GAME_DATA.md']:
             write_entry(archive, path, (ROOT / path).read_bytes())
     print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')

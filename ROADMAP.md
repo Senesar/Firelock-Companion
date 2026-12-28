@@ -113,7 +113,8 @@ Evidence in [reference](src/reference.js), [combat](src/combat.js) and [mission 
 - [x] Link exterior riders, embarkation, hitching, airborne tow, watercraft and eight faction entries to searchable and printed references.
 - [x] Link eleven core equipment and combat rules to unit profiles, searchable rules and printed field notes.
 
-- [ ] Expand definitions, faction mechanics, special abilities, printed references and supplied errata. Resolve the missing separate Reunión profile only with a verified source.
+- [ ] Expand definitions, faction mechanics, special abilities, printed references and supplied errata.
+- [x] Separate Reunión profile verified from the updated Group Demo Packet, p. 22. Track outstanding conflicts in [the audit](AUDIT.md).
 - [x] Local private handouts for nine presets and ten booklet map pages for the first five Compendium scenarios.
 - [x] Copy one selected builder force and its own limit into each scenario side, including mixed rosters.
 
