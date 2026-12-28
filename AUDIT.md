@@ -5,9 +5,20 @@ Baseline 14f7c86, rules 0.9.8, 2026-12-28. Maintain one row per finding. Severit
 | ID | Severity | Evidence and finding | Resolution and verification |
 | --- | --- | --- | --- |
 | A01 | High | FM 1-8X-1 Group Demo Packet, 28-page copy, p. 22. The Reunión scenario standee lacked its independent command profile. The 20-page copy lacks the card. | Added the 25-point C3 profile to the existing ID, including modified missile and megaphone targets. Removed the source-audit and packaged-test exemptions. |
-| A02 | Medium | Same packet pp. 3 and 22. Bauza lists Don while the later card identifies Xinete’s gunship as Reunión. | Open. Keep the printed list and both profiles separate pending clarification. No substitution in saves. |
+| A02 | Medium | Same packet pp. 3 and 22. Bauza lists Don while the later card identifies Xinete’s gunship as Reunión. | Open. Keep the printed list and both profiles separate pending clarification. No automatic substitution in saves. |
 | A03 | Medium | FM 100-1-AP pp. 11, 70, 74. Combined higher Mandate and Witness interpretation remains provisional. | Open. Preserve advisory wording. |
 | A04 | Medium | FM 100-2-AP, Sandpiper. Airborne desant permission does not establish a numeric capacity in the present evidence. | Open. Keep capacity unknown. |
+| A05 | High | The game save reader checked duplicate printed IDs only when a link or caller existed. A blind could also be loaded as a real unit. | Reject blank or duplicate piece keys and blind records on import. Repeated catalogue IDs with distinct printed keys remain valid. |
+| A06 | Medium | FM 1-8X-2 pp. 43, 49–50. Insertion belongs to Tabchak, arrivals and tripwires to Zarój. Well-formed fields previously crossed missions. | Check mission identity on active, undo and redo boards. Keep ordinary older saves without optional fields. |
+| A07 | Medium | FM 1-8X-2 pp. 41, 54. Tabchak Blue lists 380 against 400 in the headings. Manoel Gray lists 290 against 300. | Retain itemized totals and existing explanatory notes. No invented missing units. |
+| A08 | Low | FM 1-8X-2 p. 21 and FM 1-8X-1 p. 3. Repeated carriers have one printed passenger line. | Preserve three embarked teams for the three Tanners in each case. This matches the printed totals and is an interpretation. |
+
+## Regression coverage
+
+- Army accounting checks free and paid Node Teams, District Captain deputies, Constitution Rifles pairs across split rows, and fixed command choices in both orders. FM 100-3-8X p. 8 and FM 100-2-AP pp. 8, 12. Rounding partial hundreds up is an existing convention, not a newly verified ruling.
+- Transport checks the multiplied tow load through a War Wagon chain, aircraft restrictions, separate exterior and compartment seats, and rollback after cyclic or cross-seat links. FM 1-8X pp. 44, 74–75 and FM 100-4-8X p. 29. Movement history and physical contact remain player checks.
+- All nine fixed rosters have count and item-cost fixtures for both sides. These protect totals, not every individual deployment. The Nail counts as a standee. Manoel’s three Shot-callers are markers. The tripwire matrix exercises 168 combinations, including the round-five boundary and the automatic arrival outside the dice pool.
+- Verify public lookup with a core battle and a different expansion roster, then an expansion unit joining and leaving. Existing tests cover linked rules and public entries. Physical shared-device handoff remains open.
 
 ## Reproduction
 

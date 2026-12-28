@@ -84,6 +84,7 @@ function parseBattle(raw) {
   const invalid=()=>{throw Error('Invalid game save or incompatible Firelock edition.');};
   if(typeof raw!=='string'||raw.length>12000000) invalid();
   const b=JSON.parse(raw);
+  if(!b || typeof b!=='object') invalid();
   const str=v=>typeof v==='string'&&v.length<=30000;
   const list=(a,test,max=2)=>Array.isArray(a)&&a.length<=max&&a.every(test);
   const pair=(a,test)=>list(a,test)&&a.length===2;
@@ -106,10 +107,10 @@ function parseBattle(raw) {
     }
     return validControl(b.missionId,x);
   }
-  const board=x=>x&&(x.fireTurns===undefined||seats(x.fireTurns,n=>Number.isSafeInteger(n)&&n>=0))&&validSetup(b.missionId,x)&&validReinforcements(x)&&validSearch(b.missionId,x)&&compatibleControl(x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
+  const board=x=>x&&(x.fireTurns===undefined||seats(x.fireTurns,n=>Number.isSafeInteger(n)&&n>=0))&&validSetup(b.missionId,x)&&validReinforcements(x,b.missionId)&&validSearch(b.missionId,x)&&compatibleControl(x)&&validMissionTotals(b.missionId,x)&&Number.isInteger(x.step)&&x.step>=0&&x.step<battleSteps.length&&
     Number.isSafeInteger(x.round)&&x.round>0&&seat(x.active)&&seat(x.first)&&orderOK(x)&&pair(x.scores,Number.isSafeInteger)&&
     [x.objectives,x.reserves,x.event,x.result].every(str);
-  const unit=u=>u&&byId.has(u.id)&&seat(u.team)&&(u.blindPosition===undefined||str(u.blindPosition))&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
+  const unit=u=>u&&byId.has(u.id)&&!byId.get(u.id).blind&&seat(u.team)&&(u.blindPosition===undefined||str(u.blindPosition))&&[u.key,u.blind,u.ammo,u.condition,u.transport,u.notes,u.spent].every(str)&&
     Number.isInteger(u.pins)&&u.pins>=0&&u.pins<=6&&typeof u.lost==='boolean'&&typeof u.revealed==='boolean';
   if(b?.schema!==1||!validCommandRounds(b)||b.version!==game.version||!str(b.title)||!str(b.table)||!seats(b.names,str)||!pair(b.orders,str)||
     !list(b.brief,str,40)||!seats(b.elapsed,n=>Number.isSafeInteger(n)&&n>=0)||!list(b.units,unit,10000)||
@@ -117,6 +118,8 @@ function parseBattle(raw) {
     !Number.isInteger(b.limit)||b.limit<0||b.limit>999||!board(b.board)||!list(b.past,board,100)||!list(b.future,board,100)) invalid();
   if(b.roundScores!==undefined&&(!list(b.roundScores,row=>row&&Number.isSafeInteger(row.round)&&row.round>0&&
     pair(row.scores,Number.isSafeInteger),1000)||b.roundScores.some((row,i)=>i&&row.round<=b.roundScores[i-1].round))) invalid();
+  // A printed key must identify exactly one piece, even before its first hitch.
+  if(b.units.some(u=>!u.key.trim()) || new Set(b.units.map(u=>u.key)).size!==b.units.length) invalid();
   if(b.units.some(u=>u.link!==undefined||u.calledRound!==undefined)) transportIndex(b.units);
   for(const snapshot of [b.board,...b.past,...b.future]) {
     if(snapshot.round<=1||snapshot.step<2) continue;

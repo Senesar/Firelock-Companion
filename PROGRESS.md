@@ -1,5 +1,9 @@
 # Development handoff
 
+## Scenario and force checks
+
+[PR 97](https://github.com/Senesar/Firelock-Companion/pull/97) merged the verified profile. A05–A08 cover game-save identity, mission state and scenario exceptions. Added pricing, towing, reinforcement and expansion regression cases. See [audit](AUDIT.md).
+
 ## Verified scenario gunship
 
 A01–A04. Reunión now uses its own FM 1-8X-1 p. 22 card. The independent audit checked 315 profiles. Bauza still uses the p. 3 roster. See [audit](AUDIT.md).
