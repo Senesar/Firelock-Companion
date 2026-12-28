@@ -1,0 +1,79 @@
+# Quartermaster 198X — design decisions and delivery checklist
+
+Review opened 2026-12-28. This is the design record for the unofficial Firelock 198X tool. Read alongside [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Keep this record when branches are reconciled.
+
+**Review gate.** The owner requested real interface examples before changes. No application edits, rename, deployment or feature removal are approved by this document alone. A checked decision records agreement on direction. Delivery requires a separate check and evidence below.
+
+## Decision register
+
+| ID | Direction | Status |
+| --- | --- | --- |
+| D01 | Replace Firelock Companion. Quartermaster is the preferred name. Use Quartermaster 198X in concepts only. An existing [Quartermaster](https://quartermaster.app/) serves exactly this audience. Review the distinctive name and discoverability before publishing. | Name open |
+| D02 | Direction A, a restrained period field manual. Warm paper, charcoal text, olive/navy emphasis, limited red warnings with text, compact headings, aligned figures, fine rules. Retain dark mode, readable text scaling and original project artwork. Avoid fake wear, stencils for body text, decorative badges and repeated boxed panels. | Accepted |
+| D03 | Home, Armies, Print, Play, Reference and Maps. Army and Print share one selection and piece IDs. Keep settings, offline access and recovery reachable. Resume the current game directly. | Accepted direction |
+| D04 | Search long lists locally. Keep short fixed choices native. Filter saved items, source sheets, stock and layers in context. Public Quick Lookup must never index private forces or saves. | Accepted direction |
+| D05 | Explore the army builder separately before choosing a layout. Preserve point totals, quick quantity changes, validation and access to rules. | Layout open |
+| D06 | Complete print efficiency, component choice, preview and reprint work. Keep blind mapping private by side. | Accepted direction |
+| D07 | Prioritize player handoff, current turn, next action, relevant rules, undo and recovery during play. Show Antipodes content only when applicable. | Accepted direction |
+| D08 | Maps are the lowest major feature priority. Prefer print preparation and retain compatibility with existing projects. New general editing features deferred. | Priority accepted, exact scope open |
+| D09 | Preserve hosted and standalone builds, offline use, backups, stable IDs and prior saves. No new runtime service or UI framework needed for these concepts. | Accepted direction |
+
+## Reference review
+
+Open these with the same question in mind. How quickly can a player locate a unit, add two copies, check the cost and return to the roster? Borrow interaction patterns only. No third-party assets or code are required.
+
+| Example | What to examine | Proposed use |
+| --- | --- | --- |
+| [MekBay](https://mekbay.com/) · [project overview](https://github.com/MegaMek/mekbay) | Search for a unit, inspect it, then manage the force. | Primary comparison for catalogue, roster and play continuity. Keep advanced controls out of the initial view. |
+| [D&D Beyond monsters](https://www.dndbeyond.com/monsters) | Scan entries by name and attributes. Compare basic and advanced filtering. | Replace large unit cards with aligned rows. Keep artwork in a small thumbnail and expanded detail. |
+| [PatternFly dual list](https://www.patternfly.org/components/dual-list-selector/) | Compare available and selected items side by side. | Adapt the split to catalogue and roster. Allow repeated copies with quantity controls. Avoid moving the source item out of view. |
+| [Adobe Spectrum ComboBox](https://react-spectrum.adobe.com/react-spectrum/ComboBox.html) | Open, type a partial match, navigate, cancel and reopen. | Test stock number 5160 and saved armies. Require a valid choice. Preserve selection on Escape. |
+| [Quartermaster](https://quartermaster.app/) | Inspect the phone and tablet images and naming overlap. | Compare how much of the force stays visible on a small screen. |
+| [NASA 1975 manual](https://standardsmanual.com/products/nasa-graphics-standards-manual/) · [FM 21-76 page scans](https://commons.wikimedia.org/wiki/File:FM_21-76_Survival_June_1992.pdf) | Study hierarchy, page numbering, figures and printed rules. These are print references. | Adapt typography and spacing across the interface and PDFs. Keep the screen legible in poor light. |
+| [Acrobat poster printing](https://helpx.adobe.com/au/acrobat/desktop/print-documents/booklets-posters-banners/posters-banners.html) | Review overlap, scale and assembly marks. | Show physical size, sheet grid and calibration together. |
+
+## Army builder review protocol
+
+Compare the same roster, point cap and search results in each concept. Keep the field-manual style constant. Use a desktop, a landscape tablet, a portrait tablet and a narrow phone. Use the same saved roster after rotation.
+
+| Candidate | Interaction | Main tradeoff |
+| --- | --- | --- |
+| A, two panes with expandable rows | Catalogue and roster stay visible. Tap a name to reveal details. Tap plus to change quantity. | Preferred first concept for tablets. Expanded rows may move nearby entries. |
+| B, three panes | Catalogue, roster and selected unit inspector remain visible. | Useful for comparing weapons on wide screens. Can crowd the roster on tablets. |
+| C, roster first | Open an add-unit sheet from the roster. Keep search and scroll position when returning. | More space on phones. Extra steps when adding many different units. |
+
+Record the winner by screen size. These are hypotheses, not implemented layouts.
+
+- [ ] Find a Tusker variant by partial name, add two, remove one, undo and confirm cost and quantity.
+- [ ] Filter by AA or AT where supported by verified data. Distinguish a rules violation from a capability warning. Never recommend tactical decisions automatically.
+- [ ] Inspect a special rule and return without losing filters, position or selected side.
+- [ ] Load Hackensack and prepare a packet without accidentally replacing a saved army or active game.
+- [ ] Select Avery 5160 by typing 5160. Check touch, keyboard, screen reader labels, clear, no results, and Escape.
+- [ ] Repeat offline and with expansion content hidden. Confirm no private data appears in public search or handoff.
+
+Record time, taps, mis-selections, lost position and horizontal overflow against the current version. Reject any concept that loses state or reveals private data. Keep separate actions for viewing details and adding a unit.
+
+## Map boundary
+
+Use an image editor for painting terrain, compositing and retouching. Make the game-specific path import, calibrate against a known distance, select playable area, preview, then export at actual size. Preserve existing scenario alignment, saved layers and exports. Retain access to existing tools under advanced options pending review. Defer drawing tools, new layer effects and terrain libraries.
+
+Test the common 72 × 48 inch table. Distinguish playable area from total paper including margins. Warn when a 48-inch roll cannot fit the requested margins. Never silently shrink. Compare Letter, A4 and plotter output, overlap, registration, one-inch test bar and original aspect ratio.
+
+## Delivery ledger
+
+Update this table in every related PR. Record the decision ID, branch/PR, test evidence, remaining limitations and date. Mark merged and deployed separately. Reopen a row if verification regresses. Add a dated rationale before superseding any decision.
+
+| Order | Work and exit condition | State / evidence |
+| --- | --- | --- |
+| 0 | Reconcile the hosted repair from main with develop. Verify packaged JS parses and starts, run python verify.py and check Chrome, Firefox and offline reopen before release. | Open. On Dec 28, main 2597309 parsed both print modules. develop adae944 failed both. [Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) succeeded. Deployment alone does not establish browser verification. |
+| 1 | Owner reviews references, working name and layout concepts before UI changes. | Open. Reference shortlist recorded. |
+| 2 | Prototype navigation and searchable controls. Pass keyboard, touch, privacy and offline checks. | Planned |
+| 3 | Compare army layouts using the protocol and record decisions by screen width. Implement the approved layout. | Planned |
+| 4 | Benchmark all nine scenarios before and after changes on Letter and A4. Compare page totals, text fit, straight cuts and blank space. Separate key and Avery labels. Preview and select pages while preserving IDs. Trial two-column references only when legibility and page counts improve. | Partial baseline from PRs 91–94. Reverify after branch repair. Physical print checks open. |
+| 5 | Review Play and Reference with a shared tablet. Check handoff, phase changes, contextual rules and recovery. | Planned |
+| 6 | Verify hosted and standalone performance, cache upgrades, saved games and documentation. Preserve the current Pages path until a migration is tested. | Required for release |
+| 7 | Assess map print workflow against the physical tests above. | Lowest major feature priority |
+
+### Change log
+
+- 2026-12-28 — Initial planning review. Owner selected the field-manual direction, requested deeper army-builder exploration and deprioritized general map editing. Public name, final layout and retirement of any map function remain undecided.
