@@ -850,9 +850,9 @@ PROBE = """
         const key=await report.getPage(sheets.length+1);
         const {items}=await key.getTextContent();
         const text=items.map(item=>item.str).join(' ');
-        assert(text.includes('Unit key')&&text.includes('Army roster')&&text.includes(row.id),'key and roster');
-        assert(items.some(t=>t.str===row.position&&t.transform[4]>460)&&
-          items.some(t=>t.str===row.blindPosition&&t.transform[4]>520),'unit and blind locations');
+        assert(text.includes('Unit key')&&text.includes('Army list')&&text.includes('Qty')&&text.includes('Cost')&&text.includes(row.id),'key and roster');
+        assert(items.some(t=>t.str===row.position&&Math.abs(t.transform[4]-480)<1)&&
+          items.some(t=>t.str===row.blindPosition&&Math.abs(t.transform[4]-533)<1),'unit and blind locations');
       } finally {await task.destroy();}
     }
     let rejected=false;
