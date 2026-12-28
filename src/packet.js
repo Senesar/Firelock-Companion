@@ -74,80 +74,12 @@ function addCalibration(pdf,paper,font,stamp) {
 
 // Flow each force independently. Keep headings with their first rows, and
 // reserve the footer even on a continuation page. All dimensions are points.
-function appendPaperwork(pdf,rows,paper,font,bold,stamp,options,includeKey) {
-  const [width,height]=PaperLayouts.sizes[paper];
-  const left=30, usable=width-2*left, bottom=40, top=height-58;
-  let page,y,title,number;
-  function begin(name) {
-    title=name;
-    number=0;
-    page=null;
-  }
-  function line(value,x,w,size,face=font) {
-    drawFittedText(page,value,{x,y,width:w,font:face,size});
-  }
-  function openPage() {
-    page=pdf.addPage([width,height]);
-    drawPdfStamp(page,font,'Firelock Companion · '+(++number),stamp);
-    y=height-36;
-    line(title,left,usable,15,bold);
-    y=top;
-  }
-  function wrap(value,size,face) {
-    const result=[];
-    let current='';
-    for(const word of printable(value).trim().split(/\s+/)) {
-      if(current&&face.widthOfTextAtSize(current+' '+word,size)>usable) {
-        result.push(current);
-        current='';
-      }
-      current+=(current?' ':'')+word;
-    }
-    result.push(current);
-    return result;
-  }
-  function heading(name) {
-    page.drawRectangle({x:left,y:y-4,width:usable,height:16,color:PDFLib.grayscale(.91)});
-    line(name,left+5,usable-10,10,bold);
-    y-=20;
-  }
-  // Measure actual wrapped lines. A long list can use the space remaining
-  // on this sheet without pushing the whole section to the next one.
-  function block(section,entries) {
-    const lines=entries.flatMap(([text,size=10,face=font])=>
-      wrap(text,size,face).map(value=>({value,size,face})));
-    if(!lines.length) return;
-    const depth=lines.reduce((n,l)=>n+l.size+3,0);
-    const start=section!==currentSection;
-    if(!page||y-bottom<Math.min(depth,44)+(start?20:0)) {
-      openPage();
-      heading(section);
-    } else if(start) heading(section);
-    currentSection=section;
-    for(const item of lines) {
-      if(y<bottom) {
-        openPage();
-        heading(section+' · continued');
-      }
-      line(item.value,left,usable,item.size,item.face);
-      y-=item.size+3;
-    }
-    y-=5;
-  }
-  let currentSection;
-  function keyTable(list) {
-    // Fixed columns preserve alignment across long names and two-digit pages.
-    const columns=[0,48,usable-265,usable-166,usable-106,usable-53,usable];
-    function cells(values,header=false) {
-      values.forEach((value,i)=>line(value,left+columns[i]+3,columns[i+1]-6,
-        header?9:10,header||i===0?bold:font));
-      y-=15;
 // Use seat names only so a shared screen never lists private units.
 function printSideName(side) {
   return side==='blue'?'Blue':side==='gray'?'Gray':'Main force';
 }
 
-function appendPaperwork(pdf, pages, paper, font, stamp, options) {
+function appendPaperwork(pdf, pages, paper, font, stamp, options, includeKey = false) {
   const [width,height] = PaperLayouts.sizes[paper];
   const rows = makeKeyRows(pages);
   // Each force begins on a separate sheet. Never combine opponents' private keys.
@@ -240,64 +172,28 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
   for (const side of ['', 'blue', 'gray']) {
     page = undefined;
     handout = 'Private army pages · '+printSideName(side);
-    const units = rows.filter(r => !r.tile.blind && (r.tile.force?.side || '') === side);
-    if (!units.length) continue;
-    const label = units[0].tile.force?.label || 'Main force';
-    if (options.privateKey) {
+    const pieces = rows.filter(r => (r.tile.force?.side || '') === side);
+    const units = pieces.filter(r => !r.tile.blind);
+    if (!pieces.length) continue;
+    const label = (units[0] || pieces[0]).tile.force?.label || 'Main force';
+    if (includeKey) {
+      table('Unit key · '+label,['ID','Unit','Faction','Base mm','Stand','Blind'],
+        [0,48,width-325,width-226,width-166,width-113],
+        pieces.map(r=>[r.id,r.tile.name,r.tile.faction,(r.tile.baseWidth||40)+' × '+r.tile.base,
+          r.position,r.blindPosition||'–']));
+    } else if (options.privateKey) {
       const pairs = units.filter(r => r.blindPosition);
       if (pairs.length) table('PRIVATE · '+label,
         ['ID','Blind sheet / cutout','Unit','Faction'],[0,52,157,388],
         pairs.map(r=>[r.id,r.blindPosition,r.tile.name,r.tile.faction]));
     }
-    for(const [i,row] of list.entries()) {
-      if(!i||y<bottom) {
-        openPage();
-        line('Unit key   /   Stand and blind show sheet / cutout. Count from the top left, row by row.',left,usable,10,bold);
-        y-=18;
-        page.drawRectangle({x:left,y:y-4,width:usable,height:15,color:PDFLib.grayscale(.87)});
-        cells(['ID','Unit','Faction','Base mm','Stand','Blind'],true);
-      }
-      if(i%2) page.drawRectangle({x:left,y:y-4,width:usable,height:15,color:PDFLib.grayscale(.96)});
-      const t=row.tile;
-      cells([row.id,t.name,t.faction,(t.baseWidth||40)+' × '+t.base,row.position,row.blindPosition||'–']);
-    }
-    y-=8;
-  }
-  for(const side of ['', 'blue','gray']) {
-    const pieces=rows.filter(r=>(r.tile.force?.side||'')===side);
-    if(!pieces.length) continue;
-    begin('PRIVATE · '+(pieces[0].tile.force?.label||'Main force'));
-    currentSection='';
-    const units=pieces.filter(r=>!r.tile.blind);
-    if(includeKey) keyTable(pieces);
-    else if(options.privateKey) keyTable(units.filter(r=>r.blindPosition));
-    if(!units.length) continue;
-    const groups=new Map();
-    for(const {tile} of units) {
-      const entry=groups.get(tile.groupId)||[tile,0];
+    if (!units.length) continue;
+    const groups = new Map();
+    for (const {tile} of units) {
+      const entry = groups.get(tile.groupId) || [tile,0];
       entry[1]++;
       groups.set(tile.groupId,entry);
     }
-    const entries=[...groups.values()].sort(([a],[b])=>compareCategory(a,b));
-    if(options.roster) {
-      const cap=(options.caps||state.caps)[side||'main'];
-      const report=analyzeForce(entries,cap,options.exceptions);
-      block('Army roster',[[report.total+' / '+cap+' points   ·   '+report.command+' TACOMs',11,bold]]);
-      for(const [tile,count] of entries)
-        block('Army roster',[[count+' × '+tile.name+' · '+tile.faction+' · '+priceLabel(tile)]]);
-      for(const note of report.notes) block('Composition notes',[[note,9]]);
-    }
-    if(options.references) {
-      for(const [tile] of entries) {
-        const p=tile.profile;
-        const lines=p?[[p.role+' · '+p.source,9],[p.stats,10,bold],...p.lines.map(s=>[s,9])]:
-          [['No verified profile. Refer to the scenario instructions.']];
-        block('Unit references',[[tile.name,12,bold],...lines]);
-      }
-      const rules=new Set(entries.flatMap(([tile])=>linkedRules(tile)));
-      for(const name of [...rules].sort()) {
-        const [source,body]=details.rules[name];
-        block('Field notes',[[ruleTitle(name)+' · '+ruleSource(source),10,bold],[body]]);
     if (options.roster) {
       const cap = (options.caps || state.caps)[side || 'main'];
       const report = analyzeForce([...groups.values()],cap,options.exceptions);
@@ -324,11 +220,6 @@ function appendPaperwork(pdf, pages, paper, font, stamp, options) {
   page = undefined; // Mission instructions are a public handout.
   handout = 'Public mission instructions';
   const mission=byPreset.get(options.instructions);
-  if(mission) {
-    begin(mission.title);
-    currentSection='';
-    for(const line of missionLines(mission)) block('Scenario briefing',[[line,11]]);
-  }
   if(mission) section(mission.title,missionLines(mission).map(line=>[line]));
   return handouts;
 
