@@ -51,3 +51,9 @@ TACOM 198X is the selected name. Defer visible changes until design review. Keep
 | Total | 280 | 248 | 274 | 241 |
 
 Hosted HTML increased from 1,575,366 to 1,577,208 bytes. Deferred base64 stayed at 2,859,512 bytes. These are build sizes, not measured mobile transfer times.
+
+## Compact performance and digital print verification
+
+Compared with #101 under local Node using 240 deterministic varied jobs across both stocks, three orientations and three mixes. Serialized compact placements including IDs matched exactly. Median ms per 180-piece Letter auto job across nine alternating batches of eight runs were 2.01 → 0.68 for uniform pieces, 2.67 → 1.85 for mixed sizes, and 2.63 → 2.31 for mixed factions. These timings cover layout only. Real tablet performance remains unmeasured.
+
+The full-packet tests check exported standee and token page dimensions, physical piece counts and sizes, margins, clearance between strips, rotation and uniform marker rows in the layout model. This does not test printer scaling, artwork registration or the physical blade. See [test procedure](TESTING.md).

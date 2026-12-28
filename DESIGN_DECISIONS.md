@@ -104,3 +104,5 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 - 2026-12-28 — New Tabchak Blue and Manoel Gray presets repeat their indented assignment per vehicle, matching 400 and 300 points. Preserve saved quantities. This follows the Tanner precedent and remains an interpretation. [Audit](AUDIT.md).
 
 [PR #101](https://github.com/Senesar/Firelock-Companion/pull/101) [verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52410512668) confirmed the extra assignments fit within the original packet limits for both stock sizes.
+
+- 2026-12-28 — Skip equivalent compact orders and stop strictly losing candidates. Check actual PDF page sizes and modelled strip geometry for all 18 full packets. Physical calibration and mobile device timing remain open. [Audit](AUDIT.md).

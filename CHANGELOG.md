@@ -1,5 +1,9 @@
 # Change history
 
+## Compact packing and cut verification
+
+Skip equivalent compact orders and stop strictly losing candidates. Check actual PDF page sizes and modelled strip geometry for all 18 full packets. Physical calibration and mobile device timing remain open. See [audit](AUDIT.md).
+
 ## Repeated vehicle assignments
 
 New Tabchak Blue and Manoel Gray presets repeat their indented assignment per vehicle, matching 400 and 300 points. Preserve saved quantities. This follows the Tanner precedent and remains an interpretation. See [audit](AUDIT.md).

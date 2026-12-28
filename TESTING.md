@@ -140,3 +140,7 @@ The automated fixture creates a paired print packet, transfers a piece to a team
 For the physical check, compare one unit and blind per faction with the printed key, pass the device between players, reload after an Objective Phase and compare the public summary against the recorded crossings. Record actual results separately.
 
 Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
+
+## Physical verification pending
+
+Print Letter and A4 calibration pages at actual size without fit or shrink. Measure the reference marks along both axes and record printer, stock, driver scaling and offsets. For each stock, print a mixed plain-paper token page and a straight-row standee page. Cut full horizontal strips first, then individual pieces. Check 20 mm token boxes, 40 × 40 and 40 × 60 mm bases, fold alignment, registration and clipped edges. Record the measured deviations before changing offsets. Compact packing can mix rotations and is outside this straight-row guarantee.
