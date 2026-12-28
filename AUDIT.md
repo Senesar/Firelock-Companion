@@ -12,6 +12,7 @@ Baseline 14f7c86, rules 0.9.8, 2026-12-28. Maintain one row per finding. Severit
 | A06 | Medium | FM 1-8X-2 pp. 43, 49–50. Insertion belongs to Tabchak, arrivals and tripwires to Zarój. Well-formed fields previously crossed missions. | Check mission identity on active, undo and redo boards. Keep ordinary older saves without optional fields. |
 | A07 | Medium | FM 1-8X-2 pp. 41, 54. Tabchak Blue lists 380 against 400 in the headings. Manoel Gray lists 290 against 300. | Retain itemized totals and existing explanatory notes. No invented missing units. |
 | A08 | Low | FM 1-8X-2 p. 21 and FM 1-8X-1 p. 3. Repeated carriers have one printed passenger line. | Preserve three embarked teams for the three Tanners in each case. This matches the printed totals and is an interpretation. |
+| A09 | Medium | Sequential token placement left usable space on earlier sheets. | Fit intact rows into remaining height only when it reduces the page count. Letter (6 long, 17 short, 120 round) and A4 (1 long, 23 short, 113 round) fell from three sheets to two in layout tests. Printed registration remains open. |
 
 ## Regression coverage
 

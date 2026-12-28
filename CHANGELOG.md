@@ -1,5 +1,9 @@
 # Change history
 
+## Physical sheet benchmarks
+
+[PR 98](https://github.com/Senesar/Firelock-Companion/pull/98) merged the force and scenario checks. The print audit now covers both paper sizes per preset and reuses space for complete cutting strips. See [audit](AUDIT.md).
+
 ## Scenario and force checks
 
 [PR 97](https://github.com/Senesar/Firelock-Companion/pull/97) merged the verified profile. A05–A08 cover game-save identity, mission state and scenario exceptions. Added pricing, towing, reinforcement and expansion regression cases. See [audit](AUDIT.md).
