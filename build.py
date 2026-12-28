@@ -1,5 +1,7 @@
 """Build both Firelock distributions from one validated catalog. Python 3.10+."""
 import argparse
+import os
+import subprocess
 from web_bundle import web_files
 from pdf_assets import renderer_files
 import base64
@@ -154,6 +156,11 @@ def build(out, *, offline=False):
                              + (hosted_sources.get(name) or base64.b64encode(content).decode('ascii')) + '</script>'
                              for name, content in renderer.items())
     vendor = (ROOT / 'vendor/pdf-lib.js').read_text('utf8')
+    # Pages builds independently of verify.py. Reject broken browser scripts
+    # before packaging there too, while keeping local builds Python-only.
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        for name in MODULES:
+            subprocess.run(['node', '--check', str(SRC / (name + '.js'))], check=True)
     scripts = [vendor, (ROOT / 'vendor/army-qr.js').read_text('utf8')] + [(SRC / (name + '.js')).read_text('utf8') for name in MODULES]
     payload = json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('<', r'\u003c')
     fields = dict(version=game['version'], builder=game['builder'],
@@ -197,7 +204,7 @@ def build(out, *, offline=False):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
         for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'test.cjs', 'browser_checks.py',
-                             'README.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
+                             'README.md', 'DESIGN_DECISIONS.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
                              'ARCHITECTURE.md', 'SCOPE.md', 'TESTING.md', 'GAME_DATA.md']:
             write_entry(archive, path, (ROOT / path).read_bytes())
     print(base, sum(len(edition['tiles']) for edition in editions.values()), 'units,', len(paths), 'unique assets')

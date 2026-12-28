@@ -1,4 +1,8 @@
-# Firelock Companion development queue
+# TACOM 198X development queue
+
+Use the [decision register and delivery ledger](DESIGN_DECISIONS.md) for sequence and current approvals. The current distribution is Firelock Companion 10.0. UI work is paused for desktop reference review. Phones and tablets take priority across all workspaces. Maps are last and focus on physical preparation of existing images.
+
+Keep the unchecked verification tasks below open until evidence is recorded.
 
 ## Table readability
 
@@ -27,7 +31,7 @@ This review follows a player from Hackensack setup through printing, play and re
 
 For the next physical run, count workspace changes per turn, unintended phase changes and times the keyboard covers a control. Verify one-handed reach in both orientations before deciding on a fixed navigation bar.
 
-## Next work in order
+## Earlier milestone checklist
 
 Each item is a proposed PR. Keep existing manual controls available. Do not require players to record every action.
 

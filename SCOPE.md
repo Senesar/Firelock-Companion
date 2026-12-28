@@ -1,5 +1,7 @@
 # Firelock Companion design scope
 
+Historical brief. Follow [TACOM 198X decisions](DESIGN_DECISIONS.md) for current priorities and [the roadmap](ROADMAP.md) for unresolved verification. Maps now focus on preparing existing images for play. Original feature lists do not imply approval or delivery.
+
 Baseline 8.7 supports Firelock 0.9.8. This is the original scope. See [the roadmap](ROADMAP.md) for implementation status. Keep the app useful for physical play on one tablet or laptop. Each release must work independently in both distributions.
 
 ## 9.0 — Foundation and interface

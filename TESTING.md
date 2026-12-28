@@ -1,5 +1,13 @@
 # Verification
 
+## TACOM 198X integration checks
+
+Run `python verify.py --release` with Chrome and Firefox available. GitHub Actions requires both. CI builds also syntax-check the source modules before packaging, including the independent Pages build. This guard does not replace browser checks.
+
+- Compare preset page plans with PDF exports. The existing scenario loop uses the selected paper. Dual-size blind-key drawing checks are separate from the planned all-scenario Letter/A4 benchmark.
+- Check the full key with standalone private key off. Every matched blind must have its sheet and cutout location. Repeat with both keys enabled and check for duplicate sheets.
+- Verify [the decision record](DESIGN_DECISIONS.md) is included in the source ZIP and all relative documentation links resolve. Physical printer registration, cuts and touch handoff still require direct testing.
+
 ## Workspace controls
 
 The disconnected browser probe checks visible buttons, links, disclosures and fields for label text across all seven workspaces and all three builder tools. It checks declared control targets and the height of standard buttons and quantity steppers. Exercise physical touch and assistive technology separately, including hidden panels once expanded.

@@ -1,5 +1,21 @@
 # Development handoff
 
+## TACOM 198X — 2026-12-28
+
+Start with the [decision register](DESIGN_DECISIONS.md) and [roadmap](ROADMAP.md). The name is confirmed. Public branding and UI changes await review. [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96) integrates the main repair at 2597309, preserves the Pages setup, includes this plan in source archives and corrects the standalone unit key when private-key output is disabled. Consult the PR for merge and CI status. Release and physical sign-off remain separate.
+
+## Previous verification history
+
+The environment notes below describe earlier runs. They do not describe the latest CI result.
+
+## Hosted JavaScript repair
+
+The bundled `src/packet.js` and `src/pdf.js` contained duplicate remnants that made the generated app fail JavaScript parsing. The hosted and standalone package regression tests now pass, and packet page estimates include the applicable private key sheets. `python verify.py` passes package and simulated app checks but times out in Chrome; Firefox is not available in this environment.
+
+## GitHub Pages hosting
+
+The Pages workflow builds the hosted Web package and publishes its extracted contents to `https://senesar.github.io/Firelock-Companion/`. Deployment needs a successful GitHub Actions run; the standalone and source archives are not uploaded.
+
 ## Army packet pagination and token cutting
 
 Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.

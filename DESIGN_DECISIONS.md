@@ -1,4 +1,4 @@
-# Firelock 198X project — design decisions and delivery checklist
+# TACOM 198X — design decisions and delivery checklist
 
 Review opened 2026-12-28. This is the design record for the unofficial Firelock 198X tool. Read alongside [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Keep this record when branches are reconciled.
 
@@ -8,7 +8,7 @@ Review opened 2026-12-28. This is the design record for the unofficial Firelock 
 
 | ID | Direction | Status |
 | --- | --- | --- |
-| D01 | Replace Firelock Companion. Require 198X in the public name. Retire Quartermaster due to a direct tabletop app conflict. TACOM 198X is the owner’s suggested candidate, pending review. | Name open |
+| D01 | TACOM 198X is the selected name for the unofficial Firelock 198X tool. Keep current application labels, repository, Pages path, save keys and file compatibility until the rollout is reviewed. | Name confirmed, rollout pending |
 | D02 | Direction A, a restrained period field manual. The NASA Graphics Standards Manual is the preferred reference pending detailed review. Warm paper, charcoal text, olive/navy emphasis, limited red warnings with text, compact headings, aligned figures, fine rules. Retain dark mode, readable text scaling and original project artwork. Avoid fake wear, stencils for body text, decorative badges and repeated boxed panels. | Accepted |
 | D03 | Home, Armies, Print, Play, Reference and Maps. Army and Print share one selection and piece IDs. Keep settings, offline access and recovery reachable. Resume the current game directly. | Accepted direction |
 | D04 | Search long lists locally. Keep short fixed choices native. Filter saved items, source sheets, stock and layers in context. Public Quick Lookup must never index private forces or saves. | Accepted direction |
@@ -20,7 +20,7 @@ Review opened 2026-12-28. This is the design record for the unofficial Firelock 
 
 ## Naming review — 2026-12-28
 
-TACOM 198X fits the tactical command terminology in Firelock. No exact app or game match appeared in the initial public web and indexed store searches. The abbreviation overlaps [U.S. Army TACOM](https://tacom.army.mil/), [TACOM21](https://dicomcorp.com/tacom21/) and the [TACOM FR developer listing](https://apps.apple.com/us/developer/tacom-fr/id1540265693). Compare Musterplate 198X and Map & Muster 198X as alternatives. This is a preliminary search only. No name or URL change has been made.
+TACOM 198X fits the tactical command terminology in Firelock. No exact app or game match appeared in the initial public web and indexed store searches. The abbreviation overlaps [U.S. Army TACOM](https://tacom.army.mil/), [TACOM21](https://dicomcorp.com/tacom21/) and the [TACOM FR developer listing](https://apps.apple.com/us/developer/tacom-fr/id1540265693). The owner selected TACOM 198X after this preliminary search. No public rename or URL change has been made.
 
 ## Reference review
 
@@ -69,8 +69,8 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 
 | Order | Work and exit condition | State / evidence |
 | --- | --- | --- |
-| 0 | Reconcile the hosted repair from main with develop. Verify packaged JS parses and starts, run python verify.py and check Chrome, Firefox and offline reopen before release. | Open. On Dec 28, main 2597309 parsed both print modules. develop adae944 failed both. [Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) succeeded. Deployment alone does not establish browser verification. |
-| 1 | Owner reviews references, working name and layout concepts before UI changes. | Open. Reference shortlist recorded. |
+| 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | Repair included in PR. Check merged state and verification in GitHub. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
+| 1 | Owner reviews references before UI changes. Name confirmed. | Open. Reference shortlist recorded. |
 | 2 | Prototype navigation and searchable controls. Pass keyboard, touch, privacy and offline checks. | Planned |
 | 3 | Compare army layouts using the protocol and record decisions by screen width. Implement the approved layout. | Planned |
 | 4 | Benchmark all nine scenarios before and after changes on Letter and A4. Compare page totals, text fit, straight cuts and blank space. Separate key and Avery labels. Preview and select pages while preserving IDs. Trial two-column references only when legibility and page counts improve. | Partial baseline from PRs 91–94. Reverify after branch repair. Physical print checks open. |
@@ -78,8 +78,17 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 | 6 | Verify hosted and standalone performance, cache upgrades, saved games and documentation. Preserve the current Pages path until a migration is tested. | Required for release |
 | 7 | Assess map print workflow against the physical tests above. | Lowest major feature priority |
 
+### Earlier work and follow-up
+
+- [91](https://github.com/Senesar/Firelock-Companion/pull/91) combined keys and aligned cutting strips. [92](https://github.com/Senesar/Firelock-Companion/pull/92) added page estimates. [93](https://github.com/Senesar/Firelock-Companion/pull/93) separated recipient ranges. [94](https://github.com/Senesar/Firelock-Companion/pull/94) aligned printed tables. The later compact packet merge and hosted repair supersede the original implementations.
+- [95](https://github.com/Senesar/Firelock-Companion/pull/95) was the integration into main. Numbers in earlier proposals were estimates. Track the five remaining print tasks under delivery item 4, including further token packing that preserves uniform strips.
+- After review, compare saved armies, map layers, source sheets, scenario lists, eligible transports and label stock for searchable selection. Keep advanced controls secondary. Test keyboard navigation, touch, cancellation and offline use.
+- Preserve the existing scenario and expansion filters. Review favorites, comparison, transport assignments, quantity editing, undo and warnings against the existing builder before proposing additions. Verify the rules source for each capability.
+- Keep [historical scope](SCOPE.md), [open checks](ROADMAP.md) and [release requirements](TESTING.md) separate. Proposed version numbers are unassigned.
+
 ### Change log
 
 - 2026-12-28 — Initial planning review. Owner selected the field-manual direction, requested deeper army-builder exploration and deprioritized general map editing. Public name, final layout and retirement of any map function remain undecided.
 
 - 2026-12-28 — Owner retired Quartermaster, suggested TACOM 198X and required 198X in the name. UI paused for desktop review. Phone and tablet use takes priority across all workspaces. Existing image preparation for gameplay is the map scope.
+- 2026-12-28 — Owner confirmed TACOM 198X. Desktop reference review is still pending. This supersedes the earlier naming proposals.

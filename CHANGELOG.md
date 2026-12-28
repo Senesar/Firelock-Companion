@@ -1,5 +1,19 @@
 # Change history
 
+## Unreleased — TACOM 198X integration
+
+- Consolidated the [decision register](DESIGN_DECISIONS.md), historical scope and outstanding checks. The public app retains its current name during review.
+- Included the decision register in source archives and added a JavaScript syntax check for builds on GitHub Actions.
+- Restored matched blind positions on full unit keys when the standalone private-key option is off.
+
+## Hosted JavaScript repair
+
+Removed duplicate packet and PDF code from the bundled source so the hosted and standalone apps parse and run their regression checks. Print review now accounts for separate unit-key pages.
+
+## GitHub Pages hosting
+
+The Pages workflow now builds and deploys the hosted Web package instead of publishing the repository root. The live site is linked from the README.
+
 ## Army packet pagination and token cutting
 
 Unit keys include paired blind positions. Private paperwork flows within one force, with a separate shared briefing and Letter sticker stock. Plain-paper markers use uniform strips and compare both orientations. Tests read actual PDF text and exercise mixed token sizes. Physical registration and cuts still need verification.
