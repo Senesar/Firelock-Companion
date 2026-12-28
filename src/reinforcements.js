@@ -1,6 +1,9 @@
 // FM 1-8X-2 pp. 43, 49–50. Keep public events in the board history.
 // Never derive a public prompt from a concealed casualty or a private roster.
-function validReinforcements(board) {
+function validReinforcements(board,missionId) {
+  // These fields belong only to their named scenario, including undo/redo.
+  if(board.insertion!==undefined && missionId!=='tabchak') return false;
+  if((board.arrivals!==undefined || board.tripwires!==undefined) && missionId!=='zaroj') return false;
   const t=board.tripwires;
   return (board.insertion===undefined||['pending','deployed'].includes(board.insertion)) &&
     (board.arrivals===undefined||(Array.isArray(board.arrivals)&&board.arrivals.length<=4&&

@@ -218,6 +218,18 @@ async function runTests() {
   );
   assert.equal(analyzeForce([[captain, 3]], 100).total, 20);
   assert.equal(analyzeForce([[rifles, 3]], 100).total, 10);
+  // FM 100-2-AP pp. 8, 12. Pair rounding applies across split entries.
+  for (let n=1;n<=12;n++) {
+    const count=n+1;
+    const report=analyzeForce([[rifles,1],[captain,3],[rifles,n]],200);
+    assert.equal(report.total,10+5*Math.ceil(count/2));
+    assert.equal(report.command,2);
+    assert.equal([...report.costs.values()].reduce((a,b)=>a+b,0),report.total);
+  }
+  for (const cap of [100,200,300]) {
+    const entries=[[nodes,4],[named("G1 “Ganglion”"),1]];
+    assert.equal(analyzeForce(entries,cap).total,analyzeForce([...entries].reverse(),cap).total);
+  }
   assert.equal(
     analyzeForce([[named("Type 71C “Tusker-KC”"), 1]], 100).total,
     40,
@@ -584,6 +596,12 @@ async function runTests() {
   }));
   setTransport(train, train[1], "0", "Tow");
   setTransport(train, train[2], "1", "Tow");
+  // A rejected cycle or cross-seat hitch must leave the prior train intact.
+  const priorTrain=JSON.stringify(train);
+  assert.throws(()=>setTransport(train,train[0],"2","Tow"),/loop/);
+  const stranger={...train[0],team:1,key:"other"};
+  assert.throws(()=>setTransport([...train,stranger],train[2],"other","Tow"),/own roster/);
+  assert.equal(JSON.stringify(train),priorTrain);
   const trainReport = transportReport(train).join(" ");
   assert(
     trainReport.includes("Chain load 6 / 16") &&
@@ -999,6 +1017,36 @@ async function runTests() {
         );
       }
     }
+  }
+  // FM 1-8X-2 pp. 9–54 and Group Demo pp. 3–4. Count printed pieces,
+  // including the Nail, excluding the three Shot-caller objective markers.
+  // Fixed allocations use their listed costs, not ordinary purchase prices.
+  const scenarioAudit = {
+    hackensack:[10,100,9,100], hill9:[14,200,14,200], dowager:[18,300,27,300],
+    ghent:[9,100,6,100], beast:[12,150,17,120], tabchak:[21,380,21,400],
+    zaroj:[33,575,42,550], manoel:[21,300,16,290], bauza:[23,400,43,400]
+  };
+  for (const [id,expected] of Object.entries(scenarioAudit)) {
+    const preset=byPreset.get(id);
+    const actual=[];
+    for (const side of [preset.blue,preset.gray]) {
+      let count=0, points=0;
+      for (const [key,n] of Object.entries(side.units)) {
+        const tile=byId.get(key);
+        assert(tile && !tile.antipodes, id+" "+key);
+        if (tile.blind) {
+          assert.equal(id,"zaroj");
+          assert.equal(side,preset.blue);
+          assert.equal(tile.blind,"dummy");
+          assert.equal(n,{"PROXY-RYGO-DUMMY-INF":5,"PROXY-RYGO-DUMMY-VEC":1}[key]);
+        }
+        count+=n;
+        points+=n*tile.points;
+      }
+      assert.equal(points,side.points,id);
+      actual.push(count,points);
+    }
+    assert.deepEqual(actual,expected,id);
   }
   let tutorialSheets;
   for (const preset of presets) {
@@ -1752,6 +1800,31 @@ async function runTests() {
   }
   const gameSave = newBattle(mission, four);
   {
+    const fresh = () => JSON.parse(JSON.stringify(gameSave));
+    assert.equal(parseBattle(JSON.stringify(gameSave)).units.length, 4);
+    for (const mutate of [
+      t => t.units[1].key = t.units[0].key,
+      t => t.units[0].key = " ",
+      t => t.units[0].id = catalog.find(tile => tile.blind).id,
+      t => t.board.insertion = "pending",
+      t => t.past.push({...t.board, arrivals:[1]}),
+      t => t.future.push({...t.board, tripwires:{empty:0,incursion:false,bavieca:false,tacom:false}})
+    ]) {
+      const copy = fresh();
+      mutate(copy);
+      assert.throws(()=>parseBattle(JSON.stringify(copy)), /Invalid game save/);
+    }
+    for (const empty of [0,1,2,3,4,5,6]) for (const incursion of [false,true])
+      for (const bavieca of [false,true]) for (const round of [4,5,7]) {
+        const expected=empty+Number(incursion)+Number(bavieca)+Number(round>=5);
+        for (const tacom of [false,true]) {
+          const tripwires={empty,incursion,bavieca,tacom};
+          assert(validReinforcements({tripwires},"zaroj"));
+          assert.equal(tripwireDice(round,tripwires),expected);
+        }
+      }
+  }
+  {
     const clickPrompt = (label) => {
       const find = (node) =>
         node.textContent === label
@@ -1765,6 +1838,20 @@ async function runTests() {
     reserveGame.board.step = 8;
     reserveGame.board.round = 5;
     installBattle(reserveGame);
+    // A core table owns lookup visibility even if a different army is being edited.
+    {
+      const previousRoster=state.roster;
+      try {
+        state.roster=new Map([[captain.id,1]]);
+        assert.equal(usesAntipodes(),false);
+        assert.equal(findPublicEntries("District Captain","Units",usesAntipodes(),true).length,0);
+        battle.units.push({id:captain.id});
+        assert.equal(usesAntipodes(),true);
+        assert(findPublicEntries("District Captain","Units",usesAntipodes(),true).length>0);
+        battle.units.pop();
+        assert.equal(usesAntipodes(),false);
+      } finally { state.roster=previousRoster; }
+    }
     clickPrompt("GRAYFOR inside Blue deployment zone · No");
     clickPrompt("Bavieca called, even if withdrawn · No");
     assert.equal(tripwireDice(4, battle.board.tripwires), 2);
