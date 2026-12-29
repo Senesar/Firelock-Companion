@@ -1255,6 +1255,11 @@ PROBE = """
       assert(!byId('force-options').open && byId('breakdown').offsetHeight,'compact force setup');
       assert(identity.getBoundingClientRect().right<=quantity.getBoundingClientRect().left,'wide row controls');
       assert(firstRow.querySelector('.thumbnail').offsetWidth>=56,'catalogue artwork size');
+      const detailBox=firstRow.querySelector('.unit-details');
+      assert(detailBox.getBoundingClientRect().left>=quantity.getBoundingClientRect().right,'wide inline details');
+      detailBox.open=true;
+      assert(detailBox.getBoundingClientRect().top>=identity.getBoundingClientRect().bottom,'expanded details below row');
+      detailBox.open=false;
       trigger.click();
       assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
       const [left,centre,right]=columns();

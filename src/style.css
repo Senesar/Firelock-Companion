@@ -754,6 +754,13 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   #catalog .unit-actions { grid-column:2; grid-row:1; }
   #catalog .unit-details:not([open]) { grid-column:1/-1; }
 }
+@container (min-width:40rem) {
+  #catalog .unit-card:has(.unit-details:not([open])) {
+    grid-template-columns:minmax(0,1fr) auto auto;
+    column-gap:1rem;
+  }
+  #catalog .unit-details:not([open]) { grid-row:1; grid-column:3; }
+}
 .record-caption { color:var(--muted); font-weight:650; }
 .record-copy strong { color:var(--heading); }
 .record-current,.record-next { display:block; }
