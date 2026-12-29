@@ -39,33 +39,46 @@ function linkedRules(tile) {
     new RegExp('\\b'+term.toLowerCase()+'\\b').test(text)));
 }
 
+function ruleHeading(title,source) {
+  const summary=element('summary','',title);
+  summary.append(element('cite','rule-source',source));
+  return summary;
+}
+
 function renderRules() {
   const expanded=usesAntipodes();
   syncVolleyRules(expanded);
   const output=control('results'), search=foldLookup(control('lookup').value.trim());
-  const favorites=ruleHistory('favorites');
+  const terms=search.split(/\s+/);
+  let favorites=ruleHistory('favorites');
   const filter=control('rule-filter').value;
   const names=filter==='Recent' ? ruleHistory('recent') : filter==='Favorites' ? favorites : Object.keys(details.rules);
   output.replaceChildren();
   for(const name of names) {
     const [page,body]=details.rules[name];
     if(!expanded&&expansionRule(page)) continue;
-    if(!foldLookup([ruleTitle(name),page,body].join(' ')).includes(search)) continue;
+    const text=foldLookup([ruleTitle(name),ruleSource(page),body].join(' '));
+    if(!terms.every(term=>text.includes(term))) continue;
     const item=element('details','unit-details');
     const star=element('button','button small',favorites.includes(name)?'Remove favorite':'Save favorite');
     star.addEventListener('click',()=>{
       const next=favorites.includes(name)?favorites.filter(n=>n!==name):[name,...favorites];
       savePreference(game.version+'.favorites',JSON.stringify(next));
-      renderRules();
+      favorites=ruleHistory('favorites');
+      if(filter==='Favorites') renderRules();
+      else star.textContent=favorites.includes(name)?'Remove favorite':'Save favorite';
     });
-    item.append(element('summary','',ruleTitle(name)+' · '+ruleSource(page)),element('p','',body),star);
+    item.append(ruleHeading(ruleTitle(name),ruleSource(page)),element('p','',body),star);
     item.addEventListener('toggle',()=>{
       if(item.open) savePreference(game.version+'.recent',JSON.stringify([name,...ruleHistory('recent').filter(n=>n!==name)].slice(0,10)));
     });
     output.append(item);
     item.open=search===foldLookup(name);
   }
-  if(!output.children.length) output.append(element('p','','No matching entries.'));
+  const count=output.children.length;
+  control('rule-count').textContent=count ? count+(count===1?' rule':' rules') :
+    search?'No matching rules. Try fewer words.':
+    filter==='Favorites'?'Open a rule and choose Save favorite.':'No recent rules.';
 }
 
 let builderProfilesVisible=false;
@@ -143,7 +156,10 @@ function initializeTableRules() {
     if(dialog.open||tools.parentElement!==body) return;
     control('reference-dock').append(tools);
     manualReady=false;
-    if(control('reference').hidden) control('results').replaceChildren();
+    if(control('reference').hidden) {
+      control('results').replaceChildren();
+      control('rule-count').textContent='';
+    }
     for(const key of names) control(key).hidden=false;
   }
   for(const name of names)
