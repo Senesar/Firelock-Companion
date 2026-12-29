@@ -1,5 +1,6 @@
 // Keep one mounted roster and preview so navigation preserves hand-placed pieces.
-const routes = ['home', 'builder', 'scenarios', 'reference', 'maps', 'assistant', 'settings'];
+const workspaces = ['home','builder','print','assistant','reference','maps'];
+const routes = [...workspaces,'scenarios','settings'];
 
 // Show only public session information on the shared home screen.
 function renderHome() {
@@ -42,7 +43,10 @@ function showBuilderTool(tool) {
   const army=tool==='army', sheets=tool==='sheets';
   // All tools share a workspace. Identify the active one in the browser tab
   // without including private roster or scenario data.
-  document.title=control('build-'+tool).textContent+' · Army & print · Firelock 198X '+game.version;
+  const destination=army?'builder':'print';
+  const name=control('nav-'+destination).textContent;
+  control('workspace-heading').textContent=name;
+  document.title=(army?name:control('build-'+tool).textContent+' · '+name)+' · TACOM 198X';
   for(const key of ['army','sheets','tokens'])
     control('build-'+key).setAttribute('aria-pressed',String(key===tool));
   control('army-tools').hidden=control('unit-browser').hidden=!army;
@@ -53,7 +57,10 @@ function showBuilderTool(tool) {
 }
 function showView() {
   const hash = location.hash.slice(1);
-  const view = routes.includes(hash) ? hash : 'builder';
+  // Preserve original links, including the direct sheet focus target.
+  const view = ['sheet-panel','tokens'].includes(hash)?'print':
+    hash==='armies'?'builder':hash==='play'?'assistant':
+    routes.includes(hash)?hash:'builder';
   control('route-picker').value=view;
   const root=workspaceRoot(view);
   root.tabIndex=-1;
@@ -71,15 +78,17 @@ function showView() {
     const active = route === view;
     const link = control('nav-' + route);
     link.setAttribute('aria-current', active ? 'page' : 'false');
-    control(route).hidden = !active;
+    // Only one main exists for Armies and Print.
+    if(route!=='print') control(route).hidden = workspaceRoot(route)!==root;
     if (active) {
-      document.title = link.textContent + ' · Firelock 198X ' + game.version;
+      document.title = link.textContent + ' · TACOM 198X';
       link.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
   }
   if(view==='assistant') showSession();
   else syncBattleTimers();
-  if(view==='builder') showBuilderTool(['sheet-panel','print'].includes(hash)?'sheets':'army');
+  if(view==='builder') showBuilderTool('army');
+  if(view==='print') showBuilderTool(hash==='tokens'?'tokens':'sheets');
   if (view === 'reference' && !control('kill-image').src) {
     control('kill-image').src = artworkSource(resources.killTable);
   }
@@ -199,11 +208,21 @@ function initializeInterface() {
     status.focus({preventScroll:true});
     status.scrollIntoView({block:'center'});
   };
+  // Update the same mounted workspace synchronously. Back/forward dispatch
+  // hashchange, while the local tool switch keeps focus on the button.
+  function switchTool(tool) {
+    const hash={army:'#builder',sheets:'#print',tokens:'#tokens'}[tool];
+    if(location.hash!==hash) {
+      try { history.pushState(null,'',hash); }
+      catch { location.hash=hash; }
+    }
+    showView();
+  }
   for(const tool of ['army','sheets','tokens'])
-    control('build-'+tool).onclick=()=>showBuilderTool(tool);
+    control('build-'+tool).onclick=()=>switchTool(tool);
   for(const [id,tool] of [['jump','sheets'],['edit-army','army']]) {
     control(id).onclick=()=>{
-      showBuilderTool(tool);
+      switchTool(tool);
       control('build-'+tool).focus({preventScroll:true});
       control('builder').scrollIntoView?.({block:'start'});
     };

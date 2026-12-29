@@ -556,6 +556,9 @@ PROBE = """
       await changed;
     }
     await visitWorkspace('#builder');
+    assert(document.querySelector('.brand').textContent.trim()==='TACOM 198X','shell name');
+    assert([...document.querySelectorAll('.destinations a')].map(link=>link.textContent).join('|')===
+      'Home|Armies|Print|Play|Reference|Maps','six destinations');
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
     const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
@@ -573,6 +576,7 @@ PROBE = """
     assert(JSON.stringify([...state.roster])===beforeFilters&&state.pages===originalPages,'preserve roster and sheets');
     control('build-sheets').click();
     assert(!control('sheet-controls').hidden&&control('unit-browser').hidden,'sheet mode');
+    assert(location.hash==='#print' && control('route-picker').value==='print','direct print address');
     control('quick-review').click();
     assert(control('print-checks').open&&document.activeElement===control('print-review')&&control('print-review').textContent,'direct sheet review');
     control('print-checks').open=false;
@@ -721,11 +725,24 @@ PROBE = """
       control('save-mission').click();
       assert(selectedPreset().preset.id==='custom-0'&&JSON.parse(readStored(storedKey)).length===1,'scenario retry');
     }
+    for(const [direction,hash] of [['back','#tokens'],['forward','#builder']]) {
+      const moved=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
+      history[direction]();
+      await moved;
+      assert(location.hash===hash && state.pages===originalPages && control('tokens').hidden===(hash==='#builder'),'tool history '+direction);
+    }
+    await visitWorkspace('#armies');
+    assert(!control('unit-browser').hidden,'armies alias');
+    await visitWorkspace('#play');
+    assert(!control('assistant').hidden,'play alias');
     await visitWorkspace('#sheet-panel');
     assert(document.activeElement===control('sheet-panel'),'sheet jump focus');
     for(const name of routes) {
       await visitWorkspace('#'+name);
       const main=control(name==='print'?'builder':name);
+      assert(document.title.endsWith('TACOM 198X') && control('route-picker').value===name,'title and picker '+name);
+      assert(document.querySelectorAll('main:not([hidden])').length===1 &&
+        document.querySelector('.routes [aria-current="page"]')===control('nav-'+name),'active workspace '+name);
       assert(document.activeElement===main&&main.getAttribute('aria-label')===control('nav-'+name).textContent,'workspace focus '+name);
       control('find-open').focus();
       control('skip-workspace').click();
@@ -1240,7 +1257,7 @@ PROBE = """
               .sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right)[0];
             failures.push(width+' '+scale+'% '+route+' '+root.scrollWidth+' '+(offender?.id||offender?.className||offender?.tagName));
           }
-          assert(byId('route-picker').value===(['print','tokens'].includes(route)?'builder':route),'workspace selection');
+          assert(byId('route-picker').value===(route==='tokens'?'print':route),'workspace selection');
           if(width<1024) assert(byId('route-picker').getBoundingClientRect().height>=44,'compact navigation');
         }
       }

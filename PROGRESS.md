@@ -1,5 +1,9 @@
 # Development handoff
 
+## V11-07 · TACOM 198X navigation
+
+2026-12-29 · [PR 117](https://github.com/Senesar/Firelock-Companion/pull/117) introduces Home, Armies, Print, Play, Reference and Maps. Scenarios and Settings remain available alongside the six destinations. Armies and Print share the mounted roster. Existing bookmarks, save keys, backup format and download names remain valid. Pages is managed separately.
+
 ## V11-06 · Searchable choices
 
 2026-12-29 · [PR 116](https://github.com/Senesar/Firelock-Companion/pull/116) adds local search beside 15 native selectors when they reach eight options. Filter sheets by faction, armies by folder and reprints by sheet. Search displays 30 results at a time and commits through the original control. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52548551994) on both builds with Chrome and Firefox. Next is V11-07, the TACOM 198X shell, navigation, legacy links and shared utilities. Recheck the existing title timer after migration. Carry forward Safari, device, screen reader and Pages preview verification.
