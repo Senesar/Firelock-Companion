@@ -2,7 +2,7 @@
 
 ## Phase 3 · Settings and dialogs
 
-2026-12-29 · [PR 128](https://github.com/Senesar/Firelock-Companion/pull/128) · V11-08 UI review · Put appearance first. Expose the existing theme and scale choices directly, separate backup download and restore, and align dialog headers and actions. Physical review and Army approval remain open.
+2026-12-29 · [PR 128](https://github.com/Senesar/Firelock-Companion/pull/128) · V11-08 UI review · Put appearance first. Expose the existing theme and scale choices directly, separate backup download and restore, and align dialog headers and actions. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52634560611) including live theme and scale changes at phone width. Physical review and Army approval remain open.
 
 ## Phase 3 · Combat reference
 
