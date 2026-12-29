@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Rule readability
+
+2026-12-29 · [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · V11-08 UI review · Field manual and Quick Lookup share rule headings and italic citations. Search by words in any order. Keep the open entry when saving a favorite. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52629056121). Physical review and Army approval remain open.
+
 ## Phase 3 · Saved armies and scenario selection
 
 2026-12-29 · [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · V11-08 review · Group folder management and transfers separately from revision controls. Show match and revision counts, full scenario titles and points by side. Physical review and Army approval remain open. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52623639397).

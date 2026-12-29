@@ -955,3 +955,30 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .scenario-title { font-size:1.2rem; }
 .scenario-totals { font-weight:700; }
 #scenarios .scenario-actions small { font-size:var(--type-label); line-height:1.45; }
+
+/* Field manual and public lookup share the same reading layout. */
+#manual .army-fields { margin-top:1rem; }
+#manual .army-fields label:first-child { flex-grow:3; }
+#manual #rule-count { margin-block:.5rem; font-weight:650; font-variant-numeric:tabular-nums; }
+#manual #results { max-height:clamp(18rem,55dvh,48rem); }
+#table-tool-body #manual #results { max-height:none; }
+:is(#results,#find-results) .unit-details {
+  border-top:1px solid var(--line); overflow-wrap:anywhere; min-width:0;
+}
+:is(#results,#find-results) .unit-details > summary {
+  font-size:1.0625rem; line-height:1.4; font-weight:700;
+  padding:.8rem; min-height:48px; text-transform:none; letter-spacing:normal;
+}
+:is(#results,#find-results) .unit-details[open] {
+  box-shadow:inset 3px 0 var(--action); padding-bottom:.75rem;
+}
+:is(#results,#find-results) .unit-details[open] > summary,
+:is(#results,#find-results) summary:hover { background:var(--hover); color:var(--ink); }
+:is(#results,#find-results) .rule-source {
+  display:block; margin-top:.25rem; font-size:1rem; font-style:italic; font-weight:400; line-height:1.45; color:var(--muted);
+}
+:is(#results,#find-results) .unit-details p {
+  max-width:70ch; margin:.7rem 1rem 0; line-height:1.6; font-size:1rem; white-space:pre-line;
+}
+#results .unit-details .button { margin:.85rem 1rem 0; min-height:44px; max-width:calc(100% - 2rem); }
+#quick-find :is(.button,input,select), #manual :is(input,select) { min-height:44px; }

@@ -45,10 +45,12 @@ function initializeQuickFind() {
     const start=shown;
     for(const match of matches.slice(shown,shown+20)) {
       const box=element('details','unit-details');
-      const summary=element('summary','',match.kind+' · '+match.title);
+      const title=match.kind+' · '+match.title;
+      const summary=match.kind==='Rules'?ruleHeading(title,match.lines[1]):element('summary','',title);
       if(match.kind==='Units') summary.append(element('small','',match.lines[0]));
       box.append(summary);
-      for(const line of match.kind==='Units'?match.lines.slice(1):match.lines) box.append(element('p','',line));
+      const lines=match.kind==='Units'?match.lines.slice(1):match.kind==='Rules'?match.lines.slice(0,1):match.lines;
+      for(const line of lines) box.append(element('p','',line));
       results.append(box);
       shown++;
     }
