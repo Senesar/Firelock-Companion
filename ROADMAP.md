@@ -29,7 +29,7 @@ Use these stable work IDs even if GitHub allocates different numbers. Tickets ar
 
 - [x] V11-01 · Reconcile decisions, roadmap, shared specification and contributor workflow.
 - [x] V11-02 · Feature inventory, overlap decisions, reproducible regression baseline and rollback references.
-- [ ] V11-03 · Design tokens, typography, themes and contrast.
+- [x] V11-03 · Design tokens, typography, themes and contrast.
 - [ ] V11-04 · Responsive layout, scaling, rotation and state retention.
 - [ ] V11-05 · Reusable inputs, steppers, dialogs, notifications, focus and undo feedback.
 - [ ] V11-06 · Offline searchable comboboxes and hierarchical group selection.
