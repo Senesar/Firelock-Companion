@@ -37,6 +37,16 @@ Open these with the same question in mind. How quickly can a player locate a uni
 | [NASA 1975 manual](https://standardsmanual.com/products/nasa-graphics-standards-manual/) · [FM 21-76 page scans](https://commons.wikimedia.org/wiki/File:FM_21-76_Survival_June_1992.pdf) | Study hierarchy, page numbering, figures and printed rules. These are print references. | Adapt typography and spacing across the interface and PDFs. Keep the screen legible in poor light. |
 | [Acrobat poster printing](https://helpx.adobe.com/au/acrobat/desktop/print-documents/booklets-posters-banners/posters-banners.html) | Review overlap, scale and assembly marks. | Show physical size, sheet grid and calibration together. |
 
+## Army builder interaction study
+
+2026-12-28 · D05 / D10 · The first study felt stiff and gave too little feedback. The second standalone study tests the following proposals before any application edits.
+
+- Keep search, category, favourites and scroll position while inspecting a unit. Separate selection from adding a copy. Show quantity in the catalogue and extended cost on the roster.
+- Use Federal illustrations and profile data to anchor the record. Use a clearly selected row, compact group headings and a restrained change highlight. Keep all information available with reduced motion and without hover.
+- Preview the point balance after the next addition. Keep over-limit builds editable, identify the excess in text and offer undo. Keep feedback close to the affected control.
+- Test a dedicated record on desktop, a temporary inspector over the roster on a tablet and a single workspace with direct unit, record and force navigation on a phone. No winning layout selected.
+- Standalone test only. Scripted checks covered 35 sample records, search, budget, quantities, undo and redo. Visual browser verification, touch and screen reader review remain open. Keep manual illustrations out of distribution pending an asset review.
+
 ## Army builder review protocol
 
 2026-12-28 · D05 / D10 · Standalone comparison requested. Start with C on phones, A on landscape tablets and B on wide desktops. Compare A and C in portrait. Use a 200-point sample force, search Tusker, add two Tusker-Ks, remove one and undo. Preserve the same quantities and search when switching. Test an over-budget addition. This exercise covers interaction only. Full army legality, asynchronous loading, screen readers and physical device testing remain open. No winner selected.
