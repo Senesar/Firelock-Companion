@@ -95,6 +95,47 @@ function recordStats(stats) {
   return grid;
 }
 
+// Interpret only layout cues. Keep punctuation, dice expressions, grades
+// and unusual printed fields intact even when a line is unrecognized.
+function equipmentRows(lines) {
+  const rows=[];
+  const startsProfile=/^(?:(?:All|Inf\*?|Vec|Gnd|Air)(?:\/(?:Inf|Vec|Air))?,\s*)?(?:R\d|D\d|A(?:\d|\+)|S(?:\d|\[))/;
+  for(const [i,text] of lines.entries()) {
+    const previous=rows.at(-1);
+    const ammo=text.startsWith('→');
+    const weapon=!ammo && !startsProfile.test(text) && !text.trimEnd().endsWith(',') &&
+      startsProfile.test(lines[i+1]||'');
+    if(!ammo && !weapon && previous?.kind==='text' && previous.text.trimEnd().endsWith(',')) {
+      previous.text+=' '+text;
+    } else {
+      rows.push({kind:ammo?'ammo':weapon?'weapon':'text',text});
+    }
+  }
+  return rows;
+}
+
+function recordEquipment(lines) {
+  const list=element('div','equipment-list');
+  let group=list;
+  for(const {kind,text} of equipmentRows(lines)) {
+    if(kind!=='text') {
+      group=element('div','equipment-'+kind);
+      group.append(element('strong','',text));
+      list.append(group);
+      continue;
+    }
+    const line=element('div','equipment-line');
+    // Emphasize stat tokens only at field boundaries, never inside
+    // weapon names, traits or prose. Keep the original commas for copying.
+    for(const part of text.split(/(,\s*)/)) {
+      const stat=/^[RASD](?:\d|\+|\[)[^\s,]*$/.test(part);
+      line.append(stat?element('b','equipment-value',part):part);
+    }
+    group.append(line);
+  }
+  return list;
+}
+
 function recordBody(tile) {
   const body=control('record-body'), p=tile.profile;
   const hero=element('div','record-art');
@@ -122,21 +163,17 @@ function recordBody(tile) {
   equipment.append(element('summary','','Equipment and rules'));
   const warning=footprintWarning(tile);
   if(warning) equipment.append(element('p','warning',warning));
-  // Preserve printed notation and order. Only style headings followed by a
-  // weapon profile, and keep ammunition indented under its parent weapon.
-  let continuation=null;
-  p.lines.forEach((line,i)=>{
-    const ammo=line.startsWith('→');
-    const heading=ammo || (!line.endsWith(',') && /^(?:D\d|[^,]+,\s*R\d)/.test(p.lines[i+1]||''));
-    // Printed column wraps should follow the available width on screen.
-    const block=continuation && !heading?continuation:element(heading?'strong':'div',ammo?'record-ammo':'');
-    if(block===continuation) block.textContent+=' '+line;
-    else {
-      block.textContent=line;
-      equipment.append(block);
+  const list=recordEquipment(p.lines);
+  if(list.querySelector('.equipment-value')) {
+    const key=element('div','equipment-key');
+    for(const [code,label] of [['R','Range'],['A','Accuracy'],['S','Strength'],['D','Dice']]) {
+      const item=element('span');
+      item.append(element('b','',code),' '+label);
+      key.append(item);
     }
-    continuation=!heading && line.trimEnd().endsWith(',')?block:null;
-  });
+    equipment.append(key);
+  }
+  equipment.append(list);
   const source=p.source.replace(/ · (?:\d+\.\d+\.\d+ · )?PDF p\. /,' · p.');
   const book=source.startsWith('FM 100-1-8X')?'The Federal States-Army':tile.faction;
   equipment.append(element('cite','',(tile.antipodes?'Antipodes · ':'')+book+', '+source));

@@ -631,19 +631,36 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .record-pane { min-width:0; background:var(--paper); border:1px solid var(--line); overflow-wrap:anywhere; container-type:inline-size; }
 .record-pane, #unit-browser { scroll-margin-top:calc(var(--nav-height,62px) + .5rem); }
 .record-header,.record-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; padding:.65rem; background:var(--surface); }
-.record-actions { position:sticky; bottom:0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+.record-actions { position:sticky; z-index:2; bottom:0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
 #record-cost { flex:1 1 12rem; line-height:1.5; }
 #record-cost.over .record-next { color:var(--warning); }
-.record-art { color:#101e29; background-color:#e6e5db;
+.record-art { overflow:clip; color:#101e29; background-color:#e6e5db;
   background-image:linear-gradient(#283c4814 1px,transparent 1px),linear-gradient(90deg,#283c4814 1px,transparent 1px);
   background-size:24px 24px; }
-.record-role { padding:1rem; font-size:var(--type-label); }
-.record-art img { display:block; width:94%; margin:auto; height:clamp(7rem,40cqi,18rem); object-fit:contain; }
-.record-title { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; padding:4rem 1rem 1rem; gap:.35rem;
-  background:linear-gradient(168deg,transparent 12%,rgba(23,35,45,.17) 68%,rgba(23,35,45,.125)); }
-.record-title h2 { font-size:clamp(1.5rem,6cqi,2.5rem); line-height:1.2; }
-.record-title strong { max-width:12ch; text-align:right; }
-.record-title span { grid-column:1/-1; }
+.record-role {
+  padding:clamp(.75rem,3cqi,1.25rem) 1rem .5rem;
+  font-size:var(--type-label); font-weight:650; letter-spacing:.025em;
+}
+.record-art img {
+  position:relative; z-index:1; display:block; margin:auto; width:94%;
+  height:clamp(8rem,48cqi,19rem); object-fit:contain;
+  filter:drop-shadow(0 3px 3px #101e2926);
+}
+/* Cast the shadow behind the title. The grid remains continuous underneath
+   and the transition overlaps the illustration without tinting it. */
+.record-title {
+  position:relative; isolation:isolate; display:grid;
+  grid-template-columns:minmax(0,1fr) auto; align-items:end;
+  padding:.8rem clamp(.8rem,3cqi,1.4rem) 1.1rem; gap:.4rem .75rem;
+}
+.record-title::before {
+  content:""; position:absolute; inset:clamp(-92px,-12cqi,-54px) 0 0; z-index:-1;
+  background:linear-gradient(176deg,transparent 10%,rgba(23,35,45,.17) 52%,rgba(23,35,45,.125));
+  pointer-events:none;
+}
+.record-title h2 { font-size:clamp(1.65rem,6.5cqi,2.65rem); line-height:1.1; letter-spacing:-.02em; }
+.record-title strong { max-width:12ch; text-align:right; line-height:1.3; font-variant-numeric:tabular-nums; }
+.record-title span { grid-column:1/-1; line-height:1.4; }
 .record-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin:0; background:var(--line); }
 .record-stats > div { display:grid; align-content:center; gap:.4rem; text-align:center; padding:.85rem .2rem; background:var(--surface); }
 .record-stats dt { font-weight:600; color:var(--muted); }
@@ -652,10 +669,21 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .record-copy,.record-pane .profile-rules { padding:.9rem; }
 .record-copy { font-size:var(--type-equipment); line-height:1.55; }
 .record-copy summary { text-transform:none; letter-spacing:normal; font-size:1.1rem; min-height:44px; }
-.record-copy strong { display:block; margin-top:.8rem; padding-top:.65rem; border-top:1px solid var(--line); }
-.record-copy cite { display:block; margin-top:1rem; font-weight:400; }
-.record-copy .record-ammo { padding:.35rem 0 0 .75rem; color:var(--heading); border:0; }
-.record-ammo + div { padding-inline-start:1.5rem; }
+.equipment-key {
+  display:flex; flex-wrap:wrap; gap:.35rem 1rem; padding-bottom:.85rem;
+  font-size:var(--type-label); color:var(--muted);
+}
+.equipment-key b { color:var(--heading); }
+.equipment-key span { white-space:nowrap; }
+.equipment-weapon { border-top:1px solid var(--line); margin-top:.85rem; padding-top:.85rem; }
+.equipment-list strong { display:block; line-height:1.35; margin-bottom:.3rem; }
+.equipment-value { font-variant-numeric:tabular-nums; font-weight:650; }
+.equipment-ammo {
+  border-inline-start:2px solid var(--action); padding-inline-start:.8rem;
+  margin:.8rem 0 .8rem clamp(0rem,2cqi,.9rem);
+}
+.equipment-ammo strong { color:var(--ink); }
+.record-copy cite { display:block; margin-top:1.25rem; font-weight:400; font-style:italic; }
 @container (width < 23rem) {
   .record-title { grid-template-columns:1fr; }
   .record-title strong { text-align:left; max-width:none; }
@@ -798,7 +826,21 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .record-actions { box-shadow:0 -5px 14px #0002; }
 .record-actions .stepper:last-child { color:var(--on-action); background:var(--action); font-weight:750; }
 :root[data-theme="contrast"] .record-art { background:var(--surface); color:var(--ink); }
-:root[data-theme="contrast"] .record-title { background:none; }
+:root[data-theme="contrast"] .record-title::before { display:none; }
+:root[data-theme="contrast"] .record-art img { filter:none; }
+@media (max-height:30rem) {
+  @container (min-width:30rem) {
+    .record-art:has(img) {
+      display:grid; grid-template-columns:42% minmax(0,1fr);
+      grid-template-rows:auto 1fr; align-items:center;
+    }
+    .record-art img { grid-column:1; grid-row:1/3; height:clamp(6rem,30dvh,10rem); }
+    .record-role,.record-title { grid-column:2; }
+    .record-title { grid-template-columns:1fr; padding-top:.4rem; }
+    .record-title strong { text-align:left; max-width:none; }
+    .record-title::before { left:-72%; }
+  }
+}
 
 /* Give listed prices and the actual cost of the full line distinct positions. */
 #catalog .unit-faction { display:flex; align-items:baseline; gap:.15rem .45rem; flex-wrap:wrap; }

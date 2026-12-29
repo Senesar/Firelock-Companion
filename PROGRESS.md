@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Record artwork and equipment
+
+2026-12-29 · [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) scales the existing record image with the pane, places it beside the title in short landscape views, and extends the soft shading behind the name. Weapon profiles keep their printed notation. Range-first entries and ammunition now have distinct headings. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958) for artwork, stat and equipment layout. Continue UI review on physical screens before Print. Existing thumbnail resolution and visual approval remain open.
+
 ## Phase 3 · Catalogue navigation
 
 2026-12-29 · [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) puts faction, source and ability controls behind Filters beside search, with live counts and removable selections. Panel tabs stay visible while browsing on taller screens. Catalogue pagination uses a single row. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52598487786) on Chrome and Firefox for both builds. Continue the visual review on touch devices before Print.
