@@ -108,3 +108,5 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 - 2026-12-28 — Skip equivalent compact orders and stop strictly losing candidates. Check actual PDF page sizes and modelled strip geometry for all 18 full packets. Physical calibration and mobile device timing remain open. [Audit](AUDIT.md).
 
 [PR #102](https://github.com/Senesar/Firelock-Companion/pull/102) includes the repeatable placement comparison against #101. All 240 local cases matched before submission. Keep runtime measurements informational.
+
+- 2026-12-28 — Exercise cached Game Night scoring in portrait, offline recovery and undo in landscape, then recovery and redo at phone width. Browser simulation only. Physical restart and touch checks remain open. See [offline recovery checks](TESTING.md). No interface changes.
