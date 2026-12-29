@@ -151,3 +151,7 @@ Reproduce the compact layout comparison from the repository root with a trusted 
 git show 102021f163be3e7d81bed4775ee7ce17da861acd:src/layout.js > /tmp/previous-layout.js
 node benchmark-layout.cjs /tmp/previous-layout.js
 ```
+
+## Offline score recovery
+
+After disconnecting the hosted test server, score Blue once at 768 × 1024. Close the frame, reopen from cache at 1024 × 768, confirm 1–0 and undo. Close again, reopen at 390 × 844, confirm 0–0 and redo to 1–0. The frames share browser storage. On physical hardware repeat with airplane mode and a full browser restart on the same device. Record browser, OS, score, history and any visible private orders.

@@ -1126,7 +1126,48 @@ PROBE = """
         clientX:bounds.left+bounds.width/2,clientY:bounds.top+bounds.height/2,bubbles:true}));
       assert(JSON.parse(readPreference(mapStorage)).items.length===1,'touch stamp');
       byId('map-undo').click();
+
+      // Exercise the real offline save path across independent documents.
+      // The test server stays disconnected through both subsequent launches.
+      frame.style.width='768px';
+      frame.style.height='1024px';
+      go('assistant');
+      const score=page=>[...page.querySelectorAll('#session .night-team strong')]
+        .map(node=>node.textContent).join(',');
+      assert(score(doc)==='0,0','initial offline score');
+      const award=[...doc.querySelectorAll('#session .night-team button')]
+        .find(node=>node.textContent==='+1 VP');
+      award.click();
+      assert(score(doc)==='1,0','portrait score');
       frame.remove();
+
+      async function resumeOffline(width,height,expected) {
+        const next=document.createElement('iframe');
+        next.style.width=width+'px';
+        next.style.height=height+'px';
+        next.src='./index.html#assistant';
+        document.body.append(next);
+        await waitFor(()=>next.contentDocument?.getElementById('pack-badge')?.textContent==='Offline ready',
+          20,'offline resume '+width);
+        const page=next.contentDocument;
+        const night=page.getElementById('game-night');
+        if(night.getAttribute('aria-pressed')!=='true') night.click();
+        assert(score(page)===expected,'restored score '+width+' '+score(page));
+        return next;
+      }
+      function historyAction(next,action,expected) {
+        const page=next.contentDocument;
+        const target=page.querySelector('#session [data-table-action="'+action+'"]');
+        assert(target&&!target.disabled,'offline history '+action);
+        target.click();
+        assert(score(page)===expected,'offline '+action+' '+score(page));
+      }
+      const landscape=await resumeOffline(1024,768,'1,0');
+      historyAction(landscape,'undo','0,0');
+      landscape.remove();
+      const phone=await resumeOffline(390,844,'0,0');
+      historyAction(phone,'redo','1,0');
+      phone.remove();
     }
     result('passed');
   } catch(error) {result('failed '+String(error).slice(0,250));}
