@@ -17,11 +17,17 @@ function initializeRecord() {
       target.scrollIntoView({block:'start'});
     };
   }
+  control('record-favorite').onclick=()=>{
+    toggleArmyFavorite(inspected.tile);
+    renderCatalog();
+  };
   control('record-back').onclick=()=>{
-    const {origin,opener,scroll}=inspected;
+    const {origin,opener,scroll} = inspected;
     showArmyPane(origin);
     const fallback=control(origin==='units'?'search':'sheet-panel');
-    const target=opener.isConnected?opener:fallback;
+    const replacement=[...control(origin==='units'?'catalog':'roster-items').querySelectorAll('.record-link')]
+      .find(link=>link.getAttribute('aria-pressed')==='true');
+    const target=opener.isConnected?opener:replacement||fallback;
     target.focus({preventScroll:true});
     window.scrollTo(0,scroll);
     if(target.getBoundingClientRect().top<control('pane-units').getBoundingClientRect().bottom ||
@@ -120,21 +126,22 @@ function updateRecordCost() {
     if(entry.side===side) entries.push([entry.tile,n]);
   }
   const cap=state.caps[side||'main'];
-  const total=list=>analyzeForce(list,cap,state.exceptions).total;
-  const now=total(entries), next=total([...entries,[tile,1]]);
+  const report=analyzeForce(entries,cap,state.exceptions);
+  const now=report.total, next=analyzeForce([...entries,[tile,1]],cap,state.exceptions).total;
+  const line=report.lineCosts.get(tile.groupId)||0;
   const count=groupQuantity(tile,side);
   const field=control('record-quantity').querySelector('input');
   if(field) field.value=count;
   const balance=cap-next;
   const cost=control('record-cost');
-  cost.textContent=sideLabel(side)+' · '+now+'/'+cap+' pts · '+count+' in force · '+
+  cost.textContent=sideLabel(side)+' · '+now+'/'+cap+' pts · '+count+' in force ('+line+' pts) · '+
     (count>=maxQuantity?'Maximum quantity':'Next +'+(next-now)+' pts · '+Math.abs(balance)+(balance<0?' over':' remaining'));
   cost.classList.toggle('over',balance<0 && count<maxQuantity);
 }
 
 function syncRecord(rebuild=false) {
   if(!inspected) return;
-  const pane=control('unit-record');
+  const pane = control('unit-record');
   const {tile}=inspected;
   if((tile.antipodes&&!state.expanded)||(tile.scenario&&!state.showScenario)) {
     inspected=null;
@@ -155,6 +162,10 @@ function syncRecord(rebuild=false) {
     recordBody(tile);
     control('record-quantity').replaceChildren(quantityControl(tile,inspected.side));
   }
+  const favorite=control('record-favorite');
+  const saved=collection.favorite.includes(tile.groupId);
+  favorite.setAttribute('aria-pressed',String(saved));
+  favorite.textContent=saved?'★ Favorite':'☆ Favorite';
   pane.hidden=false;
   control('pane-record').disabled=false;
   for(const link of document.querySelectorAll('.record-link'))

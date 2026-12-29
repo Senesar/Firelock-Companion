@@ -34,6 +34,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     groups.set(tile.groupId, group);
   }
   let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0, ineligible = 0;
+  const lineCosts = new Map();
   const costs = new Map(), factions = new Set(), tags = new Set(), warnings = [], notes = [];
   const towRatings = [], loads = [];
   let wagons=0;
@@ -54,6 +55,7 @@ function analyzeForce(entries, cap, exceptions = false) {
       cost = Math.ceil(count / 2) * p.pairPrice;
       if (count % 2) notes.push('One additional Constitution Rifles team is available at no cost.');
     }
+    lineCosts.set(tile.groupId,cost);
     costs.set(tile.category, (costs.get(tile.category) || 0) + cost);
     total += cost;
     if (!p) {
@@ -145,7 +147,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
   }
-  return { total, command, slots, costs, warnings, notes };
+  return { total, command, slots, costs, lineCosts, warnings, notes };
 }
 
 function renderAnalysis() {
@@ -231,6 +233,14 @@ function profilePanel(tile) {
   return panel;
 }
 
+function toggleArmyFavorite(tile) {
+  const id=tile.groupId;
+  const add=!collection.favorite.includes(id);
+  collection.favorite=add?[...collection.favorite,id]:collection.favorite.filter(v=>v!==id);
+  storeCollection();
+  return add;
+}
+
 function unitDetails(tile) {
   const box = element('details','unit-details');
   const identity=tile.name+' · '+tile.faction;
@@ -261,11 +271,9 @@ function unitDetails(tile) {
     };
     labelFavorite();
     favorite.onclick = () => {
-      const add = !collection.favorite.includes(id);
-      collection.favorite = add ? [...collection.favorite,id] : collection.favorite.filter(v => v !== id);
+      const add = toggleArmyFavorite(tile);
       favorite.textContent = add ? 'Unfavorite' : 'Favorite';
       labelFavorite();
-      storeCollection();
       syncRecord();
       if (!add && control('collection').value === 'favorite') removeFilteredCard();
     };

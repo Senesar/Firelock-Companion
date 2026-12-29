@@ -328,6 +328,7 @@ function updateExpansion() {
     control('compare-panel').hidden=!comparing.size;
   }
   control('art-option').hidden=!state.expanded;
+  renderRoster();
   if (!state.expanded && expansion.includes(state.faction)) state.faction='';
   state.catalogPage=0;
   const selected=control('token-faction').value;

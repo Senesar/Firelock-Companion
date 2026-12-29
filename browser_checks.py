@@ -828,11 +828,17 @@ PROBE = """
       link.click();
       const body=control('record-body');
       assert(body.querySelector('cite').textContent.includes('FM 100-1-8X') && body.textContent.includes('Spotting'),'record citation and stats');
+      const recordFavorite=control('record-favorite');
+      const wasFavorite=recordFavorite.getAttribute('aria-pressed');
+      recordFavorite.click();
+      assert(recordFavorite.getAttribute('aria-pressed')!==wasFavorite,'record favorite');
+      recordFavorite.click();
+      assert(recordFavorite.getAttribute('aria-pressed')===wasFavorite,'restore favorite');
       const plus=control('record-quantity').querySelector('.stepper:last-child');
       const minus=control('record-quantity').querySelector('.stepper');
       plus.click();plus.click();minus.click();
       control('quantity-undo').click();
-      assert(control('record-cost').textContent.includes('100/200 pts') && control('record-quantity').querySelector('input').value==='2','live record undo');
+      assert(control('record-cost').textContent.includes('100/200 pts · 2 in force (100 pts)') && control('record-quantity').querySelector('input').value==='2','live record undo');
       control('cap').value=100;
       control('cap').dispatchEvent(new Event('change'));
       assert(control('record-cost').textContent.includes('50 over'),'projected overage');
