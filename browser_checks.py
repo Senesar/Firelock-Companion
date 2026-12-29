@@ -1452,6 +1452,17 @@ PROBE = """
             probe.font=style.fontSize+' '+style.fontFamily;
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
           }
+          if(route==='reference') {
+            const chartBox=byId('chart-window'),zoom=byId('chart-zoom');
+            await byId('kill-image').decode();
+            zoom.click();
+            const windowBox=chartBox.getBoundingClientRect(),grade=byId('chart-cursor').getBoundingClientRect();
+            const x=grade.left+grade.width/2,y=grade.top+grade.height/2;
+            assert(windowBox.left>=0&&windowBox.right<=width+2&&x>=windowBox.left&&x<=windowBox.right&&y>=windowBox.top&&y<=windowBox.bottom,'zoom viewport '+width);
+            byId('kill-image').dispatchEvent(new view.MouseEvent('click',{clientX:x,clientY:y}));
+            assert(byId('attack-strength').value===byId('chart-strength').value&&byId('attack-toughness').value===byId('chart-toughness').value,'zoom pointer grades '+width);
+            zoom.click();
+          }
           if(route==='scenarios') {
             const preset=byId('preset'),side=byId('preset-side');
             const original=[preset.value,side.value];
