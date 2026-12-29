@@ -608,3 +608,14 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .choice-option[aria-current=true] { font-weight:750; text-decoration:underline; }
 .choice-option:hover { background:var(--hover); }
 .choice-option[aria-selected=true] { background:var(--action); color:var(--on-action); outline:2px solid currentColor; outline-offset:-4px; }
+
+/* Keep workspace links and utilities available after the title collapses. */
+.routes .route-links { max-width:140rem; padding-inline:.25rem; }
+.destinations, .workspace-utilities { display:flex; gap:.25rem; }
+.workspace-utilities { margin-inline-start:auto; border-inline-start:1px solid var(--line); }
+.routes a[aria-current="page"] { background:var(--hover); font-weight:750; }
+.routes .compact-routes { max-width:38rem; }
+@media (min-width:64.01rem) {
+  .routes .route-links { flex-wrap:wrap; }
+  .destinations, .workspace-utilities { flex-wrap:wrap; }
+}

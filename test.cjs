@@ -135,7 +135,8 @@ async function runTests() {
     location.hash = "#" + route;
     showView();
     assert.equal(control(route === "print" ? "builder" : route).hidden, false);
-    assert.equal(control("tokens").hidden, route !== "print");
+    assert.equal(control("tokens").hidden, true);
+    if(route==="print") assert.equal(control("sheet-controls").hidden,false);
   }
   if (game.version === "0.9.8") {
     const original = JSON.stringify({

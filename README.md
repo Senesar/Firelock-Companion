@@ -1,14 +1,14 @@
-# Firelock Companion
+# TACOM 198X
 
 Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the [hosted site](https://senesar.github.io/Firelock-Companion/) or [development preview](https://senesar.github.io/Firelock-Companion/development/), and [save it before leaving Wi-Fi](#hosted-offline-access).
 
-[Army & print](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+[Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
 ## First game on the Hackensack
 
 1. In **Scenarios**, choose **Skirmish on the Hackensack**, **Both sides** and **Load for printing**. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
-2. In **Army & print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
-3. Choose **Start with this layout** in Army & print → Sheets. You can also use **Start from builder** under **New game and saves** in Game Assistant. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
+2. In **Print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
+3. Choose **Start with this layout** in Print → Sheets. You can also use **Start from builder** under **New game and saves** in Play. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
 4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
 5. Use **Save checkpoint** before a break. **Export private save** creates a separate recovery file for the game runner. Check the crossings at the end of each round and review the result by round six.
 
@@ -24,7 +24,7 @@ Open Profile & collection to compare two units, mark favorites or record owned c
 
 Open Save, load or share armies to save a named revision. For duplication or renaming, select the saved army, enter a new name and choose the action. Text export includes stable IDs, quantities, version and force settings. Simple lines such as `2 FED_INF_PLT-1` are also accepted. Use JSON to transfer a snapshot between devices. Local saves depend on browser storage and origin.
 
-**Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Army & print → Sheets to return to the catalog.
+**Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Print → Sheets to return to the catalog.
 
 ### Army folders and sharing
 
@@ -38,7 +38,7 @@ The bundled encoder uses Kazuhiko Arase’s QRCode from qrcode-terminal 0.12.0. 
 
 ## Printing sheets
 
-Army, Sheets and Tokens share a roster. Switch tools at the top of Army & print. Existing print bookmarks open Sheets.
+Armies and Print share a roster. Open Print for Sheets or Tokens. Switching tools preserves manual placement. Existing print bookmarks open Sheets.
 
 Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Plain-paper markers print in straight strips by size and shape, then faction. Cut the horizontal strips first, then stack matching strips for the crosscuts. The PDF and cutter SVG use the same layout. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
 
@@ -60,7 +60,7 @@ Use booklet base sizes repacks the sheets for ten Antipodes profiles with explic
 
 ### Keyboard placement
 
-In Army & print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
+In Print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
 
 ## Rules and scenarios
 
@@ -98,7 +98,9 @@ Open Private view and reveal orders. Select the original 0.9.8 Scenario Compendi
 
 For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario table, choose Buildable or Canonical, then load the original Compendium. Choose the playable half for Ghent. Map backgrounds are raster images at about 38 pixels per tabletop inch. Added terrain remains editable. Plotter, tiled, SVG and PNG exports include the background. Reattach it after loading a project or reimporting a map. Other scenarios can use the separate tracing tools.
 
-## Game Assistant
+<a id="game-assistant"></a>
+
+## Play
 
 For any of the nine presets, choose Guided under Table and players. Complete the suggested step to see the next one. Open **All setup checks** to work out of order or correct a check. At Initiative, enter rolls in the open panel. Confirm the player and seat before revealing orders. The checklist stays available through first-round Initiative. Submit dice before changing the checklist. When deployment initiative is required, roll again for round one. Scripted deployments follow the guide instead. Bauza keeps Blue initiative and uses manual team turns. Checking a step never rolls dice, moves pieces or advances the phase.
 
@@ -108,7 +110,7 @@ Start a scenario or open New game and saves to copy the current builder list. Ch
 
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
 
-Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Army & print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
+Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
 The turn strip shows the round, phase and active seat. Use **Pass turn to** to change players or the phase button to move everyone forward. Support through Close combat offer a shortcut to the current player’s private handoff. Fire and Close combat also offer **Open volley**.
 
@@ -132,9 +134,9 @@ Use the workspace selector on narrow screens. Home links back to the current gam
 
 ### Multiplayer tables
 
-Choose Game Assistant → New game and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
+Choose Play → New game and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
 
-Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Army & print. Save a checkpoint before making private changes.
+Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Armies. Save a checkpoint before making private changes.
 
 Enter physical initiative results in the order panel. Only tied players roll again. Set initiative moves a player to the front for manual corrections or scenario exceptions. Advancing to another phase restores the first player. Finish tie resolution before changing the dashboard. Unsubmitted rolls are temporary.
 
@@ -174,7 +176,7 @@ Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit na
 
 ### Session library
 
-Use Game Assistant → Session library to save a named private snapshot. Enter another name before Duplicate. Open copy replaces the working table after confirmation and starts paused. Save further progress under a new name. Archive hides a snapshot from the active list. Unarchive or permanently delete it from the archived list. The working game and checkpoint remain separate.
+Use Play → Session library to save a named private snapshot. Enter another name before Duplicate. Open copy replaces the working table after confirmation and starts paused. Save further progress under a new name. Archive hides a snapshot from the active list. Unarchive or permanently delete it from the archived list. The working game and checkpoint remain separate.
 
 The private edition backup includes all snapshots and their schedules. Export private save includes only the working game. Keep both files with the game runner. A full browser store can prevent new snapshots. Export before removing archived games.
 
@@ -190,7 +192,9 @@ After a score or turn change, focus stays on the action you used. When Undo or R
 
 **Keyboard navigation** — Use Skip to workspace to bypass navigation. Go to print sheets moves focus to the preview section. Expand Related rules inside a unit profile to check a rule without leaving the catalog.
 
-## Map Workshop
+<a id="map-workshop"></a>
+
+## Maps
 
 Select terrain to see its center beside the map. West, East, North and South move the selection by one snap interval, or ⅛ inch when snapping is off. Each tap moves the entire same-layer group and can be undone. Locked pieces prevent group movement. Choose **Edit selection** for detailed changes or **Back to map** to return.
 
@@ -202,7 +206,7 @@ Save Project JSON to preserve both sides. SVG and PDF embed the visible map data
 
 ### Tracing and conversion
 
-Under Map Workshop, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
+Under Maps, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
 
 Save vector SVG preserves supported PDF paths at the page’s physical size. For pages using unsupported operators such as text or images, Save raster SVG embeds a rendered PNG. Inspect the result before printing, especially for unusual fonts and large scans. Imported references do not become editable terrain automatically.
 
@@ -258,11 +262,11 @@ Save drafts before exporting. Temporary print arrangements, token selections, re
 
 Choose **Check backup** to validate a file and preview its contents. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.
 
-**If a game fails to save** — Keep the tab open. Use Export private save in Game Assistant and keep the file private. Retry save after restoring storage access. Closing or refreshing the page can lose changes.
+**If a game fails to save** — Keep the tab open. Use Export private save in Play and keep the file private. Retry save after restoring storage access. Closing or refreshing the page can lose changes.
 
 ## Project documentation
 
-**TACOM 198X** is the selected project name. The distributed app still uses Firelock Companion. Existing links and saves remain in place. See [decisions and delivery status](DESIGN_DECISIONS.md) and [original scope](SCOPE.md).
+**TACOM 198X** is the unofficial Firelock 198X tool formerly called Firelock Companion. The repository, package filenames and storage keys retain their original names. Existing links and saves remain in place. See [decisions and delivery status](DESIGN_DECISIONS.md) and [original scope](SCOPE.md).
 
 [Feature parity](FEATURE_PARITY.md) · [Design system](DESIGN_SYSTEM.md) · [Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
 

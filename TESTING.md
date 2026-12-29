@@ -182,3 +182,7 @@ Check blank, negative and fractional counts, deletion of the last row, quantity 
 ## V11-06 choice search
 
 Both builds exercise 45 grouped options, partial terms, clearing, no results, paging, arrow keys, Enter, Escape, original selection and field changes. On hardware check large text, touch scrolling, native keyboard clearance, focus return and screen reader announcements. Verify saved folders and map layers stay scoped to visible choices.
+
+## V11-07 shell
+
+Verify six destinations, utility links, current page, tab titles, keyboard focus and the compact picker. Exercise browser Back and Forward across Army, Sheets and Tokens with one mounted layout. Retest legacy bookmarks, skip navigation, title collapse, saved games, offline access and recovery. Check touch and Safari on hardware separately.
