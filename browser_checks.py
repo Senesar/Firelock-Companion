@@ -917,11 +917,15 @@ PROBE = """
       assert(!control('revision-diff').textContent && document.activeElement===compareButton &&
         state.pages===livePages && state.roster.get('gray:FED_INF_PLT-1')===2,'comparison leaves sheets and army intact');
       const qrButton=control('army-qr');
+      const transferGroup=qrButton.closest('details');
+      if(!transferGroup.open) transferGroup.querySelector('summary').click();
+      assert(qrButton.getBoundingClientRect().height>=44,'visible QR action');
       qrButton.focus();
       qrButton.click();
       assert(control('army-qr-dialog').open,'multi-side QR dialog');
       control('army-qr-close').click();
       assert(document.activeElement===qrButton,'QR return focus');
+      transferGroup.open=false;
       control('library-panel').open=false;
       control('pane-force').click();
       for(const accept of [false,true]) {
