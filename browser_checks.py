@@ -1249,6 +1249,12 @@ PROBE = """
       assert(byId('builder').offsetWidth<=2240,'ultrawide limit');
       byId('pane-units').click();
       const trigger=byId('catalog').querySelector('.record-link');
+      const firstRow=trigger.closest('.unit-card');
+      const identity=firstRow.querySelector('.unit-identity');
+      const quantity=firstRow.querySelector('.quantity');
+      assert(!byId('force-options').open && byId('breakdown').offsetHeight,'compact force setup');
+      assert(identity.getBoundingClientRect().right<=quantity.getBoundingClientRect().left,'wide row controls');
+      assert(firstRow.querySelector('.thumbnail').offsetWidth>=56,'catalogue artwork size');
       trigger.click();
       assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
       const [left,centre,right]=columns();
@@ -1263,6 +1269,8 @@ PROBE = """
         await waitFor(()=>columns().length===tracks,3,'record columns '+width+' at '+scale);
         const record=byId('unit-record');
         assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width+' at '+scale);
+        const current=record.querySelector('.record-current'), next=record.querySelector('.record-next');
+        assert(next.getBoundingClientRect().top>=current.getBoundingClientRect().bottom,'separate cost lines '+width);
         assert(record.querySelector('.record-actions').offsetHeight<height/2 ||
           view.getComputedStyle(record.querySelector('.record-actions')).position==='static','record reading space '+width+' at '+scale);
         assert(Boolean(byId('unit-browser').offsetWidth)===(tracks>=2),'catalog visibility '+width);

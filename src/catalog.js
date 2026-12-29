@@ -189,11 +189,13 @@ function renderCard(tile) {
   const heading=element('h3');
   heading.append(recordLink(tile,state.catalogSide,'units'));
   desc.append(heading, element('div', 'unit-faction', `${tile.faction} · ${priceLabel(tile)}`));
-  if (!tile.blind) desc.append(element('div', 'unit-source', tile.sheet));
+
   if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
   const controls = element('div', 'unit-actions');
   controls.append(quantityControl(tile, state.catalogSide));
-  card.append(thumb, desc, controls, unitDetails(tile));
+  const identity=element('div','unit-identity');
+  identity.append(thumb,desc);
+  card.append(identity,controls,unitDetails(tile));
   return card;
 }
 
