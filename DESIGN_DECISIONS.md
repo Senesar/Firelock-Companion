@@ -2,20 +2,21 @@
 
 Review opened 2026-12-28. This is the design record for the unofficial Firelock 198X tool. Read alongside [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Keep this record when branches are reconciled.
 
-**Review gate.** UI work is paused pending the owner’s desktop review of the examples and an explicit design decision. This includes mockups, navigation, controls and styling. No application edits, rename, deployment or feature removal are approved by this document alone. A checked decision records agreement on direction. Delivery requires a separate check and evidence below.
+**Review gate.** Reference review completed for the army builder example. Compare A, B and C in a standalone prototype. Live UI edits, rollout and deployment remain on hold pending layout selection.
 
 ## Decision register
 
 | ID | Direction | Status |
 | --- | --- | --- |
 | D01 | TACOM 198X is the selected name for the unofficial Firelock 198X tool. Keep current application labels, repository, Pages path, save keys and file compatibility until the rollout is reviewed. | Name confirmed, rollout pending |
-| D02 | Direction A, a restrained period field manual. The NASA Graphics Standards Manual is the preferred reference pending detailed review. Warm paper, charcoal text, olive/navy emphasis, limited red warnings with text, compact headings, aligned figures, fine rules. Retain dark mode, readable text scaling and original project artwork. Avoid fake wear, stencils for body text, decorative badges and repeated boxed panels. | Accepted |
+| D02 | Direction A, a restrained period field manual. The NASA Graphics Standards Manual is the selected visual reference. Warm paper, charcoal text, olive/navy emphasis, limited red warnings with text, compact headings, aligned figures, fine rules. Retain dark mode, readable text scaling and original project artwork. Avoid fake wear, stencils for body text, decorative badges and repeated boxed panels. | Accepted |
 | D03 | Home, Armies, Print, Play, Reference and Maps. Army and Print share one selection and piece IDs. Keep settings, offline access and recovery reachable. Resume the current game directly. | Accepted direction |
 | D04 | Search long lists locally. Keep short fixed choices native. Filter saved items, source sheets, stock and layers in context. Public Quick Lookup must never index private forces or saves. | Accepted direction |
 | D05 | Design the entire application for phones and tablets first. Adapt it for desktop after core touch workflows work. Explore the army builder separately before choosing a layout. Preserve point totals, quick quantity changes, validation and access to rules. | Layout open |
 | D06 | Complete print efficiency, component choice, preview and reprint work. Keep blind mapping private by side. | Accepted direction |
 | D07 | Prioritize player handoff, current turn, next action, relevant rules, undo and recovery during play. Show Antipodes content only when applicable. | Accepted direction |
 | D08 | Maps are the lowest major feature priority. Prepare existing images for tabletop gameplay through calibration, scaling, scenario alignment and print export. Preserve existing projects. New general editing features deferred. | Purpose and priority accepted |
+| D10 | Use MekBay for the overall workflow, D&D Beyond for scannable results and filters, Quartermaster for mobile hierarchy, PatternFly for grouped tree selection and searchable comboboxes for long lists. Support progressive loading from local data without an online dependency. Carry NASA-inspired hierarchy, spacing and color into PDF design, with field-manual page references. | Reference direction reviewed. Implementation pending. |
 | D09 | Preserve hosted and standalone builds, offline use, backups, stable IDs and prior saves. No new runtime service or UI framework needed for these concepts. | Accepted direction |
 
 ## Naming review — 2026-12-28
@@ -37,6 +38,8 @@ Open these with the same question in mind. How quickly can a player locate a uni
 | [Acrobat poster printing](https://helpx.adobe.com/au/acrobat/desktop/print-documents/booklets-posters-banners/posters-banners.html) | Review overlap, scale and assembly marks. | Show physical size, sheet grid and calibration together. |
 
 ## Army builder review protocol
+
+2026-12-28 · D05 / D10 · Standalone comparison requested. Start with C on phones, A on landscape tablets and B on wide desktops. Compare A and C in portrait. Use a 200-point sample force, search Tusker, add two Tusker-Ks, remove one and undo. Preserve the same quantities and search when switching. Test an over-budget addition. This exercise covers interaction only. Full army legality, asynchronous loading, screen readers and physical device testing remain open. No winner selected.
 
 Compare the same roster, point cap and search results in each concept. Keep the field-manual style constant. Evaluate a narrow phone and portrait and landscape tablets first, then desktop. Test touch without hover, the on-screen keyboard, rotation and resuming after interruption. Use the same saved roster after rotation.
 
@@ -70,7 +73,7 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 | Order | Work and exit condition | State / evidence |
 | --- | --- | --- |
 | 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | Repair included in PR. Check merged state and verification in GitHub. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
-| 1 | Owner reviews references before UI changes. Name confirmed. | Open. Reference shortlist recorded. |
+| 1 | Owner reviews references before UI changes. Name confirmed. | References reviewed. See D10. |
 | 2 | Prototype navigation and searchable controls. Pass keyboard, touch, privacy and offline checks. | Planned |
 | 3 | Compare army layouts using the protocol and record decisions by screen width. Implement the approved layout. | Planned |
 | 4 | Benchmark all nine scenarios before and after changes on Letter and A4. Compare page totals, text fit, straight cuts and blank space. Separate key and Avery labels. Preview and select pages while preserving IDs. Trial two-column references only when legibility and page counts improve. | Partial baseline from PRs 91–94. Reverify after branch repair. Physical print checks open. |
