@@ -77,6 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
+| G07, G03, A06 | Shared UI styles | V11-03 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) · theme contrast, navigation scaling and catalogue typography in browser_checks.py | Layout, full workflow migration and hardware checks remain open |
 | All | v10 inventory | V11-02 · [PR 111](https://github.com/Senesar/Firelock-Companion/pull/111) · baseline above | Runtime migration, actual hardware and paper verification |
 
 Append dated rows for a capability when it changes. Include entry point, replacement, package and browser evidence, blockers, merged revision and deployment status. Unlisted rows remain unmigrated. Reopen regressions. Keep the [roadmap](ROADMAP.md) and [ledger](DESIGN_DECISIONS.md#delivery-ledger) synchronized.

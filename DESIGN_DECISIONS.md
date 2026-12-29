@@ -104,6 +104,7 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 | Order | Work and exit condition | State / evidence |
 | --- | --- | --- |
 | V11-01 | 2026-12-29 · D01–D11 · [Planning PR](https://github.com/Senesar/Firelock-Companion/pull/110) | Merged 01fdade. [Verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52464546477) passed both packages and source rebuild. No deployment. |
+| V11-03 | 2026-12-29 · D02 / D05 / D09 / D11 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) | Shared CSS roles, installed Open Sans with system fallback, contrast and scale checks. Keep print colours separate. Hardware review outstanding. No deployment. |
 | V11-02 | 2026-12-29 · D09 / D11 · [Inventory PR](https://github.com/Senesar/Firelock-Companion/pull/111) | [Feature inventory](FEATURE_PARITY.md), frozen backup, package measurements. [Both readers passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52465169052). Device measurements and physical printing still open. No deployment. |
 | 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | PR 96 merged. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
 | 1 | Owner reviews references before UI changes. Name confirmed. | References reviewed. See D10. |
