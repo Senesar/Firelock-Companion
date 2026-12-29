@@ -2,7 +2,7 @@
 
 ## Phase 3 · Force roster
 
-2026-12-29 · [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) groups units by force and displays actual line costs, remaining points and overages. Each quantity change highlights the edited row. Catalogue rows mark favorites. Keep visual review open.
+2026-12-29 · [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) groups units by force and displays actual line costs, remaining points and overages. Each quantity change highlights the edited row. Catalogue rows mark favorites. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52591292957) in Chrome and Firefox for both builds. The cached hosted frame checked populated roster widths and price clearance across nine size and scale combinations. Keep the next pass focused on UI and UX. Physical device and owner review remain open before Print.
 
 ## Phase 3 · Army interface refinement
 
