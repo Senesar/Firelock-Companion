@@ -174,3 +174,7 @@ Both builds check navigation labels at 100%, 115% and 130%. Each theme must deli
 ## V11-04 layout checks
 
 The cached hosted iframe exercises 320–3440 px, initial title collapse, pointer and focus recovery, simulated visibility change, and retained query and focus through size changes. A temporary record pane checks the future inspector proportions. On devices repeat with a real tab switch, edge swipe, native Rules picker, keyboard and rotation. Check Home, reduced motion and scroll clearance.
+
+## V11-05 controls
+
+Check blank, negative and fractional counts, deletion of the last row, quantity undo and redo, sheet positions, invalidation after repack and confirmation cancellation. On hardware check numeric keyboards, announcements, dialog scrolling and Escape with zoom enabled.

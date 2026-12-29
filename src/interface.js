@@ -86,13 +86,26 @@ function showView() {
   if (hash !== 'sheet-panel') window.scrollTo?.(0, 0);
 }
 
+// Native dialogs handle Escape, inert siblings and normal focus return.
+// Recover only when a browser dropped focus and the opener still exists.
+function openWorkspaceDialog(dialog) {
+  const opener=document.activeElement;
+  if(opener && opener!==document.body) {
+    dialog.addEventListener('close',()=>{
+      if(!dialog.open && document.activeElement===document.body && opener.isConnected && !opener.disabled)
+        opener.focus({preventScroll:true});
+    },{once:true});
+  }
+  dialog.showModal();
+}
+
 function confirmAction(question) {
   const dialog = control('decision');
   control('question').textContent = question;
   dialog.returnValue = 'no';
   return new Promise(resolve => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
-    dialog.showModal();
+    openWorkspaceDialog(dialog);
   });
 }
 

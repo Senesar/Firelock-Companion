@@ -9,6 +9,7 @@ function placementControls() {
   control('placement-redo').disabled=!placementFuture.length;
 }
 function rememberPlacement(source) {
+  clearQuantityEdit();
   cancelTapMove();
   placementPast.push(placementSnapshot(state.pages.indexOf(source)));
   if(placementPast.length>20) placementPast.shift();
@@ -291,6 +292,7 @@ function renderSheet() {
 }
 
 function repackRoster() {
+  clearQuantityEdit();
   // Paper, roster and component changes invalidate earlier sheet coordinates.
   cancelTapMove();
   placementPast.length=placementFuture.length=0;

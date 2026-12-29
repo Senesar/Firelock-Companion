@@ -44,10 +44,50 @@ function groupQuantity(tile, side) {
   return variantsByGroup.get(tile.groupId).reduce((sum, copy) => sum + (state.roster.get(rosterKey(copy.id, side)) || 0), 0);
 }
 
+// Keep one reversible edit. Repacking replaces the page array, so the old
+// array retains manual placements without copying artwork or changing saves.
+let quantityEdit=null;
+function clearQuantityEdit() {
+  quantityEdit=null;
+  control('quantity-undo').disabled=control('quantity-redo').disabled=true;
+  control('quantity-result').textContent='';
+}
+function quantitySnapshot() {
+  return {roster:new Map(state.roster),pages:state.pages,index:state.sheetPage};
+}
+function reportQuantity(tile,side,prefix='') {
+  const result=[prefix,sideLabel(side),tile.name+' × '+groupQuantity(tile,side),control('roster-count').textContent].filter(Boolean).join(' · ');
+  control('quantity-result').textContent=result;
+  control('catalog-feedback').textContent=result;
+}
+function restoreQuantity(redo) {
+  if(!quantityEdit || quantityEdit.redo!==redo) return;
+  const {saved,tile,side}=quantityEdit;
+  const action=control(redo?'quantity-redo':'quantity-undo');
+  const returnFocus=document.activeElement===action;
+  quantityEdit={saved:quantitySnapshot(),tile,side,redo:!redo};
+  cancelTapMove();
+  state.roster=saved.roster;
+  state.pages=saved.pages;
+  state.sheetPage=saved.index;
+  control('print-review').textContent='';
+  refreshReprints();
+  renderSheet();
+  renderRoster();
+  renderCatalog();
+  saveState();
+  reportQuantity(tile,side,redo?'Redone':'Undone');
+  const next=control(redo?'quantity-undo':'quantity-redo');
+  next.disabled=false;
+  action.disabled=true;
+  if(returnFocus) next.focus({preventScroll:true});
+}
+
 function setQuantity(tile, side, input) {
   const count = Math.min(maxQuantity, Math.max(0, Math.floor(Number(input) || 0)));
   const oldCount = groupQuantity(tile, side);
   if (oldCount === count) return count;
+  const saved=quantitySnapshot();
   if (count > oldCount) {
     const key = rosterKey(tile.id, side);
     state.roster.set(key, (state.roster.get(key) || 0) + count - oldCount);
@@ -65,10 +105,12 @@ function setQuantity(tile, side, input) {
   }
   if (count > oldCount) noteRecent(tile);
   repackRoster();
+  quantityEdit={saved,tile,side,redo:false};
+  control('quantity-undo').disabled=false;
   renderRoster();
   saveState();
   message();
-  control('catalog-feedback').textContent=tile.name+' × '+count+' · '+control('roster-count').textContent;
+  reportQuantity(tile,side);
   for (const card of control('catalog').children) {
     const quantityInput = card.querySelector('.quantity-input');
     if (quantityInput?.dataset.group === tile.groupId && quantityInput.dataset.side === side) quantityInput.value = count;
@@ -86,6 +128,8 @@ function quantityControl(tile, side, inRoster = false) {
   const plus = element('button', 'stepper', '+');
   const input = element('input', 'quantity-input');
   const identity = [tile.name, tile.faction, sideLabel(side)].filter(Boolean).join(' · ');
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label',identity);
   minus.type = plus.type = 'button';
   minus.setAttribute('aria-label', `Remove one ${identity}`);
   plus.setAttribute('aria-label', `Add one ${identity}`);
@@ -112,8 +156,18 @@ function quantityControl(tile, side, inRoster = false) {
     if (adjacent) adjacent.querySelector('.quantity-input').focus();
     else focusEmptyRoster();
   }
-  input.addEventListener('change', () => update(input.value, '.quantity-input'));
-  input.addEventListener('keydown', event => { if (event.key === 'Enter') input.blur(); });
+  input.addEventListener('change', () => {
+    if(input.value==='' || !input.validity.valid) {
+      input.value=groupQuantity(tile,side);
+      const notice='Enter a whole number from 0 to '+maxQuantity+'. Kept '+identity+' × '+input.value+'.';
+      control('quantity-result').textContent=notice;
+      control('catalog-feedback').textContent=notice;
+      return;
+    }
+    update(input.value,'.quantity-input');
+  });
+  input.addEventListener('keydown', event => { if (event.key === 'Escape') input.value=groupQuantity(tile,side);
+    if (event.key === 'Enter') input.blur(); });
   minus.addEventListener('click', () => update(groupQuantity(tile, side) - 1, '.stepper:first-child'));
   plus.addEventListener('click', () => update(groupQuantity(tile, side) + 1, '.stepper:last-child'));
   wrap.append(minus, input, plus);

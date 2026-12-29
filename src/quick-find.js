@@ -71,7 +71,7 @@ function initializeQuickFind() {
     if(document.querySelector('dialog[open]')) return;
     query.value=category.value='';
     search();
-    dialog.showModal();
+    openWorkspaceDialog(dialog);
     query.focus();
   }
   control('find-open').onclick=open;

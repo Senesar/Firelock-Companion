@@ -1,5 +1,9 @@
 # Development handoff
 
+## V11-05 · Shared controls and quantity recovery
+
+2026-12-29 · [PR 114](https://github.com/Senesar/Firelock-Companion/pull/114) preserves counts on invalid edits, reports changes and supports one in-memory quantity undo and redo including sheet positions. Repacking or moving pieces clears this history. Confirmation, lookup and army QR dialogs share focus recovery.
+
 ## V11-04 · Responsive workspace
 
 2026-12-29 · [PR 113](https://github.com/Senesar/Firelock-Companion/pull/113) adapts the Army columns to available width and text size without replacing controls. The existing title bar collapses after three idle seconds and returns on top-edge mouse movement, downward swipe, Home or focus. Full navigation migration remains V11-07 and the live record belongs to phase 3. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52471358890) in Chrome and Firefox on both builds. Extended responsive tests use the cached hosted iframe. Next is V11-05, reusable controls, dialogs, notifications, focus and undo. Carry forward physical rotation, swipe, real background tab and Safari checks.
