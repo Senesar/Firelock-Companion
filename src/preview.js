@@ -291,18 +291,22 @@ function renderSheet() {
   refreshExportButtons();
 }
 
-function repackRoster() {
-  clearQuantityEdit();
-  // Paper, roster and component changes invalidate earlier sheet coordinates.
-  cancelTapMove();
-  placementPast.length=placementFuture.length=0;
+function rosterComponents() {
   let ordinal = 0;
   const tiles = [...state.roster].flatMap(([key, count]) => {
     const { tile, side } = rosterEntry(key);
     const force = side ? { side, label: sideLabel(side), name: sideTitles[side] } : undefined;
     return Array.from({ length: count }, () => ({ ...tile, ordinal: ordinal++, force }));
   });
-  state.pages = PaperLayouts.arrange(rebuildComponents(tiles), state.paper, state.orientation, control('condensed').checked);
+  return rebuildComponents(tiles);
+}
+
+function repackRoster() {
+  clearQuantityEdit();
+  // Paper, roster and component changes invalidate earlier sheet coordinates.
+  cancelTapMove();
+  placementPast.length=placementFuture.length=0;
+  state.pages = PaperLayouts.arrange(rosterComponents(), state.paper, state.orientation, control('condensed').checked);
   refreshReprints();
   state.sheetPage = Math.min(state.sheetPage, Math.max(0, state.pages.length - 1));
   renderSheet();

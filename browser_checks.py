@@ -700,8 +700,9 @@ PROBE = """
     assert(frame.children.length===3,"print face and two tabs");
     await frame.querySelector("img").decode();
     assert(resized.base===100 && ship.base===60,"catalog copy preserved");
+    const enteredPrint=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
     location.hash='#print';
-    showView();
+    await enteredPrint;
     state.roster=new Map([['blue:FED_INF_PLT-1',2],['gray:FED_INF_PLT-1',1]]);
     renderRoster();
     const armyRow=side=>control('roster-items').querySelector('[data-side="'+side+'"]');
@@ -735,7 +736,7 @@ PROBE = """
     const cancelButton=control('decision').querySelector('[value="no"]');
     assert(document.activeElement===cancelButton,'safe default action');
     cancelButton.click();
-    assert(!(await pendingConfirmation) && document.activeElement===control('edit-army'),'dialog cancel restores focus');
+    assert(!(await pendingConfirmation) && document.activeElement===control('edit-army'),'dialog cancel restores focus: '+document.activeElement.id);
     // Compare rendered sRGB colors, including theme overrides on white paper.
     function luminance(color) {
       const [r,g,b]=color.match(/[0-9.]+/g).slice(0,3).map(value=>{

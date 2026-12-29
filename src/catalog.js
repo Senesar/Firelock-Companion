@@ -68,6 +68,7 @@ function restoreQuantity(redo) {
   quantityEdit={saved:quantitySnapshot(),tile,side,redo:!redo};
   cancelTapMove();
   state.roster=saved.roster;
+  rosterComponents(); // Refresh suggested markers without moving restored pieces.
   state.pages=saved.pages;
   state.sheetPage=saved.index;
   control('print-review').textContent='';
