@@ -1,6 +1,6 @@
 # TACOM 198X development queue
 
-Use the [decision register and delivery ledger](DESIGN_DECISIONS.md) for sequence and current approvals. The current distribution is Firelock Companion 10.0. UI work is paused for desktop reference review. Phones and tablets take priority across all workspaces. Maps are last and focus on physical preparation of existing images.
+Use the [decision register and delivery ledger](DESIGN_DECISIONS.md) for sequence and current approvals. The current distribution is Firelock Companion 10.0. Standalone army builder design review is complete. Production integration and deployment are pending. Phones and tablets take priority across all workspaces. Maps are last and focus on physical preparation of existing images.
 
 Keep the unchecked verification tasks below open until evidence is recorded.
 
