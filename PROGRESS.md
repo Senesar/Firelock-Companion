@@ -2,7 +2,7 @@
 
 ## Phase 3 · Rule readability
 
-2026-12-29 · [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · V11-08 UI review · Field manual and Quick Lookup share rule headings and italic citations. Search by words in any order. Keep the open entry when saving a favorite. Physical review and Army approval remain open.
+2026-12-29 · [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · V11-08 UI review · Field manual and Quick Lookup share rule headings and italic citations. Search by words in any order. Keep the open entry when saving a favorite. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52629056121). Physical review and Army approval remain open.
 
 ## Phase 3 · Saved armies and scenario selection
 
