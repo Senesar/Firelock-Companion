@@ -1273,6 +1273,7 @@ PROBE = """
       detailBox.open=false;
       trigger.click();
       assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
+      byId('record-quantity').querySelector('.stepper:last-child').click();
       const [left,centre,right]=columns();
       assert(left>=352 && right>=336 && centre>Math.max(left,right),'record pane proportions');
       for(const [width,height,scale,tracks] of [
@@ -1291,7 +1292,16 @@ PROBE = """
           view.getComputedStyle(record.querySelector('.record-actions')).position==='static','record reading space '+width+' at '+scale);
         assert(Boolean(byId('unit-browser').offsetWidth)===(tracks>=2),'catalog visibility '+width);
         assert(Boolean(byId('sheet-panel').offsetWidth)===(tracks===3),'roster visibility '+width);
+        if(tracks<3) byId('pane-force').click();
+        const roster=byId('roster-items');
+        const line=roster.querySelector('.roster-row');
+        const step=line.querySelector('.quantity').getBoundingClientRect();
+        const price=line.querySelector('.roster-subtotal').getBoundingClientRect();
+        assert(roster.offsetWidth && roster.scrollWidth<=roster.clientWidth+2 && step.width>0,'roster fits '+width+' at '+scale);
+        assert(price.bottom<=step.top+1 || price.right<=step.left+1,'price clearance '+width+' at '+scale);
+        if(tracks<3) byId('pane-record').click();
       }
+      byId('record-quantity').querySelector('.stepper').click();
       byId('record-back').click();
       assert(doc.activeElement===trigger,'record return focus');
       searchField.value=oldQuery;
