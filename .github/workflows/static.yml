@@ -2,7 +2,7 @@ name: Deploy Firelock Companion to Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "develop"]
   workflow_dispatch:
 
 permissions:
@@ -18,19 +18,40 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v4
         with:
+          ref: main
+          path: main-source
+          persist-credentials: false
+      - name: Checkout development
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          path: development-source
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build hosted package
+      - name: Build main and development packages
         run: |
-          python prepare.py
-          python build.py --out dist
-          python -c "from pathlib import Path; from zipfile import ZipFile; ZipFile(next(Path('dist').glob('*_Web.zip'))).extractall('dist/site')"
+          python main-source/prepare.py
+          python main-source/build.py --out dist/main
+          python development-source/prepare.py
+          python development-source/build.py --out dist/development
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          site = Path("dist/site")
+          preview = site / "development"
+          preview.mkdir(parents=True, exist_ok=True)
+          with ZipFile(next(Path("dist/main").glob("*_Web.zip"))) as package:
+              package.extractall(site)
+          with ZipFile(next(Path("dist/development").glob("*_Web.zip"))) as package:
+              package.extractall(preview)
+          PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

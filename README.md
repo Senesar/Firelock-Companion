@@ -1,6 +1,6 @@
 # Firelock Companion
 
-Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the [hosted site](https://senesar.github.io/Firelock-Companion/) and [save it before leaving Wi-Fi](#hosted-offline-access).
+Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the [hosted site](https://senesar.github.io/Firelock-Companion/) or [development preview](https://senesar.github.io/Firelock-Companion/development/), and [save it before leaving Wi-Fi](#hosted-offline-access).
 
 [Army & print](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Game Assistant](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
