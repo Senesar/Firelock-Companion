@@ -1452,6 +1452,29 @@ PROBE = """
             probe.font=style.fontSize+' '+style.fontFamily;
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
           }
+          if(route==='settings') {
+            for(const id of ['theme','scale']) {
+              const choices=byId(id+'-choices'),field=byId(id);
+              const buttons=Array.from(choices.querySelectorAll('button'));
+              const selected=buttons.filter(button=>button.getAttribute('aria-pressed')==='true');
+              assert(selected.length===1&&selected[0].value===field.value,'active appearance choice '+id);
+              for(const button of buttons) {
+                const box=button.getBoundingClientRect();
+                assert(box.height>=44&&box.left>=0&&box.right<=width+2,'appearance choice fit '+width+' '+id);
+              }
+              if(width===375) {
+                const prior=field.value;
+                for(const button of buttons) {
+                  button.click();
+                  assert(field.value===button.value&&button.getAttribute('aria-pressed')==='true','apply '+id);
+                  assert(id==='theme'?doc.documentElement.dataset.theme===button.value:doc.documentElement.style.fontSize===button.value+'%','live appearance '+id);
+                }
+                selected[0].click();
+                assert(field.value===prior,'restore '+id);
+              }
+            }
+            doc.documentElement.style.fontSize=scale+'%';
+          }
           if(route==='reference') {
             const chartBox=byId('chart-window'),zoom=byId('chart-zoom');
             await byId('kill-image').decode();

@@ -1008,3 +1008,43 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 #chart-window.enlarged .chart-frame { width:2786px; max-width:none; }
 #chart-window #kill-image { aspect-ratio:1266/929; }
 #chart-zoom[aria-pressed=true] { background:var(--action); color:var(--on-action); }
+
+#settings { max-width:76rem; padding-block:clamp(1rem,3vw,2.5rem); }
+#settings h1 { margin-bottom:.5rem; }
+#build-info { color:var(--muted); overflow-wrap:anywhere; }
+.settings-grid { display:grid; gap:1rem; align-items:start; }
+.settings-grid .panel { margin:0; border-radius:3px; }
+.settings-grid .preferences { max-width:none; }
+.settings-grid :is(.button,.export-option), dialog .button { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+.settings-grid .button, dialog .button { max-width:100%; }
+.appearance-options { min-width:0; margin:0; padding:0; border:0; }
+.appearance-options > div {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.5rem; min-width:0; margin:0; padding:0; border:0;
+}
+.appearance-options legend { margin-bottom:.6rem; padding:0; font-weight:650; }
+.appearance-options .button { min-width:0; padding-inline:.35rem; }
+.appearance-options [aria-pressed=true] {
+  background:var(--hover); color:var(--ink); border-color:var(--action);
+  box-shadow:inset 0 -3px var(--action); font-weight:750; text-decoration:underline; text-underline-offset:.2em;
+}
+@container (max-width:26rem) {
+  #theme-choices { grid-template-columns:1fr; }
+}
+@container (max-width:13rem) {
+  #scale-choices { grid-template-columns:1fr; }
+}
+#settings-status { margin:0; min-height:1.55em; }
+#settings .backup-warning { border-inline-start:3px solid var(--action); padding-inline-start:.85rem; }
+.backup-panel h3 { margin-block:1.25rem .75rem; padding-top:1rem; border-top:1px solid var(--line); }
+#backup-file { display:block; margin-top:.5rem; width:100%; }
+#pack-panel .button, .backup-panel .button { margin-block:.25rem; }
+@media (min-width:60rem) {
+  .settings-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .backup-panel { grid-column:2; grid-row:1 / span 2; }
+}
+dialog { border:1px solid var(--line); border-radius:4px; box-shadow:0 12px 42px #0006; }
+dialog .section-heading { gap:.65rem; align-items:center; }
+dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; }
+#decision form .button { flex:1 1 7rem; }
+#decision #question { margin:0 0 .4rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
