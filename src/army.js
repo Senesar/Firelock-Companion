@@ -207,7 +207,7 @@ function noteRecent(tile) {
   storeCollection();
 }
 
-function profilePanel(tile) {
+function profilePanel(tile,layout) {
   const panel = element('section','profile');
   const p = tile.profile;
   panel.append(element('strong','',tile.name + ' · ' + priceLabel(tile)));
@@ -218,7 +218,8 @@ function profilePanel(tile) {
   const footprint=footprintWarning(tile);
   if(footprint) panel.append(element('p','warning',footprint));
   panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
-    element('div','weapon-lines',p.lines.join('\n')),element('small','',(tile.antipodes?'Antipodes · ':'')+p.source));
+    layout==='reference'?recordEquipment(p.lines):element('div','weapon-lines',p.lines.join('\n')),
+    element('small','',(tile.antipodes?'Antipodes · ':'')+p.source));
   // Keep the unit, comparison and catalog position in view while reading.
   const names=linkedRules(tile).filter(name=>!expansionRule(details.rules[name][0])||!battle||usesAntipodes());
   if(names.length) {

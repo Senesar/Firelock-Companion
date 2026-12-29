@@ -982,3 +982,29 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 }
 #results .unit-details .button { margin:.85rem 1rem 0; min-height:44px; max-width:calc(100% - 2rem); }
 #quick-find :is(.button,input,select), #manual :is(input,select) { min-height:44px; }
+
+/* Reference tools also move into the shared table dialog. */
+#army-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:1rem; align-items:start; }
+.reference-profile { min-width:0; border-top:2px solid var(--line); padding-block:1rem; overflow-wrap:anywhere; }
+.profile-faction { display:block; color:var(--muted); margin-bottom:.35rem; }
+.reference-profile .profile > strong { font-size:1.25rem; }
+.reference-profile .equipment-list { font-size:var(--type-equipment); line-height:1.55; }
+.reference-profile small { font-size:1rem; font-style:italic; color:var(--muted); }
+#attack .volley-group { grid-column:1/-1; padding-top:.75rem; border-top:1px solid var(--line); }
+#attack label { min-height:44px; flex-wrap:wrap; gap:.5rem; padding-inline:.35rem; }
+#attack label:has(input:checked) { background:var(--hover); box-shadow:inset 3px 0 var(--action); }
+:is(#volley,#chart) :is(.button,select), #rolls { min-height:44px; }
+#rolls { display:block; width:100%; margin-block:.65rem; font-size:1.125rem; }
+.dice-actions, .chart-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-block:.8rem; }
+.dice-actions button { flex:1 1 10rem; }
+#threshold, #resolution:not(:empty), #chart-result {
+  margin-block:1rem; padding:.8rem 1rem; background:var(--hover); color:var(--ink);
+  border-inline-start:4px solid var(--action); font-size:1.1rem; font-weight:650;
+  line-height:1.5; font-variant-numeric:tabular-nums;
+}
+#chart-window { overflow:auto; max-width:100%; margin-bottom:1rem; }
+#chart-window .chart-frame { margin:0; }
+#chart-window.enlarged { max-height:60dvh; }
+#chart-window.enlarged .chart-frame { width:2786px; max-width:none; }
+#chart-window #kill-image { aspect-ratio:1266/929; }
+#chart-zoom[aria-pressed=true] { background:var(--action); color:var(--on-action); }

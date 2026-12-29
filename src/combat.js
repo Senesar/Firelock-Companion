@@ -79,6 +79,19 @@ function chartResult(strength,toughness) {
 function initializeChart(apply) {
   const strength=control('chart-strength'),toughness=control('chart-toughness');
   const cursor=control('chart-cursor');
+  const zoom=control('chart-zoom'), viewport=control('chart-window');
+  function centerGrade() {
+    if(!viewport.classList.contains('enlarged')) return;
+    // Scroll only the chart, leaving the table dialog and page in place.
+    viewport.scrollLeft=cursor.offsetLeft+(cursor.offsetWidth-viewport.clientWidth)/2;
+    viewport.scrollTop=cursor.offsetTop+(cursor.offsetHeight-viewport.clientHeight)/2;
+  }
+  zoom.addEventListener('click',()=>{
+    const enlarged=viewport.classList.toggle('enlarged');
+    zoom.setAttribute('aria-pressed',String(enlarged));
+    zoom.textContent=enlarged?'Fit chart':'Enlarge chart';
+    centerGrade();
+  });
   const width=1266,height=929,left=73,top=39,cellWidth=37,cellHeight=20;
   function preview() {
     const row=grades.indexOf(strength.value),col=grades.indexOf(toughness.value);
@@ -89,7 +102,7 @@ function initializeChart(apply) {
   for(const field of [strength,toughness]) {
     for(const grade of grades) field.add(new Option(grade,grade));
     field.value='1';
-    field.addEventListener('change',preview);
+    field.addEventListener('change',()=>{ preview(); centerGrade(); });
   }
   cursor.style.width=cellWidth*100/width+'%';
   cursor.style.height=cellHeight*100/height+'%';
@@ -112,6 +125,8 @@ let syncVolleyRules=()=>{};
 function initializeCombat() {
   const form=control('attack'), fields={}, supplementLabels={};
   function field(key,title,options) {
+    const heading={strength:'Weapon and target',pins:'Modifiers and protection',immortals:'Attack conditions'}[key];
+    if(heading) form.append(element('h3','volley-group',heading));
     const label=element('label','export-option',title+' ');
     const input=fields[key]=element(options?'select':'input');
     if(options) {

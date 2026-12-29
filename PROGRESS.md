@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Combat reference
+
+2026-12-29 · [PR 127](https://github.com/Senesar/Firelock-Companion/pull/127) · V11-08 UI review · Reference profiles reuse record equipment rows. Group volley inputs and emphasize thresholds and results. Enlarge the chart around the selected grade without applying it. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52632635289) including enlarged chart pointer checks at 320–3440 CSS pixels. Physical touch review and Army approval remain open.
+
 ## Phase 3 · Rule readability
 
 2026-12-29 · [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · V11-08 UI review · Field manual and Quick Lookup share rule headings and italic citations. Search by words in any order. Keep the open entry when saving a favorite. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52629056121). Physical review and Army approval remain open.
