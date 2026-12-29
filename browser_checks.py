@@ -842,6 +842,13 @@ PROBE = """
       control('cap').value=100;
       control('cap').dispatchEvent(new Event('change'));
       assert(control('record-cost').textContent.includes('50 over'),'projected overage');
+      const rosterBox=control('roster-items');
+      assert(rosterBox.querySelector('.roster-subtotal').textContent==='100 pts' &&
+        !rosterBox.querySelector('.force-budget.over'),'exact budget line');
+      plus.click();
+      assert(rosterBox.querySelector('.force-budget.over').textContent.includes('50 over limit') &&
+        rosterBox.querySelector('.roster-subtotal').textContent==='150 pts','live roster overage');
+      minus.click();
       control('record-back').click();
       assert(search.value==='Tusker-K','inspection preserves search');
       minus.click();minus.click();
@@ -855,10 +862,14 @@ PROBE = """
         caps:{main:100,blue:200,gray:150},roster:{'blue:FED_INF_PLT-1':1,'gray:FED_INF_PLT-1':2}};
       await replaceArmy(parseArmy(armyText(mixed)));
       assert(control('unit-record').hidden && control('pane-record').disabled,'replace clears old inspector');
+      const budgets=rosterBox.querySelectorAll('.force-budget');
+      assert(budgets.length===2 && budgets[0].textContent.includes('BLUFOR') &&
+        budgets[1].textContent.includes('GRAYFOR') && budgets[1].textContent.includes('/ 150 pts'),'grouped side budgets');
       armyRow('gray').querySelector('.record-link').click();
       assert(control('army-side').value==='gray' && control('cap').value==='150','roster sets edit side and cap');
       control('record-quantity').querySelector('.stepper:last-child').click();
       assert(state.roster.get('gray:FED_INF_PLT-1')===3 && state.roster.get('blue:FED_INF_PLT-1')===1,'isolated side change');
+      assert(armyRow('gray').classList.contains('quantity-changed') && !armyRow('blue').classList.contains('quantity-changed'),'only edited side marked');
       control('library-panel').open=true;
       control('army-name').value='Side review';
       control('save-army').click();
@@ -1262,6 +1273,7 @@ PROBE = """
       detailBox.open=false;
       trigger.click();
       assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
+      byId('record-quantity').querySelector('.stepper:last-child').click();
       const [left,centre,right]=columns();
       assert(left>=352 && right>=336 && centre>Math.max(left,right),'record pane proportions');
       for(const [width,height,scale,tracks] of [
@@ -1280,7 +1292,16 @@ PROBE = """
           view.getComputedStyle(record.querySelector('.record-actions')).position==='static','record reading space '+width+' at '+scale);
         assert(Boolean(byId('unit-browser').offsetWidth)===(tracks>=2),'catalog visibility '+width);
         assert(Boolean(byId('sheet-panel').offsetWidth)===(tracks===3),'roster visibility '+width);
+        if(tracks<3) byId('pane-force').click();
+        const roster=byId('roster-items');
+        const line=roster.querySelector('.roster-row');
+        const step=line.querySelector('.quantity').getBoundingClientRect();
+        const price=line.querySelector('.roster-subtotal').getBoundingClientRect();
+        assert(roster.offsetWidth && roster.scrollWidth<=roster.clientWidth+2 && step.width>0,'roster fits '+width+' at '+scale);
+        assert(price.bottom<=step.top+1 || price.right<=step.left+1,'price clearance '+width+' at '+scale);
+        if(tracks<3) byId('pane-record').click();
       }
+      byId('record-quantity').querySelector('.stepper').click();
       byId('record-back').click();
       assert(doc.activeElement===trigger,'record return focus');
       searchField.value=oldQuery;

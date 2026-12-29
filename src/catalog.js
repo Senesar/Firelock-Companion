@@ -59,6 +59,11 @@ function reportQuantity(tile,side,prefix='') {
   const result=[prefix,sideLabel(side),tile.name+' × '+groupQuantity(tile,side),control('roster-count').textContent].filter(Boolean).join(' · ');
   control('quantity-result').textContent=result;
   control('catalog-feedback').textContent=result;
+  // Only the edited line gets the brief highlight, even for mirrored lists.
+  for(const row of control('roster-items').children) {
+    if(row.dataset.side===side && row.dataset.group===tile.groupId)
+      row.classList.add('quantity-changed');
+  }
 }
 function restoreQuantity(redo) {
   if(!quantityEdit || quantityEdit.redo!==redo) return;
@@ -146,7 +151,7 @@ function quantityControl(tile, side, inRoster = false) {
   input.dataset.side = side;
   function update(value, focusTarget) {
     const list = control('roster-items');
-    const position = inRoster ? [...list.children].indexOf(wrap.parentElement) : -1;
+    const position = inRoster ? [...list.querySelectorAll('.roster-row')].indexOf(wrap.parentElement) : -1;
     const count = setQuantity(tile, side, value);
     input.value = count;
     if (!inRoster) return;
@@ -188,7 +193,12 @@ function renderCard(tile) {
   const desc = element('div', 'unit-description');
   const heading=element('h3');
   heading.append(recordLink(tile,state.catalogSide,'units'));
-  desc.append(heading, element('div', 'unit-faction', `${tile.faction} · ${priceLabel(tile)}`));
+  const favorite=element('span','catalog-favorite','★ ');
+  favorite.setAttribute('aria-label','Favorite');
+  favorite.hidden=!collection.favorite.includes(tile.groupId);
+  const meta=element('div','unit-faction');
+  meta.append(favorite,element('span','',tile.faction),element('strong','catalog-price',priceLabel(tile)));
+  desc.append(heading,meta);
 
   if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
   const controls = element('div', 'unit-actions');
@@ -287,7 +297,8 @@ function renderCatalog() {
 
 function renderRoster() {
   let count = 0;
-  const points = renderAnalysis();
+  const reports=new Map();
+  const points = renderAnalysis(reports);
   for (const [key, quantity] of state.roster) {
     count += quantity;
 
@@ -305,18 +316,37 @@ function renderRoster() {
     const groupKey = `${side}:${tile.groupId}`;
     if (!representatives.has(groupKey)) representatives.set(groupKey, { tile, side });
   }
-  const rows = [...representatives.values()].sort((a,b) => compareCategory(a.tile,b.tile)).map(({ tile, side }) => {
-    const row = element('div', 'roster-row');
-    row.dataset.group = tile.groupId;
-    row.dataset.side = side;
-    const desc = element('div', 'roster-description');
-    const points = `${tile.category} · ${priceLabel(tile)}`;
-    desc.append(recordLink(tile,side,'force'), element('small', '', `${tile.faction} · ${points}`));
-    if (side) desc.append(element('small', '', sideLabel(side)));
-    if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
-    row.append(desc, quantityControl(tile, side, true));
-    return row;
-  });
+  const rows=[];
+  // Keep the order stable when a user inspects the opposite side.
+  for(const [side,report] of reports) {
+    const units=[...representatives.values()].filter(item=>item.side===side)
+      .sort((a,b)=>compareCategory(a.tile,b.tile));
+    if(!units.length) continue;
+    const cap=state.caps[side||'main'];
+    const balance=cap-report.total;
+    const header=element('div','force-budget');
+    header.classList.toggle('over',balance<0);
+    const meter=element('div','force-meter');
+    meter.setAttribute('aria-hidden','true');
+    meter.style.setProperty('--spent',Math.min(100,100*report.total/cap)+'%');
+    header.append(element('h3','',sideLabel(side)),element('strong','',report.total+' / '+cap+' pts'),
+      meter,element('span','',Math.abs(balance)+(balance<0?' over limit':' remaining')));
+    rows.push(header);
+    for(const {tile} of units) {
+      const row = element('div', 'roster-row');
+      row.dataset.group = tile.groupId;
+      row.dataset.side = side;
+      const desc = element('div', 'roster-description');
+      const line=report.lineCosts.get(tile.groupId)||0;
+      desc.append(recordLink(tile,side,'force'),element('small','',tile.faction+' · '+tile.category));
+      const subtotal=element('strong','roster-subtotal',line+' pts');
+      if(groupQuantity(tile,side)>1 || tile.profile?.extraPrice || tile.profile?.pairPrice)
+        desc.append(element('small','roster-rate',priceLabel(tile)));
+      if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
+      row.append(desc,subtotal,quantityControl(tile,side,true));
+      rows.push(row);
+    }
+  }
   control('roster-items').replaceChildren(...(rows.length ? rows : [element('p', 'empty', 'Add standees from the catalog to start an army list.')]));
 }
 

@@ -770,3 +770,48 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .record-actions .stepper:last-child { color:var(--on-action); background:var(--action); font-weight:750; }
 :root[data-theme="contrast"] .record-art { background:var(--surface); color:var(--ink); }
 :root[data-theme="contrast"] .record-title { background:none; }
+
+/* Give listed prices and the actual cost of the full line distinct positions. */
+#catalog .unit-faction { display:flex; align-items:baseline; gap:.15rem .45rem; flex-wrap:wrap; }
+.catalog-price { color:var(--ink); font-variant-numeric:tabular-nums; }
+.catalog-favorite { color:var(--action); font-size:1.08rem; }
+#builder:not(.printing) .roster { border:0; padding:0; margin:0; }
+#builder:not(.printing) #sheet-panel { padding:clamp(.65rem,1.2vw,1rem); }
+.roster { container:roster / inline-size; }
+.roster .quantity-history { gap:.25rem; }
+.roster .quantity-history .button { flex:1 1 auto; padding-inline:.5rem; }
+.roster #clear-roster { display:block; margin:.85rem 0 0 auto; }
+.roster #clear-roster:disabled { display:none; }
+.force-budget {
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  gap:.45rem .8rem; padding:.8rem; margin-top:.9rem; background:var(--surface);
+  border-block:1px solid var(--line); font-variant-numeric:tabular-nums;
+}
+.force-budget h3 { font-size:1rem; line-height:1.4; color:var(--heading); }
+.force-budget span { font-size:var(--type-label); color:var(--muted); }
+.force-meter { flex:1 0 100%; height:.35rem; background:var(--line); }
+.force-meter::before { display:block; content:""; height:100%; width:var(--spent); background:var(--action); }
+.force-budget.over .force-meter::before { background:var(--warning); }
+.force-budget.over :is(strong,span) { color:var(--warning); }
+#roster-items .roster-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem;
+  align-items:center; padding:.7rem .5rem;
+}
+#roster-items .roster-description { grid-column:1/-1; gap:.2rem; }
+#roster-items .record-link { font-size:1.075rem; line-height:1.25; }
+#roster-items .roster-subtotal { font-size:1.125rem; font-variant-numeric:tabular-nums; color:var(--ink); }
+#roster-items .quantity { justify-self:end; }
+#roster-items .roster-rate { font-variant-numeric:tabular-nums; }
+@container roster (width < 14rem) {
+  #roster-items .roster-row { grid-template-columns:minmax(0,1fr); }
+  #roster-items .quantity { justify-self:start; }
+}
+@container roster (min-width:26rem) {
+  #roster-items .roster-description { grid-column:1; grid-row:1/3; }
+  #roster-items .roster-subtotal { justify-self:end; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes roster-edit { from { background-color:var(--hover); box-shadow:inset 4px 0 var(--action); } }
+  .quantity-changed { animation:roster-edit .65s ease-out; }
+  .unit-card,.record-link,.roster-row { transition:background-color .14s ease,color .14s ease; }
+}
