@@ -1152,6 +1152,7 @@ PROBE = """
       const picture=await fetch(paths.find(path=>path.endsWith('.jpg')),{cache:'no-store'});
       assert(picture.ok&&picture.status===200,'cached artwork');
       const frame=document.createElement('iframe');
+      frame.style.border='0';
       const loaded=new Promise(resolve=>frame.onload=resolve);
       frame.src='./index.html#settings';
       document.body.append(frame);
@@ -1204,7 +1205,7 @@ PROBE = """
       for(const [width,height] of [[375,667],[1024,768],[3440,1440]]) {
         frame.style.width=width+'px';
         frame.style.height=height+'px';
-        await waitFor(()=>view.innerWidth===width,3,'record resize');
+        await waitFor(()=>columns().length===(width<704?1:width<1136?2:3),3,'record columns '+width);
         const record=byId('unit-record');
         assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width);
         assert(Boolean(byId('unit-browser').offsetWidth)===(width>=704),'catalog visibility '+width);
