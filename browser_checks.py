@@ -1251,8 +1251,6 @@ PROBE = """
       const trigger=byId('catalog').querySelector('.record-link');
       trigger.click();
       assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
-      assert(byId('unit-record').getAttribute('aria-label').includes(trigger.textContent),'record announces name');
-      assert(trigger.getAttribute('aria-label').includes(trigger.textContent),'record link accessible name');
       const [left,centre,right]=columns();
       assert(left>=352 && right>=336 && centre>Math.max(left,right),'record pane proportions');
       for(const [width,height,scale,tracks] of [
@@ -1263,13 +1261,6 @@ PROBE = """
         frame.style.width=width+'px';
         frame.style.height=height+'px';
         await waitFor(()=>columns().length===tracks,3,'record columns '+width+' at '+scale);
-        if(tracks<3) {
-          for(const [pane,target] of [['force','sheet-panel'],['units','unit-browser'],['record','unit-record']]) {
-            byId('pane-'+pane).click();
-            assert(doc.activeElement===byId(target) && byId('pane-'+pane).getAttribute('aria-pressed')==='true',
-              'panel focus '+pane+' '+width+' '+scale);
-          }
-        }
         const record=byId('unit-record');
         assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width+' at '+scale);
         assert(record.querySelector('.record-actions').offsetHeight<height/2 ||
@@ -1277,12 +1268,6 @@ PROBE = """
         assert(Boolean(byId('unit-browser').offsetWidth)===(tracks>=2),'catalog visibility '+width);
         assert(Boolean(byId('sheet-panel').offsetWidth)===(tracks===3),'roster visibility '+width);
       }
-      const savedTheme=doc.documentElement.dataset.theme;
-      doc.documentElement.dataset.theme='contrast';
-      const heroStyle=view.getComputedStyle(byId('record-body').querySelector('.record-art'));
-      assert(heroStyle.color==='rgb(255, 255, 255)' && heroStyle.backgroundColor==='rgb(0, 0, 0)' &&
-        heroStyle.backgroundImage==='none','high contrast unit record');
-      doc.documentElement.dataset.theme=savedTheme;
       byId('record-back').click();
       assert(doc.activeElement===trigger,'record return focus');
       searchField.value=oldQuery;

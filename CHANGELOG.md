@@ -1,9 +1,5 @@
 # Change history
 
-## Phase 3 · Offline review and keyboard access
-
-2026-12-29 · [PR 120](https://github.com/Senesar/Firelock-Companion/pull/120) makes the standalone Army review available from verified develop pushes for seven days. The pane selector moves focus into the displayed region. Unit labels include force context. Contrast mode uses plain black and white for record headings. Pages and release packaging remain separate.
-
 ## Phase 3 · Army workflow review
 
 2026-12-29 · [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) aligns the inspector, editing side and cap when opening a roster row. Clear and replacement retire the old inspector. Compare revision lists changes from a saved army to the current one without loading or repacking. Full visual and hardware review remains open before Print.

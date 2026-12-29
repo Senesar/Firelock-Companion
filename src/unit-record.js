@@ -13,10 +13,6 @@ function showArmyPane(pane) {
 function resetArmyRecord(pane) {
   inspected=null;
   control('unit-record').hidden=true;
-  control('unit-record').setAttribute('aria-label','Unit record');
-  control('record-favorite').setAttribute('aria-label','Favorite');
-  control('record-favorite').setAttribute('aria-pressed','false');
-  control('record-favorite').textContent='Favorite';
   control('pane-record').disabled=true;
   control('record-body').replaceChildren();
   control('record-quantity').replaceChildren();
@@ -30,7 +26,6 @@ function initializeRecord() {
     control('pane-'+pane).onclick=()=>{
       showArmyPane(pane);
       const target=control({units:'unit-browser',force:'sheet-panel',record:'unit-record'}[pane]);
-      target.focus({preventScroll:true});
       target.scrollIntoView({block:'start'});
     };
   }
@@ -60,7 +55,6 @@ function recordLink(tile,side,origin) {
   link.dataset.group=tile.groupId;
   link.dataset.side=side;
   link.setAttribute('aria-controls','unit-record');
-  link.setAttribute('aria-label',[tile.name,tile.faction,sideLabel(side),'Open record'].join(' · '));
   link.setAttribute('aria-pressed',String(inspected?.tile.groupId===tile.groupId && inspected.side===side));
   link.onclick=()=>{
     if(control('unit-browser').hidden) control('build-army').click();
@@ -186,8 +180,6 @@ function syncRecord(rebuild=false) {
   const saved=collection.favorite.includes(tile.groupId);
   favorite.setAttribute('aria-pressed',String(saved));
   favorite.textContent=saved?'★ Favorite':'☆ Favorite';
-  pane.setAttribute('aria-label','Unit record · '+tile.name+' · '+sideLabel(inspected.side));
-  favorite.setAttribute('aria-label','Favorite · '+tile.name);
   pane.hidden=false;
   control('pane-record').disabled=false;
   for(const link of document.querySelectorAll('.record-link'))
