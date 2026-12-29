@@ -1,5 +1,9 @@
 # Development handoff
 
+## Standalone design review complete
+
+The approved [army builder direction](DESIGN_DECISIONS.md) uses idle title-bar hiding. Simulated initialization and page restoration passed without resize. Physical browser verification and application integration remain open.
+
 ## Offline game recovery
 
 Exercise cached Game Night scoring in portrait, offline recovery and undo in landscape, then recovery and redo at phone width. Browser simulation only. Physical restart and touch checks remain open.

@@ -2,7 +2,7 @@
 
 Review opened 2026-12-28. This is the design record for the unofficial Firelock 198X tool. Read alongside [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Keep this record when branches are reconciled.
 
-**Review gate.** Reference review completed for the army builder example. Compare A, B and C in a standalone prototype. Live UI edits, rollout and deployment remain on hold pending layout selection.
+**Review gate.** The owner completed the standalone army builder review. Preserve the approved direction below. Application integration and deployment remain separate work.
 
 ## Decision register
 
@@ -12,7 +12,7 @@ Review opened 2026-12-28. This is the design record for the unofficial Firelock 
 | D02 | Direction A, a restrained period field manual. The NASA Graphics Standards Manual is the selected visual reference. Warm paper, charcoal text, olive/navy emphasis, limited red warnings with text, compact headings, aligned figures, fine rules. Retain dark mode, readable text scaling and original project artwork. Avoid fake wear, stencils for body text, decorative badges and repeated boxed panels. | Accepted |
 | D03 | Home, Armies, Print, Play, Reference and Maps. Army and Print share one selection and piece IDs. Keep settings, offline access and recovery reachable. Resume the current game directly. | Accepted direction |
 | D04 | Search long lists locally. Keep short fixed choices native. Filter saved items, source sheets, stock and layers in context. Public Quick Lookup must never index private forces or saves. | Accepted direction |
-| D05 | Design the entire application for phones and tablets first. Adapt it for desktop after core touch workflows work. Explore the army builder separately before choosing a layout. Preserve point totals, quick quantity changes, validation and access to rules. | Layout open |
+| D05 | Design the entire application for phones and tablets first. Adapt it for desktop after core touch workflows work. Use a single workspace on phones, split panes on tablets and a dominant central inspector on wide screens. Preserve point totals, quick quantity changes, validation and access to rules. | Standalone direction approved |
 | D06 | Complete print efficiency, component choice, preview and reprint work. Keep blind mapping private by side. | Accepted direction |
 | D07 | Prioritize player handoff, current turn, next action, relevant rules, undo and recovery during play. Show Antipodes content only when applicable. | Accepted direction |
 | D08 | Maps are the lowest major feature priority. Prepare existing images for tabletop gameplay through calibration, scaling, scenario alignment and print export. Preserve existing projects. New general editing features deferred. | Purpose and priority accepted |
@@ -41,7 +41,7 @@ Open these with the same question in mind. How quickly can a player locate a uni
 
 2026-12-29 · D05 / D10 · The owner approved the lamp-shadow study for clarity and glare. Preserve the continuous paper grid, near-black unit name, soft directional charcoal shading (12.5–17%) and a single italic booklet title, number and page. Use dark surfaces for surrounding controls. Avoid large bright fills elsewhere.
 
-The standalone responsive study retracts the title bar on downward scroll and restores it on upward scroll, keyboard focus, Home or a pointer at the top edge. Keep the phone workspace tabs visible. Consolidate footer preferences into display controls and align add and point feedback horizontally where space permits. Preserve focus, quantities and selection during resizing.
+The owner superseded scroll-triggered hiding. Fade the title bar after three idle seconds, even before scrolling. Return it on top-edge pointer movement, keyboard focus, Home or a downward swipe from the top. Keep it visible during interaction. A first-paint pointer entry alone must not pin it. Keep the phone workspace tabs visible. Consolidate footer preferences into display controls and align add and point feedback horizontally where space permits. Preserve focus, quantities and selection during resizing.
 
 Start at 320 × 568 and 375 × 667 and include both landscape orientations. Check portrait and landscape tablets, 1366 × 768, 1920 × 1080, 2560 × 1440 and 3440 × 1440. Test 100%, 112.5% and 125% text. The study uses a 140rem desktop maximum, 28 / 45 / 27 target proportions and a shorter side-by-side art layout below 451px height. Local width calculations and simulated header events passed. Browser rendering, keyboard overlays, safe areas, hardware and screen readers need review. No application rollout.
 
@@ -69,7 +69,7 @@ D05 / D10 · The owner endorsed the second study’s direction and requested a r
 
 ## Army builder review protocol
 
-2026-12-28 · D05 / D10 · Standalone comparison requested. Start with C on phones, A on landscape tablets and B on wide desktops. Compare A and C in portrait. Use a 200-point sample force, search Tusker, add two Tusker-Ks, remove one and undo. Preserve the same quantities and search when switching. Test an over-budget addition. This exercise covers interaction only. Full army legality, asynchronous loading, screen readers and physical device testing remain open. No winner selected.
+2026-12-28 · D05 / D10 · Standalone comparison requested. Start with C on phones, A on landscape tablets and B on wide desktops. Compare A and C in portrait. Use a 200-point sample force, search Tusker, add two Tusker-Ks, remove one and undo. Preserve the same quantities and search when switching. Test an over-budget addition. This exercise covers interaction only. Full army legality, asynchronous loading, screen readers and physical device testing remain open. The responsive design above supersedes this initial comparison.
 
 Compare the same roster, point cap and search results in each concept. Keep the field-manual style constant. Evaluate a narrow phone and portrait and landscape tablets first, then desktop. Test touch without hover, the on-screen keyboard, rotation and resuming after interruption. Use the same saved roster after rotation.
 
@@ -79,7 +79,7 @@ Compare the same roster, point cap and search results in each concept. Keep the 
 | B, three panes | Catalogue, roster and selected unit inspector remain visible. | Useful for comparing weapons on wide screens. Can crowd the roster on tablets. |
 | C, roster first | Open an add-unit sheet from the roster. Keep search and scroll position when returning. | More space on phones. Extra steps when adding many different units. |
 
-Record the winner by screen size. These are hypotheses, not implemented layouts.
+The standalone study combines these patterns by available width. Production checks remain open.
 
 - [ ] Find a Tusker variant by partial name, add two, remove one, undo and confirm cost and quantity.
 - [ ] Filter by AA or AT where supported by verified data. Distinguish a rules violation from a capability warning. Never recommend tactical decisions automatically.
@@ -105,7 +105,7 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 | 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | Repair included in PR. Check merged state and verification in GitHub. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
 | 1 | Owner reviews references before UI changes. Name confirmed. | References reviewed. See D10. |
 | 2 | Prototype navigation and searchable controls. Pass keyboard, touch, privacy and offline checks. | Planned |
-| 3 | Compare army layouts using the protocol and record decisions by screen width. Implement the approved layout. | Planned |
+| 3 | Compare army layouts using the protocol and record decisions by screen width. Implement the approved layout. | 2026-12-29 · Standalone review complete. Simulated first load, tab restore, hover and 35 profile checks passed. Confirm the no-resize fix in a real browser before integration. |
 | 4 | Benchmark all nine scenarios before and after changes on Letter and A4. Compare page totals, text fit, straight cuts and blank space. Separate key and Avery labels. Preview and select pages while preserving IDs. Trial two-column references only when legibility and page counts improve. | Partial baseline from PRs 91–94. Reverify after branch repair. Physical print checks open. |
 | 5 | Review Play and Reference with a shared tablet. Check handoff, phase changes, contextual rules and recovery. | Planned |
 | 6 | Verify hosted and standalone performance, cache upgrades, saved games and documentation. Preserve the current Pages path until a migration is tested. | Required for release |
