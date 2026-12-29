@@ -2,7 +2,7 @@
 
 Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the [hosted site](https://senesar.github.io/Firelock-Companion/) or [development preview](https://senesar.github.io/Firelock-Companion/development/), and [save it before leaving Wi-Fi](#hosted-offline-access).
 
-[Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#game-assistant) · [Maps](#map-workshop) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+[Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
 ## First game on the Hackensack
 
@@ -206,7 +206,7 @@ Save Project JSON to preserve both sides. SVG and PDF embed the visible map data
 
 ### Tracing and conversion
 
-Under Map Workshop, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
+Under Maps, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
 
 Save vector SVG preserves supported PDF paths at the page’s physical size. For pages using unsupported operators such as text or images, Save raster SVG embeds a rendered PNG. Inspect the result before printing, especially for unusual fonts and large scans. Imported references do not become editable terrain automatically.
 
