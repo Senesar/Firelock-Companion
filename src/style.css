@@ -741,6 +741,7 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 #filter-toggle[aria-expanded=true], #filter-toggle[aria-expanded=true]:hover {
   background:var(--action); color:var(--on-action); border-color:var(--action);
 }
+#catalog-filters:not([open]) { display:none; }
 #catalog-filters[open] { margin-block:.5rem; border-block:1px solid var(--line); padding-bottom:.75rem; }
 #catalog-filters .filter { flex:1 1 auto; white-space:normal; }
 #catalog-filters .filter[aria-pressed=true] { text-decoration:underline; text-underline-offset:.22em; }

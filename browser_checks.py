@@ -564,7 +564,7 @@ PROBE = """
     const beforeFilters=JSON.stringify([...state.roster]);
     const filterPanel=control('catalog-filters');
     const showFilters=control('filter-toggle');
-    assert(!filterPanel.open && !control('factions').offsetHeight,'compact initial catalogue');
+    assert(!filterPanel.open && !filterPanel.offsetHeight,'compact initial catalogue');
     showFilters.click();
     assert(filterPanel.open && control('factions').offsetHeight,'factions in filter panel');
     const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
