@@ -679,3 +679,9 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   .record-stats .record-spare { display:none; }
   .record-stats:is([data-count="3"],[data-count="5"],[data-count="7"],[data-count="9"]) .record-spare:last-child { display:grid; }
 }
+
+#revision-dialog { max-width:min(94vw,38rem); width:100%; }
+#revision-diff { line-height:1.5; font-variant-numeric:tabular-nums; }
+#revision-diff ul { padding:0; list-style:none; }
+#revision-diff li { padding:.65rem 0; border-top:1px solid var(--line); }
+#revision-close { position:sticky; top:0; }

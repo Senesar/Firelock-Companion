@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 3 · Army workflow review
+
+2026-12-29 · [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) aligns the inspector, editing side and cap when opening a roster row. Clear and replacement retire the old inspector. Compare revision lists changes from a saved army to the current one without loading or repacking. Full visual and hardware review remains open before Print.
+
 ## V11-08 · Army record integration
 
 2026-12-29 · [PR 118](https://github.com/Senesar/Firelock-Companion/pull/118) connects the catalogue and roster to a responsive record with the existing profiles, thumbnails, rule links, grouped quantities and force calculator. Weapon text is searchable. Full Army review remains open before Print migration.

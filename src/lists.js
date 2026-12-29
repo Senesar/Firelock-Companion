@@ -63,6 +63,7 @@ function parseArmy(text) {
 
 async function replaceArmy(record) {
   if (state.roster.size && !await confirmAction('Replace the current list with this army?')) return;
+  resetArmyRecord(record.roster.size?'force':'units');
   Object.assign(state, {roster:record.roster,caps:record.caps,exceptions:record.exceptions,
     loadedPreset:record.preset,loadedSide:'both',catalogSide:record.side,sheetPage:0});
   if ([...record.roster.keys()].some(key => rosterEntry(key).tile.antipodes)) {
@@ -78,6 +79,37 @@ async function replaceArmy(record) {
   renderCatalog();
   saveState();
   control('list-feedback').textContent = 'Army loaded.';
+}
+
+// Compare exact sheet IDs, even when the catalogue groups several variants.
+function revisionChanges(saved,current) {
+  const changes=[];
+  const sideName=side=>sideTitles[side]||'Main force';
+  const check=(label,before,after)=>{
+    if(before!==after) changes.push(label+' · '+before+' → '+after);
+  };
+  check('Editing',sideName(saved.side),sideName(current.side));
+  check('Scenario',byPreset.get(saved.preset)?.title||saved.preset||'None',
+    byPreset.get(current.preset)?.title||current.preset||'None');
+  check('Exceptions',saved.exceptions?'On':'Off',current.exceptions?'On':'Off');
+  for(const side of ['', 'blue', 'gray']) {
+    const key=side||'main';
+    check(sideName(side)+' limit',saved.caps[key],current.caps[key]);
+    const points=army=>{
+      const entries=[];
+      for(const [id,count] of army.roster) {
+        const entry=rosterEntry(id);
+        if(entry.side===side) entries.push([entry.tile,count]);
+      }
+      return analyzeForce(entries,army.caps[key],army.exceptions).total;
+    };
+    check(sideName(side)+' points',points(saved),points(current));
+  }
+  for(const id of new Set([...saved.roster.keys(),...current.roster.keys()])) {
+    const {tile,side}=rosterEntry(id);
+    check(sideName(side)+' · '+tile.name+' ('+tile.id+')',saved.roster.get(id)||0,current.roster.get(id)||0);
+  }
+  return changes;
 }
 
 function initializeLists() {
@@ -154,6 +186,24 @@ function initializeLists() {
   });
   selected.onchange = () => refresh(Number(selected.value));
   refresh(0);
+  const comparison=control('revision-dialog'), diff=control('revision-diff');
+  control('revision-close').onclick=()=>comparison.close();
+  comparison.addEventListener('close',()=>diff.replaceChildren());
+  window.addEventListener('hashchange',()=>{if(comparison.open) comparison.close();});
+  action('compare-revision',()=>{
+    if(!selected.value || !revisions.value) throw Error('Select a saved revision first.');
+    const list=lists[Number(selected.value)];
+    const revision=list.history[Number(revisions.value)];
+    const changes=revisionChanges(validateArmy(revision.army),validateArmy(armySnapshot()));
+    diff.replaceChildren(element('p','',list.name+' · '+new Date(revision.date).toLocaleString()),
+      element('strong','',changes.length?'Saved → Current':'No changes.'));
+    if(changes.length) {
+      const items=element('ul');
+      for(const change of changes) items.append(element('li','',change));
+      diff.append(items);
+    }
+    openWorkspaceDialog(comparison);
+  });
   action('save-army', () => {
     const title = targetName();
     const old = lists.find(item => item.name === title);

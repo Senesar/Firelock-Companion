@@ -848,6 +848,51 @@ PROBE = """
       control('cap').value=oldCap;
       control('cap').dispatchEvent(new Event('change'));
       find('');
+      // Use the same unit on both sides. A record opened from the roster
+      // must switch the editable cap and the catalogue's stepper together.
+      const before=armySnapshot();
+      const mixed={...before,side:'blue',preset:'',exceptions:false,
+        caps:{main:100,blue:200,gray:150},roster:{'blue:FED_INF_PLT-1':1,'gray:FED_INF_PLT-1':2}};
+      await replaceArmy(parseArmy(armyText(mixed)));
+      assert(control('unit-record').hidden && control('pane-record').disabled,'replace clears old inspector');
+      armyRow('gray').querySelector('.record-link').click();
+      assert(control('army-side').value==='gray' && control('cap').value==='150','roster sets edit side and cap');
+      control('record-quantity').querySelector('.stepper:last-child').click();
+      assert(state.roster.get('gray:FED_INF_PLT-1')===3 && state.roster.get('blue:FED_INF_PLT-1')===1,'isolated side change');
+      control('library-panel').open=true;
+      control('army-name').value='Side review';
+      control('save-army').click();
+      control('record-quantity').querySelector('.stepper').click();
+      const livePages=state.pages;
+      const compareButton=control('compare-revision');
+      compareButton.focus();
+      compareButton.click();
+      assert(control('revision-dialog').open && control('revision-diff').textContent.includes('GRAYFOR') &&
+        control('revision-diff').textContent.includes('3 → 2'),'revision shows changed side');
+      const closed=new Promise(done=>control('revision-dialog').addEventListener('close',done,{once:true}));
+      control('revision-close').click();
+      await closed;
+      assert(!control('revision-diff').textContent && document.activeElement===compareButton &&
+        state.pages===livePages && state.roster.get('gray:FED_INF_PLT-1')===2,'comparison leaves sheets and army intact');
+      const qrButton=control('army-qr');
+      qrButton.focus();
+      qrButton.click();
+      assert(control('army-qr-dialog').open,'multi-side QR dialog');
+      control('army-qr-close').click();
+      assert(document.activeElement===qrButton,'QR return focus');
+      control('library-panel').open=false;
+      control('pane-force').click();
+      for(const accept of [false,true]) {
+        const decision=control('decision');
+        const dismissed=new Promise(done=>decision.addEventListener('close',done,{once:true}));
+        control('clear-roster').click();
+        assert(decision.open,'confirm clear');
+        decision.close(accept?'yes':'no');
+        await dismissed;
+        await Promise.resolve();
+        assert(accept?(!state.roster.size && !inspected):state.pages===livePages && state.roster.size===2,'clear decision');
+      }
+      await replaceArmy(validateArmy(before));
       await visitWorkspace('#print');
     }
     const savedScale=control('scale').value;

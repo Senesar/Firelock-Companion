@@ -206,6 +206,22 @@ async function runTests() {
     }
   }
   const rifles = named("CONSTITUTION RIFLES");
+  // Verify the record's per-line and incremental totals against the
+  // existing split-price and command-slot rules.
+  for (const [tile, first, second, third] of [
+    [rifles, 5, 5, 10],
+    [nodes, 0, 20, 40],
+    [captain, 0, 10, 20],
+  ]) {
+    const expected = [first, second, third];
+    for (let count = 1; count <= 3; count++) {
+      const report = analyzeForce([[tile, count]], 100);
+      assert.equal(report.lineCosts.get(tile.groupId), expected[count-1]);
+      assert.equal(report.total, expected[count-1]);
+      assert.equal(analyzeForce([[tile,count],[tile,1]],100).total,
+        analyzeForce([[tile,count+1]],100).total);
+    }
+  }
   assert.equal(analyzeForce([[nodes, 3]], 150).total, 20);
   assert.equal(
     analyzeForce(
