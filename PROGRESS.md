@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Catalogue navigation
+
+2026-12-29 · [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) puts faction, source and ability controls behind Filters beside search, with live counts and removable selections. Panel tabs stay visible while browsing on taller screens. Catalogue pagination uses a single row. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52598487786) on Chrome and Firefox for both builds. Continue the visual review on touch devices before Print.
+
 ## Phase 3 · Force roster
 
 2026-12-29 · [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) groups units by force and displays actual line costs, remaining points and overages. Each quantity change highlights the edited row. Catalogue rows mark favorites. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52591292957) in Chrome and Firefox for both builds. The cached hosted frame checked populated roster widths and price clearance across nine size and scale combinations. Keep the next pass focused on UI and UX. Physical device and owner review remain open before Print.

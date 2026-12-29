@@ -37,7 +37,7 @@
 <label>Category<select id="find-kind"><option value="">All categories</option><option>Units</option><option>Rules</option><option>Scenarios</option></select></label></div>
 <div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button>
 </dialog>
-<nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links">
+<nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes"><span class="sr-only">Workspace</span><select id="route-picker"></select></label><div class="shell route-links">
   <div class="destinations">
     <a id="nav-home" href="#home">Home</a>
     <a id="nav-builder" href="#builder">Armies</a>
@@ -392,19 +392,28 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     </details>
     <details id="compare-panel" hidden><summary>Compare units</summary><div class="desk" id="comparison"></div></details>
   </section>
-  <div class="army-panes" role="group" aria-label="Army panels">
+  <div id="army-panes" class="army-panes" role="group" aria-label="Army panels">
     <button class="button" id="pane-units" aria-controls="unit-browser">Units</button>
     <button class="button" id="pane-record" aria-controls="unit-record" disabled>Record</button>
     <button class="button" id="pane-force" aria-controls="sheet-panel">Force</button>
   </div>
   <div class="workspace" id="army-workspace" data-pane="units">
     <section id="unit-browser" class="panel catalog-panel" aria-labelledby="catalog-title">
-      <div class="section-heading"><h2 id="catalog-title">Units</h2><span id="total-catalog"></span></div>
-      <label class="sr-only" for="search">Search standees</label>
-      <input type="search" id="search" class="search" placeholder="Unit, weapon, ability or sheet" autocomplete="off">
-      <div class="filters" aria-label="Filter by faction" id="factions"></div><div id="extra-factions" class="filters" hidden></div>
+      <div class="catalog-heading">
+        <h2 id="catalog-title">Units</h2><span id="total-catalog"></span>
+        <button type="button" id="jump" aria-controls="sheet-controls" class="button small">Sheets</button>
+      </div>
+      <div class="catalog-search">
+        <label class="sr-only" for="search">Search units, weapons, abilities or sheets</label>
+        <input type="search" id="search" class="search" placeholder="Search units, weapons…" autocomplete="off">
+        <button type="button" class="button" id="filter-toggle" aria-expanded="false" aria-controls="catalog-filters">Filters</button>
+      </div>
       <div id="active-filters" class="filters" hidden></div>
-      <details><summary>Filters</summary><div class="sources">
+      <details id="catalog-filters">
+        <summary hidden>Filters</summary>
+        <div class="filters" aria-label="Filter by faction" id="factions"></div>
+        <div id="extra-factions" class="filters" hidden></div>
+        <div class="sources">
         <label for="source">Source sheet</label>
         <select id="source"><option value="">All source sheets</option></select>
       </div>
@@ -420,12 +429,14 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <p>Search tags summarize roles and weapons. Check the profile for restrictions.</p>
 <div class="toggles" id="abilities"></div><button class="button" id="reset-tags">Clear abilities</button></details>
 <div class="toggles"><label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> (Unofficial) Antipodes Expansion</label></div><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Use official booklet artwork (Antipodes)</label>
-      </details><nav class="pagination" aria-label="Standee catalog pages">
-        <button class="button small" id="catalog-prev" aria-label="Previous catalog page" aria-controls="catalog" type="button">Previous</button>
+        <button type="button" class="button primary" id="filter-done">Show units</button>
+      </details>
+      <small id="catalog-feedback"></small>
+      <nav class="pagination" aria-label="Standee catalog pages">
+        <button class="button small" id="catalog-prev" aria-label="Previous catalog page" aria-controls="catalog" type="button"><span aria-hidden="true">‹</span></button>
         <span id="catalog-page" aria-live="polite"></span>
-        <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button">Next</button>
-        <button type="button" id="jump" aria-controls="sheet-controls" class="button small">Sheets</button>
-        <small id="catalog-feedback"></small>
+        <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button"><span aria-hidden="true">›</span></button>
+
       </nav>
       <div id="catalog" class="catalog-grid"></div>
     </section>

@@ -562,8 +562,16 @@ PROBE = """
     control('pane-units').click();
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
+    const filterPanel=control('catalog-filters');
+    const showFilters=control('filter-toggle');
+    assert(!filterPanel.open && !filterPanel.offsetHeight,'compact initial catalogue');
+    showFilters.click();
+    assert(filterPanel.open && control('factions').offsetHeight,'factions in filter panel');
     const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
     abilityBox.click();
+    assert(showFilters.textContent==='Filters (1)' && control('filter-done').textContent.startsWith('Show '),'live filter count');
+    control('filter-done').click();
+    assert(!filterPanel.open && abilityBox.checked,'collapse keeps selected ability');
     control('search').value='no-match-8492';
     control('search').dispatchEvent(new Event('input'));
     const filtersRow=control('active-filters');
@@ -574,6 +582,7 @@ PROBE = """
     control('search').dispatchEvent(new Event('input'));
     filtersRow.lastElementChild.click();
     assert(!abilityBox.checked&&filtersRow.hidden&&document.activeElement===control('search'),'clear and return');
+    assert(showFilters.textContent==='Filters','filter count reset');
     assert(JSON.stringify([...state.roster])===beforeFilters&&state.pages===originalPages,'preserve roster and sheets');
     control('build-sheets').click();
     assert(!control('sheet-controls').hidden&&control('unit-browser').hidden,'sheet mode');
@@ -1299,6 +1308,21 @@ PROBE = """
         const price=line.querySelector('.roster-subtotal').getBoundingClientRect();
         assert(roster.offsetWidth && roster.scrollWidth<=roster.clientWidth+2 && step.width>0,'roster fits '+width+' at '+scale);
         assert(price.bottom<=step.top+1 || price.right<=step.left+1,'price clearance '+width+' at '+scale);
+        if(width===320 && scale===100) {
+          const tabs=byId('army-panes');
+          await waitFor(()=>parseFloat(view.getComputedStyle(byId('unit-browser')).scrollMarginTop)>=
+            doc.querySelector('.routes').offsetHeight+tabs.offsetHeight,5,'phone tabs measured');
+          byId('pane-units').click();
+          const first=trigger.getBoundingClientRect();
+          const searchTop=searchField.getBoundingClientRect().top;
+          assert(searchTop>=tabs.getBoundingClientRect().bottom-1 && first.bottom<=view.innerHeight &&
+            first.top>searchTop,'phone first unit visible '+first.bottom+' / '+view.innerHeight);
+          const start=first.top;
+          byId('filter-toggle').click();
+          assert(trigger.getBoundingClientRect().top>start && byId('factions').offsetHeight,'phone filters expand');
+          byId('filter-done').click();
+          assert(trigger.getBoundingClientRect().bottom<=view.innerHeight,'phone return to matches');
+        }
         if(tracks<3) byId('pane-record').click();
       }
       byId('record-quantity').querySelector('.stepper').click();
@@ -1352,6 +1376,11 @@ PROBE = """
             await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
             const field=byId('catalog').querySelector('.quantity-input');
             const pager=byId('catalog-prev').parentElement;
+            const panes=byId('army-panes');
+            if(panes.offsetHeight && view.getComputedStyle(panes).position==='sticky') {
+              await waitFor(()=>parseFloat(view.getComputedStyle(pager).top)>=bar.offsetHeight+panes.offsetHeight-1,15,'panel clearance '+width);
+            }
+            assert(byId('catalog-prev').offsetTop===byId('catalog-next').offsetTop,'single-line pager '+width);
             await waitFor(()=>parseFloat(view.getComputedStyle(field).scrollMarginTop)>=bar.offsetHeight+pager.offsetHeight,20,'catalog focus clearance '+width);
             const probe=doc.createElement('canvas').getContext('2d');
             const style=view.getComputedStyle(field);
