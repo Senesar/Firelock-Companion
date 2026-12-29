@@ -247,6 +247,10 @@ function renderActiveFilters() {
       if(input.value===tag) input.checked=false;
     control('tag-count').textContent=activeTags.size||'';
   });
+  const filterCount=chips.length-Number(Boolean(state.search));
+  control('filter-toggle').textContent=filterCount?'Filters ('+filterCount+')':'Filters';
+  // The search input already shows its own value when no filters are set.
+  if(state.search && !filterCount) chips.length=0;
   if(chips.length>1) {
     const clear=element('button','button small','Clear filters');
     clear.onclick=()=>{
@@ -277,6 +281,8 @@ function renderCatalog() {
     if (visible.length) matches.push(visible[0]);
   }
   matches.sort(compareCategory);
+  control('filter-done').textContent=matches.length
+    ? 'Show '+matches.length+(matches.length===1?' unit':' units') : 'Return to search';
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   state.catalogPage = Math.min(state.catalogPage, pages - 1);
   const start = state.catalogPage * pageSize;
@@ -305,7 +311,7 @@ function renderRoster() {
   }
   control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
   control('selection-summary').textContent = control('roster-count').textContent;
-  control('catalog-feedback').textContent=count?control('roster-count').textContent:'';
+  control('catalog-feedback').textContent='';
   const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
   control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
   control('clear-roster').disabled = count === 0;

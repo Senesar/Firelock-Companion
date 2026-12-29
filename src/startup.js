@@ -60,6 +60,17 @@ renderReadyLabelPages();
 renderForceControl();
 renderRoster();
 repackRoster();
+const catalogFilters=control('catalog-filters');
+const filterToggle=control('filter-toggle');
+catalogFilters.addEventListener('toggle',()=>{
+  filterToggle.setAttribute('aria-expanded',String(catalogFilters.open));
+});
+filterToggle.onclick=()=>{catalogFilters.open=!catalogFilters.open;};
+control('filter-done').onclick=()=>{
+  catalogFilters.open=false;
+  filterToggle.focus({preventScroll:true});
+  control('unit-browser').scrollIntoView({block:'start'});
+};
 control('search').addEventListener('input', event => { state.search = event.target.value.trim(); state.catalogPage = 0; renderCatalog(); });
 control('source').addEventListener('change', event => { state.source = event.target.value; state.catalogPage = 0; renderCatalog(); });
 control('catalog-force').addEventListener('change', event => { state.catalogSide = event.target.value; renderCatalog(); saveState(); });

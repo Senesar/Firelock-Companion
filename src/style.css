@@ -523,7 +523,7 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 
 /* Keep the first focused control below both sticky bars after rotation. */
 #catalog, :is(#catalog,#paper-preview) :is(a,button,input,select,summary,textarea) {
-  scroll-margin-top:calc(var(--nav-height,62px) + var(--pager-height,60px) + 12px);
+  scroll-margin-top:calc(var(--nav-height,62px) + var(--pager-height,60px) + var(--sticky-panes,0px) + 12px);
 }
 #quick-find .section-heading { display:flex; flex-wrap:wrap; gap:.4rem; z-index:1 }
 #quick-find h2 { flex:1 1 auto; font-size:1.1rem }
@@ -723,7 +723,35 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 #builder:not(.printing) :is(.panel,.record-pane) { border-radius:2px; }
 #unit-browser { padding:clamp(.55rem,1.2vw,1rem); }
 #unit-browser .filters:not(#active-filters) { gap:.25rem; }
-#unit-browser .pagination { border-block:1px solid var(--line); margin:0; }
+#unit-browser .pagination {
+  top:calc(var(--nav-height,62px) + var(--sticky-panes,0px));
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+  border-block:1px solid var(--line); margin:0; font-variant-numeric:tabular-nums;
+}
+#catalog-page { order:0; }
+#unit-browser .pagination .button { min-width:46px; padding:0; font-size:1.75rem; line-height:1; }
+#catalog-feedback:not(:empty) { display:block; margin:.4rem 0; text-align:start; }
+.catalog-heading { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-bottom:.5rem; }
+#catalog-title { font-size:var(--type-heading); }
+#total-catalog { color:var(--muted); font-size:var(--type-label); }
+#jump { margin-inline-start:auto; }
+.catalog-search { display:flex; gap:.4rem; flex-wrap:wrap; margin-block:.4rem; }
+.catalog-search #search { min-width:0; flex:1 1 9rem; font-size:1rem; }
+#filter-toggle { flex:0 0 auto; }
+#filter-toggle[aria-expanded=true], #filter-toggle[aria-expanded=true]:hover {
+  background:var(--action); color:var(--on-action); border-color:var(--action);
+}
+#catalog-filters[open] { margin-block:.5rem; border-block:1px solid var(--line); padding-bottom:.75rem; }
+#catalog-filters .filter { flex:1 1 auto; white-space:normal; }
+#catalog-filters .filter[aria-pressed=true] { text-decoration:underline; text-underline-offset:.22em; }
+#catalog-filters .army-fields, #catalog-filters .toggles { margin-block:.65rem; }
+#catalog-filters #abilities { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:0 .7rem; }
+#abilities .export-option { padding:.3rem; border-bottom:1px solid var(--line); }
+#abilities label:has(:checked) { background:var(--hover); font-weight:700; }
+#filter-done { width:100%; margin-top:.5rem; }
+#active-filters:not([hidden]) { margin:.5rem 0; gap:.3rem; }
+#active-filters .button { background:var(--surface); padding-inline:.55rem; }
+#active-filters .button:hover { background:var(--hover); }
 #catalog { gap:0; grid-template-columns:minmax(0,1fr); }
 #catalog .group-label { margin:0; padding:.65rem .5rem; background:var(--surface); border-bottom:1px solid var(--line); font-size:1rem; }
 #catalog .unit-card {
@@ -814,4 +842,20 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   @keyframes roster-edit { from { background-color:var(--hover); box-shadow:inset 4px 0 var(--action); } }
   .quantity-changed { animation:roster-edit .65s ease-out; }
   .unit-card,.record-link,.roster-row { transition:background-color .14s ease,color .14s ease; }
+}
+
+/* Keep the panel switcher within reach, except on short displays. */
+@media (min-height:34rem) {
+  #builder:not(.printing) { --sticky-panes:var(--pane-height,0px); }
+  #army-panes { position:sticky; top:var(--nav-height,62px); z-index:6; }
+}
+#builder:not(.printing) :is(#unit-browser,#unit-record,#sheet-panel,#search,#catalog-filters button,#catalog-filters select) {
+  scroll-margin-top:calc(var(--nav-height,62px) + var(--sticky-panes,0px) + .5rem);
+}
+@container army (width < 22rem) {
+  #army-panes .button { padding-inline:.35rem; min-width:0; white-space:normal; }
+  #builder .builder-switch { width:100%; }
+}
+@container (width < 20rem) {
+  #filter-toggle { flex-grow:1; }
 }
