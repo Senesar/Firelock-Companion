@@ -133,7 +133,8 @@ function trackNavigationHeight() {
 
 // Arm on startup, even when the pointer happens to start over the title.
 function initializeTitleBar() {
-  const slot=document.querySelector('.title-slot');
+  const slot=document.querySelector?.('.title-slot');
+  if(!slot) return;
   let timer, hovering=false, startY=null;
   function schedule() {
     clearTimeout(timer);
