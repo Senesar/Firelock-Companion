@@ -2,7 +2,7 @@
 
 ## Phase 3 · Catalogue navigation
 
-2026-12-29 · [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) puts faction, source and ability controls behind Filters beside search, with live counts and removable selections. Panel tabs stay visible while browsing on taller screens. Catalogue pagination uses a single row. Continue UI review before Print.
+2026-12-29 · [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) puts faction, source and ability controls behind Filters beside search, with live counts and removable selections. Panel tabs stay visible while browsing on taller screens. Catalogue pagination uses a single row. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52598487786) on Chrome and Firefox for both builds. Continue the visual review on touch devices before Print.
 
 ## Phase 3 · Force roster
 

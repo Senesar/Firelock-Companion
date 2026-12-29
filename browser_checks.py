@@ -1308,6 +1308,21 @@ PROBE = """
         const price=line.querySelector('.roster-subtotal').getBoundingClientRect();
         assert(roster.offsetWidth && roster.scrollWidth<=roster.clientWidth+2 && step.width>0,'roster fits '+width+' at '+scale);
         assert(price.bottom<=step.top+1 || price.right<=step.left+1,'price clearance '+width+' at '+scale);
+        if(width===320 && scale===100) {
+          const tabs=byId('army-panes');
+          await waitFor(()=>parseFloat(view.getComputedStyle(byId('unit-browser')).scrollMarginTop)>=
+            doc.querySelector('.routes').offsetHeight+tabs.offsetHeight,5,'phone tabs measured');
+          byId('pane-units').click();
+          const first=trigger.getBoundingClientRect();
+          const searchTop=searchField.getBoundingClientRect().top;
+          assert(searchTop>=tabs.getBoundingClientRect().bottom-1 && first.bottom<=view.innerHeight &&
+            first.top>searchTop,'phone first unit visible '+first.bottom+' / '+view.innerHeight);
+          const start=first.top;
+          byId('filter-toggle').click();
+          assert(trigger.getBoundingClientRect().top>start && byId('factions').offsetHeight,'phone filters expand');
+          byId('filter-done').click();
+          assert(trigger.getBoundingClientRect().bottom<=view.innerHeight,'phone return to matches');
+        }
         if(tracks<3) byId('pane-record').click();
       }
       byId('record-quantity').querySelector('.stepper').click();
