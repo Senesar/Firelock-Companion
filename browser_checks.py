@@ -599,7 +599,11 @@ PROBE = """
       const folder=document.createElement('optgroup');
       folder.label='Training';
       for(let i=0;i<45;i++) folder.append(new Option('Sample sheet '+i,'demo-'+i));
-      select.replaceChildren(folder);
+      const excluded=new Option('Private hidden choice','hidden');
+      excluded.hidden=true;
+      const unavailable=new Option('Unavailable choice','disabled');
+      unavailable.disabled=true;
+      select.replaceChildren(folder,excluded,unavailable);
       await Promise.resolve();
       const trigger=control('source-search-options'),query=control('choice-query');
       const list=control('choice-results'),dialog=control('choice-search');
@@ -611,7 +615,7 @@ PROBE = """
       control('choice-groups').firstChild.click();
       assert(control('choice-groups').firstChild.getAttribute('aria-expanded')==='true','group disclosure');
       control('choice-more').click();
-      assert(list.children.length===45,'progressive choices');
+      assert(list.children.length===45 && !list.textContent.includes('hidden choice'),'progressive choices exclude unavailable rows');
       type('unmatched-name');
       assert(!list.children.length && control('choice-count').textContent.includes('No matches'),'empty search');
       control('choice-clear').click();
@@ -623,7 +627,11 @@ PROBE = """
       type('sheet 4');
       key('ArrowDown');key('ArrowDown');key('ArrowUp');key('Enter');
       assert(!dialog.open && select.value==='demo-4' && state.source==='demo-4','commit existing change handler');
+      trigger.click();
+      const closedChoice=new Promise(done=>dialog.addEventListener('close',done,{once:true}));
       select.replaceChildren(...savedOptions);
+      await closedChoice;
+      assert(!dialog.open && !list.childElementCount && !query.value,'discard stale choices on refresh');
       select.value=savedValue;
       select.dispatchEvent(new Event('change'));
       await Promise.resolve();

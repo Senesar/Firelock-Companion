@@ -143,6 +143,8 @@ function initializeChoiceSearch() {
     const name=label?.firstChild?.textContent.trim()||select.getAttribute('aria-label')||id;
     trigger.setAttribute('aria-label','Search '+name);
     trigger.onclick=()=>{
+      // A touch click does not focus buttons in every browser.
+      trigger.focus({preventScroll:true});
       current=select;
       rows=readOptions(select);
       group=query.value='';
