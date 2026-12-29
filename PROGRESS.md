@@ -2,7 +2,7 @@
 
 ## Phase 3 · Home and navigation
 
-2026-12-29 · [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · V11-08 review · Home prioritizes unfinished games and the current army. Edit and Print stay together above a counted saved-army disclosure. Compact navigation marks the current workspace. Device review and Army approval remain open.
+2026-12-29 · [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · V11-08 review · Home prioritizes unfinished games and the current army. Edit and Print stay together above a counted saved-army disclosure. Compact navigation marks the current workspace. Device review and Army approval remain open. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697).
 
 ## Phase 3 · Record artwork and equipment
 
