@@ -160,7 +160,13 @@ select { min-height: 33px; }
 .topbar .release { margin-right:auto; font-size:var(--type-label); }
 .topbar label { font-size:var(--type-label); }
 .topbar select { margin-left:6px; }
-.routes { position:sticky; top:0; z-index:10; background:var(--paper); border-bottom:1px solid var(--line); }
+.workspace-bars { position:sticky; top:0; z-index:10; }
+.title-slot { display:grid; grid-template-rows:1fr; transition:grid-template-rows .2s ease, opacity .16s ease; }
+.title-slot .topbar { min-height:0; overflow:hidden; border:0; }
+.title-slot .topbar-inner { max-width:140rem; }
+.title-slot[data-idle]:not(:focus-within) { grid-template-rows:0fr; opacity:0; pointer-events:none; }
+.title-slot:focus-within { transition:none; }
+.routes { background:var(--paper); border-bottom:1px solid var(--line); }
 .routes .shell { display:flex; overflow-x:auto; gap:4px; scrollbar-width:thin; }
 .routes a { display:flex; align-items:center; min-height:48px; padding:0 12px; text-decoration:none; color:var(--muted); font-size:var(--type-label); font-weight:650; white-space:nowrap; border-bottom:3px solid transparent; }
 .routes a[aria-current="page"] { color:var(--heading); border-color:currentColor; }
@@ -551,3 +557,24 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #assistant.night-mode .action-receipt { text-align:center; display:block; min-height:1.6em; color:var(--heading) }
 #assistant.night-mode .night-team strong { font-size:clamp(2.2rem,6vw,4.5rem) }
 #assistant.night-mode .night-team { min-width:0; overflow-wrap:anywhere }
+
+/* Measure the content box after gutters and user scaling. Keep the same
+   controls in the DOM on rotation, including the active quantity editor. */
+#builder:not(.printing) { container:army / inline-size; max-width:140rem; }
+#builder:not(.printing) .workspace { grid-template-columns:minmax(0,1fr); gap:1rem; }
+@container army (min-width:44rem) {
+  #builder:not(.printing) .workspace { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+}
+@container army (min-width:71rem) {
+  /* Reserve a half rem per gutter so the three minima fit at 71rem. */
+  #builder:not(.printing) .workspace:has(> .record-pane:not([hidden])) {
+    gap:.5rem;
+    grid-template-columns:minmax(22rem,28fr) minmax(27rem,45fr) minmax(21rem,27fr);
+  }
+}
+.routes .compact-routes { flex-wrap:wrap; column-gap:.5rem; row-gap:0; }
+#route-picker, .topbar select { max-width:100%; min-width:0; }
+.topbar .pack-link { overflow-wrap:anywhere; }
+@media(max-height:30rem) {
+  .title-slot .topbar { max-height:45dvh; overflow-y:auto; }
+}
