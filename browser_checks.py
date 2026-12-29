@@ -1375,7 +1375,7 @@ PROBE = """
           const first=trigger.getBoundingClientRect();
           const searchTop=searchField.getBoundingClientRect().top;
           assert(searchTop>=tabs.getBoundingClientRect().bottom-1 && first.bottom<=view.innerHeight &&
-            first.top>searchTop,'phone first unit visible '+first.bottom+' / '+view.innerHeight);
+            first.top>searchTop,'phone first unit visible '+JSON.stringify([searchTop,tabs.getBoundingClientRect().bottom,first.top,first.bottom,view.innerHeight,byId('unit-browser').scrollTop]));
           const start=first.top;
           byId('filter-toggle').click();
           assert(trigger.getBoundingClientRect().top>start && byId('factions').offsetHeight,'phone filters expand');

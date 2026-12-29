@@ -26,7 +26,7 @@ function initializeRecord() {
     control('pane-'+pane).onclick=()=>{
       showArmyPane(pane);
       const target=control({units:'unit-browser',force:'sheet-panel',record:'unit-record'}[pane]);
-      target.scrollIntoView({block:'start'});
+      target.scrollTop=0;
     };
   }
   control('record-favorite').onclick=()=>{
@@ -70,7 +70,7 @@ function recordLink(tile,side,origin) {
     showArmyPane('record');
     syncRecord(true);
     control('record-back').focus({preventScroll:true});
-    control('unit-record').scrollIntoView({block:'start'});
+    control('unit-record').scrollTop=0;
   };
   return link;
 }
