@@ -10,6 +10,8 @@
 </head>
 <body>
 <button id="skip-workspace" class="button">Skip to workspace</button>
+<div class="workspace-bars">
+<div class="title-slot">
 <header class="topbar">
   <div class="shell topbar-inner">
     <a class="brand" href="#home">FIRELOCK <b>198X</b></a>
@@ -18,6 +20,7 @@
     <label>Rules <select id="version" aria-label="Game version"></select></label>
   </div>
 </header>
+</div>
 <dialog id="army-qr-dialog" aria-labelledby="army-qr-title">
 <div class="section-heading"><h2 id="army-qr-title">Share full army</h2><button class="button" id="army-qr-close">Close</button></div>
 <p>Includes all selected sides. Share custom scenario instructions separately. Scan with a QR reader, copy the text and paste it into Army text on the other device. Choose Check text before importing.</p>
@@ -30,6 +33,7 @@
 <div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button>
 </dialog>
 <nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army &amp; print</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
+</div>
 <p class="shell" id="storage-note" role="alert" hidden>Browser storage unavailable. Changes last for this session only.</p>
 <dialog id="decision" aria-labelledby="question"><form method="dialog"><h2 id="question"></h2>
 <button class="button" value="no" autofocus>Cancel</button> <button id="accept" class="button primary" value="yes">Continue</button></form></dialog>
