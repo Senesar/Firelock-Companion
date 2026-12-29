@@ -533,13 +533,14 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <div class="roster">
         <button id="edit-army" aria-controls="army-tools unit-browser" class="button edit-army">Edit army</button>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
-        <a class="button" href="#scenarios">Scenario presets</a>
-        <div class="quantity-history" role="group" aria-label="Last quantity change">
-          <button class="button small" id="quantity-undo" type="button" disabled>Undo quantity</button>
-          <button class="button small" id="quantity-redo" type="button" disabled>Redo quantity</button>
+        <div class="quantity-history" role="group" aria-label="Army tools">
+          <button class="button small" id="quantity-undo" type="button" aria-label="Undo quantity" disabled>Undo</button>
+          <button class="button small" id="quantity-redo" type="button" aria-label="Redo quantity" disabled>Redo</button>
+          <a class="button small" href="#scenarios">Scenarios</a>
         </div>
         <p id="quantity-result" role="status" aria-atomic="true"></p>
-        <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>
+        <div id="roster-items"></div>
+        <button class="button small" id="clear-roster" type="button" disabled>Clear army</button>
       </div>
 
     </aside>

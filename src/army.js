@@ -150,7 +150,7 @@ function analyzeForce(entries, cap, exceptions = false) {
   return { total, command, slots, costs, lineCosts, warnings, notes };
 }
 
-function renderAnalysis() {
+function renderAnalysis(reports) {
   const totals = [], messages = [];
   let sum = 0;
   for (const side of ['', 'blue', 'gray']) {
@@ -162,6 +162,7 @@ function renderAnalysis() {
     if (!entries.length && side !== state.catalogSide) continue;
     const cap = state.caps[side || 'main'];
     const report = analyzeForce(entries,cap,state.exceptions);
+    reports?.set(side,report);
     sum += report.total;
     const label = sideLabel(side);
     const balance = cap-report.total;
@@ -269,6 +270,8 @@ function unitDetails(tile) {
     const labelFavorite=()=>{
       favorite.setAttribute('aria-label',favorite.textContent+' · '+identity);
       favorite.setAttribute('aria-pressed',String(collection.favorite.includes(id)));
+      const marker=box.closest('.unit-card')?.querySelector('.catalog-favorite');
+      if(marker) marker.hidden=!collection.favorite.includes(id);
     };
     labelFavorite();
     favorite.onclick = () => {

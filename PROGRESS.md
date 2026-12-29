@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Force roster
+
+2026-12-29 · [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) groups units by force and displays actual line costs, remaining points and overages. Each quantity change highlights the edited row. Catalogue rows mark favorites. Keep visual review open.
+
 ## Phase 3 · Army interface refinement
 
 2026-12-29 · [PR 120](https://github.com/Senesar/Firelock-Companion/pull/120) keeps the budget visible and groups setup under Force settings. Catalogue rows show a larger thumbnail, name, faction and cost. Details holds the source sheet and collection tools. Unit records separate current and projected cost and reflow wrapped equipment text. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52588163859) for the initial layout. Wide rows also keep the closed Details control beside the stepper. Continue with UI and UX review on phones, tablets and desktops. Defer download and keyboard enhancements. Keep Print behind visual approval.
