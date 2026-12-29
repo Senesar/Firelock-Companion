@@ -1,5 +1,9 @@
 # Development handoff
 
+## V11-01 · Migration plan
+
+2026-12-29 · Follow the [phase sequence](ROADMAP.md) and [shared design system](DESIGN_SYSTEM.md). Current priority is V11-02, inventory and baseline. Keep main and GitHub Pages unchanged. Earlier entries describe prior work.
+
 ## Standalone design review complete
 
 The approved [army builder direction](DESIGN_DECISIONS.md) uses idle title-bar hiding. Simulated initialization and page restoration passed without resize. Physical browser verification and application integration remain open.
