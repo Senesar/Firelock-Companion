@@ -388,12 +388,19 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     <div id="breakdown" role="status" aria-atomic="true"></div>
     <details id="advice"><summary id="advice-summary">Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
     <details id="library-panel"><summary>Save, load or share</summary>
-      <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Folder<input id="army-folder" maxlength="60" list="folder-options" placeholder="Unfiled"></label><datalist id="folder-options"></datalist><button class="button" id="move-army">Move to folder</button></div>
-      <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
-      <div class="toggles"><button class="button primary" id="save-army">Save revision</button><button class="button" id="load-army">Load</button><button class="button" id="compare-revision" type="button" aria-haspopup="dialog">Compare revision</button><button class="button" id="rename-army">Rename</button><button class="button" id="duplicate-army">Duplicate</button><button class="button" id="delete-army">Delete</button></div>
+      <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
+      <p id="army-matches" role="status"></p>
+      <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><button class="button primary" id="save-army">Save revision</button></div>
+      <div class="toggles"><button class="button" id="load-army">Load revision</button><button class="button" id="compare-revision" type="button" aria-haspopup="dialog">Compare revision</button></div>
+      <details class="library-group"><summary>Organize armies</summary>
+        <div class="army-fields"><label>Folder<input id="army-folder" maxlength="60" list="folder-options" placeholder="Unfiled"></label><datalist id="folder-options"></datalist><button class="button" id="move-army">Move to folder</button></div>
+        <div class="toggles"><button class="button" id="rename-army">Rename</button><button class="button" id="duplicate-army">Duplicate</button><button class="button" id="delete-army">Delete</button></div>
+      </details>
+      <details class="library-group"><summary>Share, import or export</summary>
       <p>Army transfers include all selected forces. Export custom scenarios separately to share their instructions.</p>
       <label>Army text · quantity and unit ID per line<textarea id="army-text" rows="6" placeholder="2 FED_INF_PLT-1"></textarea></label>
       <div class="toggles"><button class="button" id="export-army">Copy army text</button><button class="button" id="check-army">Check text</button><button class="button" id="army-qr" aria-haspopup="dialog">Show full army QR</button><button class="button" id="share-army">Share army</button><button class="button" id="import-army">Import text</button><button class="button" id="army-file">Download JSON</button><label>Open JSON<input type="file" id="open-army" accept=".json"></label></div>
+      </details>
       <p id="list-feedback" role="status"></p>
     </details>
     <details id="compare-panel" hidden><summary>Compare units</summary><div class="desk" id="comparison"></div></details>

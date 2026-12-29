@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Saved armies and scenario selection
+
+2026-12-29 · [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · V11-08 review · Group folder management and transfers separately from revision controls. Show match and revision counts, full scenario titles and points by side. Physical review and Army approval remain open.
+
 ## Phase 3 · Home and navigation
 
 2026-12-29 · [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · V11-08 review · Home prioritizes unfinished games and the current army. Edit and Print stay together above a counted saved-army disclosure. Compact navigation marks the current workspace. Device review and Army approval remain open. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697).

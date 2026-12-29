@@ -939,3 +939,19 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   }
   #home-library { grid-column:1/-1; }
 }
+
+#library-panel .library-group { border-top:1px solid var(--line); padding-block:.25rem; }
+#library-panel .library-group summary { cursor:pointer; padding-block:.65rem; text-transform:none; letter-spacing:normal; }
+#library-panel .toggles { gap:.6rem; }
+#library-panel :is(input:not([type=checkbox]),select,.button) { min-height:44px; }
+#library-panel #delete-army { margin-inline-start:auto; border-style:dashed; }
+#army-matches { margin:.65rem 0 1rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+#scenarios #preset-details {
+  display:flex; flex-wrap:wrap; gap:.5rem 1rem; padding:.8rem 1rem;
+  border-inline-start:3px solid var(--action); background:var(--hover);
+  font-size:1rem; color:var(--ink); line-height:1.5; font-variant-numeric:tabular-nums;
+}
+.scenario-title, .scenario-note { flex-basis:100%; }
+.scenario-title { font-size:1.2rem; }
+.scenario-totals { font-weight:700; }
+#scenarios .scenario-actions small { font-size:var(--type-label); line-height:1.45; }

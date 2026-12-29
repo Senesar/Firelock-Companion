@@ -507,6 +507,9 @@ PROBE = """
     control('army-name').value='Test army';
     control('army-folder').value='Training';
     control('save-army').click();
+    control('army-search').value='no_such_folder_999';
+    control('army-search').dispatchEvent(new Event('input'));
+    assert(control('delete-army').disabled&&control('load-army').disabled&&control('army-matches').textContent.includes('No matches'),'empty army search');
     control('army-search').value='train';
     control('army-search').dispatchEvent(new Event('input'));
     assert(control('saved-armies').selectedOptions[0].textContent==='Training / Test army','folder match');
@@ -1412,6 +1415,21 @@ PROBE = """
             const style=view.getComputedStyle(field);
             probe.font=style.fontSize+' '+style.fontFamily;
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
+          }
+          if(route==='scenarios') {
+            const preset=byId('preset'),side=byId('preset-side');
+            const original=[preset.value,side.value];
+            preset.selectedIndex=1;
+            preset.dispatchEvent(new view.Event('change'));
+            for(const value of ['both','blue','gray']) {
+              side.value=value;
+              side.dispatchEvent(new view.Event('change'));
+              const summary=byId('preset-details');
+              assert(summary.querySelector('.scenario-title').textContent===preset.selectedOptions[0].textContent,'full scenario title');
+              assert(summary.querySelectorAll('.scenario-force').length===(value==='both'?2:1),'scenario sides');
+            }
+            [preset.value,side.value]=original;
+            preset.dispatchEvent(new view.Event('change'));
           }
           if(route==='home') {
             const library=byId('home-library');
