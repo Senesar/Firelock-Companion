@@ -2,7 +2,7 @@
 
 ## Phase 3 · Record artwork and equipment
 
-2026-12-29 · [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) scales the existing record image with the pane, places it beside the title in short landscape views, and extends the soft shading behind the name. Weapon profiles keep their printed notation. Range-first entries and ammunition now have distinct headings. Continue visual review before Print.
+2026-12-29 · [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) scales the existing record image with the pane, places it beside the title in short landscape views, and extends the soft shading behind the name. Weapon profiles keep their printed notation. Range-first entries and ammunition now have distinct headings. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958) for artwork, stat and equipment layout. Continue UI review on physical screens before Print. Existing thumbnail resolution and visual approval remain open.
 
 ## Phase 3 · Catalogue navigation
 

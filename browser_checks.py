@@ -838,10 +838,11 @@ PROBE = """
       const body=control('record-body');
       const allProfiles=Object.values(details.profiles).flatMap(Object.values);
       for(const profile of allProfiles) {
-        const rows=equipmentRows(profile.lines);
-        assert(rows.map(row=>row.text).join(' ')===profile.lines.join(' '),'equipment notation '+profile.source);
+        const rendered=recordEquipment(profile.lines);
+        const rows=[...rendered.querySelectorAll('strong,.equipment-line')];
+        assert(rows.map(row=>row.textContent).join(' ')===profile.lines.join(' '),'rendered equipment notation '+profile.source);
       }
-      const hardnose=allProfiles.find(p=>p.role==='LIGHT BOMBER' && p.stats.endsWith('E0'));
+      const hardnose=details.profiles.Federal['SiG-17 “Hardnose”'];
       const airStats=recordStats(hardnose.stats);
       assert([...airStats.querySelectorAll('dt')].some(label=>label.textContent==='Evasion' &&
         label.nextElementSibling.textContent==='0') && airStats.querySelector('.record-spare[aria-hidden="true"]'),'air record zero and blank');
