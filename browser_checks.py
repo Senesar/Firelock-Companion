@@ -726,10 +726,37 @@ PROBE = """
       const a=luminance(foreground),b=luminance(background);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     }
+    const savedScale=control('scale').value;
+    try {
+      for(const percent of [100,115,130]) {
+        control('scale').value=String(percent);
+        applyAppearance();
+        const labelSize=parseFloat(getComputedStyle(control('nav-home')).fontSize);
+        assert(Math.abs(labelSize-15*percent/100)<.1,'navigation text at '+percent+'%');
+      }
+    } finally {
+      control('scale').value=savedScale;
+      applyAppearance();
+    }
     const currentTheme=document.documentElement.dataset.theme;
     for(const theme of ['light','dark','contrast']) {
       document.documentElement.dataset.theme=theme;
       const css=selector=>getComputedStyle(document.querySelector(selector));
+      const probe=document.createElement('span');
+      document.body.append(probe);
+      const tokenColor=name=>{
+        probe.style.color='var(--'+name+')';
+        return getComputedStyle(probe).color;
+      };
+      for(const surface of ['paper','surface','offwhite']) {
+        const background=tokenColor(surface);
+        for(const role of ['ink','heading','muted','warning','line','focus']) {
+          const minimum=['line','focus'].includes(role)?3:4.5;
+          assert(contrast(tokenColor(role),background)>=minimum,theme+' '+role+' on '+surface);
+        }
+      }
+      assert(contrast(tokenColor('on-action'),tokenColor('action'))>=4.5,theme+' primary action');
+      probe.remove();
       const paper=css('#paper-preview').backgroundColor;
       assert(contrast(css('.blank-paper').color,paper)>=4.5,theme+' blank paper text');
       assert(contrast(css('.print-boundary').borderTopColor,paper)>=3,theme+' margin guide');

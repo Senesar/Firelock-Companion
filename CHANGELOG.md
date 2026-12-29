@@ -1,5 +1,9 @@
 # Change history
 
+## V11-03 · Shared typography and colour
+
+2026-12-29 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) applies the reviewed dark palette and relative type sizes to navigation, controls and catalogue details. Preserves Light, Dark, Contrast and the existing scale choices. No new font download or save change.
+
 ## V11-02 · Inventory and compatibility baseline
 
 2026-12-29 · Planning merged in PR 110. [Feature parity](FEATURE_PARITY.md) maps the current controls and dynamic workflows. Test both packages with a fixed synthetic v10 backup and log package sizes. After V11-02 verification, start V11-03 with typography and theme tokens. The live UI and Pages deployment remain unchanged.

@@ -166,3 +166,7 @@ Run affected cases at each phase. Before release repeat the complete matrix. Rec
 - Run python verify.py and use python verify.py --release before shipping. Distinguish automated DOM checks, browser checks, hardware, physical printing and release approval. Test Letter, A4, Avery labels and actual-size calibration. Never mark physical checks complete from PDF geometry alone.
 
 The [v10 inventory](FEATURE_PARITY.md) identifies current controls. Both packaged runs in test.cjs read fixtures/v10-backup.json from the source tree. Compare the Package bytes output of verify.py for hosted, offline and source archives independently. Keep generated archives out of commits.
+
+## V11-03 appearance checks
+
+Both builds check navigation labels at 100%, 115% and 130%. Each theme must deliver 4.5:1 for text and action labels and 3:1 for focus and borders on each base surface. Inspect actual hardware separately for glare, wrapping and focus visibility.
