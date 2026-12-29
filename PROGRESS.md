@@ -2,7 +2,7 @@
 
 ## Phase 3 · Combat reference
 
-2026-12-29 · [PR 127](https://github.com/Senesar/Firelock-Companion/pull/127) · V11-08 UI review · Reference profiles reuse record equipment rows. Group volley inputs and emphasize thresholds and results. Enlarge the chart around the selected grade without applying it. Physical touch review and Army approval remain open.
+2026-12-29 · [PR 127](https://github.com/Senesar/Firelock-Companion/pull/127) · V11-08 UI review · Reference profiles reuse record equipment rows. Group volley inputs and emphasize thresholds and results. Enlarge the chart around the selected grade without applying it. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52632635289) including enlarged chart pointer checks at 320–3440 CSS pixels. Physical touch review and Army approval remain open.
 
 ## Phase 3 · Rule readability
 

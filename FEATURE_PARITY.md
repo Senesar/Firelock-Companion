@@ -77,7 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
-| R02–R04, P03 | Volley, chart and profiles | [PR 127](https://github.com/Senesar/Firelock-Companion/pull/127) · Equipment layout, grouped controls and chart zoom. | Touch review pending |
+| R02–R04, P03 | Volley, chart and profiles | [PR 127](https://github.com/Senesar/Firelock-Companion/pull/127) · Equipment layout, grouped controls and chart zoom. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52632635289) including enlarged chart pointer checks at 320–3440 CSS pixels. | Touch review pending |
 | G02, R01, P03 | Rule search and reading | [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · Page and title search, favorite continuity and citations. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52629056121). | Touch review pending |
 | A04, S01 | Saved armies and scenario selection | [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · Empty search, revision selection and force summaries. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52623639397). | Touch review pending |
 | H01, G01–G03 | Home and navigation | [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · Action bounds, library count and resume priority. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697). | Physical touch review |
