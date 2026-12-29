@@ -2,6 +2,8 @@
 
 Builder 10.0 supports Firelock 198X rules 0.9.8. Players need a browser. Extract the offline ZIP and open its HTML file, or open the [hosted site](https://senesar.github.io/Firelock-Companion/) or [development preview](https://senesar.github.io/Firelock-Companion/development/), and [save it before leaving Wi-Fi](#hosted-offline-access).
 
+**Review the development build offline** — Sign in to GitHub and open [Build and verify](https://github.com/Senesar/Firelock-Companion/actions/workflows/verify.yml?query=branch%3Adevelop+event%3Apush). Choose a successful develop push from the last seven days with a TACOM-198X-review artifact. Download and extract the ZIP, then open the included HTML file in Chrome or Firefox. The filename retains the original builder name. Use a test roster for review.
+
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
 ## First game on the Hackensack

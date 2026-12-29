@@ -699,3 +699,18 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   .record-pane .record-stats[data-count] .record-spare:last-child { display:none; }
   .record-copy { padding:.5rem; }
 }
+
+/* Keep keyboard position and the selected panel identifiable without colour. */
+:is(#unit-browser,#unit-record):focus-visible { outline-offset:-3px; }
+.army-panes [aria-pressed=true] { text-decoration:underline; text-underline-offset:.22em; }
+.record-link { min-width:min(44px,100%); }
+:root[data-theme="contrast"] .record-art {
+  background:var(--surface);
+  color:var(--ink);
+}
+:root[data-theme="contrast"] .record-title { background:none; }
+@media (forced-colors:active) {
+  .record-title,.record-art,.record-stats .record-spare { background:Canvas; color:CanvasText; }
+  .record-stats > div { border:1px solid CanvasText; }
+  .record-link[aria-pressed=true], .army-panes [aria-pressed=true] { border:2px solid Highlight; }
+}

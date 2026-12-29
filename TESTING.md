@@ -204,3 +204,7 @@ Search 6GZ1 and Tusker-K. Set a 200 point cap, inspect without adding, add twice
 | A07 | Quantity undo, roster focus, side isolation, cancellation and confirmed clear | Touch keyboard and screen reader |
 
 Use the existing browser_checks.py and test.cjs suites through python verify.py. Repeat the owner workflow from DESIGN_DECISIONS.md on actual hardware before approving Print migration. Automated viewport changes do not establish visual approval.
+
+### Offline review access
+
+The build job extracts the verified HTML from the standalone ZIP. Only develop pushes upload the short-lived TACOM-198X-review artifact. Check the commit before review. With a test force, use Tab and Enter on Units, Record and Force. Focus should move into each selected panel. Verify that record names identify the force, that Contrast mode suppresses grid and shadow, and that Windows forced colours retains selection outlines. Record the build identifier, device, text size and findings. Do not upload private saves.
