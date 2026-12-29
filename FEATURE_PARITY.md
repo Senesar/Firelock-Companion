@@ -77,6 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
+| A01–A07 | Phase 3 Army review | [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) · [workflow evidence](TESTING.md#phase-3-army-review) · [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52579553188) | Physical QR scan, devices, assistive technology and owner review |
 | A02, A03, A06, A07 | Army record integration | V11-08 · [PR 118](https://github.com/Senesar/Firelock-Companion/pull/118) · weapon search, live grouped quantities, budget, responsive panes. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52577280539) | Complete Army parity and owner review |
 | G01–G03, H01, G05–G07 | Shell, Home and utilities | V11-07 · [PR 117](https://github.com/Senesar/Firelock-Companion/pull/117) · navigation, title, focus and print history. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52568676380) | Device testing and individual workspace migrations |
 | A04, A06, S01, M01, M07, T04, T05, T08 | Local choice search | V11-06 · [PR 116](https://github.com/Senesar/Firelock-Companion/pull/116) · source selection, partial terms, keyboard, disclosure and paging. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52548551994) | Device review and future workspace conversions |

@@ -190,3 +190,17 @@ Verify six destinations, utility links, current page, tab titles, keyboard focus
 ## V11-08 live Army record
 
 Search 6GZ1 and Tusker-K. Set a 200 point cap, inspect without adding, add twice, remove, undo, lower the cap and verify the next addition shows a 50 point overage. Check search and focus on return. Exercise a mounted record at phone, tablet and ultrawide sizes. Before Print repeat the full Army review including multi-side saves, special pricing, expansion, equipment formatting, real touch and assistive technology.
+
+## Phase 3 Army review
+
+| Area | Automated checks | Remaining review |
+| --- | --- | --- |
+| A01 | Browser QR display, quiet zone, cleanup and focus return | Scan with physical phone |
+| A02 | Armies, Sheets and Tokens history and retained layout | Recheck hand placement on touch |
+| A03 | Side-specific cap and count, command slots, paired lines, transport notes and overage | Scenario exceptions and advice wording with players |
+| A04 | Save, filter, rename, duplicate, move, delete and read-only revision comparison | Review a large library at 200% |
+| A05 | Legacy text, multi-side round trip, local identifier removal and malformed imports | Native sharing and file pickers |
+| A06 | Search, favorite, collection, paging, expanded rules and live record across nine viewport and text-scale combinations | Verify art quality and booklet citations across factions |
+| A07 | Quantity undo, roster focus, side isolation, cancellation and confirmed clear | Touch keyboard and screen reader |
+
+Use the existing browser_checks.py and test.cjs suites through python verify.py. Repeat the owner workflow from DESIGN_DECISIONS.md on actual hardware before approving Print migration. Automated viewport changes do not establish visual approval.

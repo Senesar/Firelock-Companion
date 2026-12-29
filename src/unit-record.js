@@ -8,6 +8,18 @@ function showArmyPane(pane) {
     control('pane-'+name).setAttribute('aria-pressed',String(name===pane));
 }
 
+// A replacement can reuse the same side and unit IDs. Discard the old
+// selection explicitly so a later edit cannot target the previous force.
+function resetArmyRecord(pane) {
+  inspected=null;
+  control('unit-record').hidden=true;
+  control('pane-record').disabled=true;
+  control('record-body').replaceChildren();
+  control('record-quantity').replaceChildren();
+  control('record-cost').textContent='';
+  showArmyPane(pane);
+}
+
 function initializeRecord() {
   showArmyPane(state.roster.size?'force':'units');
   for(const pane of ['units','record','force']) {
@@ -46,7 +58,15 @@ function recordLink(tile,side,origin) {
   link.setAttribute('aria-pressed',String(inspected?.tile.groupId===tile.groupId && inspected.side===side));
   link.onclick=()=>{
     if(control('unit-browser').hidden) control('build-army').click();
-    inspected={tile,side,origin,opener:link,scroll:window.scrollY,editing:state.catalogSide};
+    // The visible cap, catalogue steppers and record must edit the same side.
+    if(side!==state.catalogSide) {
+      state.catalogSide=side;
+      renderForceControl();
+      renderAnalysis();
+      renderCatalog();
+      saveState();
+    }
+    inspected={tile,side,origin,opener:link,scroll:window.scrollY};
     showArmyPane('record');
     syncRecord(true);
     control('record-back').focus({preventScroll:true});
@@ -144,17 +164,11 @@ function syncRecord(rebuild=false) {
   const pane = control('unit-record');
   const {tile}=inspected;
   if((tile.antipodes&&!state.expanded)||(tile.scenario&&!state.showScenario)) {
-    inspected=null;
-    pane.hidden=true;
-    control('pane-record').disabled=true;
-    control('record-body').replaceChildren();
-    control('record-quantity').replaceChildren();
-    control('record-cost').textContent='';
-    showArmyPane('units');
+    resetArmyRecord('units');
     return;
   }
-  if(inspected.editing!==state.catalogSide) {
-    inspected.side=inspected.editing=state.catalogSide;
+  if(inspected.side!==state.catalogSide) {
+    inspected.side=state.catalogSide;
     rebuild=true;
   }
   if(rebuild || inspected.art!==tile.thumbUrl) {

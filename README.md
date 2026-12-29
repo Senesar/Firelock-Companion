@@ -24,6 +24,8 @@ Open Profile & collection to compare two units, mark favorites or record owned c
 
 Open Save, load or share armies to save a named revision. For duplication or renaming, select the saved army, enter a new name and choose the action. Text export includes stable IDs, quantities, version and force settings. Simple lines such as `2 FED_INF_PLT-1` are also accepted. Use JSON to transfer a snapshot between devices. Local saves depend on browser storage and origin.
 
+**Compare a revision** — Under Save, load or share armies, choose a saved army and revision, then select **Compare revision**. Each row reads from saved to current. The comparison includes quantities by side and sheet ID, points, limits, scenario and exceptions. Closing it leaves your roster and sheet positions intact.
+
 **Editing the army list** — Removing a row moves focus to a nearby quantity field. After the last removal use Edit army in Print → Sheets to return to the catalog.
 
 ### Army folders and sharing

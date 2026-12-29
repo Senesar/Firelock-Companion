@@ -113,6 +113,7 @@ async function loadScenario(destination) {
   const { preset, side, forces } = choice;
   if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`)) return;
   if(destination==='#assistant' && battle && !await confirmAction('Replace the current game?')) return;
+  resetArmyRecord('force');
   state.roster = new Map();
   state.exceptions = true;
   state.caps = validCaps({blue:preset.blue.cap ?? preset.blue.points, gray:preset.gray.cap ?? preset.gray.points});
@@ -135,6 +136,7 @@ async function loadScenario(destination) {
 }
 control('clear-roster').addEventListener('click', async () => {
   if (!await confirmAction('Clear the current army list?')) return;
+  resetArmyRecord('units');
   state.roster.clear();
   state.exceptions = false;
   state.loadedPreset = state.loadedSide = state.catalogSide = '';

@@ -679,3 +679,23 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   .record-stats .record-spare { display:none; }
   .record-stats:is([data-count="3"],[data-count="5"],[data-count="7"],[data-count="9"]) .record-spare:last-child { display:grid; }
 }
+
+#revision-dialog { max-width:min(94vw,38rem); width:100%; }
+#revision-diff { line-height:1.5; font-variant-numeric:tabular-nums; }
+#revision-diff ul { padding:0; list-style:none; }
+#revision-diff li { padding:.65rem 0; border-top:1px solid var(--line); }
+#revision-close { position:sticky; top:0; }
+
+/* At high text scales a sticky quantity bar can cover most of a phone.
+   Keep each stat readable and let the controls follow the record. */
+@container (width < 18rem) {
+  .record-actions { position:static; }
+  .record-header .button { white-space:normal; min-width:0; max-width:100%; }
+  .record-stats { grid-template-columns:1fr; }
+  .record-stats > div:not(.record-spare) {
+    display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+    padding:.5rem; text-align:start;
+  }
+  .record-pane .record-stats[data-count] .record-spare:last-child { display:none; }
+  .record-copy { padding:.5rem; }
+}
