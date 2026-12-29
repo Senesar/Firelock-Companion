@@ -31,7 +31,7 @@ Use these stable work IDs even if GitHub allocates different numbers. Tickets ar
 - [x] V11-02 · Feature inventory, overlap decisions, reproducible regression baseline and rollback references.
 - [x] V11-03 · Design tokens, typography, themes and contrast.
 - [x] V11-04 · Responsive layout, scaling, rotation and state retention.
-- [ ] V11-05 · Reusable inputs, steppers, dialogs, notifications, focus and undo feedback.
+- [x] V11-05 · Reusable inputs, steppers, dialogs, notifications, focus and undo feedback.
 - [ ] V11-06 · Offline searchable comboboxes and hierarchical group selection.
 - [ ] V11-07 · TACOM 198X shell, navigation, legacy links, first-load idle header and shared utilities.
 - [ ] V11-08 · Bind the army workspace to the existing roster and rules data. This starts phase 3. Complete parity and review before proceeding to Print.

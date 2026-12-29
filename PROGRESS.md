@@ -1,5 +1,9 @@
 # Development handoff
 
+## V11-05 · Shared controls and quantity recovery
+
+2026-12-29 · [PR 114](https://github.com/Senesar/Firelock-Companion/pull/114) preserves counts on invalid edits, reports changes and supports one in-memory quantity undo and redo including sheet positions. Repacking or moving pieces clears this history. Confirmation, lookup and army QR dialogs share focus recovery. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52473837950) in Chrome and Firefox on hosted and standalone builds. Marker suggestions refresh on restoration. Next is V11-06, offline searchable comboboxes and hierarchical selection. Keep hardware, Safari, real tab switching, touch and screen reader checks open.
+
 ## Development Pages preview
 
 The Pages workflow is configured to publish the `main` build at the site root and the latest `develop` build under `/development/`. Pushes to either branch rebuild both versions so the preview stays current without replacing the live site. After a successful Pages deployment, the preview URL is `https://senesar.github.io/Firelock-Companion/development/`.

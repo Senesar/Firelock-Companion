@@ -578,3 +578,14 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 @media(max-height:30rem) {
   .title-slot .topbar { max-height:45dvh; overflow-y:auto; }
 }
+
+.quantity-history { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.65rem; }
+#quantity-result { font-size:var(--type-label); line-height:1.5; overflow-wrap:anywhere; }
+#quantity-result:not(:empty) { margin-block:.5rem; border-inline-start:3px solid var(--action); padding-inline-start:.6rem; }
+.quantity:focus-within { border-color:var(--focus); }
+.quantity :focus-visible { position:relative; outline-offset:-3px; }
+.quantity .stepper:active, .button:active:not(:disabled) { box-shadow:inset 0 0 0 2px currentColor; }
+.button:disabled { opacity:1; color:var(--muted); background:var(--paper); border-style:dashed; }
+dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
+#decision form { display:flex; flex-wrap:wrap; gap:.75rem; }
+#decision h2 { flex-basis:100%; font-size:var(--type-heading); }

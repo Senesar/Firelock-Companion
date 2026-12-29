@@ -31,6 +31,6 @@ function initializeArmyQR() {
     matrix.forEach((row,y)=>row.forEach((dark,x)=>{
       if(dark) context.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
     }));
-    dialog.showModal();
+    openWorkspaceDialog(dialog);
   };
 }

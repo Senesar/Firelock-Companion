@@ -700,8 +700,9 @@ PROBE = """
     assert(frame.children.length===3,"print face and two tabs");
     await frame.querySelector("img").decode();
     assert(resized.base===100 && ship.base===60,"catalog copy preserved");
+    const enteredPrint=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
     location.hash='#print';
-    showView();
+    await enteredPrint;
     state.roster=new Map([['blue:FED_INF_PLT-1',2],['gray:FED_INF_PLT-1',1]]);
     renderRoster();
     const armyRow=side=>control('roster-items').querySelector('[data-side="'+side+'"]');
@@ -712,8 +713,30 @@ PROBE = """
     assert(document.activeElement===removeOne('blue'),'quantity edit focus');
     removeOne('blue').click();
     assert(document.activeElement===armyRow('gray').querySelector('.quantity-input'),'opposing row focus');
+    const grayInput=armyRow('gray').querySelector('.quantity-input');
+    for(const bad of ['','-1','1.5']) {
+      grayInput.value=bad;
+      grayInput.dispatchEvent(new Event('change'));
+      assert(grayInput.value==='1' && control('quantity-result').textContent.includes('Kept'),'preserve invalid quantity');
+    }
+    const savedPositions=state.pages;
     removeOne('gray').click();
     assert(document.activeElement===control('edit-army'),'empty print roster focus');
+    const undoQuantity=control('quantity-undo'),redoQuantity=control('quantity-redo');
+    undoQuantity.focus();
+    undoQuantity.click();
+    assert(state.pages===savedPositions && armyRow('gray') && !armyRow('blue'),'undo quantity and positions');
+    assert(document.activeElement===redoQuantity && control('quantity-result').textContent.includes('Undone'),'undo feedback');
+    redoQuantity.click();
+    assert(!state.roster.size && document.activeElement===undoQuantity,'redo and return focus');
+    repackRoster();
+    assert(undoQuantity.disabled && redoQuantity.disabled,'repack invalidates quantity history');
+    control('edit-army').focus();
+    const pendingConfirmation=confirmAction('Replace this selection?');
+    const cancelButton=control('decision').querySelector('[value="no"]');
+    assert(document.activeElement===cancelButton,'safe default action');
+    cancelButton.click();
+    assert(!(await pendingConfirmation) && document.activeElement===control('edit-army'),'dialog cancel restores focus: '+document.activeElement.id);
     // Compare rendered sRGB colors, including theme overrides on white paper.
     function luminance(color) {
       const [r,g,b]=color.match(/[0-9.]+/g).slice(0,3).map(value=>{

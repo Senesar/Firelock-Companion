@@ -386,7 +386,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <span id="catalog-page" aria-live="polite"></span>
         <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button">Next</button>
         <button type="button" id="jump" aria-controls="sheet-controls" class="button small">Review sheets</button>
-        <small id="catalog-feedback" role="status"></small>
+        <small id="catalog-feedback"></small>
       </nav>
       <div id="catalog" class="catalog-grid"></div>
     </section>
@@ -486,7 +486,12 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button id="edit-army" aria-controls="army-tools unit-browser" class="button edit-army">Edit army</button>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
         <a class="button" href="#scenarios">Scenario presets</a>
-                  <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>
+        <div class="quantity-history" role="group" aria-label="Last quantity change">
+          <button class="button small" id="quantity-undo" type="button" disabled>Undo quantity</button>
+          <button class="button small" id="quantity-redo" type="button" disabled>Redo quantity</button>
+        </div>
+        <p id="quantity-result" role="status" aria-atomic="true"></p>
+        <button class="button small" id="clear-roster" type="button" disabled>Clear</button><div id="roster-items"></div>
       </div>
 
     </aside>
