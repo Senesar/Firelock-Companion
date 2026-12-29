@@ -37,6 +37,10 @@ Open these with the same question in mind. How quickly can a player locate a uni
 | [NASA 1975 manual](https://standardsmanual.com/products/nasa-graphics-standards-manual/) · [FM 21-76 page scans](https://commons.wikimedia.org/wiki/File:FM_21-76_Survival_June_1992.pdf) | Study hierarchy, page numbering, figures and printed rules. These are print references. | Adapt typography and spacing across the interface and PDFs. Keep the screen legible in poor light. |
 | [Acrobat poster printing](https://helpx.adobe.com/au/acrobat/desktop/print-documents/booklets-posters-banners/posters-banners.html) | Review overlap, scale and assembly marks. | Show physical size, sheet grid and calibration together. |
 
+## Army builder readability review
+
+D05 / D10 · The owner endorsed the second study’s direction and requested a readability pass. Preserve the illustrated record, grouped catalogue, visible selection and direct quantity controls. Review larger unit names, secondary labels, score feedback and equipment text at several scales. Separate weapon names and ammunition variants, retain source notation and keep totals visible. Validate narrow screens, enlarged text and touch before implementation. This feedback does not select a final layout or authorize deployment.
+
 ## Army builder interaction study
 
 2026-12-28 · D05 / D10 · The first study felt stiff and gave too little feedback. The second standalone study tests the following proposals before any application edits.
