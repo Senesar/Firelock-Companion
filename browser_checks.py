@@ -1052,6 +1052,38 @@ PROBE = """
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
       const failures=[];
+      const titleSlot=doc.querySelector('.title-slot');
+      await waitFor(()=>titleSlot.hasAttribute('data-idle') && !titleSlot.offsetHeight,8,'initial title collapse');
+      doc.dispatchEvent(new view.PointerEvent('pointermove',{pointerType:'mouse',clientY:2}));
+      assert(!titleSlot.hasAttribute('data-idle'),'edge reveal');
+      doc.dispatchEvent(new view.Event('visibilitychange'));
+      await waitFor(()=>!titleSlot.offsetHeight && titleSlot.hasAttribute('data-idle'),6,'resume idle timer');
+      byId('version').focus();
+      assert(titleSlot.offsetHeight>0,'keyboard title access');
+      byId('version').blur();
+      go('builder');
+      const layout=doc.querySelector('#builder .workspace');
+      const searchField=byId('search');
+      const oldQuery=searchField.value;
+      searchField.value='rotation';
+      searchField.focus();
+      const columns=()=>view.getComputedStyle(layout).gridTemplateColumns.split(' ').map(parseFloat);
+      for(const [w,h,scale,count] of [[375,667,100,1],[1024,768,100,2],[768,1024,130,1],[3440,1440,100,2]]) {
+        frame.style.width=w+'px';
+        frame.style.height=h+'px';
+        doc.documentElement.style.fontSize=scale+'%';
+        await waitFor(()=>columns().length===count,3,'army columns '+w+' '+scale);
+        assert(doc.activeElement===searchField && searchField.value==='rotation','rotation focus and query '+w);
+      }
+      assert(byId('builder').offsetWidth<=2240,'ultrawide limit');
+      const recordProbe=doc.createElement('section');
+      recordProbe.className='record-pane';
+      byId('sheet-panel').before(recordProbe);
+      const [left,centre,right]=columns();
+      assert(left>=352 && right>=336 && centre>Math.max(left,right),'record pane proportions');
+      recordProbe.remove();
+      searchField.value=oldQuery;
+      searchField.blur();
       // Check rendered names and target sizes, including dynamic fields. A
       // select's options are not a label. Strip form contents from wrappers.
       function hasControlName(node) {
@@ -1084,7 +1116,7 @@ PROBE = """
       byId('game-night').click();
       byId('teach-game').click();
       assert(byId('session').querySelector('.night-team'),'offline scoreboard');
-      for(const [width,height,scale] of [[390,844,100],[768,1024,130],[768,1024,200],[1024,768,150],[1024,768,100],[1440,900,100]]) {
+      for(const [width,height,scale] of [[320,568,100],[375,667,100],[390,844,100],[768,1024,130],[768,1024,200],[1024,768,150],[1024,768,100],[1440,900,100],[3440,1440,100]]) {
         frame.style.width=width+'px';
         frame.style.height=height+'px';
         doc.documentElement.style.fontSize=scale+'%';

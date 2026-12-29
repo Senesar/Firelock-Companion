@@ -1,5 +1,9 @@
 # Change history
 
+## V11-04 · Responsive workspace
+
+2026-12-29 · [PR 113](https://github.com/Senesar/Firelock-Companion/pull/113) adapts the Army columns to available width and text size without replacing controls. The existing title bar collapses after three idle seconds and returns on top-edge mouse movement, downward swipe, Home or focus. Full navigation migration remains V11-07 and the live record belongs to phase 3.
+
 ## V11-03 · Shared typography and colour
 
 2026-12-29 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) applies the reviewed dark palette and relative type sizes to navigation, controls and catalogue details. Preserves Light, Dark, Contrast and the existing scale choices. No new font download or save change.

@@ -170,3 +170,7 @@ The [v10 inventory](FEATURE_PARITY.md) identifies current controls. Both package
 ## V11-03 appearance checks
 
 Both builds check navigation labels at 100%, 115% and 130%. Each theme must deliver 4.5:1 for text and action labels and 3:1 for focus and borders on each base surface. Inspect actual hardware separately for glare, wrapping and focus visibility.
+
+## V11-04 layout checks
+
+The cached hosted iframe exercises 320–3440 px, initial title collapse, pointer and focus recovery, simulated visibility change, and retained query and focus through size changes. A temporary record pane checks the future inspector proportions. On devices repeat with a real tab switch, edge swipe, native Rules picker, keyboard and rotation. Check Home, reduced motion and scroll clearance.
