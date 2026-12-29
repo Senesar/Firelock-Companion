@@ -173,3 +173,4 @@ function selectArtwork(){
 officialArt.onchange=selectArtwork;
 initializeBackups();
 initializeOffline();
+initializeChoiceSearch();

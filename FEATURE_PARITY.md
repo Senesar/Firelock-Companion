@@ -77,6 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
+| A04, A06, S01, M01, M07, T04, T05, T08 | Local choice search | V11-06 · [PR 116](https://github.com/Senesar/Firelock-Companion/pull/116) · source selection, partial terms, keyboard, disclosure and paging. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52548551994) | Device review and future workspace conversions |
 | G02, G04, A01, A07 | Shared dialogs and Army quantities | V11-05 · [PR 114](https://github.com/Senesar/Firelock-Companion/pull/114) · invalid values, undo, redo, status and focus. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52473837950) | Hardware and assistive technology review |
 | G03, G07, A06 | Responsive Army layout and title | V11-04 · [PR 113](https://github.com/Senesar/Firelock-Companion/pull/113) · focus and query retention, first-load collapse and scaled columns. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52471358890) | Real device rotation, full inspector and shell migration |
 | G07, G03, A06 | Shared UI styles | V11-03 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) · theme contrast, navigation scaling and catalogue typography in browser_checks.py. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52468491431) | Layout, full workflow migration and hardware checks remain open |

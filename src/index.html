@@ -35,6 +35,19 @@
 <nav class="routes" aria-label="Workspaces"><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes">Workspace<select id="route-picker"></select></label><div class="shell route-links"><a id="nav-home" href="#home">Home</a><a id="nav-builder" href="#builder">Army &amp; print</a><a id="nav-scenarios" href="#scenarios">Scenarios</a><a id="nav-reference" href="#reference">Rules Reference</a><a id="nav-maps" href="#maps">Map Workshop</a><a id="nav-assistant" href="#assistant">Game Assistant</a><a id="nav-settings" href="#settings">Settings</a></div></nav>
 </div>
 <p class="shell" id="storage-note" role="alert" hidden>Browser storage unavailable. Changes last for this session only.</p>
+<dialog id="choice-search" aria-labelledby="choice-heading">
+  <h2 id="choice-heading"></h2>
+  <div class="choice-actions">
+    <input type="search" id="choice-query" role="combobox" aria-labelledby="choice-heading"
+      aria-autocomplete="list" aria-expanded="true" aria-controls="choice-results" autocomplete="off" spellcheck="false">
+    <button type="button" class="button" id="choice-clear">Clear</button>
+    <button type="button" class="button" id="choice-cancel">Cancel</button>
+  </div>
+  <div id="choice-groups"></div>
+  <p id="choice-count" role="status" aria-atomic="true"></p>
+  <div role="listbox" id="choice-results" aria-labelledby="choice-heading"></div>
+  <button type="button" class="button" id="choice-more">Show more</button>
+</dialog>
 <dialog id="decision" aria-labelledby="question"><form method="dialog"><h2 id="question"></h2>
 <button class="button" value="no" autofocus>Cancel</button> <button id="accept" class="button primary" value="yes">Continue</button></form></dialog>
 <main class="shell page" id="home" hidden>

@@ -1,5 +1,9 @@
 # Change history
 
+## V11-06 · Searchable choices
+
+2026-12-29 · [PR 116](https://github.com/Senesar/Firelock-Companion/pull/116) adds local search beside 15 native selectors when they reach eight options. Filter sheets by faction, armies by folder and reprints by sheet. Search displays 30 results at a time and commits through the original control.
+
 ## V11-05 · Shared controls and quantity recovery
 
 2026-12-29 · [PR 114](https://github.com/Senesar/Firelock-Companion/pull/114) preserves counts on invalid edits, reports changes and supports one in-memory quantity undo and redo including sheet positions. Repacking or moving pieces clears this history. Confirmation, lookup and army QR dialogs share focus recovery.
