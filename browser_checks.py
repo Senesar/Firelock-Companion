@@ -1253,14 +1253,20 @@ PROBE = """
       assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
       const [left,centre,right]=columns();
       assert(left>=352 && right>=336 && centre>Math.max(left,right),'record pane proportions');
-      for(const [width,height] of [[375,667],[1024,768],[3440,1440]]) {
+      for(const [width,height,scale,tracks] of [
+        [320,568,100,1],[320,568,200,1],[375,667,130,1],[667,375,100,1],
+        [768,1024,130,1],[1024,768,100,2],[1366,768,130,2],[1920,1080,100,3],[3440,1440,100,3]
+      ]) {
+        doc.documentElement.style.fontSize=scale+'%';
         frame.style.width=width+'px';
         frame.style.height=height+'px';
-        await waitFor(()=>columns().length===(width<704?1:width<1136?2:3),3,'record columns '+width);
+        await waitFor(()=>columns().length===tracks,3,'record columns '+width+' at '+scale);
         const record=byId('unit-record');
-        assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width);
-        assert(Boolean(byId('unit-browser').offsetWidth)===(width>=704),'catalog visibility '+width);
-        assert(Boolean(byId('sheet-panel').offsetWidth)===(width>=1136),'roster visibility '+width);
+        assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width+' at '+scale);
+        assert(record.querySelector('.record-actions').offsetHeight<height/2 ||
+          view.getComputedStyle(record.querySelector('.record-actions')).position==='static','record reading space '+width+' at '+scale);
+        assert(Boolean(byId('unit-browser').offsetWidth)===(tracks>=2),'catalog visibility '+width);
+        assert(Boolean(byId('sheet-panel').offsetWidth)===(tracks===3),'roster visibility '+width);
       }
       byId('record-back').click();
       assert(doc.activeElement===trigger,'record return focus');

@@ -200,7 +200,7 @@ Search 6GZ1 and Tusker-K. Set a 200 point cap, inspect without adding, add twice
 | A03 | Side-specific cap and count, command slots, paired lines, transport notes and overage | Scenario exceptions and advice wording with players |
 | A04 | Save, filter, rename, duplicate, move, delete and read-only revision comparison | Review a large library at 200% |
 | A05 | Legacy text, multi-side round trip, local identifier removal and malformed imports | Native sharing and file pickers |
-| A06 | Search, favorite, collection, paging, expanded rules and live record at three sizes | Verify art quality and booklet citations across factions |
+| A06 | Search, favorite, collection, paging, expanded rules and live record across nine viewport and text-scale combinations | Verify art quality and booklet citations across factions |
 | A07 | Quantity undo, roster focus, side isolation, cancellation and confirmed clear | Touch keyboard and screen reader |
 
 Use the existing browser_checks.py and test.cjs suites through python verify.py. Repeat the owner workflow from DESIGN_DECISIONS.md on actual hardware before approving Print migration. Automated viewport changes do not establish visual approval.
