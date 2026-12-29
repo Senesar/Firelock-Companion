@@ -18,9 +18,9 @@ function initializeChoiceSearch() {
     return Array.from(select.options).filter(option=>!option.matches(':disabled,[hidden],optgroup[hidden] option')).map(option=>{
       const label=option.label;
       let section=option.closest('optgroup')?.label || '';
-      if(select.id==='source') section=factions.get(option.value)||'';
-      if(select.id==='saved-armies' && label.includes(' / ')) section=label.split(' / ')[0];
-      if(select.id==='reprint' && label.includes(' · ')) section=label.split(' · ')[0];
+      if(!section && select.id==='source') section=factions.get(option.value)||'';
+      if(!section && select.id==='saved-armies' && label.includes(' / ')) section=label.split(' / ')[0];
+      if(!section && select.id==='reprint' && label.includes(' · ')) section=label.split(' · ')[0];
       return {option,label,section,key:(section+' '+label).toLocaleLowerCase()};
     });
   }
