@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 3 · Army interface refinement
+
+2026-12-29 · [PR 120](https://github.com/Senesar/Firelock-Companion/pull/120) keeps the budget visible and groups setup under Force settings. Catalogue rows show a larger thumbnail, name, faction and cost. Details holds the source sheet and collection tools. Unit records separate current and projected cost and reflow wrapped equipment text. Continue visual review before Print.
+
 ## Phase 3 · Army workflow review
 
 2026-12-29 · [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) aligns the inspector, editing side and cap when opening a roster row. Clear and replacement retire the old inspector. Compare revision lists changes from a saved army to the current one without loading or repacking. Full visual and hardware review remains open before Print.

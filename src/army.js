@@ -177,6 +177,7 @@ function renderAnalysis() {
       for (const note of report.notes) messages.push(element('p','',note));
     }
   }
+  control('force-context').textContent=state.exceptions?' · Exceptions on':'';
   control('breakdown').replaceChildren(...totals);
   control('warnings').replaceChildren(...messages);
   control('advice').hidden = !messages.length;
@@ -244,8 +245,8 @@ function toggleArmyFavorite(tile) {
 function unitDetails(tile) {
   const box = element('details','unit-details');
   const identity=tile.name+' · '+tile.faction;
-  const summary=element('summary','','Profile & collection');
-  summary.setAttribute('aria-label','Profile & collection · '+identity);
+  const summary=element('summary','','Details');
+  summary.setAttribute('aria-label','Details and collection · '+identity);
   box.append(summary);
   // Rebuild only when this card stops matching the current collection.
   // Keep the nearest profile reachable even when the last page disappears.
@@ -302,7 +303,11 @@ function unitDetails(tile) {
       panel.querySelector('summary').focus({preventScroll:true});
       panel.scrollIntoView({block:'center'});
     };
-    box.append(profilePanel(tile),favorite,compare,owned);
+    const tools=element('div','collection-tools');
+    tools.append(favorite,compare,owned);
+    box.append(tools);
+    if(!tile.blind) box.append(element('div','unit-source','Sheet · '+tile.sheet));
+    box.append(profilePanel(tile));
   });
   return box;
 }

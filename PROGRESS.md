@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Army interface refinement
+
+2026-12-29 · [PR 120](https://github.com/Senesar/Firelock-Companion/pull/120) keeps the budget visible and groups setup under Force settings. Catalogue rows show a larger thumbnail, name, faction and cost. Details holds the source sheet and collection tools. Unit records separate current and projected cost and reflow wrapped equipment text. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52588163859) for the initial layout. Wide rows also keep the closed Details control beside the stepper. Continue with UI and UX review on phones, tablets and desktops. Defer download and keyboard enhancements. Keep Print behind visual approval.
+
 ## Phase 3 · Army workflow review
 
 2026-12-29 · [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) aligns the inspector, editing side and cap when opening a roster row. Clear and replacement retire the old inspector. Compare revision lists changes from a saved army to the current one without loading or repacking. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52579553188) in Chrome and Firefox on both builds, including the cached hosted frame at nine size and scale combinations. [Remaining hands-on checks](TESTING.md#phase-3-army-review) include visual approval, touch, assistive technology and physical QR scanning. Preserve the Army review gate before Print. Pages remains with its designated agent.

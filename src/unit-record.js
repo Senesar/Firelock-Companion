@@ -124,10 +124,18 @@ function recordBody(tile) {
   if(warning) equipment.append(element('p','warning',warning));
   // Preserve printed notation and order. Only style headings followed by a
   // weapon profile, and keep ammunition indented under its parent weapon.
+  let continuation=null;
   p.lines.forEach((line,i)=>{
     const ammo=line.startsWith('→');
     const heading=ammo || (!line.endsWith(',') && /^(?:D\d|[^,]+,\s*R\d)/.test(p.lines[i+1]||''));
-    equipment.append(element(heading?'strong':'div',ammo?'record-ammo':'',line));
+    // Printed column wraps should follow the available width on screen.
+    const block=continuation && !heading?continuation:element(heading?'strong':'div',ammo?'record-ammo':'');
+    if(block===continuation) block.textContent+=' '+line;
+    else {
+      block.textContent=line;
+      equipment.append(block);
+    }
+    continuation=!heading && line.trimEnd().endsWith(',')?block:null;
   });
   const source=p.source.replace(/ · (?:\d+\.\d+\.\d+ · )?PDF p\. /,' · p.');
   const book=source.startsWith('FM 100-1-8X')?'The Federal States-Army':tile.faction;
@@ -154,8 +162,10 @@ function updateRecordCost() {
   if(field) field.value=count;
   const balance=cap-next;
   const cost=control('record-cost');
-  cost.textContent=sideLabel(side)+' · '+now+'/'+cap+' pts · '+count+' in force ('+line+' pts) · '+
-    (count>=maxQuantity?'Maximum quantity':'Next +'+(next-now)+' pts · '+Math.abs(balance)+(balance<0?' over':' remaining'));
+  const current=element('span','record-current',sideLabel(side)+' · '+now+'/'+cap+' pts · '+count+' in force ('+line+' pts)');
+  const forecast=element('strong','record-next',count>=maxQuantity?'Maximum quantity':
+    'Next +'+(next-now)+' pts · '+Math.abs(balance)+(balance<0?' over':' remaining'));
+  cost.replaceChildren(current,forecast);
   cost.classList.toggle('over',balance<0 && count<maxQuantity);
 }
 
