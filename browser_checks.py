@@ -554,10 +554,10 @@ PROBE = """
     assert(control('find-results').textContent.includes('Air-Filling'),'lookup results');
     const citation=control('find-results').querySelector('summary cite');
     assert(citation&&getComputedStyle(citation).fontStyle==='italic','lookup rule source');
-    const result=citation.closest('details');
-    result.open=true;
-    assert(result.querySelectorAll('p').length===1,'single rule body');
-    result.open=false;
+    const lookupRule=citation.closest('details');
+    lookupRule.open=true;
+    assert(lookupRule.querySelectorAll('p').length===1,'single rule body');
+    lookupRule.open=false;
     control('find-reset').click();
     assert(document.activeElement===control('find-text')&&!control('find-results').childElementCount,'clear lookup');
     control('find-kind').value='Units';
