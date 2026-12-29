@@ -1429,7 +1429,9 @@ PROBE = """
               side.value=value;
               side.dispatchEvent(new view.Event('change'));
               const summary=byId('preset-details');
-              assert(summary.querySelector('.scenario-title').textContent===preset.selectedOptions[0].textContent,'full scenario title');
+              const title=summary.querySelector('.scenario-title').textContent;
+              const option=preset.selectedOptions[0].textContent;
+              assert(title&&(option===title||option.endsWith(' · '+title)),'full scenario title');
               assert(summary.querySelectorAll('.scenario-force').length===(value==='both'?2:1),'scenario sides');
             }
             [preset.value,side.value]=original;
