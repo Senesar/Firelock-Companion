@@ -125,7 +125,9 @@ function renderArmyCards() {
     const text=[tile.searchText,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
     if(!text.includes(query)) continue;
     if(!tile.blind && !seen.has(tile.groupId)) {
-      cards.append(element('strong','',tile.faction),profilePanel(tile));
+      const card=element('article','reference-profile');
+      card.append(element('strong','profile-faction',tile.faction),profilePanel(tile,'reference'));
+      cards.append(card);
       seen.add(tile.groupId);
     }
   }

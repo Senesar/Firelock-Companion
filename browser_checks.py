@@ -374,6 +374,18 @@ PROBE = """
       assert(document.activeElement===control('attack-strength')&&control('attack-strength').value==='8'&&control('attack-second').value==='Same'&&control('attack-toughness').value==='1','chart application');
       const chart=control('kill-image');
       await chart.decode();
+      const armedTile=catalog.find(tile=>tile.profile?.lines.length&&!tile.blind);
+      const referenceCard=profilePanel(armedTile,'reference');
+      assert(referenceCard.querySelector('.equipment-list').textContent===recordEquipment(armedTile.profile.lines).textContent,'shared profile equipment');
+      const zoomButton=control('chart-zoom'),chartWindow=control('chart-window');
+      const gradeText=control('chart-result').textContent;
+      zoomButton.click();
+      const cell=control('chart-cursor').getBoundingClientRect(),viewportRect=chartWindow.getBoundingClientRect();
+      assert(cell.height>=44&&cell.left>=viewportRect.left&&cell.right<=viewportRect.right&&cell.top>=viewportRect.top&&cell.bottom<=viewportRect.bottom,'enlarged grade visible');
+      assert(control('chart-result').textContent===gradeText,'zoom preserves grade');
+      zoomButton.click();
+      assert(chartWindow.scrollWidth<=chartWindow.clientWidth+1,'chart fits again');
+      assert(control('attack').querySelectorAll('.volley-group').length===3,'volley groups');
       const bounds=chart.getBoundingClientRect();
       chart.dispatchEvent(new MouseEvent('click',{clientX:bounds.left+bounds.width*1239/1266,clientY:bounds.top+bounds.height*49/929}));
       assert(control('chart-result').textContent.includes('7+')&&control('attack-toughness').value==='30'&&control('attack-strength').value==='1-','chart pointer mapping');
