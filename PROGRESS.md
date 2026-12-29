@@ -2,7 +2,7 @@
 
 ## V11-08 · Army record integration
 
-2026-12-29 · [PR 118](https://github.com/Senesar/Firelock-Companion/pull/118) connects the catalogue and roster to a responsive record with the existing profiles, thumbnails, rule links, grouped quantities and force calculator. Weapon text is searchable. Full Army review remains open before Print migration.
+2026-12-29 · [PR 118](https://github.com/Senesar/Firelock-Companion/pull/118) connects the catalogue and roster to a responsive record with the existing profiles, thumbnails, rule links, grouped quantities and force calculator. Weapon text is searchable. [Browser verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52577280539) on Chrome and Firefox for both builds. Tusker-K search, equipment, favorite state, 100/200 points after undo and 50 over on the next addition passed. The cached hosted frame exercised the actual record at 375, 1024 and 3440 px. Next is the full Phase 3 Army review against A01–A07, including multi-side restores, command and pair pricing, transport, manual placements, all source citations, physical devices and accessibility. Use existing thumbnails only. Keep Print migration behind owner review.
 
 ## V11-07 · TACOM 198X navigation
 
