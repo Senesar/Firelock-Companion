@@ -836,6 +836,24 @@ PROBE = """
       control('cap').dispatchEvent(new Event('change'));
       link.click();
       const body=control('record-body');
+      const allProfiles=Object.values(details.profiles).flatMap(Object.values);
+      for(const profile of allProfiles) {
+        const rows=equipmentRows(profile.lines);
+        assert(rows.map(row=>row.text).join(' ')===profile.lines.join(' '),'equipment notation '+profile.source);
+      }
+      const hardnose=allProfiles.find(p=>p.role==='LIGHT BOMBER' && p.stats.endsWith('E0'));
+      const airStats=recordStats(hardnose.stats);
+      assert([...airStats.querySelectorAll('dt')].some(label=>label.textContent==='Evasion' &&
+        label.nextElementSibling.textContent==='0') && airStats.querySelector('.record-spare[aria-hidden="true"]'),'air record zero and blank');
+      const gun=[...body.querySelectorAll('.equipment-weapon')].find(node=>node.querySelector('strong').textContent==='2K43 115mm Gun');
+      assert(gun && gun.querySelector('.equipment-value').textContent==='R40”' &&
+        gun.textContent.includes('Thermal Sights, Turret'),'range-first gun profile');
+      assert(gun.nextElementSibling.classList.contains('equipment-ammo') &&
+        gun.nextElementSibling.textContent.includes('115mm Sabot') && gun.nextElementSibling.textContent.includes('S14/21'),'ammunition hierarchy');
+      assert(body.querySelector('.equipment-key').textContent.includes('Strength'),'weapon legend');
+      const heroImage=body.querySelector('.record-art img');
+      await heroImage.decode();
+      assert(heroImage.naturalWidth && getComputedStyle(heroImage).objectFit==='contain','uncropped record artwork');
       assert(body.querySelector('cite').textContent.includes('FM 100-1-8X') && body.textContent.includes('Spotting'),'record citation and stats');
       const recordFavorite=control('record-favorite');
       const wasFavorite=recordFavorite.getAttribute('aria-pressed');
@@ -1294,6 +1312,13 @@ PROBE = """
         frame.style.height=height+'px';
         await waitFor(()=>columns().length===tracks,3,'record columns '+width+' at '+scale);
         const record=byId('unit-record');
+        const illustration=record.querySelector('.record-art img');
+        const title=record.querySelector('.record-title');
+        if(illustration) {
+          const artBox=illustration.getBoundingClientRect(), nameBox=title.getBoundingClientRect();
+          assert(artBox.bottom<=nameBox.top+1 || artBox.right<=nameBox.left+1,'record image clearance '+width);
+          if(width===667 && height===375) assert(artBox.right<=nameBox.left+1,'landscape art beside name');
+        }
         assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width+' at '+scale);
         const current=record.querySelector('.record-current'), next=record.querySelector('.record-next');
         assert(next.getBoundingClientRect().top>=current.getBoundingClientRect().bottom,'separate cost lines '+width);
