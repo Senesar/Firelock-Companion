@@ -1,5 +1,11 @@
 # Development handoff
 
+## Development Pages preview
+
+The Pages workflow is configured to publish the `main` build at the site root and the latest `develop` build under `/development/`. Pushes to either branch rebuild both versions so the preview stays current without replacing the live site. After a successful Pages deployment, the preview URL is `https://senesar.github.io/Firelock-Companion/development/`.
+
+The local release verifier built and checked package contents but timed out in Chrome on the standalone page; Firefox is unavailable here. A live Pages deployment is not yet confirmed.
+
 ## V11-03 · Shared typography and colour
 
 2026-12-29 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) applies the reviewed dark palette and relative type sizes to navigation, controls and catalogue details. Preserves Light, Dark, Contrast and the existing scale choices. No new font download or save change. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52468491431). Next is V11-04, responsive layout, scaling, rotation and state retention. Check initial title bar timing without resize and inspect on hardware from small phones to ultrawide displays. Pages remains unchanged.

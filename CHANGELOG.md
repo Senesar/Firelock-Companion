@@ -1,5 +1,9 @@
 # Change history
 
+## Development Pages preview
+
+Configured GitHub Pages to deploy the `develop` build at `/development/` while keeping the `main` build at the live site root. Updates to either branch rebuild both builds.
+
 ## V11-03 · Shared typography and colour
 
 2026-12-29 · [PR 112](https://github.com/Senesar/Firelock-Companion/pull/112) applies the reviewed dark palette and relative type sizes to navigation, controls and catalogue details. Preserves Light, Dark, Contrast and the existing scale choices. No new font download or save change.
