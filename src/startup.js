@@ -7,6 +7,7 @@ control('profile-search').addEventListener('input',renderArmyCards);
 control('lookup').addEventListener('input',renderRules);
 control('rule-filter').addEventListener('change',renderRules);
 readState();
+initializeRecord();
 initializeArmy();
 initializeLists();
 initializeWorkshop();
@@ -23,6 +24,7 @@ control('include-key').addEventListener('change', event => {
 });
 control('show-scenario').addEventListener('change', event => {
   state.showScenario = event.target.checked;
+  renderRoster();
   state.catalogPage = 0;
   renderSourceOptions();
   renderCatalog();

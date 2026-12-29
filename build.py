@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'force-rules', 'army', 'army-qr', 'lists', 'catalog',
+MODULES = ('layout', 'assets', 'token-print', 'pdf', 'storage', 'roster', 'force-rules', 'army', 'army-qr', 'lists', 'catalog', 'unit-record',
            'preview', 'token-picker', 'workshop', 'print-review', 'packet', 'cutting', 'download', 'scenarios', 'interface', 'choice-search', 'quick-find', 'combat', 'reference', 'missions', 'session', 'logistics', 'players', 'fire-schedule', 'session-library', 'command', 'reinforcements', 'objectives', 'guided-setup', 'game-night', 'dashboard', 'map-model', 'map-output', 'map-import', 'book-pages', 'map-tools', 'map-vector', 'deployment', 'map-editor', 'offline', 'backup', 'startup')
 
 

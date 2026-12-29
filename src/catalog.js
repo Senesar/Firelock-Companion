@@ -120,6 +120,7 @@ function setQuantity(tile, side, input) {
 }
 
 function focusEmptyRoster() {
+  if(!control('unit-browser').hidden) showArmyPane('units');
   control(control('unit-browser').hidden ? 'edit-army' : 'search').focus();
 }
 
@@ -185,7 +186,9 @@ function renderCard(tile) {
     thumb.src = assetSource(tile.thumbUrl);
   }
   const desc = element('div', 'unit-description');
-  desc.append(element('h3', '', tile.name), element('div', 'unit-faction', `${tile.faction} · ${priceLabel(tile)}`));
+  const heading=element('h3');
+  heading.append(recordLink(tile,state.catalogSide,'units'));
+  desc.append(heading, element('div', 'unit-faction', `${tile.faction} · ${priceLabel(tile)}`));
   if (!tile.blind) desc.append(element('div', 'unit-source', tile.sheet));
   if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
   const controls = element('div', 'unit-actions');
@@ -274,6 +277,7 @@ function renderCatalog() {
   }
   if (!cards.length) cards.push(element('p', 'empty catalog-empty', 'No standees match these filters.'));
   control('catalog').replaceChildren(...cards);
+  syncRecord();
   control('catalog-page').textContent = matches.length ? `${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length}` : '0 results';
   control('catalog-prev').disabled = state.catalogPage === 0;
   control('catalog-next').disabled = state.catalogPage >= pages - 1;
@@ -292,6 +296,7 @@ function renderRoster() {
   const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
   control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
   control('clear-roster').disabled = count === 0;
+  control('pane-force').textContent='Force ('+count+')';
   const representatives = new Map();
   for (const key of state.roster.keys()) {
     const { tile, side } = rosterEntry(key);
@@ -304,7 +309,7 @@ function renderRoster() {
     row.dataset.side = side;
     const desc = element('div', 'roster-description');
     const points = `${tile.category} · ${priceLabel(tile)}`;
-    desc.append(element('strong', '', tile.name), element('small', '', `${tile.faction} · ${points}`));
+    desc.append(recordLink(tile,side,'force'), element('small', '', `${tile.faction} · ${points}`));
     if (side) desc.append(element('small', '', sideLabel(side)));
     if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
     row.append(desc, quantityControl(tile, side, true));
@@ -323,6 +328,7 @@ function updateExpansion() {
     control('compare-panel').hidden=!comparing.size;
   }
   control('art-option').hidden=!state.expanded;
+  renderRoster();
   if (!state.expanded && expansion.includes(state.faction)) state.faction='';
   state.catalogPage=0;
   const selected=control('token-faction').value;

@@ -619,3 +619,63 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
   .routes .route-links { flex-wrap:wrap; }
   .destinations, .workspace-utilities { flex-wrap:wrap; }
 }
+
+.army-panes { display:flex; gap:.35rem; flex-wrap:wrap; background:var(--paper); padding:.4rem 0; }
+.army-panes .button { flex:1 1 auto; }
+.army-panes [aria-pressed=true] { background:var(--action); color:var(--on-action); }
+.printing :is(.army-panes,.record-pane) { display:none; }
+.record-link { display:block; min-height:44px; max-width:100%; padding:0; border:0; background:none; color:var(--heading); text-align:left; font-weight:750; overflow-wrap:anywhere; }
+.record-link:hover, .record-link[aria-pressed=true] { text-decoration:underline; text-underline-offset:.2em; }
+:is(.unit-card,.roster-row):has(.record-link[aria-pressed=true]) { box-shadow:inset 4px 0 var(--action); background:var(--hover); }
+.roster-row:has(.record-link[aria-pressed=true]) { padding-inline:.5rem; }
+.record-pane { min-width:0; background:var(--paper); border:1px solid var(--line); overflow-wrap:anywhere; container-type:inline-size; }
+.record-pane, #unit-browser { scroll-margin-top:calc(var(--nav-height,62px) + .5rem); }
+.record-header,.record-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; padding:.65rem; background:var(--surface); }
+.record-actions { position:sticky; bottom:0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+#record-cost { flex:1 1 12rem; line-height:1.5; }
+#record-cost.over { color:var(--warning); }
+.record-art { color:#101e29; background-color:#e6e5db;
+  background-image:linear-gradient(#283c4814 1px,transparent 1px),linear-gradient(90deg,#283c4814 1px,transparent 1px);
+  background-size:24px 24px; }
+.record-role { padding:1rem; font-size:var(--type-label); }
+.record-art img { display:block; width:94%; margin:auto; height:clamp(7rem,40cqi,18rem); object-fit:contain; }
+.record-title { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; padding:4rem 1rem 1rem; gap:.35rem;
+  background:linear-gradient(168deg,transparent 12%,rgba(23,35,45,.17) 68%,rgba(23,35,45,.125)); }
+.record-title h2 { font-size:clamp(1.5rem,6cqi,2.5rem); line-height:1.2; }
+.record-title strong { max-width:12ch; text-align:right; }
+.record-title span { grid-column:1/-1; }
+.record-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin:0; background:var(--line); }
+.record-stats > div { display:grid; align-content:center; gap:.4rem; text-align:center; padding:.85rem .2rem; background:var(--surface); }
+.record-stats dt { font-weight:600; color:var(--muted); }
+.record-stats dd { margin:0; font-size:1.15rem; font-weight:750; }
+.record-stats .record-spare { background-image:repeating-linear-gradient(135deg,transparent 0 5px,#8496a529 5px 7px); }
+.record-copy,.record-pane .profile-rules { padding:.9rem; }
+.record-copy { font-size:var(--type-equipment); line-height:1.55; }
+.record-copy summary { text-transform:none; letter-spacing:normal; font-size:1.1rem; min-height:44px; }
+.record-copy strong,.record-copy cite { display:block; margin-top:.8rem; padding-top:.65rem; border-top:1px solid var(--line); }
+.record-copy .record-ammo { padding-left:.75rem; color:var(--heading); }
+@container (width < 23rem) {
+  .record-title { grid-template-columns:1fr; }
+  .record-title strong { text-align:left; max-width:none; }
+  .record-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container army (width < 44rem) {
+  [data-pane=force] #unit-browser, [data-pane=record] #unit-browser,
+  #army-workspace:not([data-pane=force]) #sheet-panel { display:none; }
+}
+@container army (width < 71rem) {
+  #army-workspace:not([data-pane=record]) .record-pane,
+  #army-workspace[data-pane=record] #sheet-panel { display:none; }
+}
+@container army (min-width:71rem) {
+  .army-panes { display:none; }
+  .workspace:has(.record-pane:not([hidden])) .catalog-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-height:30rem) { .record-actions { position:static; } }
+
+.record-stats[data-count="9"] .record-spare,
+.record-stats[data-count="3"] .record-spare { display:none; }
+@container (width < 23rem) {
+  .record-stats .record-spare { display:none; }
+  .record-stats:is([data-count="3"],[data-count="5"],[data-count="7"],[data-count="9"]) .record-spare:last-child { display:grid; }
+}

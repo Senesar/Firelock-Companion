@@ -186,3 +186,7 @@ Both builds exercise 45 grouped options, partial terms, clearing, no results, pa
 ## V11-07 shell
 
 Verify six destinations, utility links, current page, tab titles, keyboard focus and the compact picker. Exercise browser Back and Forward across Army, Sheets and Tokens with one mounted layout. Retest legacy bookmarks, skip navigation, title collapse, saved games, offline access and recovery. Check touch and Safari on hardware separately.
+
+## V11-08 live Army record
+
+Search 6GZ1 and Tusker-K. Set a 200 point cap, inspect without adding, add twice, remove, undo, lower the cap and verify the next addition shows a 50 point overage. Check search and focus on return. Exercise a mounted record at phone, tablet and ultrawide sizes. Before Print repeat the full Army review including multi-side saves, special pricing, expansion, equipment formatting, real touch and assistive technology.
