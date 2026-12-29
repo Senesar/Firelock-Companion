@@ -37,6 +37,14 @@ Open these with the same question in mind. How quickly can a player locate a uni
 | [NASA 1975 manual](https://standardsmanual.com/products/nasa-graphics-standards-manual/) · [FM 21-76 page scans](https://commons.wikimedia.org/wiki/File:FM_21-76_Survival_June_1992.pdf) | Study hierarchy, page numbering, figures and printed rules. These are print references. | Adapt typography and spacing across the interface and PDFs. Keep the screen legible in poor light. |
 | [Acrobat poster printing](https://helpx.adobe.com/au/acrobat/desktop/print-documents/booklets-posters-banners/posters-banners.html) | Review overlap, scale and assembly marks. | Show physical size, sheet grid and calibration together. |
 
+## Responsive workspace review
+
+2026-12-29 · D05 / D10 · The owner approved the lamp-shadow study for clarity and glare. Preserve the continuous paper grid, near-black unit name, soft directional charcoal shading (12.5–17%) and a single italic booklet title, number and page. Use dark surfaces for surrounding controls. Avoid large bright fills elsewhere.
+
+The standalone responsive study retracts the title bar on downward scroll and restores it on upward scroll, keyboard focus, Home or a pointer at the top edge. Keep the phone workspace tabs visible. Consolidate footer preferences into display controls and align add and point feedback horizontally where space permits. Preserve focus, quantities and selection during resizing.
+
+Start at 320 × 568 and 375 × 667 and include both landscape orientations. Check portrait and landscape tablets, 1366 × 768, 1920 × 1080, 2560 × 1440 and 3440 × 1440. Test 100%, 112.5% and 125% text. The study uses a 140rem desktop maximum, 28 / 45 / 27 target proportions and a shorter side-by-side art layout below 451px height. Local width calculations and simulated header events passed. Browser rendering, keyboard overlays, safe areas, hardware and screen readers need review. No application rollout.
+
 ## Inspector accessibility review
 
 2026-12-29 · D05 / D10 · Keep the centre record largest. Protect readable widths for both side panes and collapse the layout as text grows. The standalone study tries 22 / 27 / 21 rem minima and a 27 / 47 / 26 proportional split. The two-pane inspector replaces the right pane without obscuring catalogue entries. Keep type size unchanged when a pane narrows.
