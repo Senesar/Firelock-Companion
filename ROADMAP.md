@@ -6,7 +6,7 @@ Keep the unchecked verification tasks below open until evidence is recorded.
 
 ## TACOM 198X v11.0 migration
 
-Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with phases 0–3, then review the complete army workflow before converting other workspaces. Follow [design decisions](DESIGN_DECISIONS.md), [design system](DESIGN_SYSTEM.md), [verification](TESTING.md) and the latest [handoff](PROGRESS.md). Earlier checked items below describe the existing implementation. Track migration separately.
+Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with phases 0–3, then review the complete army workflow before converting other workspaces. Follow [design decisions](DESIGN_DECISIONS.md), [design system](DESIGN_SYSTEM.md), [verification](TESTING.md) and the latest [handoff](PROGRESS.md). See [feature parity](FEATURE_PARITY.md) for destinations and rollback. Earlier checked items below describe the existing implementation. Track migration separately.
 
 ### Delivery sequence
 
@@ -27,8 +27,8 @@ Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with
 
 Use these stable work IDs even if GitHub allocates different numbers. Tickets are ordered by dependency. A PR is complete when its checked head is merged into develop. A merged PR is not evidence of deployment.
 
-- [ ] V11-01 · Reconcile decisions, roadmap, shared specification and contributor workflow.
-- [ ] V11-02 · Feature inventory, overlap decisions, reproducible regression baseline and rollback references.
+- [x] V11-01 · Reconcile decisions, roadmap, shared specification and contributor workflow.
+- [x] V11-02 · Feature inventory, overlap decisions, reproducible regression baseline and rollback references.
 - [ ] V11-03 · Design tokens, typography, themes and contrast.
 - [ ] V11-04 · Responsive layout, scaling, rotation and state retention.
 - [ ] V11-05 · Reusable inputs, steppers, dialogs, notifications, focus and undo feedback.
@@ -202,7 +202,8 @@ See [verification procedures](TESTING.md), [browser probes](browser_checks.py) a
 
 - [x] Shared build source, hosted offline download, standalone HTML, update controls, edition backups and staged restore.
 - [x] Exercise a damaged decoder through Repair download and verify a disconnected reload in Chrome and Firefox.
-- [ ] Run python verify.py and record browser passes and skips separately. Exercise saved lists, privacy, connection loss, recovery and representative large maps and armies.
+- [x] Pre-migration [verify.py baseline](https://github.com/Senesar/Firelock-Companion/actions/runs/52465169052) passed Chrome and Firefox for both distributions. No browser skips.
+- [ ] Repeat for the release candidate. Exercise saved lists, privacy, connection loss, recovery and representative large maps and armies.
 - [ ] On a physical tablet, test install, offline restart, touch, speech, wake lock, fullscreen and shared-device handoff. Record device, OS and browser versions.
 - [ ] Print at actual size on Letter, A4 and Avery 5160. Measure 40 × 40 and 40 × 60 mm bases, label drift and folds. Check cutter alignment, tiled seams and plotter scale. A standard 72 × 48 inch field needs 74 × 50 inches including default margins.
 - [x] Rebuild the extracted source ZIP offline and compare all three archives byte for byte on the same toolchain.

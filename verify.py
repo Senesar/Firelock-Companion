@@ -130,6 +130,8 @@ def verify(release=False):
         with TemporaryDirectory() as folder, ZipFile(ROOT / 'dist' / (name + '.zip')) as archive:
             if archive.testzip() is not None:
                 raise ValueError(f'Corrupt archive: {name}')
+            print('Package bytes', variant, 'zip', (ROOT / 'dist' / (name + '.zip')).stat().st_size,
+                  'expanded', sum(item.file_size for item in archive.infolist()))
             archive.extractall(folder)
             if variant == 'Source':
                 verify_rebuild(Path(folder), prefix)

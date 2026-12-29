@@ -1,5 +1,9 @@
 # Change history
 
+## V11-02 · Inventory and compatibility baseline
+
+2026-12-29 · Planning merged in PR 110. [Feature parity](FEATURE_PARITY.md) maps the current controls and dynamic workflows. Test both packages with a fixed synthetic v10 backup and log package sizes. After V11-02 verification, start V11-03 with typography and theme tokens. The live UI and Pages deployment remain unchanged.
+
 ## V11-01 · Migration plan
 
 2026-12-29 · Follow the [phase sequence](ROADMAP.md) and [shared design system](DESIGN_SYSTEM.md). Current priority is V11-02, inventory and baseline. Keep main and GitHub Pages unchanged. Earlier entries describe prior work.
