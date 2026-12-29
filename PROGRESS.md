@@ -2,7 +2,7 @@
 
 ## Phase 3 · Army workflow review
 
-2026-12-29 · [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) aligns the inspector, editing side and cap when opening a roster row. Clear and replacement retire the old inspector. Compare revision lists changes from a saved army to the current one without loading or repacking. Full visual and hardware review remains open before Print.
+2026-12-29 · [PR 119](https://github.com/Senesar/Firelock-Companion/pull/119) aligns the inspector, editing side and cap when opening a roster row. Clear and replacement retire the old inspector. Compare revision lists changes from a saved army to the current one without loading or repacking. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52579553188) in Chrome and Firefox on both builds, including the cached hosted frame at nine size and scale combinations. [Remaining hands-on checks](TESTING.md#phase-3-army-review) include visual approval, touch, assistive technology and physical QR scanning. Preserve the Army review gate before Print. Pages remains with its designated agent.
 
 ## V11-08 · Army record integration
 

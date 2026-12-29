@@ -35,7 +35,8 @@ Use these stable work IDs even if GitHub allocates different numbers. Tickets ar
 - [x] V11-06 · Offline searchable comboboxes and hierarchical group selection.
 - [x] V11-07 · TACOM 198X shell, navigation, legacy links, first-load idle header and shared utilities.
 - [x] V11-08 · Bind the army workspace to the existing roster and rules data. This starts phase 3.
-- [ ] Phase 3 review · Compare the integrated Army workspace against A01–A07 and the approved design. Complete parity and owner review before proceeding to Print.
+- [x] Phase 3 automated review · [A01–A07 test coverage](TESTING.md#phase-3-army-review) and responsive record checks in PR 119.
+- [ ] Phase 3 hands-on review · Check the integrated Army workspace against the approved design, outstanding device tests and owner feedback before proceeding to Print.
 
 ### Architecture and scope
 
