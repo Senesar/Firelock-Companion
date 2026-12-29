@@ -594,6 +594,8 @@ PROBE = """
     checkPager('catalog');
     {
       const select=control('source'),savedOptions=[...select.children],savedValue=select.value;
+      const filters=select.closest('details'),wasOpen=filters.open;
+      filters.open=true;
       const folder=document.createElement('optgroup');
       folder.label='Training';
       for(let i=0;i<45;i++) folder.append(new Option('Sample sheet '+i,'demo-'+i));
@@ -626,6 +628,7 @@ PROBE = """
       select.dispatchEvent(new Event('change'));
       await Promise.resolve();
       assert(trigger.hidden===(select.options.length<8),'reactive choice threshold');
+      filters.open=wasOpen;
     }
     {
       const prior=collection;
