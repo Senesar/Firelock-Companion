@@ -37,6 +37,14 @@ Open these with the same question in mind. How quickly can a player locate a uni
 | [NASA 1975 manual](https://standardsmanual.com/products/nasa-graphics-standards-manual/) · [FM 21-76 page scans](https://commons.wikimedia.org/wiki/File:FM_21-76_Survival_June_1992.pdf) | Study hierarchy, page numbering, figures and printed rules. These are print references. | Adapt typography and spacing across the interface and PDFs. Keep the screen legible in poor light. |
 | [Acrobat poster printing](https://helpx.adobe.com/au/acrobat/desktop/print-documents/booklets-posters-banners/posters-banners.html) | Review overlap, scale and assembly marks. | Show physical size, sheet grid and calibration together. |
 
+## Inspector accessibility review
+
+2026-12-29 · D05 / D10 · Keep the centre record largest. Protect readable widths for both side panes and collapse the layout as text grows. The standalone study tries 22 / 27 / 21 rem minima and a 27 / 47 / 26 proportional split. The two-pane inspector replaces the right pane without obscuring catalogue entries. Keep type size unchanged when a pane narrows.
+
+Use a hatched [N/A] in unused stat grid space, hidden from assistive technology. Preserve real zeroes, including Hardnose Evasion. Allow more room between labels and values. Pair selection colour with underlining, filter state with a check mark, and budget warnings with explicit wording. Keep keyboard focus visible on light and dark surfaces.
+
+Standalone checks cover 35 profile records and layout thresholds at 100%, 112.5% and 125% from 320 to 1920 CSS pixels. Calculated contrast for labels on the stat background is 9.21:1. Verify actual rendering, text spacing, high contrast, screen reader announcements and touch on hardware before release. No production edits.
+
 ## Army builder readability review
 
 D05 / D10 · The owner endorsed the second study’s direction and requested a readability pass. Preserve the illustrated record, grouped catalogue, visible selection and direct quantity controls. Review larger unit names, secondary labels, score feedback and equipment text at several scales. Separate weapon names and ammunition variants, retain source notation and keep totals visible. Validate narrow screens, enlarged text and touch before implementation. This feedback does not select a final layout or authorize deployment.
