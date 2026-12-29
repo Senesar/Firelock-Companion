@@ -3161,6 +3161,38 @@ async function runTests() {
     setItem: (key, value) => stagedData.set(key, value),
     removeItem: (key) => stagedData.delete(key),
   };
+  // Fixed v10 data must open without calling the current exporter first.
+  // Use a separate store so the recovery tests below start from the same slot.
+  {
+    const legacy=await decodeBackup(fs.readFileSync(
+      path.join(__dirname,"fixtures","v10-backup.json"),"utf8"));
+    const memory=new Map();
+    const isolated={
+      getItem:key=>memory.get(key)??null,
+      setItem:(key,value)=>memory.set(key,value),
+      removeItem:key=>memory.delete(key)
+    };
+    const location={key:saveLocation.key,raw:null,current:"",previous:null};
+    stageBackup(legacy,location,isolated);
+    const raw=isolated.getItem(location.key);
+    const slot={key:location.key,raw,...JSON.parse(raw)};
+    const read=key=>isolated.getItem(physicalKey(slot.current,key));
+    assert.equal(JSON.parse(read("firelock.roster.0.9.8")).roster["FED_MECH_PLT-1"],2);
+    const savedArmy=JSON.parse(read("firelock.armies.0.9.8"))[0].history[0].army;
+    assert.equal(validateArmy(savedArmy).roster.get("FED_MECH_PLT-1"),2);
+    const savedGame=parseBattle(read("firelock.battle.0.9.8"));
+    assert.deepEqual(savedGame.board.scores,[3,1]);
+    assert.equal(savedGame.past[0].step,3);
+    assert.equal(savedGame.units[0].pins,1);
+    assert.equal(savedGame.orders[1],"Delay");
+    const savedMap=validateMap(JSON.parse(read("firelock.maps.0.9.8")));
+    assert.deepEqual([savedMap.width,savedMap.height,savedMap.items[0].angle],[72,48,30]);
+    assert.equal(read("firelock.scale"),"115");
+    assert.equal(read("firelock.theme"),"contrast");
+    assert.equal(read("firelock.motion"),"false");
+    swapBackup(slot,isolated);
+    assert.equal(JSON.parse(isolated.getItem(location.key)).current,"");
+  }
   // Exercise every interrupted record write and the final pointer commit.
   const originalStore=new Map(stagedData);
   for (let failAt=0;failAt<=Object.keys(restored.records).length;failAt++) {

@@ -6,7 +6,7 @@ Keep the unchecked verification tasks below open until evidence is recorded.
 
 ## TACOM 198X v11.0 migration
 
-Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with phases 0–3, then review the complete army workflow before converting other workspaces. Follow [design decisions](DESIGN_DECISIONS.md), [design system](DESIGN_SYSTEM.md), [verification](TESTING.md) and the latest [handoff](PROGRESS.md). Earlier checked items below describe the existing implementation. Track migration separately.
+Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with phases 0–3, then review the complete army workflow before converting other workspaces. Follow [design decisions](DESIGN_DECISIONS.md), [design system](DESIGN_SYSTEM.md), [verification](TESTING.md) and the latest [handoff](PROGRESS.md). See [feature parity](FEATURE_PARITY.md) for destinations and rollback. Earlier checked items below describe the existing implementation. Track migration separately.
 
 ### Delivery sequence
 
@@ -27,7 +27,7 @@ Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with
 
 Use these stable work IDs even if GitHub allocates different numbers. Tickets are ordered by dependency. A PR is complete when its checked head is merged into develop. A merged PR is not evidence of deployment.
 
-- [ ] V11-01 · Reconcile decisions, roadmap, shared specification and contributor workflow.
+- [x] V11-01 · Reconcile decisions, roadmap, shared specification and contributor workflow.
 - [ ] V11-02 · Feature inventory, overlap decisions, reproducible regression baseline and rollback references.
 - [ ] V11-03 · Design tokens, typography, themes and contrast.
 - [ ] V11-04 · Responsive layout, scaling, rotation and state retention.

@@ -103,7 +103,8 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 
 | Order | Work and exit condition | State / evidence |
 | --- | --- | --- |
-| V11-01 | 2026-12-29 · D01–D11 · [Planning PR](https://github.com/Senesar/Firelock-Companion/pull/110) | Roadmap, design specification and handoff. Verify source archive links and rebuild with python verify.py. No deployment. |
+| V11-01 | 2026-12-29 · D01–D11 · [Planning PR](https://github.com/Senesar/Firelock-Companion/pull/110) | Merged 01fdade. [Verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52464546477) passed both packages and source rebuild. No deployment. |
+| V11-02 | 2026-12-29 · D09 / D11 · [Inventory PR](https://github.com/Senesar/Firelock-Companion/pull/111) | [Feature inventory](FEATURE_PARITY.md), frozen backup, package measurements. Check both readers in CI. Device and paper timing still open. No deployment. |
 | 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | PR 96 merged. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
 | 1 | Owner reviews references before UI changes. Name confirmed. | References reviewed. See D10. |
 | 2 | Prototype navigation and searchable controls. Pass keyboard, touch, privacy and offline checks. | Planned |

@@ -1,0 +1,160 @@
+{
+  "checksum": "682ee4b80c42b6b3e7ddbda6cab712f5be626605d38860eddf11ccc01bf19199",
+  "data": {
+    "format": "Firelock Companion",
+    "schema": 1,
+    "version": "0.9.8",
+    "created": 1700000000000,
+    "records": {
+      "theme": "contrast",
+      "scale": "115",
+      "motion": "false",
+      "roster": {
+        "schema": 1,
+        "version": "0.9.8",
+        "caps": {
+          "main": 200,
+          "blue": 200,
+          "gray": 200
+        },
+        "exceptions": false,
+        "preset": "",
+        "side": "",
+        "roster": {
+          "FED_MECH_PLT-1": 2
+        },
+        "loadedPreset": "",
+        "loadedSide": "",
+        "catalogSide": "",
+        "paper": "letter",
+        "orientation": "auto",
+        "includeKey": true,
+        "includeKill": false
+      },
+      "armies": [
+        {
+          "name": "Bridge guard",
+          "history": [
+            {
+              "date": 1700000000000,
+              "army": {
+                "schema": 1,
+                "version": "0.9.8",
+                "caps": {
+                  "main": 200,
+                  "blue": 200,
+                  "gray": 200
+                },
+                "exceptions": false,
+                "preset": "",
+                "side": "",
+                "roster": {
+                  "FED_MECH_PLT-1": 2
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "game": {
+        "schema": 1,
+        "version": "0.9.8",
+        "title": "Bridge exercise",
+        "brief": [],
+        "missionId": "",
+        "orders": [
+          "Hold",
+          "Delay"
+        ],
+        "units": [
+          {
+            "key": "B01",
+            "id": "FED_MECH_PLT-1",
+            "team": 0,
+            "blind": "",
+            "blindPosition": "",
+            "revealed": true,
+            "pins": 1,
+            "ammo": "2",
+            "condition": "",
+            "transport": "",
+            "notes": "Sample",
+            "lost": false,
+            "spent": ""
+          }
+        ],
+        "mode": "Standard",
+        "clocks": false,
+        "names": [
+          "BLUFOR",
+          "GRAYFOR"
+        ],
+        "table": "",
+        "limit": 6,
+        "elapsed": [
+          15,
+          30
+        ],
+        "past": [
+          {
+            "round": 2,
+            "step": 3,
+            "first": 0,
+            "active": 1,
+            "scores": [
+              3,
+              1
+            ],
+            "objectives": "Bridge",
+            "reserves": "",
+            "result": "",
+            "event": "Support"
+          }
+        ],
+        "future": [],
+        "board": {
+          "round": 2,
+          "step": 4,
+          "first": 0,
+          "active": 1,
+          "scores": [
+            3,
+            1
+          ],
+          "objectives": "Bridge",
+          "reserves": "",
+          "result": "",
+          "event": "Fire"
+        }
+      },
+      "map": {
+        "format": "Firelock map 1",
+        "version": "0.9.8",
+        "title": "Bridge exercise",
+        "revision": 2,
+        "width": 72,
+        "height": 48,
+        "margin": 1,
+        "zone": 0,
+        "mark": 0,
+        "snap": 1,
+        "items": [
+          {
+            "type": "Forest",
+            "w": 6,
+            "d": 4,
+            "x": 8,
+            "y": 6,
+            "angle": 30,
+            "opacity": 0.8,
+            "h": 2,
+            "side": "Public",
+            "label": "Wood",
+            "locked": false,
+            "oval": true
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,129 @@
+# TACOM 198X feature parity
+
+V11-02 · 2026-12-29 · Inventory of [v10 source at 7dc820c](https://github.com/Senesar/Firelock-Companion/tree/7dc820cb7efc155250b32576737305146f365fd4). App 10.0, rules 0.9.8. This is the migration checklist. Rows are baseline capabilities and acceptance tests. All start **unmigrated**. Record each change under Migration evidence, including coverage still open. The 35-record design study is not the live dataset.
+
+## Routes and consolidation
+
+- Retain #home, #builder, #print, #sheet-panel, #scenarios, #assistant, #reference, #maps and #settings. Exercise links, picker, back and forward, no hash and an unknown hash. The current fallback opens the builder. #print and #sheet-panel select sheets. Tokens are a builder tab.
+- Home resumes existing objects. Armies owns force selection and Print consumes the same roster and placement IDs. No second editable army model. Keep the scenario route as a launch point even when actions appear in several destinations.
+- Play owns the active game and private information. Reference owns shared rules data. Reuse public lookups inside Play without navigating away or showing the current army to opponents. Settings, offline access and recovery remain global utilities.
+- Combine duplicate entry paths only after replacement tests pass. Existing map editing stays available while new work prioritizes preparation and printing. Retain all ten links without IDs (including the brand link) and the cancel button in the confirmation dialog.
+
+## Feature checks
+
+Modules are under src with a .js suffix. IDs name current controls or dynamic containers. Follow the [test matrix](TESTING.md#v11-verification-matrix) for both distributions. Include touch, keyboard and private handoffs.
+
+| ID | Destination | Capability and entry | Module | Regression exercise |
+| --- | --- | --- | --- | --- |
+| G01 | Shell | Skip navigation, storage indicator, rules version · `skip-workspace` | interface, startup | Switch routing and edition with keyboard, reload and retain old deep links |
+| A01 | Armies | QR dialog · `army-qr-close` | army-qr | Close with keyboard and recover focus |
+| G02 | Global | Public lookup, category refinement and paging · `find-refine` | quick-find | Search and reset from every destination. Private names and inactive expansion content stay absent |
+| G03 | Shell | Compact picker and route links · `route-picker` | interface | Check hash navigation, back, forward, active label, overflow and sticky focus clearance |
+| G04 | Global | Confirmation dialog · `accept` | interface | Cancel replacement and confirm original selection is intact |
+| H01 | Home | First game guide, resume, recent armies, map and table · `home-game-link` | interface | Resume each from a populated store, then repeat with no saves |
+| G05 | Settings | Install, cache, repair and update · `pack-save` | offline, sw, assets | Disconnect after saving, reopen, recover missing artwork and update without deleting saves |
+| G06 | Settings | Local export, integrity, staging and undo · `backup-export` | backup, storage | Restore the v10 fixture, reject bad or stale writes and undo a restore |
+| G07 | Settings | Appearance, scale, motion and fullscreen · `theme` | interface | Reload all legacy preferences including 115 and 130 percent and check keyboard access |
+| P01 | Play | Failed writes and rescue · `retry-table` | session, dashboard | Simulate quota failure, rescue a file, retry, reopen the last valid table |
+| P02 | Play | Teaching, shared scoreboard, clocks, wake lock, speech, fullscreen · `game-night` | game-night, dashboard, players | Score, pass and undo after cached restart. Check unsupported device fallbacks and turn privacy |
+| P03 | Play | At-table manual, volley and chart · `close-table-rules` | dashboard, reference | Return to the same game. Hide private orders, side profiles and secret IDs |
+| P04 | Play | Open or selected forces, checkpoints and file transfer · `empty-table` | session, session-library | Cancel replacement, export, reload and check round, order and undo stacks |
+| P05 | Play | Named game library, progress filters and revisions · `session-name` | session-library | Save two sessions, filter, reopen one and leave the other intact |
+| R01 | Reference | Return path, rule search, favorites, history and linked profiles · `return-table` | reference | Open from Play and return. Verify rule source and expansion scope |
+| R02 | Reference | Volley inputs, physical and digital resolution · `clear-volley` | combat | Repeat a fixed physical roll, reset and exercise expansion roll order |
+| R03 | Reference | Kill table, modifiers, cursor and download · `chart-strength` | combat, reference | Compare known strength and toughness cases and confirm download works offline |
+| R04 | Reference | Current army cards and weapon search · `profile-search` | reference, force-rules | Inspect weapon text and return without exposing the private army through public lookup |
+| M01 | Maps | Projects, stamps and reuse · `work-name` | map-tools, map-model | Save, apply and remove a named copy, checking project isolation |
+| M02 | Maps | Dimensions, margin, deployment marks and new board · `map-apply` | map-model, map-editor | Start a 72 × 48 table, resize and verify physical coordinates |
+| M03 | Maps | Book page layout, halves and clearing · `plate-layout` | book-pages | Select a permitted input, assemble halves and clear the result |
+| M04 | Maps | Image/PDF trace, page, positioning, opacity, vector conversion · `trace-file` | map-import, map-vector | Run offline PDF decoding and check angle, coordinates, licence and removal |
+| M05 | Maps | Scenario entry guides and measurements · `entry-choice` | deployment | Check both edges, a valid entry and a rejected entry |
+| M06 | Maps | History, grid, measurements, brush, trace, vertices and positioning · `map-undo` | map-editor, map-tools | Place by touch and coordinates, cancel trace, undo and redo |
+| M07 | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
+| M08 | Maps | Output review, revisions, restore, import and exports · `map-format` | map-output, map-import | Compare actual-scale, tiled and digital formats. Import a prior project and restore its checkpoint |
+| S01 | Home / Armies / Print / Play / Maps | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
+| S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders |
+| A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views |
+| A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
+| A04 | Armies | Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
+| A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
+| A06 | Armies | Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
+| T01 | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |
+| T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
+| T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |
+| T04 | Print | Profiles, ink, offsets, numbering, registration and calibration · `printer` | workshop, cutting | Save and reload settings. Measure physical marks on both stocks |
+| T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs |
+| T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history |
+| T07 | Print | Key, labels, kill table and token inclusion · `include-key` | pdf, packet | Toggle options and verify preview ranges equal exported pages |
+| A07 | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs |
+| T08 | Print | Separate downloads, marker categories, faction, size, stock and first position · `export-kill` | token-picker, token-print | Verify faction-specific blinds and straight uniform marker strips |
+| T09 | Print | Custom label dimensions, pitch, margins and ready-made sheets · `custom-paper` | token-print, workshop | Prove first and last positions and reject impossible dimensions |
+| P06 | Play | Table setup and handoff · `session` | guided-setup, players, dashboard | Run six rounds of Hackensack, change initiative and pass among three players. Hide orders and retain phase after undo |
+| P07 | Play | Command economy · `session` | command, force-rules | Allocate and spend by player. Check living leaders, fallback, reserves and command undo |
+| P08 | Play | Unit state and transport · `session` | logistics, session | Track loss, pins, ammo, blind reveal, embark, desant and tow. Reject cyclic links and cross-seat edits |
+| P09 | Play | Mission events · `session` | objectives, reinforcements, fire-schedule | Resolve reserves, tripwires, scheduled fire, control and objectives. Test mission isolation across history |
+| G08 | Both packages | Data, cache and artwork | assets, offline, sw | Compare hosted and standalone content. Verify edition selection, lazy loading, cache repair and update bytes |
+| T10 | Print | Mixed placement and physical IDs · `paper-preview` | layout, preview, pdf | Verify folds, rotation, manual moves, blind pairings, side privacy and labels against actual output |
+
+## Regression baseline
+
+- [Run 52464546477](https://github.com/Senesar/Firelock-Companion/actions/runs/52464546477) exercised unchanged application code in PR 110. Chrome and Firefox passed both builds. 630 catalogue entries, 1,760 unique assets and nine scenarios. Hosted HTML 1,577,785 bytes, deferred base64 2,859,512 bytes, update comparison 55 versus 68,940 bytes. These are build and test measurements. Do not report them as mobile transfer times.
+- Compare packet limits in test.cjs and [audit measurements](AUDIT.md). Complete packet totals across nine scenarios are 248 Letter and 241 A4. Check each scenario individually. Use [layout comparison instructions](TESTING.md) for CPU time. Device startup and physical trials remain outstanding.
+- [Synthetic schema 1 backup](fixtures/v10-backup.json) is fixed, independent of current constructors and exports. It covers two Bantams, a saved revision, game history, orders, pins, a rotated forest and display preferences. Test decode, staging, storage keys, readers and undo in both distributions. Never replace it to mask incompatibility. Add separate fixtures for new formats. Never commit real saves.
+- Recovery reference for development is 7dc820cb7efc155250b32576737305146f365fd4. Stable main observed at 25973093298af9c350c009055f366239e98bee8a. Preserve baseline/v8.7. For rollback, rebuild an isolated checkout of the relevant revision with python verify.py --release, then verify historical links and restore copies before an authorized release. Confirm the actual Pages revision separately. Avoid reset, force push or overwriting user storage.
+
+## Migration evidence
+
+| Rows | State | PR / verification | Remaining |
+| --- | --- | --- | --- |
+| All | v10 inventory | V11-02 · PR 111 · baseline above | Runtime migration, actual hardware and paper verification |
+
+Append dated rows for a capability when it changes. Include entry point, replacement, package and browser evidence, blockers, merged revision and deployment status. Unlisted rows remain unmigrated. Reopen regressions. Keep the [roadmap](ROADMAP.md) and [ledger](DESIGN_DECISIONS.md#delivery-ledger) synchronized.
+
+## Static entry index
+
+259 ID-bearing links, buttons, inputs, text areas and selects in the v10 template. The index preserves the original IDs even when replacements use other names. Dynamic actions are covered by the feature exercises above.
+
+- G01 · `skip-workspace` `pack-badge` `version`
+- A01 · `army-qr-close`
+- G02 · `find-refine` `find-close` `find-text` `find-kind` `find-reset` `find-more` `find-open`
+- G03 · `route-picker` `nav-home` `nav-builder` `nav-scenarios` `nav-reference` `nav-maps` `nav-assistant` `nav-settings`
+- G04 · `accept`
+- H01 · `home-game-link` `home-map-link`
+- G05 · `pack-save` `pack-check` `pack-reload` `pack-remove` `pack-install`
+- G06 · `backup-export` `backup-file` `backup-restore` `backup-undo`
+- G07 · `theme` `scale` `motion` `fullscreen`
+- P01 · `retry-table` `rescue-table`
+- P02 · `game-night` `teach-game` `night-rules` `table-full` `keep-awake` `announce`
+- P03 · `close-table-rules` `pick-manual` `pick-volley` `pick-chart`
+- P04 · `empty-table` `new-table` `checkpoint` `restore-table` `export-table` `load-table`
+- P05 · `session-name` `save-session` `session-search` `session-progress`
+- R01 · `return-table` `lookup` `rule-filter`
+- R02 · `clear-volley` `rolls` `physical` `digital`
+- R03 · `chart-strength` `chart-toughness` `chart-apply` `reference-download`
+- R04 · `profile-search`
+- M01 · `work-name` `map-save-project` `map-save-stamp` `work-list` `map-use` `map-forget`
+- M02 · `map-apply` `map-new`
+- M03 · `plate-layout` `plate-half` `plate-file` `plate-clear`
+- M04 · `trace-file` `trace-page` `trace-angle` `trace-zoom` `trace-x` `trace-y` `trace-alpha` `trace-visible` `trace-save` `trace-clear` `pdf-license` `vector-fill` `vector-type` `map-convert`
+- M05 · `entry-choice` `entry-west` `entry-from` `entry-to` `entry-preview` `entry-x` `entry-y` `map-entry`
+- M06 · `map-undo` `map-redo` `map-measure` `map-grid` `map-brush` `map-trace` `map-back` `map-finish` `map-cancel` `vertex-x` `vertex-y` `map-add-point` `map-inspect` `map-west` `map-east` `map-north` `map-south` `map-return`
+- M07 · `map-layers` `boundary-point` `boundary-x` `boundary-y` `map-move-point` `map-insert-point` `map-remove-point` `map-add` `map-edit` `map-copy` `map-delete` `group-action` `map-group`
+- M08 · `map-format` `map-export` `map-revision` `map-restore` `map-file`
+- S01 · `preset` `preset-side` `load-preset` `print-mission` `start-mission` `map-scenario`
+- S02 · `edit-mission` `link-table` `save-mission` `share-orders` `mission-json` `export-mission` `import-mission`
+- A02 · `build-army` `build-sheets` `build-tokens`
+- A03 · `army-side` `cap` `exceptions`
+- A04 · `army-search` `army-folder` `move-army` `army-name` `saved-armies` `revisions` `save-army` `load-army` `rename-army` `duplicate-army` `delete-army`
+- A05 · `army-text` `export-army` `check-army` `army-qr` `share-army` `import-army` `army-file` `open-army`
+- A06 · `search` `source` `catalog-force` `category` `collection` `reset-tags` `show-scenario` `expansion` `official-art` `catalog-prev` `catalog-next` `jump`
+- T01 · `quick-review` `export-pdf` `booklet-bases` `equal-blinds` `complete` `play-layout`
+- T02 · `print-roster` `unit-reference` `blind-key` `instructions`
+- T03 · `auto-casualties` `auto-wrecks` `auto-pins` `auto-ammo` `auto-special` `auto-emplacements` `reset-markers`
+- T04 · `printer` `printer-name` `ink` `offset-x` `offset-y` `id-first` `cut-guides` `registration` `save-printer` `calibrate`
+- T05 · `cut-kind` `cut-page` `svg` `reprint` `review-job` `proof-ids` `proof-tokens`
+- T06 · `paper` `orientation` `repack` `condensed` `sheet-prev` `sheet-next` `tap-move` `placement-undo` `placement-redo` `tap-place` `tap-cancel`
+- T07 · `include-key` `include-kill` `include-tokens`
+- A07 · `edit-army` `clear-roster`
+- T08 · `export-kill` `export-tokens` `token-faction` `token-stock` `token-size` `token-first` `token-files`
+- T09 · `custom-paper` `custom-shape` `custom-width` `custom-height` `custom-cols` `custom-rows` `custom-left` `custom-top` `custom-stepX` `custom-stepY` `ready-label-stock` `ready-label-page` `export-ready-labels`
