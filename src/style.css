@@ -1017,7 +1017,8 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .settings-grid .preferences { max-width:none; }
 .settings-grid :is(.button,.export-option), dialog .button { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
 .settings-grid .button, dialog .button { max-width:100%; }
-.appearance-options {
+.appearance-options { min-width:0; margin:0; padding:0; border:0; }
+.appearance-options > div {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
   gap:.5rem; min-width:0; margin:0; padding:0; border:0;
 }
