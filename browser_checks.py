@@ -1414,6 +1414,13 @@ PROBE = """
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
           }
           if(route==='home') {
+            const library=byId('home-library');
+            const saved=byId('recent-armies').childElementCount;
+            assert(library.hidden===(saved===0)&&Number(byId('home-count').textContent)===saved,'saved army count');
+            for(const action of byId('home').querySelectorAll('#home .desk a.button')) {
+              const box=action.getBoundingClientRect();
+              assert(box.height>=44&&box.left>=0&&box.right<=width+2,'Home action fit '+width+' '+action.textContent);
+            }
             const guide=byId('first-game');
             guide.open=true;
             assert(guide.textContent.includes('Start with this layout')&&guide.scrollWidth<=guide.clientWidth+2,'first game guide '+width);

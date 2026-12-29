@@ -902,3 +902,40 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 @container (width < 20rem) {
   #filter-toggle { flex-grow:1; }
 }
+
+/* Home keeps the current force and live table ahead of the other tools. */
+#home { padding-block:clamp(1rem,3vw,2.5rem); }
+#home .eyebrow { margin:0 0 .25rem; letter-spacing:.04em; }
+#home h1 { margin-bottom:1rem; }
+#home summary { min-height:44px; padding-block:.65rem; text-transform:none; letter-spacing:normal; cursor:pointer; }
+#home .desk { gap:.75rem; grid-template-columns:minmax(0,1fr); }
+#home .desk section { border:1px solid var(--line); border-radius:3px; padding:clamp(.85rem,2vw,1.4rem); }
+#home .desk h2 { font-size:1.25rem; line-height:1.25; }
+#home .desk p { margin:.4rem 0 1rem; }
+#home .desk :is(.home-army,.resume-table) {
+  grid-column:1/-1; border-inline-start:4px solid var(--action);
+  background:linear-gradient(110deg,var(--hover),transparent 85%),var(--paper);
+}
+#home .desk :is(.home-army,.resume-table) h2 { font-size:1.5rem; }
+#home .desk a.button { min-height:44px; margin-top:auto; }
+.home-actions { display:flex; gap:.5rem; flex-wrap:wrap; width:100%; }
+#home .home-actions a.button { flex:1 1 7rem; margin:0; }
+#home-library { width:100%; border-top:1px solid var(--line); margin-top:1rem; }
+#home #recent-armies { margin:.25rem 0; gap:.5rem; }
+#home #recent-armies button { min-height:44px; }
+.routes #route-picker { min-height:44px; font-weight:700; border-inline-start:4px solid var(--action); }
+.routes .route-links a[aria-current="page"] { border-bottom-color:var(--action); }
+.routes a:active, #home .button:active { box-shadow:inset 0 2px 5px #0004; }
+@media (min-width:44rem) {
+  #home .desk { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #home .desk .resume-table ~ section:last-child { grid-column:1/-1; }
+  #home .home-actions { max-width:22rem; }
+  #home .desk :is(.home-army,.resume-table) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(15rem,36%); column-gap:1rem;
+  }
+  #home .desk :is(.home-army,.resume-table) p { grid-column:1; margin-bottom:0; }
+  #home .desk .home-actions, #home .desk .resume-table #home-game-link {
+    grid-area:1/2/3/3; justify-self:end; align-self:center; margin:0;
+  }
+  #home-library { grid-column:1/-1; }
+}
