@@ -593,6 +593,41 @@ PROBE = """
     };
     checkPager('catalog');
     {
+      const select=control('source'),savedOptions=[...select.children],savedValue=select.value;
+      const folder=document.createElement('optgroup');
+      folder.label='Training';
+      for(let i=0;i<45;i++) folder.append(new Option('Sample sheet '+i,'demo-'+i));
+      select.replaceChildren(folder);
+      await Promise.resolve();
+      const trigger=control('source-search-options'),query=control('choice-query');
+      const list=control('choice-results'),dialog=control('choice-search');
+      const type=value=>{query.value=value;query.dispatchEvent(new Event('input'));};
+      const key=value=>query.dispatchEvent(new KeyboardEvent('keydown',{key:value,cancelable:true}));
+      trigger.focus();
+      trigger.click();
+      assert(dialog.open && document.activeElement===query && list.children.length===30,'choice initial batch');
+      control('choice-groups').firstChild.click();
+      assert(control('choice-groups').firstChild.getAttribute('aria-expanded')==='true','group disclosure');
+      control('choice-more').click();
+      assert(list.children.length===45,'progressive choices');
+      type('unmatched-name');
+      assert(!list.children.length && control('choice-count').textContent.includes('No matches'),'empty search');
+      control('choice-clear').click();
+      type('42 SAM');
+      assert(list.children.length===1,'partial term match');
+      key('Escape');
+      assert(!dialog.open && select.value==='demo-0' && document.activeElement===trigger,'choice cancel');
+      trigger.click();
+      type('sheet 4');
+      key('ArrowDown');key('ArrowDown');key('ArrowUp');key('Enter');
+      assert(!dialog.open && select.value==='demo-4' && state.source==='demo-4','commit existing change handler');
+      select.replaceChildren(...savedOptions);
+      select.value=savedValue;
+      select.dispatchEvent(new Event('change'));
+      await Promise.resolve();
+      assert(trigger.hidden===(select.options.length<8),'reactive choice threshold');
+    }
+    {
       const prior=collection;
       const filter=control('collection');
       const firstProfile=async()=>{

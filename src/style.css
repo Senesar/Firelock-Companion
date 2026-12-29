@@ -589,3 +589,22 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
 #decision form { display:flex; flex-wrap:wrap; gap:.75rem; }
 #decision h2 { flex-basis:100%; font-size:var(--type-heading); }
+
+.choice-field, .choice-actions {
+  display:flex; flex-wrap:wrap; align-items:end; gap:.4rem; min-width:0; max-width:100%;
+}
+.choice-field { flex:1 1 15rem; }
+.choice-field > :is(label,select), #choice-query { min-width:0; flex:1 1 9rem; max-width:100%; }
+.choice-field select { width:100%; min-width:0; max-width:100%; }
+#choice-search { width:min(94vw,36rem); max-width:94vw; }
+#choice-query { font-size:1rem; }
+#choice-groups { display:flex; flex-wrap:wrap; gap:.4rem; max-height:18dvh; overflow:auto; }
+#choice-groups:not(:empty) { margin-top:.6rem; padding:.35rem; }
+#choice-groups .button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+#choice-groups [aria-expanded=true] { background:var(--action); color:var(--on-action); }
+#choice-count { margin-block:.6rem; color:var(--muted); }
+#choice-results { max-height:40dvh; overflow:auto; overscroll-behavior:contain; }
+.choice-option { padding:.7rem; min-height:48px; border-top:1px solid var(--line); cursor:pointer; }
+.choice-option[aria-current=true] { font-weight:750; text-decoration:underline; }
+.choice-option:hover { background:var(--hover); }
+.choice-option[aria-selected=true] { background:var(--action); color:var(--on-action); outline:2px solid currentColor; outline-offset:-4px; }

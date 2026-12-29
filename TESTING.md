@@ -178,3 +178,7 @@ The cached hosted iframe exercises 320–3440 px, initial title collapse, pointe
 ## V11-05 controls
 
 Check blank, negative and fractional counts, deletion of the last row, quantity undo and redo, sheet positions, invalidation after repack and confirmation cancellation. On hardware check numeric keyboards, announcements, dialog scrolling and Escape with zoom enabled.
+
+## V11-06 choice search
+
+Both builds exercise 45 grouped options, partial terms, clearing, no results, paging, arrow keys, Enter, Escape, original selection and field changes. On hardware check large text, touch scrolling, native keyboard clearance, focus return and screen reader announcements. Verify saved folders and map layers stay scoped to visible choices.
