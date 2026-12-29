@@ -593,7 +593,7 @@ PROBE = """
     await visitWorkspace('#builder');
     assert(document.querySelector('.brand').textContent.trim()==='TACOM 198X','shell name');
     assert([...document.querySelectorAll('.destinations a')].map(link=>link.textContent).join('|')===
-      'Home|Armies|Print|Play|Reference|Maps','six destinations');
+      'Home|Armies|Scenarios|Print|Play|Reference|Maps','seven destinations');
     control('pane-units').click();
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
@@ -1300,15 +1300,9 @@ PROBE = """
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
       const failures=[];
-      const titleSlot=doc.querySelector('.title-slot');
-      await waitFor(()=>titleSlot.hasAttribute('data-idle') && !titleSlot.offsetHeight,8,'initial title collapse');
-      doc.dispatchEvent(new view.PointerEvent('pointermove',{pointerType:'mouse',clientY:2}));
-      assert(!titleSlot.hasAttribute('data-idle'),'edge reveal');
-      doc.dispatchEvent(new view.Event('visibilitychange'));
-      await waitFor(()=>!titleSlot.offsetHeight && titleSlot.hasAttribute('data-idle'),6,'resume idle timer');
-      byId('version').focus();
-      assert(titleSlot.offsetHeight>0,'keyboard title access');
-      byId('version').blur();
+      const brand=doc.querySelector('.routes .brand');
+      assert(brand.offsetHeight>0&&!doc.querySelector('.title-slot'),'inline permanent brand');
+      assert(byId('settings').contains(byId('version')),'rules edition in settings');
       go('builder');
       const layout=doc.querySelector('#builder .workspace');
       const searchField=byId('search');
@@ -1438,13 +1432,14 @@ PROBE = """
           auditControls(route,width,scale);
           if(route==='builder') {
             const bar=doc.querySelector('.routes');
-            await waitFor(()=>parseFloat(view.getComputedStyle(doc.querySelector('.pagination')).top)>=bar.getBoundingClientRect().height,20,'sticky controls '+width+' '+scale);
+            await waitFor(()=>Math.abs(parseFloat(view.getComputedStyle(doc.documentElement).getPropertyValue('--nav-height'))-bar.offsetHeight)<=1,10,'navigation measured');
+            const pane=byId('unit-browser'),armyBox=byId('army-workspace').getBoundingClientRect();
+            assert(view.getComputedStyle(pane).overscrollBehaviorY==='contain'&&view.getComputedStyle(byId('roster-items')).overscrollBehaviorY==='contain','local scroll '+width);
+            assert(armyBox.height>0&&armyBox.bottom<=height+2,'bounded Army workspace '+width+' '+scale+' '+armyBox.bottom);
+            assert(!byId('jump').offsetHeight,'single Sheets action');
             const field=byId('catalog').querySelector('.quantity-input');
             const pager=byId('catalog-prev').parentElement;
-            const panes=byId('army-panes');
-            if(panes.offsetHeight && view.getComputedStyle(panes).position==='sticky') {
-              await waitFor(()=>parseFloat(view.getComputedStyle(pager).top)>=bar.offsetHeight+panes.offsetHeight-1,15,'panel clearance '+width);
-            }
+            assert(parseFloat(view.getComputedStyle(pager).top)===0,'pager aligns with local scroll area '+width);
             assert(byId('catalog-prev').offsetTop===byId('catalog-next').offsetTop,'single-line pager '+width);
             await waitFor(()=>parseFloat(view.getComputedStyle(field).scrollMarginTop)>=bar.offsetHeight+pager.offsetHeight,20,'catalog focus clearance '+width);
             const probe=doc.createElement('canvas').getContext('2d');

@@ -14,7 +14,7 @@ Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with
 | --- | --- | --- |
 | 0 · Preserve | Map each existing entry point to a destination. Identify overlapping flows. Capture download sizes, timings, representative army, game and map saves and rollback revisions. | Every feature has a verification method. Identify unverified paths and retain old readers. |
 | 1 · Shared system | Implement colour, type, spacing, responsive containers, shared controls, feedback, overlays, paper treatment and motion. | Reusable components work with touch, keyboard, enlarged text, contrast mode and offline assets. |
-| 2 · Shell | Introduce TACOM 198X in application branding. Build six workspace destinations, idle title bar, global lookup and consistent settings, offline and recovery access. | Old links resolve, stored data survives a reload and all tools remain reachable. No repository or Pages path change. |
+| 2 · Shell | Introduce TACOM 198X in application branding. Build seven workspace destinations, inline branding, global lookup and consistent settings, offline and recovery access. | Old links resolve, stored data survives a reload and all tools remain reachable. No repository or Pages path change. |
 | 3 · Armies | Migrate the full catalogue, record inspector and roster. Support unit, weapon, ability and designation search, factions, expandable filters, favorites, recent items, progressive artwork and expansion scope. Preserve quantities, live points, command, transport, assignment checks, capability notes, undo, redo, import, export and saved armies. | Run the [review protocol](DESIGN_DECISIONS.md#army-builder-review-protocol) with complete data. Compare to baseline, restore old saves and review the functional builder before phase 4. |
 | 4 · Print | Carry army selection and IDs into component selection, calibration, labels, preview, paper estimates, individual reprints and PDFs. Preserve side privacy, cut strips and physical scale. Apply the manual typography to PDFs. | Run all nine scenarios on both stocks against [packet ceilings](AUDIT.md). Check text fit, reprint identity, actual size, registration and guillotine cuts. |
 | 5 · Reference | Use the inspector for units, weapons, abilities, rule explanations, charts, kill tables, linked entries and booklet citations. | Public search excludes private data. Relevant rules are reachable without losing position. Hide inactive expansion content. |
@@ -37,6 +37,10 @@ Use these stable work IDs even if GitHub allocates different numbers. Tickets ar
 - [x] V11-08 · Bind the army workspace to the existing roster and rules data. This starts phase 3.
 - [x] Phase 3 automated review · [A01–A07 test coverage](TESTING.md#phase-3-army-review) and responsive record checks in PR 119.
 - [ ] Phase 3 hands-on review · Check the integrated Army workspace against the approved design, outstanding device tests and owner feedback before proceeding to Print.
+
+### Current revision sequence
+
+Follow [UI_REVIEW.md](UI_REVIEW.md) for the owner’s revised sequence and acceptance criteria. Finish the integrated Army review before Print. Keep Play review and release approval separate.
 
 ### Architecture and scope
 

@@ -32,7 +32,8 @@ Start with available content width in rem. At a 16 px base, start single below 7
 - Single · Roster first with direct Units, Record and Force navigation. Retain the selected workspace. In short landscape views consider side-by-side art and designation. Allow scrolling past every control when the keyboard reduces height.
 - Split · Catalogue and roster. Inspect a unit in the right pane with a clear return path. Never obscure catalogue controls.
 - Inspector · Centre record largest. Start at 28 / 45 / 27 percent with minima 22 / 27 / 21 rem. Constrain the workspace near 140 rem on ultrawide screens, keeping body lines readable.
-- Title bar · Fade and reclaim height after three idle seconds from first load. No resize or scroll required. Restore at the top edge, on downward swipe near the top, Home or keyboard focus. Pause while hovered, focused or using settings. First paint alone cannot pin the bar. Test background tab restoration. Keep workspace navigation accessible and consolidate footer preferences into display controls. Place action and cost feedback side by side when space allows.
+- Navigation · One permanent row with inline TACOM 198X, seven destinations, Find and Settings. Use the compact picker when space is limited. No idle title animation.
+- Workspace · Keep controls stationary, use the remaining viewport height for aligned panes and contain overflow in each list. Preserve the largest area for the inspector. Keep labels intact and touch targets at least 44 CSS pixels tall. See [review criteria](UI_REVIEW.md).
 
 ## Accessibility acceptance
 

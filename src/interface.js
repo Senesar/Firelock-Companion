@@ -1,6 +1,6 @@
 // Keep one mounted roster and preview so navigation preserves hand-placed pieces.
-const workspaces = ['home','builder','print','assistant','reference','maps'];
-const routes = [...workspaces,'scenarios','settings'];
+const workspaces = ['home','builder','scenarios','print','assistant','reference','maps'];
+const routes = [...workspaces,'settings'];
 
 // Show only public session information on the shared home screen.
 function renderHome() {
@@ -177,53 +177,7 @@ function trackNavigationHeight() {
   }
 }
 
-// Arm on startup, even when the pointer happens to start over the title.
-function initializeTitleBar() {
-  const slot=document.querySelector?.('.title-slot');
-  if(!slot) return;
-  let timer, hovering=false, startY=null;
-  function schedule() {
-    clearTimeout(timer);
-    if(document.hidden || hovering || slot.contains(document.activeElement)) return;
-    timer=setTimeout(()=>slot.dataset.idle='true',3000);
-  }
-  function reveal() {
-    delete slot.dataset.idle;
-    schedule();
-  }
-  slot.addEventListener('focusin',reveal);
-  slot.addEventListener('focusout',()=>queueMicrotask(schedule));
-  slot.addEventListener('pointerleave',()=>{
-    hovering=false;
-    schedule();
-  });
-  document.addEventListener('pointermove',event=>{
-    if(event.pointerType!=='mouse') return;
-    hovering=slot.contains(event.target);
-    if(hovering || event.clientY<=6) reveal();
-  });
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Home' && !event.target.closest('input,textarea,select,[contenteditable]')) reveal();
-  });
-  document.addEventListener('touchstart',event=>{
-    startY=event.touches.length===1 ? event.touches[0].clientY : null;
-  },{passive:true});
-  document.addEventListener('touchmove',event=>{
-    if(startY!==null && startY<=40 && event.touches.length===1 && event.touches[0].clientY-startY>=28) {
-      startY=null;
-      reveal();
-    }
-  },{passive:true});
-  document.addEventListener('visibilitychange',()=>{
-    hovering=false;
-    schedule();
-  });
-  window.addEventListener('pageshow',schedule);
-  schedule();
-}
-
 function initializeInterface() {
-  initializeTitleBar();
   trackNavigationHeight();
   control('quick-review').onclick=()=>{
     control('print-checks').open=true;
