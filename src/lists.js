@@ -149,6 +149,13 @@ function initializeLists() {
     control('folder-options').replaceChildren(...[...new Set(lists.map(l=>l.folder).filter(Boolean))]
       .sort().map(f=>new Option(f,f)));
     showHistory();
+    const total = lists.length;
+    control('army-matches').textContent = !total ? 'No saved armies yet.' :
+      !matches.length ? 'No matches. Clear the search to see all armies.' :
+      matches.length+' of '+total+' saved · '+lists[index].history.length+' revision'+(lists[index].history.length===1?'':'s');
+    for (const id of ['load-army','compare-revision','move-army','rename-army','duplicate-army','delete-army']) {
+      control(id).disabled = !matches.length;
+    }
     control('home-library').hidden = !lists.length;
     control('home-count').textContent = String(lists.length);
     control('recent-armies').replaceChildren(...lists.map((item,i) => {

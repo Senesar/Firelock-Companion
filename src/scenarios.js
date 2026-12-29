@@ -15,11 +15,18 @@ function updatePresetDetails() {
   showMission(control('mission-summary'),choice);
   for(const id of ['print-mission','start-mission','edit-mission']) control(id).disabled=!choice;
   if (!choice) {
-    details.replaceChildren();
+    details.textContent = 'Choose a scenario to see its forces and point totals.';
     return;
   }
   const count = choice.forces.reduce((sum, force) => sum + Object.values(force.units).reduce((n, qty) => n + qty, 0), 0);
   const points = choice.forces.reduce((sum, force) => sum + force.points, 0);
   const notes = choice.forces.flatMap(force => force.note ? [force.note] : []);
-  details.textContent = [`${count} pieces · ${points} pts.`, ...notes].join(' ');
+  const title = element('strong','scenario-title',choice.preset.title);
+  const totals = element('span','scenario-totals',count+' pieces · '+points+' pts');
+  details.replaceChildren(title,totals);
+  for (const force of choice.forces) {
+    const label = force.side === 'blue' ? 'BLUFOR' : 'GRAYFOR';
+    details.append(element('span','scenario-force',label+' · '+force.points+' pts'));
+  }
+  for (const note of notes) details.append(element('span','scenario-note',note));
 }

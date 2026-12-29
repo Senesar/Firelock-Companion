@@ -507,6 +507,9 @@ PROBE = """
     control('army-name').value='Test army';
     control('army-folder').value='Training';
     control('save-army').click();
+    control('army-search').value='no_such_folder_999';
+    control('army-search').dispatchEvent(new Event('input'));
+    assert(control('delete-army').disabled&&control('load-army').disabled&&control('army-matches').textContent.includes('No matches'),'empty army search');
     control('army-search').value='train';
     control('army-search').dispatchEvent(new Event('input'));
     assert(control('saved-armies').selectedOptions[0].textContent==='Training / Test army','folder match');
@@ -914,11 +917,15 @@ PROBE = """
       assert(!control('revision-diff').textContent && document.activeElement===compareButton &&
         state.pages===livePages && state.roster.get('gray:FED_INF_PLT-1')===2,'comparison leaves sheets and army intact');
       const qrButton=control('army-qr');
+      const transferGroup=qrButton.closest('details');
+      if(!transferGroup.open) transferGroup.querySelector('summary').click();
+      assert(qrButton.getBoundingClientRect().height>=44,'visible QR action');
       qrButton.focus();
       qrButton.click();
       assert(control('army-qr-dialog').open,'multi-side QR dialog');
       control('army-qr-close').click();
       assert(document.activeElement===qrButton,'QR return focus');
+      transferGroup.open=false;
       control('library-panel').open=false;
       control('pane-force').click();
       for(const accept of [false,true]) {
@@ -1412,6 +1419,23 @@ PROBE = """
             const style=view.getComputedStyle(field);
             probe.font=style.fontSize+' '+style.fontFamily;
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
+          }
+          if(route==='scenarios') {
+            const preset=byId('preset'),side=byId('preset-side');
+            const original=[preset.value,side.value];
+            preset.selectedIndex=1;
+            preset.dispatchEvent(new view.Event('change'));
+            for(const value of ['both','blue','gray']) {
+              side.value=value;
+              side.dispatchEvent(new view.Event('change'));
+              const summary=byId('preset-details');
+              const title=summary.querySelector('.scenario-title').textContent;
+              const option=preset.selectedOptions[0].textContent;
+              assert(title&&(option===title||option.endsWith(' · '+title)),'full scenario title');
+              assert(summary.querySelectorAll('.scenario-force').length===(value==='both'?2:1),'scenario sides');
+            }
+            [preset.value,side.value]=original;
+            preset.dispatchEvent(new view.Event('change'));
           }
           if(route==='home') {
             const library=byId('home-library');
