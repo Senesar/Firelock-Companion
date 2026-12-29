@@ -1,9 +1,11 @@
-# Firelock Companion
+# TACOM 198X development
 
-Read DESIGN_DECISIONS.md, PROGRESS.md and the relevant ROADMAP.md section first. Work on the requested milestone only. Inspect relevant modules and data before editing. Keep changes small. Record changed decisions, implementation status, PR evidence and unresolved checks in DESIGN_DECISIONS.md. Respect the active UI review hold. Avoid loading binary art, generated HTML, or unrelated rulebooks into context.
+Read DESIGN_DECISIONS.md, PROGRESS.md and the relevant ROADMAP.md section first. Work on the requested milestone only. Inspect relevant modules and data before editing. Keep changes small. Record changed decisions, implementation status, PR evidence and unresolved checks in DESIGN_DECISIONS.md. The standalone review is complete. Follow the v11.0 migration sequence on develop. Read DESIGN_SYSTEM.md for UI work and FEATURE_PARITY.md once present. Start with the current work ID in PROGRESS.md. Carry forward open tests and owner decisions. Review the complete army workflow before converting other workspaces. Keep the separate Play review and production release gates. Avoid loading binary art, generated HTML, or unrelated rulebooks into context.
 
 Use develop for integration and focused branches for features. Preserve baseline/v8.7. Keep main releasable. Respect the approved exclusions in ROADMAP.md.
 
 Maintain a single source for offline and hosted builds. Use descriptive names and explain rules, coordinate conversions and compatibility decisions in comments. Keep the browser runtime self-contained. Check gameplay claims against the applicable supplied ruleset. Record unresolved details instead of guessing. Keep stable IDs and existing saves working.
 
 Run python verify.py for release checks. Use focused tests during development. Report failures and distinguish simulated checks from real browser or physical print checks. Update PROGRESS.md and CHANGELOG.md for implemented work.
+
+Use feature/* branches from current develop. For each PR identify the work ID, decisions, affected feature rows, entry points, tests and remaining gaps. Update the delivery ledger, current handoff and affected parity rows with evidence. Keep historical decisions and date superseding changes. Verify the current PR head before merging to develop. Never infer production approval from development checks. Do not publish private manuals, prototype artwork or saves.

@@ -1,5 +1,9 @@
 # Change history
 
+## V11-01 · Migration plan
+
+2026-12-29 · Follow the [phase sequence](ROADMAP.md) and [shared design system](DESIGN_SYSTEM.md). Current priority is V11-02, inventory and baseline. Keep main and GitHub Pages unchanged. Earlier entries describe prior work.
+
 ## Offline game recovery
 
 Exercise cached Game Night scoring in portrait, offline recovery and undo in landscape, then recovery and redo at phone width. Browser simulation only. Physical restart and touch checks remain open.

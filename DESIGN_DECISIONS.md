@@ -2,13 +2,14 @@
 
 Review opened 2026-12-28. This is the design record for the unofficial Firelock 198X tool. Read alongside [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Keep this record when branches are reconciled.
 
-**Review gate.** The owner completed the standalone army builder review. Preserve the approved direction below. Application integration and deployment remain separate work.
+**Current direction · 2026-12-29.** The owner accepted the [v11.0 sequence](ROADMAP.md#tacom-198x-v110-migration) for develop. The standalone review hold is superseded. Use the [shared design specification](DESIGN_SYSTEM.md). Keep production unchanged pending parity and release review.
 
 ## Decision register
 
 | ID | Direction | Status |
 | --- | --- | --- |
-| D01 | TACOM 198X is the selected name for the unofficial Firelock 198X tool. Keep current application labels, repository, Pages path, save keys and file compatibility until the rollout is reviewed. | Name confirmed, rollout pending |
+| D11 | Preserve compatibility and build one responsive component system. Complete phases 0–3 first, review the full army workflow, then proceed in roadmap order. | Approved for development · deployment separate |
+| D01 | TACOM 198X is the selected name for the unofficial Firelock 198X tool. Change visible application branding in phase 2. Retain repository, Pages path, save keys and file compatibility. | Name confirmed, rollout pending |
 | D02 | Direction A, a restrained period field manual. The NASA Graphics Standards Manual is the selected visual reference. Warm paper, charcoal text, olive/navy emphasis, limited red warnings with text, compact headings, aligned figures, fine rules. Retain dark mode, readable text scaling and original project artwork. Avoid fake wear, stencils for body text, decorative badges and repeated boxed panels. | Accepted |
 | D03 | Home, Armies, Print, Play, Reference and Maps. Army and Print share one selection and piece IDs. Keep settings, offline access and recovery reachable. Resume the current game directly. | Accepted direction |
 | D04 | Search long lists locally. Keep short fixed choices native. Filter saved items, source sheets, stock and layers in context. Public Quick Lookup must never index private forces or saves. | Accepted direction |
@@ -102,7 +103,8 @@ Update this table in every related PR. Record the decision ID, branch/PR, test e
 
 | Order | Work and exit condition | State / evidence |
 | --- | --- | --- |
-| 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | Repair included in PR. Check merged state and verification in GitHub. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
+| V11-01 | 2026-12-29 · D01–D11 · [Planning PR](https://github.com/Senesar/Firelock-Companion/pull/110) | Roadmap, design specification and handoff. Verify source archive links and rebuild with python verify.py. No deployment. |
+| 0 | Integrate main 2597309 into develop through [PR 96](https://github.com/Senesar/Firelock-Companion/pull/96). Verify packaged scripts and both browsers. | PR 96 merged. [Earlier Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/51212800258) is separate. |
 | 1 | Owner reviews references before UI changes. Name confirmed. | References reviewed. See D10. |
 | 2 | Prototype navigation and searchable controls. Pass keyboard, touch, privacy and offline checks. | Planned |
 | 3 | Compare army layouts using the protocol and record decisions by screen width. Implement the approved layout. | 2026-12-29 · Standalone review complete. Simulated first load, tab restore, hover and 35 profile checks passed. Confirm the no-resize fix in a real browser before integration. |

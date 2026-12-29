@@ -4,6 +4,44 @@ Use the [decision register and delivery ledger](DESIGN_DECISIONS.md) for sequenc
 
 Keep the unchecked verification tasks below open until evidence is recorded.
 
+## TACOM 198X v11.0 migration
+
+Approved 2026-12-29. The target is builder v11.0. Rules remain 0.9.8. Start with phases 0–3, then review the complete army workflow before converting other workspaces. Follow [design decisions](DESIGN_DECISIONS.md), [design system](DESIGN_SYSTEM.md), [verification](TESTING.md) and the latest [handoff](PROGRESS.md). Earlier checked items below describe the existing implementation. Track migration separately.
+
+### Delivery sequence
+
+| Phase | Work | Exit evidence |
+| --- | --- | --- |
+| 0 · Preserve | Map each existing entry point to a destination. Identify overlapping flows. Capture download sizes, timings, representative army, game and map saves and rollback revisions. | Every feature has a verification method. Identify unverified paths and retain old readers. |
+| 1 · Shared system | Implement colour, type, spacing, responsive containers, shared controls, feedback, overlays, paper treatment and motion. | Reusable components work with touch, keyboard, enlarged text, contrast mode and offline assets. |
+| 2 · Shell | Introduce TACOM 198X in application branding. Build six workspace destinations, idle title bar, global lookup and consistent settings, offline and recovery access. | Old links resolve, stored data survives a reload and all tools remain reachable. No repository or Pages path change. |
+| 3 · Armies | Migrate the full catalogue, record inspector and roster. Support unit, weapon, ability and designation search, factions, expandable filters, favorites, recent items, progressive artwork and expansion scope. Preserve quantities, live points, command, transport, assignment checks, capability notes, undo, redo, import, export and saved armies. | Run the [review protocol](DESIGN_DECISIONS.md#army-builder-review-protocol) with complete data. Compare to baseline, restore old saves and review the functional builder before phase 4. |
+| 4 · Print | Carry army selection and IDs into component selection, calibration, labels, preview, paper estimates, individual reprints and PDFs. Preserve side privacy, cut strips and physical scale. Apply the manual typography to PDFs. | Run all nine scenarios on both stocks against [packet ceilings](AUDIT.md). Check text fit, reprint identity, actual size, registration and guillotine cuts. |
+| 5 · Reference | Use the inspector for units, weapons, abilities, rule explanations, charts, kill tables, linked entries and booklet citations. | Public search excludes private data. Relevant rules are reachable without losing position. Hide inactive expansion content. |
+| 6 · Play | Conduct a dedicated interaction review first. Keep round, phase, actor and next action clear. Cover handoff, command, scores, objectives, scenarios, combat, checkpoints, undo and recovery. | Rehearse a complete game, private handoffs and interrupted recovery, including a physical tablet session. |
+| 7 · Home | Prioritize resume, recent forces and projects, start scenario, first game, saved content, backup and offline status. | Start, resume and recover without replacing a current game or saved force unexpectedly. |
+| 8 · Maps | Last major feature. Import existing images and PDFs, calibrate distance, select boundaries, preserve alignment, place deployment overlays and preview tiled or large-format export. Keep existing projects and advanced functions accessible. | Verify scale, overlap, registration, margins and plotter output. General painting, compositing, terrain libraries and new effects stay deferred. |
+| 9 · Release | Run regressions, browser/device and accessibility checks, bandwidth and performance comparisons, physical printing, source cleanup, documentation and credits. Prepare Pages release and rollback. | Record parity, remaining exceptions, release artifacts and separate deployment approval. Keep main stable until parity and review. |
+
+### First integration batch
+
+Use these stable work IDs even if GitHub allocates different numbers. Tickets are ordered by dependency. A PR is complete when its checked head is merged into develop. A merged PR is not evidence of deployment.
+
+- [ ] V11-01 · Reconcile decisions, roadmap, shared specification and contributor workflow.
+- [ ] V11-02 · Feature inventory, overlap decisions, reproducible regression baseline and rollback references.
+- [ ] V11-03 · Design tokens, typography, themes and contrast.
+- [ ] V11-04 · Responsive layout, scaling, rotation and state retention.
+- [ ] V11-05 · Reusable inputs, steppers, dialogs, notifications, focus and undo feedback.
+- [ ] V11-06 · Offline searchable comboboxes and hierarchical group selection.
+- [ ] V11-07 · TACOM 198X shell, navigation, legacy links, first-load idle header and shared utilities.
+- [ ] V11-08 · Bind the army workspace to the existing roster and rules data. This starts phase 3. Complete parity and review before proceeding to Print.
+
+### Architecture and scope
+
+Keep the shared hosted and standalone source, rules data, verified profiles, stable IDs, calculations, validation, PDF packing and generation, save formats and build checks. Refactor display, event handling, navigation state, searching, filtering, responsive layout, artwork loading, caching and feedback incrementally. Avoid mandatory accounts, backend dependencies, remote runtime fonts, framework migrations and unnecessary requests. Preserve the [original exclusions](#withheld). No live sync, matchmaking, AI army recommendations, automated tactics, simulated digital battles or community hosting.
+
+Keep six primary destinations. Put preset launch on Home, force selection in Armies, mission documents in Print, live objectives in Play, rules in Reference and deployment alignment in Maps. Preserve the old scenario route. Keep global search public and settings, backup and offline controls reachable from every workspace.
+
 ## Table readability
 
 - [x] Combine army selection and printing, name the next player and phase, and scope supplement rules to the table.

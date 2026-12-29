@@ -155,3 +155,12 @@ node benchmark-layout.cjs /tmp/previous-layout.js
 ## Offline score recovery
 
 After disconnecting the hosted test server, score Blue once at 768 × 1024. Close the frame, reopen from cache at 1024 × 768, confirm 1–0 and undo. Close again, reopen at 390 × 844, confirm 0–0 and redo to 1–0. The frames share browser storage. On physical hardware repeat with airplane mode and a full browser restart on the same device. Record browser, OS, score, history and any visible private orders.
+
+## V11 verification matrix
+
+Run affected cases at each phase. Before release repeat the complete matrix. Record commit, browser and version, device or simulation, theme, scale, scenario, result, reproduction steps and evidence in the delivery ledger or AUDIT.md. Mark unrun checks explicitly.
+
+- Exercise 320 × 568 and 375 × 667 plus larger phones, 768 × 1024 and 1024 × 768 tablets, both orientations, 1366 × 768, 1920 × 1080, 2560 × 1440 and 3440 × 1440. Check 100%, 112.5%, 125%, 150% and 200%. Exercise resizing, virtual keyboard and restart mid-workflow.
+- Run Chrome and Firefox on hosted and standalone builds. Check Safari compatibility separately. Verify real cached restart without network, cache upgrade and old links. Test screen readers, keyboard, touch, focus, colour contrast, forced colours, reduced motion and privacy on a shared device.
+- Restore representative pre-migration armies, active games and maps. Check checkpoints, undo, interrupted restore, invalid import, stale tabs and old backups. Compare startup bytes, deferred assets, layout times and packet counts against phase 0.
+- Run python verify.py and use python verify.py --release before shipping. Distinguish automated DOM checks, browser checks, hardware, physical printing and release approval. Test Letter, A4, Avery labels and actual-size calibration. Never mark physical checks complete from PDF geometry alone.
