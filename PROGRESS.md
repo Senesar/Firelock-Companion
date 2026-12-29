@@ -2,7 +2,7 @@
 
 ## Phase 3 · Saved armies and scenario selection
 
-2026-12-29 · [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · V11-08 review · Group folder management and transfers separately from revision controls. Show match and revision counts, full scenario titles and points by side. Physical review and Army approval remain open.
+2026-12-29 · [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · V11-08 review · Group folder management and transfers separately from revision controls. Show match and revision counts, full scenario titles and points by side. Physical review and Army approval remain open. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52623639397).
 
 ## Phase 3 · Home and navigation
 
