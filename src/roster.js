@@ -23,7 +23,7 @@ for (const tile of catalog) {
   tile.w = (80 + tile.base) * pointsPerMm;
   tile.h = 40 * pointsPerMm;
   if (tile.alternate) Object.assign(tile, tile.alternate);
-  tile.searchText = [tile.name, tile.alias, tile.faction, tile.sheet, tile.id, tile.profile?.role, ...(tile.profile?.tags || [])].join(' ').toLowerCase();
+  tile.searchText = [tile.name, tile.alias, tile.faction, tile.sheet, tile.id, tile.profile?.role, ...(tile.profile?.tags || []), ...(tile.profile?.lines || [])].join(' ').toLowerCase();
 }
 const variantsByGroup = new Map();
 // Several printed sheets may contain the same unit. Keep the original IDs

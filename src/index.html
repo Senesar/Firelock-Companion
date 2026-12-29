@@ -384,11 +384,16 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     </details>
     <details id="compare-panel" hidden><summary>Compare units</summary><div class="desk" id="comparison"></div></details>
   </section>
-  <div class="workspace">
+  <div class="army-panes" role="group" aria-label="Army panels">
+    <button class="button" id="pane-units" aria-controls="unit-browser">Units</button>
+    <button class="button" id="pane-record" aria-controls="unit-record" disabled>Record</button>
+    <button class="button" id="pane-force" aria-controls="sheet-panel">Force</button>
+  </div>
+  <div class="workspace" id="army-workspace" data-pane="units">
     <section id="unit-browser" class="panel catalog-panel" aria-labelledby="catalog-title">
       <div class="section-heading"><h2 id="catalog-title">Units &amp; standees</h2><span id="total-catalog"></span></div>
       <label class="sr-only" for="search">Search standees</label>
-      <input type="search" id="search" class="search" placeholder="Search by unit, vehicle, or source sheet" autocomplete="off">
+      <input type="search" id="search" class="search" placeholder="Unit, weapon, ability or sheet" autocomplete="off">
       <div class="filters" aria-label="Filter by faction" id="factions"></div><div id="extra-factions" class="filters" hidden></div>
       <div id="active-filters" class="filters" hidden></div>
       <details><summary>More filters</summary><div class="sources">
@@ -415,6 +420,15 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <small id="catalog-feedback"></small>
       </nav>
       <div id="catalog" class="catalog-grid"></div>
+    </section>
+    <section class="record-pane" id="unit-record" aria-label="Unit record" hidden>
+      <div class="record-header"><button type="button" class="button" id="record-back">Back</button>
+        <span>Unit record</span></div>
+      <div id="record-body"></div>
+      <div class="record-actions">
+        <div id="record-quantity"></div>
+        <div id="record-cost" role="status" aria-atomic="true"></div>
+      </div>
     </section>
     <aside class="panel work-panel" id="sheet-panel" tabindex="-1" aria-label="Army list and print sheets">
       <div id="sheet-controls">

@@ -559,6 +559,7 @@ PROBE = """
     assert(document.querySelector('.brand').textContent.trim()==='TACOM 198X','shell name');
     assert([...document.querySelectorAll('.destinations a')].map(link=>link.textContent).join('|')===
       'Home|Armies|Print|Play|Reference|Maps','six destinations');
+    control('pane-units').click();
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
     const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
@@ -811,6 +812,37 @@ PROBE = """
     function contrast(foreground,background) {
       const a=luminance(foreground),b=luminance(background);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    }
+    {
+      await visitWorkspace('#builder');
+      const search=control('search');
+      const find=value=>{search.value=value;search.dispatchEvent(new Event('input'));};
+      find('6GZ1');
+      assert(control('catalog').querySelector('.record-link'),'equipment search');
+      find('Tusker-K');
+      const link=[...control('catalog').querySelectorAll('.record-link')].find(node=>node.textContent.includes('“Tusker-K”'));
+      assert(link,'Tusker-K search');
+      const oldCap=control('cap').value;
+      control('cap').value=200;
+      control('cap').dispatchEvent(new Event('change'));
+      link.click();
+      const body=control('record-body');
+      assert(body.querySelector('cite').textContent.includes('FM 100-1-8X') && body.textContent.includes('Spotting'),'record citation and stats');
+      const plus=control('record-quantity').querySelector('.stepper:last-child');
+      const minus=control('record-quantity').querySelector('.stepper');
+      plus.click();plus.click();minus.click();
+      control('quantity-undo').click();
+      assert(control('record-cost').textContent.includes('100/200 pts') && control('record-quantity').querySelector('input').value==='2','live record undo');
+      control('cap').value=100;
+      control('cap').dispatchEvent(new Event('change'));
+      assert(control('record-cost').textContent.includes('50 over'),'projected overage');
+      control('record-back').click();
+      assert(search.value==='Tusker-K','inspection preserves search');
+      minus.click();minus.click();
+      control('cap').value=oldCap;
+      control('cap').dispatchEvent(new Event('change'));
+      find('');
+      await visitWorkspace('#print');
     }
     const savedScale=control('scale').value;
     try {
@@ -1150,6 +1182,7 @@ PROBE = """
       go('builder');
       const layout=doc.querySelector('#builder .workspace');
       const searchField=byId('search');
+      byId('pane-units').click();
       const oldQuery=searchField.value;
       searchField.value='rotation';
       searchField.focus();
@@ -1162,12 +1195,23 @@ PROBE = """
         assert(doc.activeElement===searchField && searchField.value==='rotation','rotation focus and query '+w);
       }
       assert(byId('builder').offsetWidth<=2240,'ultrawide limit');
-      const recordProbe=doc.createElement('section');
-      recordProbe.className='record-pane';
-      byId('sheet-panel').before(recordProbe);
+      byId('pane-units').click();
+      const trigger=byId('catalog').querySelector('.record-link');
+      trigger.click();
+      assert(!byId('unit-record').hidden && byId('record-body').textContent,'mounted record');
       const [left,centre,right]=columns();
       assert(left>=352 && right>=336 && centre>Math.max(left,right),'record pane proportions');
-      recordProbe.remove();
+      for(const [width,height] of [[375,667],[1024,768],[3440,1440]]) {
+        frame.style.width=width+'px';
+        frame.style.height=height+'px';
+        await waitFor(()=>view.innerWidth===width,3,'record resize');
+        const record=byId('unit-record');
+        assert(record.offsetWidth && record.scrollWidth<=record.clientWidth+2,'record overflow '+width);
+        assert(Boolean(byId('unit-browser').offsetWidth)===(width>=704),'catalog visibility '+width);
+        assert(Boolean(byId('sheet-panel').offsetWidth)===(width>=1136),'roster visibility '+width);
+      }
+      byId('record-back').click();
+      assert(doc.activeElement===trigger,'record return focus');
       searchField.value=oldQuery;
       searchField.blur();
       // Check rendered names and target sizes, including dynamic fields. A

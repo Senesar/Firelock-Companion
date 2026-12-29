@@ -180,6 +180,7 @@ function renderAnalysis() {
   control('advice').hidden = !messages.length;
   const checks=messages.filter(node=>node.className==='warning').length;
   control('advice-summary').textContent=checks?'Composition · '+checks+' to check':'Composition notes';
+  updateRecordCost();
   return sum;
 }
 
@@ -254,7 +255,10 @@ function unitDetails(tile) {
     if (!box.open || box.children.length > 1) return;
     const id = tile.groupId;
     const favorite = element('button','button',collection.favorite.includes(id) ? 'Unfavorite' : 'Favorite');
-    const labelFavorite=()=>favorite.setAttribute('aria-label',favorite.textContent+' · '+identity);
+    const labelFavorite=()=>{
+      favorite.setAttribute('aria-label',favorite.textContent+' · '+identity);
+      favorite.setAttribute('aria-pressed',String(collection.favorite.includes(id)));
+    };
     labelFavorite();
     favorite.onclick = () => {
       const add = !collection.favorite.includes(id);
@@ -262,6 +266,7 @@ function unitDetails(tile) {
       favorite.textContent = add ? 'Unfavorite' : 'Favorite';
       labelFavorite();
       storeCollection();
+      syncRecord();
       if (!add && control('collection').value === 'favorite') removeFilteredCard();
     };
     const owned = element('label','','Owned ');

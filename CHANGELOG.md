@@ -1,5 +1,9 @@
 # Change history
 
+## V11-08 · Army record integration
+
+2026-12-29 · [PR 118](https://github.com/Senesar/Firelock-Companion/pull/118) connects the catalogue and roster to a responsive record with the existing profiles, thumbnails, rule links, grouped quantities and force calculator. Weapon text is searchable. Full Army review remains open before Print migration.
+
 ## V11-07 · TACOM 198X navigation
 
 2026-12-29 · [PR 117](https://github.com/Senesar/Firelock-Companion/pull/117) introduces Home, Armies, Print, Play, Reference and Maps. Scenarios and Settings remain available alongside the six destinations. Armies and Print share the mounted roster. Existing bookmarks, save keys, backup format and download names remain valid. Pages is managed separately.

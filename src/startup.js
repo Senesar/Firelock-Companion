@@ -7,6 +7,7 @@ control('profile-search').addEventListener('input',renderArmyCards);
 control('lookup').addEventListener('input',renderRules);
 control('rule-filter').addEventListener('change',renderRules);
 readState();
+initializeRecord();
 initializeArmy();
 initializeLists();
 initializeWorkshop();
