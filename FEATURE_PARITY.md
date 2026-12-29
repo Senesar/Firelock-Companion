@@ -68,6 +68,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 ## Regression baseline
 
 - [Run 52464546477](https://github.com/Senesar/Firelock-Companion/actions/runs/52464546477) exercised unchanged application code in PR 110. Chrome and Firefox passed both builds. 630 catalogue entries, 1,760 unique assets and nine scenarios. Hosted HTML 1,577,785 bytes, deferred base64 2,859,512 bytes, update comparison 55 versus 68,940 bytes. These are build and test measurements. Do not report them as mobile transfer times.
+- [Run 52465169052](https://github.com/Senesar/Firelock-Companion/actions/runs/52465169052) passed the fixed backup checks on both builds. ZIP / extracted sizes in bytes for that revision were Web 109,595,358 / 111,962,839, Offline 87,528,513 / 148,752,749 and Source 109,714,670 / 112,322,791. Source size changes with documentation. The hosted archive includes on-demand assets and does not represent first-page traffic.
 - Compare packet limits in test.cjs and [audit measurements](AUDIT.md). Complete packet totals across nine scenarios are 248 Letter and 241 A4. Check each scenario individually. Use [layout comparison instructions](TESTING.md) for CPU time. Device startup and physical trials remain outstanding.
 - [Synthetic schema 1 backup](fixtures/v10-backup.json) is fixed, independent of current constructors and exports. It covers two Bantams, a saved revision, game history, orders, pins, a rotated forest and display preferences. Test decode, staging, storage keys, readers and undo in both distributions. Never replace it to mask incompatibility. Add separate fixtures for new formats. Never commit real saves.
 - Recovery reference for development is 7dc820cb7efc155250b32576737305146f365fd4. Stable main observed at 25973093298af9c350c009055f366239e98bee8a. Preserve baseline/v8.7. For rollback, rebuild an isolated checkout of the relevant revision with python verify.py --release, then verify historical links and restore copies before an authorized release. Confirm the actual Pages revision separately. Avoid reset, force push or overwriting user storage.
@@ -76,7 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
-| All | v10 inventory | V11-02 · PR 111 · baseline above | Runtime migration, actual hardware and paper verification |
+| All | v10 inventory | V11-02 · [PR 111](https://github.com/Senesar/Firelock-Companion/pull/111) · baseline above | Runtime migration, actual hardware and paper verification |
 
 Append dated rows for a capability when it changes. Include entry point, replacement, package and browser evidence, blockers, merged revision and deployment status. Unlisted rows remain unmigrated. Reopen regressions. Keep the [roadmap](ROADMAP.md) and [ledger](DESIGN_DECISIONS.md#delivery-ledger) synchronized.
 

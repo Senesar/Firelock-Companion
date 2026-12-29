@@ -2,7 +2,7 @@
 
 ## V11-02 · Inventory and compatibility baseline
 
-2026-12-29 · Planning merged in PR 110. [Feature parity](FEATURE_PARITY.md) maps the current controls and dynamic workflows. Test both packages with a fixed synthetic v10 backup and log package sizes. After V11-02 verification, start V11-03 with typography and theme tokens. The live UI and Pages deployment remain unchanged.
+2026-12-29 · Planning merged in PR 110. [Feature parity](FEATURE_PARITY.md) maps the current controls and dynamic workflows. Test both packages with a fixed synthetic v10 backup and log package sizes. [Baseline verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52465169052) passed. Next work item is V11-03, typography and theme tokens. Check existing light, dark and contrast modes and preserved scales before changing shared styles. The live UI and Pages deployment remain unchanged.
 
 ## V11-01 · Migration plan
 
