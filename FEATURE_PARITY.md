@@ -77,6 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
+| H01, G01–G03 | Home and navigation | [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · Action bounds, library count and resume priority. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697). | Physical touch review |
 | A06 | Unit record | [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) · equipment order, aircraft stats and image fit. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958). | Visual review of packaged artwork on devices |
 | A06, G03 | Catalogue controls | [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) · filter state, search and navigation spacing. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52598487786) | Visual review on touch devices |
 | A03, A06, A07 | Roster layout | [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) · force grouping, item prices and changed-row feedback. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52591292957) | Physical screen review |

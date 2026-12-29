@@ -80,7 +80,13 @@
     <p>Already have pieces and no need to match printed IDs? Choose Start scenario in Scenarios.</p>
   </details>
   <div class="desk">
-    <section class="panel"><h2>Current army</h2><p id="resume"></p><div class="toggles" id="recent-armies"></div><a class="button primary" href="#builder">Edit army</a> <a class="button" href="#print">Print sheets</a></section>
+    <section class="panel home-army">
+      <h2>Current army</h2><p id="resume"></p>
+      <div class="home-actions"><a class="button primary" href="#builder">Edit army</a><a class="button" href="#print">Print sheets</a></div>
+      <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
+        <div class="toggles" id="recent-armies"></div>
+      </details>
+    </section>
     <section class="panel" id="home-table"><h2>Play</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
     <section class="panel"><h2>Maps</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
     <section class="panel"><h2>Scenario presets</h2><p>Choose both forces or prepare one side.</p><a class="button" href="#scenarios">Choose scenario</a></section>

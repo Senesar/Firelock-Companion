@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Home and navigation
+
+2026-12-29 · [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · V11-08 review · Home prioritizes unfinished games and the current army. Edit and Print stay together above a counted saved-army disclosure. Compact navigation marks the current workspace. Device review and Army approval remain open. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697).
+
 ## Phase 3 · Record artwork and equipment
 
 2026-12-29 · [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) scales the existing record image with the pane, places it beside the title in short landscape views, and extends the soft shading behind the name. Weapon profiles keep their printed notation. Range-first entries and ammunition now have distinct headings. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958) for artwork, stat and equipment layout. Continue UI review on physical screens before Print. Existing thumbnail resolution and visual approval remain open.

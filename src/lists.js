@@ -149,6 +149,8 @@ function initializeLists() {
     control('folder-options').replaceChildren(...[...new Set(lists.map(l=>l.folder).filter(Boolean))]
       .sort().map(f=>new Option(f,f)));
     showHistory();
+    control('home-library').hidden = !lists.length;
+    control('home-count').textContent = String(lists.length);
     control('recent-armies').replaceChildren(...lists.map((item,i) => {
       const button = element('button','button',item.name);
       button.onclick = () => { search.value='';refresh(i); location.hash = '#builder'; control('library-panel').open = true; };
