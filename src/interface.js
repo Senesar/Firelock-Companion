@@ -129,11 +129,36 @@ function savePreference(key, value, showStorageNotice=true) {
   }
 }
 
+// Build direct choices from the same options used by saved preferences.
+function appearanceChoices(id) {
+  const field=control(id),label=field.closest('label');
+  const group=element('fieldset','appearance-options');
+  group.id=id+'-choices';
+  group.append(element('legend','',label.firstChild.textContent.trim()));
+  for(const option of field.options) {
+    const button=element('button','button',option.textContent);
+    button.type='button';
+    button.value=option.value;
+    button.onclick=()=>{
+      field.value=option.value;
+      field.dispatchEvent(new Event('change'));
+    };
+    group.append(button);
+  }
+  label.after(group);
+  label.hidden=true;
+}
+
 function applyAppearance() {
   const root = document.documentElement;
   root.dataset.theme = control('theme').value;
   root.style.fontSize = control('scale').value + '%';
   root.dataset.reduced = String(control('motion').checked);
+  for(const id of ['theme','scale']) {
+    for(const button of document.querySelectorAll('#'+id+'-choices button')) {
+      button.setAttribute('aria-pressed',String(button.value===control(id).value));
+    }
+  }
 }
 
 // Font scaling and a wrapped workspace selector can change the sticky bar
@@ -262,6 +287,8 @@ function initializeInterface() {
       control('settings-status').textContent = saved ? 'Settings saved.' : 'Applied for this session.';
     };
   }
+  appearanceChoices('theme');
+  appearanceChoices('scale');
   applyAppearance();
 
   const button = control('fullscreen');

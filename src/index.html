@@ -22,8 +22,8 @@
 </header>
 </div>
 <dialog id="revision-dialog" aria-labelledby="revision-title">
-  <h2 id="revision-title">Compare saved revision</h2>
-  <button class="button" type="button" id="revision-close" autofocus>Close</button>
+  <div class="section-heading"><h2 id="revision-title">Compare saved revision</h2>
+  <button class="button" type="button" id="revision-close" autofocus>Close</button></div>
   <div id="revision-diff"></div>
 </dialog>
 <dialog id="army-qr-dialog" aria-labelledby="army-qr-title">
@@ -95,6 +95,13 @@
   </div>
 </main>
 <main class="shell page" id="settings" hidden><h1>Settings</h1><p id="build-info">TACOM 198X {{builder}} · Rules {{version}} · Build {{fingerprint}}</p>
+<div class="settings-grid">
+<section class="panel preferences"><h2>Appearance</h2>
+<label>Theme<select id="theme"><option value="dark">Field dark</option><option value="light">Daylight</option><option value="contrast">High contrast</option></select></label>
+<label>Interface size<select id="scale"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option></select></label>
+<label class="export-option"><input type="checkbox" id="motion">Reduce motion</label>
+<button class="button" id="fullscreen">Enter fullscreen</button><p role="status" id="settings-status"></p>
+</section>
 <section class="panel" id="pack-panel" hidden>
 <h2>Offline access</h2>
 <p id="pack-status" role="status">Checking browser storage…</p>
@@ -106,21 +113,17 @@
 <button class="button" id="pack-install" hidden>Install app</button>
 <p>Installing a shortcut and saving artwork are separate steps. Browser storage can be cleared. Export important games and maps before clearing site data.</p>
 </section>
-<section class="panel"><h2>Backup and recovery</h2>
+<section class="panel backup-panel"><h2>Backup and recovery</h2>
 <p>Save the current roster, army revisions, custom scenarios, game and map checkpoints, collection, rule bookmarks, printer profiles and preferences for this rules edition.</p>
-<p><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads stay out of the backup.</p>
+<p class="backup-warning"><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads stay out of the backup.</p>
 <button class="button primary" id="backup-export">Download private backup</button>
+<h3>Restore a backup</h3>
 <label>Check backup <input type="file" id="backup-file" accept=".json,application/json"></label>
 <p id="backup-status" role="status"></p>
 <button class="button" id="backup-restore" disabled>Restore and reload</button>
 <button class="button" id="backup-undo" hidden>Switch to previous data</button>
-</section>
-<section class="panel preferences">
-<label>Theme<select id="theme"><option value="dark">Field dark</option><option value="light">Daylight</option><option value="contrast">High contrast</option></select></label>
-<label>Interface size<select id="scale"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option></select></label>
-<label class="export-option"><input type="checkbox" id="motion">Reduce motion</label>
-<button class="button" id="fullscreen">Enter fullscreen</button><p role="status" id="settings-status"></p>
-</section></main>
+</section></div>
+</main>
 <main class="shell page" id="assistant" hidden>
 <h1>Play</h1>
 <div id="battle-live" hidden>
