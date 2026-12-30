@@ -32,14 +32,41 @@ function showMission(node,choice) {
   node.replaceChildren();
   if(!choice) return;
   const {preset,forces}=choice;
-  node.append(element('h2','',preset.title));
-  for(const line of missionLines(preset)) node.append(element('p','',line));
-  for(const force of forces) {
-    node.append(element('strong','',sideTitles[force.side]+' · '+force.name));
-    const units=Object.entries(force.units);
-    node.append(element('p','',units.map(([id,n])=>n+' × '+byId.get(id).name).join(' · ')));
-
+  node.append(element('h2','','Briefing'));
+  for(const line of missionLines(preset)) {
+    const split=line.indexOf(' · ');
+    if(split<0) node.append(element('p','',line));
+    else {
+      const row=element('p','mission-line');
+      row.append(element('strong','',line.slice(0,split)),element('span','',line.slice(split+3)));
+      node.append(row);
+    }
   }
+  const forcesList=element('div','briefing-forces');
+  for(const force of forces) {
+    const section=element('section','briefing-force');
+    const units=Object.entries(force.units);
+    const heading=element('h3');
+    const art=units.map(([id])=>byId.get(id)).find(tile=>tile&&!tile.proxy&&!tile.blind&&tile.thumbUrl);
+    if(art) {
+      const image=element('img','briefing-art');
+      image.alt='';
+      image.loading='lazy';
+      image.onerror=()=>{image.hidden=true;};
+      image.src=assetSource(unitIllustration(art));
+      heading.append(image);
+    }
+    heading.append(element('span','',sideTitles[force.side]+' · '+force.name));
+    const roster=element('ul','briefing-roster');
+    for(const [id,n] of units) {
+      const row=element('li');
+      row.append(element('b','',n+' ×'),element('span','',byId.get(id).name));
+      roster.append(row);
+    }
+    section.append(heading,roster);
+    forcesList.append(section);
+  }
+  node.append(forcesList);
 }
 
 // Normalize imported packages before storing anything. Never accept executable map content.

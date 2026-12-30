@@ -1542,11 +1542,19 @@ PROBE = """
               const option=preset.selectedOptions[0].textContent;
               assert(title&&(option===title||option.endsWith(' · '+title)),'full scenario title');
               assert(summary.querySelectorAll('.scenario-force').length===(value==='both'?2:1),'scenario sides');
+              const brief=byId('mission-summary');
+              assert(brief.querySelectorAll('.briefing-force').length===(value==='both'?2:1)&&brief.querySelector('.briefing-roster li'),'force rosters');
+              assert(brief.scrollWidth<=brief.clientWidth+2,'briefing fits '+width);
+              const picker=byId('preset-search-options');
+              if(picker&&!picker.hidden) assert(picker.textContent===option&&!preset.offsetHeight,'scenario picker value');
             }
             [preset.value,side.value]=original;
             preset.dispatchEvent(new view.Event('change'));
           }
           if(route==='home') {
+            const homeArt=byId('home-art');
+            await homeArt.decode();
+            assert(homeArt.naturalWidth>0&&view.getComputedStyle(homeArt).objectFit==='contain','home artwork');
             const library=byId('home-library');
             const saved=byId('recent-armies').childElementCount;
             assert(library.hidden===(saved===0)&&Number(byId('home-count').textContent)===saved,'saved army count');

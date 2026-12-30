@@ -4,6 +4,16 @@ const routes = [...workspaces,'settings'];
 
 // Show only public session information on the shared home screen.
 function renderHome() {
+  // Never derive a shared Home illustration from a player's saved force.
+  const art=control('home-art');
+  if(!art.src) {
+    const publicUnit=catalog.find(tile=>!tile.antipodes&&!tile.scenario&&!tile.proxy&&tile.name.includes('Tusker-K'));
+    if(publicUnit) {
+      art.onerror=()=>{art.hidden=true;};
+      art.src=assetSource(unitIllustration(publicUnit,true));
+      art.hidden=false;
+    }
+  }
   const board=battle?.board;
   const active=Boolean(board&&!board.result);
   const card=control('home-table');

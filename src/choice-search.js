@@ -153,7 +153,7 @@ function initializeChoiceSearch() {
       openWorkspaceDialog(dialog);
       query.focus();
     };
-    const integrated=id==='source'||id==='category';
+    const integrated=['source','category','preset'].includes(id);
     if(integrated) {
       trigger.classList.add('catalog-choice');
       select.after(trigger);
