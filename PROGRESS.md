@@ -1,5 +1,9 @@
 # Development handoff
 
+## Army illustration and tabletop reference
+
+2026-12-30 · V11-08 · D02/D03 · A06/A07 · Six Federal command variants use their base vehicle drawing. The record uses a larger contained illustration and a separate thumbnail above the cost when the printed piece differs. Antipodes uses the existing single-face thumbnail fallback. No folding sheet appears as a unit portrait. Print files and selection remain independent. Physical device review pending.
+
 ## Web-first distribution
 
 2026-12-30 · V11-08 · D02/D03 · A06/A07 · The hosted application is the primary delivery channel. Keep the standalone HTML usable without a server, with the same unit records, illustrations and print layouts. [PR 136](https://github.com/Senesar/Firelock-Companion/pull/136) supersedes the private-only artwork decision. The owner approved public distribution of 179 profile illustrations (173 unique WebP files). Both builds use them automatically in the catalogue and record. Local overrides remain optional. Tormenta retains the standee fallback. Printed pieces are unchanged. Check both builds on a physical tablet. Keep source manuals and saves private.

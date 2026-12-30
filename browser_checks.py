@@ -919,13 +919,17 @@ PROBE = """
       assert(help?.querySelector('cite').textContent.includes('FM ')&&help.querySelector('p').textContent,'rule explanation and source');
       help.querySelector('button').click();
       assert(!help.matches(':popover-open'),'dismiss rule');
-      const bookletTile=catalog.find(t=>t.booklet?.artUrl);
-      if(bookletTile) assert(unitIllustration(bookletTile,true)===bookletTile.booklet.artUrl&&unitIllustration(bookletTile)===bookletTile.booklet.thumbUrl,'booklet preference');
+      const expansionTiles=catalog.filter(t=>t.booklet?.artUrl);
+      assert(expansionTiles.length && expansionTiles.every(t=>unitIllustration(t,true)!==t.booklet.artUrl),'no folding sheet in record');
+      const duck=catalog.find(t=>t.name==='Type 52 “Duck”');
+      const commandDuck=catalog.find(t=>t.name==='Type 52C “Duck-C”');
+      assert(unitIllustration(duck)===unitIllustration(commandDuck),'command variant uses vehicle');
       const sampleTile=inspected.tile, originalPrint=sampleTile.artUrl;
       const bundled=sampleTile.profile.illustrationUrl;
       assert(bundled?.endsWith('.webp') && unitIllustration(sampleTile)===bundled &&
         unitIllustration(sampleTile,true)===bundled && bundled!==originalPrint,'built-in profile illustration');
-      assert(new Set(catalog.filter(t=>t.profile?.illustrationUrl).map(unitArtKey)).size===179,'profile coverage');
+      assert(new Set(catalog.map(t=>t.profile?.illustrationUrl).filter(Boolean)).size===172,'unique illustrations');
+      assert(body.querySelector('.record-piece').getAttribute('src')===assetSource(sampleTile.thumbUrl),'tabletop reference');
       assert(body.querySelector('.record-art img').getAttribute('src')===assetSource(bundled),'record uses bundled image');
       const sampleKey=unitArtKey(sampleTile);
       const sampleData=document.createElement('canvas').toDataURL('image/webp').split(',')[1];
