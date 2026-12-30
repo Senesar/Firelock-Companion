@@ -2,7 +2,7 @@
 
 ## Army illustration and tabletop reference
 
-2026-12-30 · V11-08 · D02/D03 · A06/A07 · Six Federal command variants use their base vehicle drawing. The record uses a larger contained illustration and a separate thumbnail above the cost when the printed piece differs. Antipodes uses the existing single-face thumbnail fallback. No folding sheet appears as a unit portrait. Print files and selection remain independent. Physical device review pending.
+2026-12-30 · V11-08 · D02/D03 · A06/A07 · Six Federal command variants use their base vehicle drawing. The record uses a larger contained illustration and a separate thumbnail above the cost when the printed piece differs. [PR 137](https://github.com/Senesar/Firelock-Companion/pull/137) includes 132 approved Antipodes illustrations for 133 profiles. West Wind uses the facing page. Amphora uses the single-face thumbnail fallback. No folding sheet appears as a unit portrait. Print files and selection remain independent. Physical device review pending.
 
 ## Web-first distribution
 

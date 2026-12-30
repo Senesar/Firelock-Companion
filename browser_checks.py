@@ -921,6 +921,7 @@ PROBE = """
       assert(!help.matches(':popover-open'),'dismiss rule');
       const expansionTiles=catalog.filter(t=>t.booklet?.artUrl);
       assert(expansionTiles.length && expansionTiles.every(t=>unitIllustration(t,true)!==t.booklet.artUrl),'no folding sheet in record');
+      assert(expansionTiles.filter(t=>!t.profile?.illustrationUrl).every(t=>t.name.includes('AMPHORA')),'Antipodes portrait coverage');
       const duck=catalog.find(t=>t.name==='Type 52 “Duck”');
       const commandDuck=catalog.find(t=>t.name==='Type 52C “Duck-C”');
       assert(unitIllustration(duck)===unitIllustration(commandDuck),'command variant uses vehicle');
@@ -928,7 +929,7 @@ PROBE = """
       const bundled=sampleTile.profile.illustrationUrl;
       assert(bundled?.endsWith('.webp') && unitIllustration(sampleTile)===bundled &&
         unitIllustration(sampleTile,true)===bundled && bundled!==originalPrint,'built-in profile illustration');
-      assert(new Set(catalog.map(t=>t.profile?.illustrationUrl).filter(Boolean)).size===172,'unique illustrations');
+      assert(new Set(catalog.map(t=>t.profile?.illustrationUrl).filter(Boolean)).size===304,'unique illustrations');
       assert(body.querySelector('.record-piece').getAttribute('src')===assetSource(sampleTile.thumbUrl),'tabletop reference');
       assert(body.querySelector('.record-art img').getAttribute('src')===assetSource(bundled),'record uses bundled image');
       const sampleKey=unitArtKey(sampleTile);
