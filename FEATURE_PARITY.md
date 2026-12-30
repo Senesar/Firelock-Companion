@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## UI review 10
+
+G03, G07, H01 and Maps M01–M08 · D02, D05, D11. Chromium showed blue-gray navigation hover and an amber primary action in dark mode. Preserve theme colours and underline primary actions on hover and checkbox labels on keyboard focus. In Maps open Reference image or PDF and tab to Show reference. At 320 px with 200% text the label must wrap within the panel and retain a 44 px target. See [browser checks](browser_checks.py) for hover surface contrast and label bounds. Physical touch and assistive technology remain open.
+
 ## Army rule help · 2026-12-30
 
 A06 and R01 · Following [Details #145](https://github.com/Senesar/Firelock-Companion/pull/145), complete [#141](https://github.com/Senesar/Firelock-Companion/issues/141) with approved summaries for Chemical Weapon and Nuclear. FM 1-8X edition 0.9.8 PDF pages 76 and 93. Use the shared rule index for unit records and Reference. Test click, citation, dismissal and delayed hover on Chemical Team and Atomic Pilgrims. No combat automation or manual files added. Physical touch and visual review remain open.

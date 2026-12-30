@@ -1,5 +1,9 @@
 # Change history
 
+## UI review 10 · 2026-12-30
+
+Primary actions underline on hover. Checkbox labels underline when the checkbox has keyboard focus. Show reference in Maps wraps on narrow screens with enlarged text.
+
 ## Development workflow · 2026-12-30
 
 Consolidated active guidance, retained historical documents in the source package and added targeted checks for documentation-only PRs.

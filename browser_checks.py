@@ -1108,6 +1108,10 @@ PROBE = """
         }
       }
       assert(contrast(tokenColor('on-action'),tokenColor('action'))>=4.5,theme+' primary action');
+      for(const role of ['ink','heading','focus']) {
+        assert(contrast(tokenColor(role),tokenColor('hover'))>=(role==='focus'?3:4.5),
+          theme+' '+role+' on hover');
+      }
       probe.remove();
       const paper=css('#paper-preview').backgroundColor;
       assert(contrast(css('.blank-paper').color,paper)>=4.5,theme+' blank paper text');
@@ -1612,7 +1616,17 @@ PROBE = """
             const reference=byId('map-reference');
             reference.open=true;
             const toggle=byId('trace-visible').parentElement;
-            assert(toggle.offsetWidth && toggle.scrollWidth<=toggle.clientWidth+2,'reference toggle '+width);
+            const checkToggle=()=>{
+              const box=toggle.getBoundingClientRect();
+              assert(box.height>=44 && box.left>=0 && box.right<=width+2 &&
+                toggle.scrollWidth<=toggle.clientWidth+2,'reference toggle '+width+' '+root.style.fontSize);
+            };
+            checkToggle();
+            if(width===320) {
+              root.style.fontSize='200%';
+              checkToggle();
+              root.style.fontSize=scale+'%';
+            }
             assert(byId('trace-page').offsetHeight<=byId('trace-angle').offsetHeight+2,'map field alignment');
             reference.open=false;
             byId('map-files').open=true;

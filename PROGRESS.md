@@ -4,7 +4,8 @@
 
 2026-12-30 · Work item UI review 10. Work on develop. The [development preview](https://senesar.github.io/Firelock-Companion/development/) is separate from production.
 
-- Check cross-page contrast, glare, wrapping, focus, empty states and scroll boundaries. Inspect actual use of amber on hover before changing the palette. Check small phones, tablets, 200% text and ultrawide layouts.
+- [Shared controls and Maps](FEATURE_PARITY.md#ui-review-10) cover hover feedback, checkbox focus and reference label wrapping. Verify integration before marking the batch complete.
+- Next review empty states, sticky focus clearance and nested scroll boundaries across workspaces. Check keyboard order and screen-reader labels on real devices.
 - Preserve the primary working area and touch targets. Reuse existing controls before adding components.
 - Keep army background artwork deferred. Physical device and print checks remain open. No production approval.
 
