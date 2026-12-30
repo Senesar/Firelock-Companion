@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 3 · Navigation and Army panes
+
+2026-12-29 · [PR 129](https://github.com/Senesar/Firelock-Companion/pull/129) · V11-08 UI review · [Revision queue](UI_REVIEW.md). Inline branding, primary Scenarios link, edition in Settings, compact Home and bounded Army panes. The duplicate catalogue Sheets shortcut is hidden. Check touch scrolling and short screens on devices. Next up are filters, default inspector and force grouping.
+
 ## Phase 3 · Settings and dialogs
 
 2026-12-29 · [PR 128](https://github.com/Senesar/Firelock-Companion/pull/128) · V11-08 UI review · Put appearance first. Expose the existing theme and scale choices directly, separate backup download and restore, and align dialog headers and actions. Physical review and Army approval remain open.
