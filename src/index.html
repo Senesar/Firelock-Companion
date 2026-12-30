@@ -421,8 +421,13 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <div id="active-filters" class="filters" hidden></div>
       <details id="catalog-filters">
         <summary hidden>Filters</summary>
-        <div class="filters" aria-label="Filter by faction" id="factions"></div>
-        <div id="extra-factions" class="filters" hidden></div>
+        <details class="catalog-checklist" id="faction-picker">
+          <summary>Factions · <span id="faction-count">All</span></summary>
+          <input id="faction-query" type="search" aria-label="Find a faction" placeholder="Find a faction" autocomplete="off">
+          <div class="check-options"><div id="factions"></div><div id="extra-factions" hidden></div></div>
+          <p id="faction-empty" hidden>No matching factions.</p>
+          <button class="button" id="reset-factions" type="button">All factions</button>
+        </details>
         <div class="sources">
         <label for="source">Source sheet</label>
         <select id="source"><option value="">All source sheets</option></select>
@@ -435,9 +440,10 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <label>Unit type<select id="category"><option value="">All types</option></select></label>
 <label>Collection<select id="collection"><option value="">All units</option><option value="favorite">Favorites</option><option value="recent">Recent</option><option value="owned">Owned</option></select></label>
 </div>
-<details><summary>Abilities · match all <span id="tag-count"></span></summary>
-<p>Search tags summarize roles and weapons. Check the profile for restrictions.</p>
-<div class="toggles" id="abilities"></div><button class="button" id="reset-tags">Clear abilities</button></details>
+<details class="catalog-checklist" id="ability-picker"><summary>Abilities · match all <span id="tag-count"></span></summary>
+<input id="ability-query" type="search" aria-label="Find an ability" placeholder="Find an ability" autocomplete="off">
+<div class="check-options"><div class="toggles" id="abilities"></div></div>
+<p id="ability-empty" hidden>No matching abilities.</p><button class="button" id="reset-tags">Clear abilities</button></details>
 <div class="toggles"><label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> (Unofficial) Antipodes Expansion</label></div><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Use official booklet artwork (Antipodes)</label>
         <button type="button" class="button primary" id="filter-done">Show units</button>
       </details>

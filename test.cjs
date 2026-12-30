@@ -941,9 +941,14 @@ async function runTests() {
   assert.equal(state.catalogSide, "blue");
   control("army-side").value = "";
   control("army-side").onchange();
-  control("factions").children[1].click();
-  assert.equal(state.faction, factions[0]);
-  control("factions").children[0].click();
+  for (const label of control("factions").children.slice(0, 2)) {
+    const input = label.children[0];
+    input.checked = true;
+    input.onchange();
+  }
+  assert.deepEqual([...state.selectedFactions], factions.slice(0, 2));
+  control("reset-factions").onclick();
+  assert.equal(state.selectedFactions.size, 0);
   assert.equal(setQuantity(catalog[0], "", 2), 2);
   assert.equal(setQuantity(catalog[0], "", 0), 0);
   const pieces = catalog.map((tile, ordinal) => ({ ...tile, ordinal }));

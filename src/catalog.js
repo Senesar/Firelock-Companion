@@ -1,25 +1,57 @@
-function renderFactionFilters() {
-  renderFactionRow('factions', ['', ...factions]);
-  control('extra-factions').hidden = !state.expanded;
-  renderFactionRow('extra-factions', state.expanded ? expansion : []);
+function filterChoices(kind) {
+  const query=control(kind+'-query').value.trim().toLowerCase();
+  const groups=kind==='faction'?['factions','extra-factions']:['abilities'];
+  let visible=0;
+  for(const id of groups) {
+    for(const label of control(id).children) {
+      const input=label.children[0];
+      // Expansion availability takes precedence over a text match.
+      label.hidden=(!state.expanded && input.dataset.expansion==='true') ||
+        !input.value.toLowerCase().includes(query);
+      if(!label.hidden) visible++;
+    }
+  }
+  control(kind+'-empty').hidden=visible>0;
 }
 
-function renderFactionRow(id, names) {
-  control(id).replaceChildren(...names.map(faction => {
-    const button = element('button', 'button filter', faction || 'All factions');
-    button.type = 'button';
-    button.setAttribute('aria-pressed', String(faction === state.faction));
-    button.addEventListener('click', () => {
-      state.faction = faction;
-      state.source = '';
-      state.catalogPage = 0;
-      renderFactionFilters();
-      renderSourceOptions();
-      renderCatalog();
-      [...control(id).children].find(control => control.textContent === button.textContent)?.focus();
-    });
-    return button;
-  }));
+function applyFactionFilter() {
+  state.source='';
+  state.catalogPage=0;
+  control('faction-count').textContent=state.selectedFactions.size||'All';
+  renderSourceOptions();
+  renderCatalog();
+}
+
+function renderFactionFilters() {
+  const selected=state.selectedFactions;
+  for(const [id,names] of [['factions',factions],['extra-factions',state.expanded?expansion:[]]]) {
+    control(id).replaceChildren(...names.map(name=>{
+      const label=element('label','export-option');
+      const input=element('input');
+      input.type='checkbox';
+      input.value=name;
+      input.checked=selected.has(name);
+      input.onchange=()=>{
+        if(input.checked) selected.add(name);
+        else selected.delete(name);
+        applyFactionFilter();
+      };
+      label.append(input,name);
+      return label;
+    }));
+  }
+  control('extra-factions').hidden=!state.expanded;
+  control('faction-count').textContent=selected.size||'All';
+  control('reset-factions').onclick=()=>{
+    selected.clear();
+    control('faction-query').value='';
+    renderFactionFilters();
+    applyFactionFilter();
+  };
+  for(const kind of ['faction','ability']) {
+    control(kind+'-query').oninput=()=>filterChoices(kind);
+    filterChoices(kind);
+  }
 }
 
 function renderSourceOptions() {
@@ -60,7 +92,7 @@ function reportQuantity(tile,side,prefix='') {
   control('quantity-result').textContent=result;
   control('catalog-feedback').textContent=result;
   // Only the edited line gets the brief highlight, even for mirrored lists.
-  for(const row of control('roster-items').children) {
+  for(const force of control('roster-items').children) for(const row of force.children) {
     if(row.dataset.side===side && row.dataset.group===tile.groupId)
       row.classList.add('quantity-changed');
   }
@@ -159,7 +191,8 @@ function quantityControl(tile, side, inRoster = false) {
     const same = rows.find(row => row.dataset.group === tile.groupId && row.dataset.side === side);
     if (same) return same.querySelector(focusTarget).focus();
     // Avoid landing on another force's minus button after a deletion.
-    const adjacent = rows[position] || rows.at(-1);
+    const visible=rows.filter(row=>row.closest('details').open);
+    const adjacent = rows.slice(position).find(row=>visible.includes(row)) || visible.at(-1);
     if (adjacent) adjacent.querySelector('.quantity-input').focus();
     else focusEmptyRoster();
   }
@@ -210,7 +243,7 @@ function renderCard(tile) {
 }
 
 function visibleInCatalog(tile) {
-  return (!tile.antipodes || state.expanded) && (state.showScenario || !tile.scenario) && (!state.faction || tile.faction === state.faction);
+  return (!tile.antipodes || state.expanded) && (state.showScenario || !tile.scenario) && (!state.selectedFactions.size || state.selectedFactions.has(tile.faction));
 }
 
 // Catalog constraints are temporary. Clearing them must never change the
@@ -231,8 +264,8 @@ function renderActiveFilters() {
     chips.push(chip);
   }
   if(state.search) add(state.search,()=>{control('search').value=state.search='';});
-  if(state.faction) add(state.faction,()=>{
-    state.faction='';
+  for(const name of state.selectedFactions) add(name,()=>{
+    state.selectedFactions.delete(name);
     renderFactionFilters();
     renderSourceOptions();
   });
@@ -254,7 +287,9 @@ function renderActiveFilters() {
   if(chips.length>1) {
     const clear=element('button','button small','Clear filters');
     clear.onclick=()=>{
-      state.search=state.faction=state.source='';
+      state.search=state.source='';
+      state.selectedFactions.clear();
+      control('faction-query').value=control('ability-query').value='';
       for(const id of ['search','category','collection']) control(id).value='';
       renderFactionFilters();
       renderSourceOptions();
@@ -323,6 +358,9 @@ function renderRoster() {
     if (!representatives.has(groupKey)) representatives.set(groupKey, { tile, side });
   }
   const rows=[];
+  const closed=new Set([...control('roster-items').children]
+    .filter(section=>section.dataset.force!==undefined && !section.open)
+    .map(section=>section.dataset.force));
   // Keep the order stable when a user inspects the opposite side.
   for(const [side,report] of reports) {
     const units=[...representatives.values()].filter(item=>item.side===side)
@@ -330,14 +368,21 @@ function renderRoster() {
     if(!units.length) continue;
     const cap=state.caps[side||'main'];
     const balance=cap-report.total;
-    const header=element('div','force-budget');
+    const section=element('details','roster-force');
+    section.dataset.force=side;
+    section.open=!closed.has(side);
+    const header=element('summary','force-budget');
     header.classList.toggle('over',balance<0);
     const meter=element('div','force-meter');
     meter.setAttribute('aria-hidden','true');
     meter.style.setProperty('--spent',Math.min(100,100*report.total/cap)+'%');
     header.append(element('h3','',sideLabel(side)),element('strong','',report.total+' / '+cap+' pts'),
       meter,element('span','',Math.abs(balance)+(balance<0?' over limit':' remaining')));
-    rows.push(header);
+    const count=units.reduce((sum,{tile})=>sum+groupQuantity(tile,side),0);
+    const names=[...new Set(units.map(({tile})=>tile.faction))];
+    header.append(element('span','force-identity',names.join(', ')+' · '+count+(count===1?' unit':' units')));
+    section.append(header);
+    rows.push(section);
     for(const {tile} of units) {
       const row = element('div', 'roster-row');
       row.dataset.group = tile.groupId;
@@ -350,7 +395,7 @@ function renderRoster() {
         desc.append(element('small','roster-rate',priceLabel(tile)));
       if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
       row.append(desc,subtotal,quantityControl(tile,side,true));
-      rows.push(row);
+      section.append(row);
     }
   }
   control('roster-items').replaceChildren(...(rows.length ? rows : [element('p', 'empty', 'Add standees from the catalog to start an army list.')]));
@@ -367,7 +412,7 @@ function updateExpansion() {
   }
   control('art-option').hidden=!state.expanded;
   renderRoster();
-  if (!state.expanded && expansion.includes(state.faction)) state.faction='';
+  if(!state.expanded) for(const name of expansion) state.selectedFactions.delete(name);
   state.catalogPage=0;
   const selected=control('token-faction').value;
   control('token-faction').replaceChildren(new Option('All factions',''),...activeFactions().map(f=>new Option(f,f)));
