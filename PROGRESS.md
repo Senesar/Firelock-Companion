@@ -2,7 +2,7 @@
 
 ## Phase 3 · Army composition review
 
-2026-12-29 · [PR 134](https://github.com/Senesar/Firelock-Companion/pull/134) · V11-08 · Show capacity and infantry shortfall for each force. Separate checks from notes. Limit open tools to the available screen height. Army device review remains open before Print.
+2026-12-29 · [PR 134](https://github.com/Senesar/Firelock-Companion/pull/134) · V11-08 · Show capacity and infantry shortfall for each force. Separate checks from notes. Limit open tools to the available screen height. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52672424323). Army device review remains open before Print.
 
 ## Phase 3 · Home and scenario briefing
 
