@@ -250,8 +250,8 @@ function profilePanel(tile,layout) {
   }
   const footprint=footprintWarning(tile);
   if(footprint) panel.append(element('p','warning',footprint));
-  panel.append(element('p','',p.role), element('p','',p.stats), element('p','',p.tags.join(' · ')),
-    layout==='reference'?recordEquipment(p.lines):element('div','weapon-lines',p.lines.join('\n')),
+  panel.append(element('p','profile-role',p.role), element('p','profile-stats',p.stats), element('p','profile-traits',p.tags.join(' · ')),
+    recordEquipment(p.lines),
     element('small','',(tile.antipodes?'Antipodes · ':'')+p.source));
   // Keep the unit, comparison and catalog position in view while reading.
   const names=linkedRules(tile).filter(name=>!expansionRule(details.rules[name][0])||!battle||usesAntipodes());

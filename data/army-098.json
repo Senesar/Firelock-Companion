@@ -3321,11 +3321,7 @@
    "stats": "Inf, H1, S24”, M4”, Q3, T1+/1+/1+",
    "lines": [
     "Fearless, NBC",
-    "This unit is not negatively affected by Chemi­",
-    "cal Weapons. If this unit or a unit it charged is",
-    "within a Chemical Weapon radius during close",
-    "combat, this unit resolves its attacks before all",
-    "enemy units, including Assault Specialists.",
+    "This unit is not negatively affected by Chemical Weapons. If this unit or a unit it charged is within a Chemical Weapon radius during close combat, this unit resolves its attacks before all enemy units, including Assault Specialists.",
     "“Pike Jump” 12-gauge Automatic Shotgun",
     "All, R6”, A3+/4+, S1-/1+, D3,",
     "Ignore Cover (1), Small Arm,",

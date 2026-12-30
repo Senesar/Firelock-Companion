@@ -1,5 +1,9 @@
 # TACOM 198X — design decisions and delivery checklist
 
+## Army details · 2026-12-30
+
+A06 · [#141](https://github.com/Senesar/Firelock-Companion/issues/141) following [Reference and Settings #144](https://github.com/Senesar/Firelock-Companion/pull/144). Repair Chemical Team prose split during extraction. Share equipment grouping across Details, comparison and Reference. Check Expeditionary R. R. Team ammunition in the browser. Background art remains deferred.
+
 ## Reference and Settings · 2026-12-30
 
 R01–R04 and G06–G07 · Following [Maps #143](https://github.com/Senesar/Firelock-Companion/pull/143), switch between Reference tools in place. Keep the table dialog independent. Applying chart grades opens Volley. Settings prioritizes appearance and private backups. Keep legacy cache support out of view and defer the standalone download link until a release is verified. Test selectors, chart transfer and backup access across viewport sizes. Device review remains open.
