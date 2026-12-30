@@ -77,7 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
-| A06, A07, R01 | Inspector and help | [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · Default preview, rule links and artwork selection. | Physical review and dedicated illustrations |
+| A06, A07, R01 | Inspector and help | [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · Default preview, rule links and artwork selection. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52652527062). | Physical review and dedicated illustrations |
 | A06, A07 | Catalogue and roster | [PR 130](https://github.com/Senesar/Firelock-Companion/pull/130) · Checklist search and independent force summaries. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52647033656). | Touch review pending |
 | G01–G03, H01, A06, A07 | Navigation and Army panes | [PR 129](https://github.com/Senesar/Firelock-Companion/pull/129) · Preserve routes, edition selection and Print access. [Browser and source archive checks passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52641727704). | Physical scroll and resizing review |
 | G04–G07 | Dialogs and Settings | [PR 128](https://github.com/Senesar/Firelock-Companion/pull/128) · Appearance choices, responsive sizing and recovery layout. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52634560611) including live theme and scale changes at phone width. | Touch review pending |

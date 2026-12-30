@@ -2,7 +2,7 @@
 
 ## Phase 3 · Inspector preview and rule help
 
-2026-12-29 · [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · V11-08 · The first result previews without changing the active phone tab or roster. Equipment terms link to cited rules. Use existing booklet assets when available and otherwise retain thumbnails. Private study illustrations remain excluded. Physical review pending.
+2026-12-29 · [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · V11-08 · The first result previews without changing the active phone tab or roster. Equipment terms link to cited rules. Use existing booklet assets when available and otherwise retain thumbnails. Private study illustrations remain excluded. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52652527062). Physical review pending.
 
 ## Phase 3 · Filters and force lists
 

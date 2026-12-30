@@ -906,6 +906,13 @@ PROBE = """
       assert(body.querySelector('.equipment-key').textContent.includes('Strength'),'weapon legend');
       const term=body.querySelector('.rule-term');
       assert(term,'linked equipment rule');
+      term.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
+      assert(!body.querySelector('.rule-tip:popover-open'),'no immediate hover popup');
+      await new Promise(resolve=>setTimeout(resolve,650));
+      assert(body.querySelector('.rule-tip:popover-open'),'delayed hover help');
+      term.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));
+      await new Promise(resolve=>setTimeout(resolve,360));
+      assert(!body.querySelector('.rule-tip:popover-open'),'hover dismissal');
       term.click();
       const help=body.querySelector('.rule-tip:popover-open');
       assert(help?.querySelector('cite').textContent.includes('FM ')&&help.querySelector('p').textContent,'rule explanation and source');
