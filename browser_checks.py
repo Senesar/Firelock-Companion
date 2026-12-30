@@ -1583,6 +1583,17 @@ PROBE = """
             }
             byId('game-night').click();
           }
+          if(route==='maps') {
+            const reference=byId('map-reference');
+            reference.open=true;
+            const toggle=byId('trace-visible').parentElement;
+            assert(toggle.offsetWidth && toggle.scrollWidth<=toggle.clientWidth+2,'reference toggle '+width);
+            assert(byId('trace-page').offsetHeight<=byId('trace-angle').offsetHeight+2,'map field alignment');
+            reference.open=false;
+            byId('map-files').open=true;
+            assert(byId('map-export').offsetHeight>=44,'map export reachable');
+            byId('map-files').open=false;
+          }
           if(route==='settings') {
             for(const id of ['theme','scale']) {
               const choices=byId(id+'-choices'),field=byId(id);

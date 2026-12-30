@@ -1,5 +1,9 @@
 # Change history
 
+## Maps · 2026-12-30
+
+M01–M08 · After [Play entry #142](https://github.com/Senesar/Firelock-Companion/pull/142), consolidate map tools above the canvas. Keep Files and printing within reach before the terrain inspector. Separate reference visibility from numeric calibration. Use a continuous canvas and inspector layout. Check reference controls and export at responsive widths. Map scale, file formats and terrain interactions are unchanged. Physical print and tablet review remain open.
+
 ## Phase 6 · Play entry · 2026-12-30
 
 P04–P05 · After [Tokens #140](https://github.com/Senesar/Firelock-Companion/pull/140), review of Play found launch and recovery hidden behind a disclosure and unrelated links below an empty table. Group Scenarios and Reference with the title. Expose new game, checkpoint recovery and import on entry. Collapse setup and the library when loading a game. Keep both outside Game Night. The web and offline builds share these controls. Browser checks cover launch and layout. Active play, handoff and physical tablet review remain separate. Army follow-up is tracked in [#141](https://github.com/Senesar/Firelock-Companion/issues/141).
