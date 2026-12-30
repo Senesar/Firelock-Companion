@@ -902,6 +902,10 @@ PROBE = """
       control('cap').dispatchEvent(new Event('change'));
       link.click();
       const body=control('record-body');
+      const chemical=catalog.find(t=>t.name==='Chemical Team' && t.profile);
+      assert(recordEquipment(chemical.profile.lines).textContent.includes('by Chemical Weapons.'),'chemical prose wraps naturally');
+      const team=catalog.find(t=>t.name==='Expeditionary R. R. Team' && t.profile);
+      assert(profilePanel(team).querySelectorAll('.equipment-ammo strong').length===2,'Details distinguishes ammunition');
       const allProfiles=Object.values(details.profiles).flatMap(Object.values);
       for(const profile of allProfiles) {
         const rendered=recordEquipment(profile.lines);

@@ -1568,3 +1568,13 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   .reference-picker { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #settings .backup-panel .button { width:100%; }
 }
+
+/* Catalogue and comparison profiles use the same hierarchy as the record. */
+.profile .profile-role { color:var(--muted); font-size:var(--type-label); }
+.profile .profile-stats { font-weight:650; font-variant-numeric:tabular-nums; }
+.profile .profile-traits { color:var(--muted); }
+.profile .equipment-list { line-height:1.5; margin-block:.65rem; }
+.profile .equipment-weapon { padding-top:.55rem; margin-top:.55rem; }
+.profile .equipment-weapon > strong { color:var(--heading); }
+.profile .equipment-ammo { margin:.55rem 0; padding-inline-start:.6rem; }
+.profile > small:last-of-type { font-style:italic; color:var(--muted); }
