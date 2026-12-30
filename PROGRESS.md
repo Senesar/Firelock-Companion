@@ -2,7 +2,7 @@
 
 ## Phase 3 · Home and scenario briefing
 
-2026-12-29 · [PR 133](https://github.com/Senesar/Firelock-Companion/pull/133) · V11-08 UI review · Home prioritizes resume and army actions over the tutorial. Use public Tusker-K art and contour lines. Scenarios pairs setup with a briefing and counted force lists. Physical and owner review pending.
+2026-12-29 · [PR 133](https://github.com/Senesar/Firelock-Companion/pull/133) · V11-08 UI review · Home prioritizes resume and army actions over the tutorial. Use public Tusker-K art and contour lines. Scenarios pairs setup with a briefing and counted force lists. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52666941298). Physical and owner review pending.
 
 ## Phase 3 · Army toolbar and composition
 

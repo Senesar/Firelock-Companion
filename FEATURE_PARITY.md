@@ -77,7 +77,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 
 | Rows | State | PR / verification | Remaining |
 | --- | --- | --- | --- |
-| H01, S01 | Home and scenario briefing | [PR 133](https://github.com/Senesar/Firelock-Companion/pull/133) · Artwork loading, force selection and responsive lists. | Device review pending |
+| H01, S01 | Home and scenario briefing | [PR 133](https://github.com/Senesar/Firelock-Companion/pull/133) · Artwork loading, force selection and responsive lists. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52666941298). | Device review pending |
 | A03, A04, A06 | Army tools and filters | [PR 132](https://github.com/Senesar/Firelock-Companion/pull/132) · Stable toolbar and grouped costs. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52657136203). | Touch review pending |
 | A06, A07, R01 | Inspector and help | [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · Default preview, rule links and artwork selection. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52652527062). | Physical review and dedicated illustrations |
 | A06, A07 | Catalogue and roster | [PR 130](https://github.com/Senesar/Firelock-Companion/pull/130) · Checklist search and independent force summaries. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52647033656). | Touch review pending |
