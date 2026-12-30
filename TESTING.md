@@ -1,5 +1,12 @@
 # Verification
 
+## Choosing checks
+
+- Documentation edits · Run `python verify.py --docs` in a checkout. It checks required guides, README headings and local file links.
+- Python edits · Run `python -m py_compile` on the changed modules. Browser scripts · Run `node --check` on each changed script. These checks cover syntax only.
+- Application changes · Build once with `python build.py` and run `node test.cjs` with the generated standalone HTML path. Reuse the build for related checks. Test the affected workflows below.
+- CI compares the PR merge commit to its base. Only existing allowlisted guides qualify for focused checks. Missing history, mixed changes and unknown paths run full verification. Pushes to develop and main, tags and manual runs keep the full suite. Use `python verify.py --release` for release candidates.
+
 ## TACOM 198X integration checks
 
 Run `python verify.py --release` with Chrome and Firefox available. GitHub Actions requires both. CI builds also syntax-check the source modules before packaging, including the independent Pages build. This guard does not replace browser checks.

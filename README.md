@@ -270,7 +270,9 @@ Choose **Check backup** to validate a file and preview its contents. **Restore a
 
 **TACOM 198X** is the unofficial Firelock 198X tool formerly called Firelock Companion. The repository, package filenames and storage keys retain their original names. Existing links and saves remain in place. See [decisions and delivery status](DESIGN_DECISIONS.md) and [original scope](SCOPE.md).
 
-[Feature parity](FEATURE_PARITY.md) · [Design system](DESIGN_SYSTEM.md) · [Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
+[Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Design system](DESIGN_SYSTEM.md) · [Decisions](DESIGN_DECISIONS.md)
+
+[Feature parity](FEATURE_PARITY.md) · [Architecture](ARCHITECTURE.md) · [Game data](GAME_DATA.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md)
 
 Use baseline/v8.7 for historical comparison, develop for integration and main for stable revisions. Keep exported game saves and private backups private.
 

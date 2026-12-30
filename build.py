@@ -211,6 +211,7 @@ def build(out, *, offline=False):
             for file in sorted((ROOT / folder).iterdir()):
                 write_entry(archive, file.relative_to(ROOT).as_posix(), file.read_bytes())
         for path in paths + ['build.py', 'pdf_assets.py', 'web_bundle.py', 'test.cjs', 'browser_checks.py',
+                             'ARCHIVE_PROGRESS.md', 'ARCHIVE_ROADMAP.md', 'ARCHIVE_DESIGN_DECISIONS.md', 'ARCHIVE_UI_REVIEW.md',
                              'FEATURE_PARITY.md', 'UI_REVIEW.md', 'fixtures/v10-backup.json', 'benchmark-layout.cjs',
                              'README.md', 'AGENTS.md', 'DESIGN_SYSTEM.md', 'DESIGN_DECISIONS.md', 'AUDIT.md', 'PROGRESS.md', 'CHANGELOG.md', 'ROADMAP.md',
                              'ARCHITECTURE.md', 'SCOPE.md', 'TESTING.md', 'GAME_DATA.md']:
