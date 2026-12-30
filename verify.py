@@ -61,8 +61,45 @@ def archive_digest(path):
     return digest.hexdigest()
 
 
-def verify_rebuild(folder, prefix):
-    """Catch missing files and accidental dependencies on the Git checkout."""
+# Explicit allowlist. New files, renames out of scope and mixed changes run the full suite.
+GUIDES = frozenset("""
+AGENTS.md
+ARCHITECTURE.md
+ARCHIVE_DESIGN_DECISIONS.md
+ARCHIVE_PROGRESS.md
+ARCHIVE_ROADMAP.md
+ARCHIVE_UI_REVIEW.md
+AUDIT.md
+CHANGELOG.md
+DESIGN_DECISIONS.md
+DESIGN_SYSTEM.md
+FEATURE_PARITY.md
+GAME_DATA.md
+PROGRESS.md
+README.md
+ROADMAP.md
+SCOPE.md
+TESTING.md
+UI_REVIEW.md
+""".split())
+
+
+def guides_only(base):
+    if not re.fullmatch(r'[0-9a-f]{40}', base):
+        return False
+    result = run(['git', 'diff', '--no-renames', '--name-only', '-z', base, 'HEAD', '--'],
+                 cwd=ROOT, stdout=-1)
+    if result.returncode:
+        return False
+    paths = set(result.stdout.decode('utf8', 'replace').rstrip('\0').split('\0'))
+    return paths <= GUIDES and all((ROOT / path).is_file() and not (ROOT / path).is_symlink()
+                                   for path in paths)
+
+
+def verify_docs(folder):
+    for name in GUIDES:
+        if not (folder / name).read_text('utf8').strip():
+            raise ValueError(f'Empty guide: {name}')
     # README navigation uses plain English headings with unique anchors.
     guide = (folder / 'README.md').read_text('utf8')
     headings = re.findall(r'^#{1,6} (.+)$', guide, re.MULTILINE)
@@ -77,6 +114,12 @@ def verify_rebuild(folder, prefix):
                 continue
             if not (folder / link.split('#')[0]).is_file():
                 raise ValueError(f'Missing source archive link in {doc.name}: {link}')
+    print('Checked documentation and local links')
+
+
+def verify_rebuild(folder, prefix):
+    """Catch missing files and accidental dependencies on the Git checkout."""
+    verify_docs(folder)
     run([sys.executable, 'build.py', '--offline'], cwd=folder, check=True)
     for variant in ('Web', 'Offline', 'Source'):
         name = f'{prefix}_{variant}.zip'
@@ -155,5 +198,10 @@ def verify(release=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--release', action='store_true', help='Require Chrome and Firefox for both packages')
+    parser.add_argument('--docs', action='store_true', help='Check guides and local links only')
+    parser.add_argument('--pr-base', default='', help='Run focused checks for documentation-only PRs')
     args = parser.parse_args()
-    verify(args.release or os.environ.get('GITHUB_ACTIONS') == 'true')
+    if not args.release and (args.docs or (args.pr_base and guides_only(args.pr_base))):
+        verify_docs(ROOT)
+    else:
+        verify(args.release or os.environ.get('GITHUB_ACTIONS') == 'true')

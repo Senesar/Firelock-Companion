@@ -1,5 +1,9 @@
 # Change history
 
+## Development workflow · 2026-12-30
+
+Consolidated active guidance, retained historical documents in the source package and added targeted checks for documentation-only PRs.
+
 ## Milestone delivery · 2026-12-30
 
 Adopted milestone batching, parallel work during verification and consolidated review summaries. No application changes.

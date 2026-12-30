@@ -47,4 +47,9 @@ Target WCAG 2.2 AA. Check normal text at 4.5 to 1 and large text and meaningful 
 - Prefer continuous catalogue browsing with stable rows and bounded initial rendering. Verify performance and position retention before acceptance. Keep search, removable filters and extensible official/unofficial content choices together.
 - Use approved Firelock artwork, muted faction imagery in roster headers and portraits in lists. Keep force identity independent of faction colors. Use battlefield art on Home and Play, technical imagery in Print and Reference, map excerpts in Scenarios and contours in Maps. Keep Settings quiet. Use illustrations in saved armies and empty states where useful.
 - Keep decorative images behind legible surfaces and out of accessibility announcements. Offer reduced artwork and reduced motion. Preserve contrast, focus, text scaling and low glare from 320 to 3440 px. Reserve the artwork area during loading.
-- Continue with anchored help, optional image enlargement, related ammunition, local feedback and reversible actions. Keep destructive tools separate. Review Army on devices before Print, Play, Maps, Reference and Settings. Keep the Play and production approvals separate.
+- Continue with anchored help, optional image enlargement, related ammunition, local feedback and reversible actions. Keep destructive tools separate. Review Army and the other workspaces on devices before sign-off. Keep the Play and production approvals separate.
+
+## Cross-page review
+
+
+Exercise 320–479 px single-pane, 480–767 compact, 768–1023 tablet, 1024–1439 desktop, 1440–2559 wide and up to 3440 × 1440. Use available width and text scale to determine readable pane counts. Core actions must remain reachable without document scrolling. Verify independent scroll boundaries with wheel and touch, including long forces and expanded controls. Browser checks do not replace visual sign-off.

@@ -18,13 +18,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python verify.py
+      - name: Verify changed scope
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python verify.py --pr-base "$PR_BASE"
       - uses: actions/upload-artifact@v4
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
