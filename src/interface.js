@@ -49,6 +49,12 @@ function focusWorkspace() {
 
 // All three tools use one roster and one layout. Keep old print bookmarks
 // and scenario links working without a second top-level workspace.
+function showPrintPane(pane) {
+  control('sheet-panel').dataset.printPane=pane;
+  for(const name of ['preview','setup','roster'])
+    control('print-'+name+'-tab').setAttribute('aria-pressed',String(name===pane));
+}
+
 function showBuilderTool(tool) {
   const army=tool==='army', sheets=tool==='sheets';
   // All tools share a workspace. Identify the active one in the browser tab
@@ -64,6 +70,8 @@ function showBuilderTool(tool) {
   control('sheet-controls').hidden=!sheets;
   control('tokens').hidden=tool!=='tokens';
   control('builder').classList.toggle('printing',!army);
+  if(sheets && !control('sheet-panel').dataset.printPane)
+    showPrintPane(typeof matchMedia==='function' && matchMedia('(min-width:56rem)').matches?'setup':'preview');
 }
 function showView() {
   const hash = location.hash.slice(1);
@@ -201,7 +209,10 @@ function trackNavigationHeight() {
 
 function initializeInterface() {
   trackNavigationHeight();
+  for(const name of ['preview','setup','roster'])
+    control('print-'+name+'-tab').onclick=()=>showPrintPane(name);
   control('quick-review').onclick=()=>{
+    showPrintPane('setup');
     control('print-checks').open=true;
     reviewPrintJob();
     const status=control('print-review');
