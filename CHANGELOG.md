@@ -2,7 +2,7 @@
 
 ## Phase 3 · Army toolbar and composition
 
-2026-12-29 · [PR 132](https://github.com/Senesar/Firelock-Companion/pull/132) · V11-08 · Open one Army tool at a time above the panes. Group category costs and notes by force. Long source and type lists now open search directly. Verify touch and short landscape layouts on devices.
+2026-12-29 · [PR 132](https://github.com/Senesar/Firelock-Companion/pull/132) · V11-08 · Open one Army tool at a time above the panes. Group category costs and notes by force. Long source and type lists now open search directly. Compact Army screens use the permanent Print route in place of duplicate switches. Verify touch and short landscape layouts on devices.
 
 ## Phase 3 · Inspector preview and rule help
 
