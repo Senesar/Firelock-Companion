@@ -2,7 +2,7 @@
 
 ## Phase 3 · Filters and force lists
 
-2026-12-29 · [PR 130](https://github.com/Senesar/Firelock-Companion/pull/130) · V11-08 · Search factions and abilities without clearing selections. Match any selected faction and all selected abilities. Force summaries retain counts, faction names and points when collapsed. Check on physical devices. Next up are the default inspector, artwork and rule help.
+2026-12-29 · [PR 130](https://github.com/Senesar/Firelock-Companion/pull/130) · V11-08 · Search factions and abilities without clearing selections. Match any selected faction and all selected abilities. Force summaries retain counts, faction names and points when collapsed. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52647033656). Check on physical devices. Next up are the default inspector, artwork and rule help.
 
 ## Phase 3 · Navigation and Army panes
 
