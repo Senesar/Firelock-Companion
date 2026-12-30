@@ -127,7 +127,9 @@
 <p class="credits">TACOM 198X is an unofficial tool for Firelock 198X.</p>
 </main>
 <main class="shell page" id="assistant" hidden>
-<h1>Play</h1>
+<div class="play-heading"><h1>Play</h1>
+<a href="#scenarios" class="button">Scenarios</a>
+<a href="#reference" class="button">Reference</a></div>
 <div id="battle-live" hidden>
 <div id="table-unsaved" role="alert" hidden>
 Latest changes are only in memory. Keep this page open and use Export private save before leaving.
@@ -159,19 +161,30 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </dialog>
 <dialog id="orders" aria-label="Private orders"></dialog>
 <p role="status" id="battle-status"></p>
-<a href="#reference" class="button">Full Reference</a>
-<a href="#scenarios" class="button">Scenarios</a>
-<details class="panel"><summary>New game and saves</summary>
-<p>Choose an empty table for separate player imports. Start from builder copies the current list and printed blind assignments. Saves include both sides’ private information. Only share them with the game runner.</p>
+<details id="play-controls" class="panel" open>
+<summary>Game setup and saves</summary>
+<div class="play-options">
+<section>
+<h2>New game</h2>
+<button class="button primary" id="new-table">Start from builder</button>
+<p>Use the current army list and printed blind assignments. A single unassigned army joins BLUFOR.</p>
 <button class="button" id="empty-table">Start empty table</button>
-<button class="button" id="new-table">Start from builder</button>
-<button class="button" id="checkpoint">Save checkpoint</button>
+<p>Import each player’s army separately.</p>
+</section>
+<section>
+<h2>Checkpoints and files</h2>
+<div class="play-save-actions">
 <button class="button" id="restore-table">Restore checkpoint</button>
+<button class="button" id="checkpoint">Save checkpoint</button>
 <button class="button" id="export-table">Export private save</button>
+</div>
 <label>Import save <input type="file" accept=".json" id="load-table"></label>
+<p>Save files include private information for both sides. Share them only with the game runner.</p>
+</section>
+</div>
 </details>
-<details class="panel"><summary>Session library</summary>
-<p>Private snapshots include both forces. Enter a new name to save or duplicate. Opening a copy leaves the snapshot and checkpoint intact.</p>
+<details class="panel" id="play-library"><summary>Session library</summary>
+<p>Snapshots contain both sides’ private information. Use a new name to make a copy. Opening a snapshot keeps the original and your checkpoint.</p>
 <div class="battle-row"><label>Session name <input id="session-name" maxlength="80"></label>
 <button class="button" id="save-session">Save snapshot</button></div>
 <div class="battle-row"><label>Find a session <input id="session-search" type="search" placeholder="Name, scenario or player"></label>
