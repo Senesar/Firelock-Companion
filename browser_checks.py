@@ -904,6 +904,24 @@ PROBE = """
       const body=control('record-body');
       const chemical=catalog.find(t=>t.name==='Chemical Team' && t.profile);
       assert(recordEquipment(chemical.profile.lines).textContent.includes('by Chemical Weapons.'),'chemical prose wraps naturally');
+      for(const [tile,trait,page] of [[chemical,'Chemical Weapon',76],
+          [catalog.find(t=>t.name==='Atomic Pilgrims' && t.profile),'Nuclear',93]]) {
+        recordBody(tile);
+        const trigger=[...body.querySelectorAll('.equipment-line .rule-term')].find(t=>
+          t.textContent===trait && t.parentNode.textContent.includes(trait+' ('));
+        assert(trigger,'parameterized rule '+trait);
+        trigger.click();
+        const help=body.querySelector('.rule-tip:popover-open');
+        assert(help && help.querySelector('strong').textContent===trait &&
+          help.querySelector('cite').textContent.endsWith('p. '+page),'rule help and citation '+trait);
+        help.querySelector('button').click();
+        assert(!body.querySelector('.rule-tip:popover-open'),'close '+trait);
+        trigger.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
+        await new Promise(resolve=>setTimeout(resolve,650));
+        assert(help.matches(':popover-open'),'hover '+trait);
+        help.querySelector('button').click();
+      }
+      syncRecord(true);
       const team=catalog.find(t=>t.name==='Expeditionary R. R. Team' && t.profile);
       assert(profilePanel(team).querySelectorAll('.equipment-ammo strong').length===2,'Details distinguishes ammunition');
       const allProfiles=Object.values(details.profiles).flatMap(Object.values);

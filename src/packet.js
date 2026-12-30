@@ -253,7 +253,10 @@ function appendPaperwork(pdf, rows, paper, font, stamp, options, includeKey = fa
     }
     if (options.references) {
       const abilities=new Set([...groups.values()].flatMap(([tile])=>linkedRules(tile)));
+      // These explanations are for interactive help. The profile already
+      // prints the weapon and its radii. Keep field-note pagination stable.
       for (const name of abilities) {
+        if(name==='Chemical Weapon'||name==='Nuclear') continue;
         const [page,body]=details.rules[name];
         section('Field notes · '+label,[[ruleTitle(name)+' ('+ruleSource(page)+')',12],[body,10]],true);
       }
