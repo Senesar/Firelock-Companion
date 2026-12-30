@@ -3,10 +3,80 @@
 let inspected=null;
 
 // The display choice must never change printable pieces or their IDs.
+// Private illustrations stay separate from tile data, print assets and roster exports.
+const unitArtKey = tile => tile.faction+'|'+tile.name;
+let localUnitArt = new Map();
 function unitIllustration(tile,large=false) {
-  const art=tile.booklet || tile;
-  return (large && tile.booklet?.artUrl) || art.thumbUrl || tile.thumbUrl;
+  const art=localUnitArt.get(unitArtKey(tile));
+  if(art) return art;
+  const book=tile.booklet;
+  return (large ? book?.artUrl : book?.thumbUrl) || book?.artUrl || book?.thumbUrl || tile.thumbUrl;
 }
+
+async function readUnitArt(pack) {
+  if(pack?.edition!==game.version || !pack.illustrations) throw Error('Choose a unit art file for '+game.version+'.');
+  const images=new Map();
+  for(const tile of catalog) {
+    const key=unitArtKey(tile);
+    if(images.has(key) || tile.proxy || !Object.hasOwn(pack.illustrations,key)) continue;
+    const data=pack.illustrations[key];
+    if(typeof data!=='string' || !/^UklGR[A-Za-z0-9+/]+=*$/.test(data)) throw Error('Invalid illustration for '+tile.name+'.');
+    const image=new Image();
+    image.src='data:image/webp;base64,'+data;
+    await image.decode();
+    images.set(key,image.src);
+  }
+  if(!images.size) throw Error('No matching unit illustrations.');
+  return images;
+}
+
+function unitArtStorage(operation,value) {
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('tacom-unit-art',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('packs');
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>{
+      const db=request.result;
+      const tx=db.transaction('packs',operation==='get'?'readonly':'readwrite');
+      const store=tx.objectStore('packs');
+      const result=operation==='put'?store.put(value,game.version):store[operation](game.version);
+      tx.oncomplete=()=>resolve(result.result);
+      tx.onabort=()=>reject(tx.error);
+      db.close();
+    };
+  });
+}
+
+function initializeUnitArt() {
+  const file=control('unit-art-file'), remove=control('unit-art-remove'), status=control('unit-art-status');
+  async function change(operation) {
+    file.disabled=remove.disabled=true;
+    try {
+      let next;
+      if(operation==='put') {
+        status.textContent='Checking illustrations…';
+        if(file.files[0].size>64*1024*1024) throw Error('Choose a file under 64 MB.');
+        next=await readUnitArt(JSON.parse(await file.files[0].text()));
+        await unitArtStorage('put',next);
+      } else next=await unitArtStorage(operation);
+      if(operation==='get' && !next) return;
+      localUnitArt=next || new Map();
+      status.textContent=localUnitArt.size ? localUnitArt.size+' unit illustrations on this device.' : 'Using built-in artwork.';
+      renderCatalog();
+    } catch(error) {
+      status.textContent=operation==='get'?'Local artwork storage unavailable.':
+        error.name==='Error'?error.message:'Could not change artwork. Check the file and browser storage.';
+    } finally {
+      file.value='';
+      file.disabled=false;
+      remove.disabled=!localUnitArt.size;
+    }
+  }
+  file.onchange=()=>{if(file.files.length) change('put');};
+  remove.onclick=()=>change('delete');
+  change('get');
+}
+
 function showArmyPane(pane) {
   const workspace=control('army-workspace');
   workspace.dataset.pane=pane;

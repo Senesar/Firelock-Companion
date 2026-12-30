@@ -921,6 +921,15 @@ PROBE = """
       assert(!help.matches(':popover-open'),'dismiss rule');
       const bookletTile=catalog.find(t=>t.booklet?.artUrl);
       if(bookletTile) assert(unitIllustration(bookletTile,true)===bookletTile.booklet.artUrl&&unitIllustration(bookletTile)===bookletTile.booklet.thumbUrl,'booklet preference');
+      const sampleTile=inspected.tile, originalPrint=sampleTile.artUrl;
+      const sampleKey=unitArtKey(sampleTile);
+      const sampleData=document.createElement('canvas').toDataURL('image/webp').split(',')[1];
+      const savedArt=localUnitArt;
+      try {
+        localUnitArt=await readUnitArt({edition:game.version,illustrations:{[sampleKey]:sampleData}});
+        assert(unitIllustration(sampleTile)===unitIllustration(sampleTile,true)&&unitIllustration(sampleTile).startsWith('data:image/webp;'),'local art in both views');
+        assert(sampleTile.artUrl===originalPrint,'print artwork unaffected');
+      } finally { localUnitArt=savedArt; }
       const heroImage=body.querySelector('.record-art img');
       await heroImage.decode();
       assert(heroImage.naturalWidth && getComputedStyle(heroImage).objectFit==='contain','uncropped record artwork');

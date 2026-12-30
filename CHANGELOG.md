@@ -1,5 +1,9 @@
 # Change history
 
+## Army unit illustrations
+
+2026-12-30 · V11-08 · D02/D03 · A06/A07 · Settings → Unit artwork loads private 0.9.8 illustrations by faction and exact name into browser storage. Catalogue and record prefer imported images, then packaged booklet art, then standee thumbnails. No private assets in Git or changes to print tiles. Verified 179 WebP images against four faction catalogues. Tormenta has no image on its cited scenario page. Device review and browser persistence checks pending.
+
 ## Phase 3 · Army composition review
 
 2026-12-29 · [PR 134](https://github.com/Senesar/Firelock-Companion/pull/134) · V11-08 · Show capacity and infantry shortfall for each force. Separate checks from notes. Limit open tools to the available screen height. Army device review remains open before Print.

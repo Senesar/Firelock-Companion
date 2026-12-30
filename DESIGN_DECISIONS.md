@@ -1,5 +1,9 @@
 # TACOM 198X — design decisions and delivery checklist
 
+## Army unit illustrations
+
+2026-12-30 · V11-08 · D02/D03 · A06/A07 · Settings → Unit artwork loads private 0.9.8 illustrations by faction and exact name into browser storage. Catalogue and record prefer imported images, then packaged booklet art, then standee thumbnails. No private assets in Git or changes to print tiles. Verified 179 WebP images against four faction catalogues. Tormenta has no image on its cited scenario page. Device review and browser persistence checks pending.
+
 Review opened 2026-12-28. This is the design record for the unofficial Firelock 198X tool. Read alongside [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md). Keep this record when branches are reconciled.
 
 **Current direction · 2026-12-29.** The owner accepted the [v11.0 sequence](ROADMAP.md#tacom-198x-v110-migration) for develop. The standalone review hold is superseded. Use the [shared design specification](DESIGN_SYSTEM.md). Keep production unchanged pending parity and release review.

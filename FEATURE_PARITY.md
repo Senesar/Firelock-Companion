@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Army unit illustrations
+
+2026-12-30 · V11-08 · D02/D03 · A06/A07 · Settings → Unit artwork loads private 0.9.8 illustrations by faction and exact name into browser storage. Catalogue and record prefer imported images, then packaged booklet art, then standee thumbnails. No private assets in Git or changes to print tiles. Verified 179 WebP images against four faction catalogues. Tormenta has no image on its cited scenario page. Device review and browser persistence checks pending.
+
 V11-02 · 2026-12-29 · Inventory of [v10 source at 7dc820c](https://github.com/Senesar/Firelock-Companion/tree/7dc820cb7efc155250b32576737305146f365fd4). App 10.0, rules 0.9.8. This is the migration checklist. Rows are baseline capabilities and acceptance tests. All start **unmigrated**. Record each change under Migration evidence, including coverage still open. The 35-record design study is not the live dataset.
 
 ## Routes and consolidation

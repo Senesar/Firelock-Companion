@@ -189,3 +189,5 @@ officialArt.onchange=selectArtwork;
 initializeBackups();
 initializeOffline();
 initializeChoiceSearch();
+
+initializeUnitArt();
