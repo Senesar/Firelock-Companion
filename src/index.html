@@ -60,6 +60,21 @@
 <button class="button" value="no" autofocus>Cancel</button> <button id="accept" class="button primary" value="yes">Continue</button></form></dialog>
 <main class="shell page" id="home" hidden>
   <h1 class="sr-only">Home</h1>
+  <div class="desk">
+    <section class="panel home-army">
+      <img id="home-art" alt="" hidden>
+      <h2>Current army</h2><p id="resume"></p>
+      <div class="home-actions"><a class="button primary" href="#builder">Edit army</a><a class="button" href="#print">Print sheets</a></div>
+      <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
+        <div class="toggles" id="recent-armies"></div>
+      </details>
+    </section>
+    <section class="panel" id="home-table"><h2>Play</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
+    <section class="panel"><h2>Maps</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
+    <section class="panel"><h2>Scenarios</h2><p>Review the briefing and choose your forces.</p><a class="button" href="#scenarios">Choose scenario</a></section>
+
+    <section class="panel"><h2>Reference</h2><p>Look up a rule or resolve a volley.</p><a class="button" href="#reference">Open field manual</a></section>
+  </div>
   <details class="panel" id="first-game"><summary>First game · Skirmish on the Hackensack</summary>
     <ol>
       <li>In <a href="#scenarios">Scenarios</a>, choose Skirmish on the Hackensack, Both sides and Load for printing. Set up a 72 × 48 inch table using the Scenario Compendium, pages 11–13.</li>
@@ -69,20 +84,6 @@
     </ol>
     <p>Already have pieces and no need to match printed IDs? Choose Start scenario in Scenarios.</p>
   </details>
-  <div class="desk">
-    <section class="panel home-army">
-      <h2>Current army</h2><p id="resume"></p>
-      <div class="home-actions"><a class="button primary" href="#builder">Edit army</a><a class="button" href="#print">Print sheets</a></div>
-      <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
-        <div class="toggles" id="recent-armies"></div>
-      </details>
-    </section>
-    <section class="panel" id="home-table"><h2>Play</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
-    <section class="panel"><h2>Maps</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
-    <section class="panel"><h2>Scenario presets</h2><p>Choose both forces or prepare one side.</p><a class="button" href="#scenarios">Choose scenario</a></section>
-
-    <section class="panel"><h2>Reference</h2><p>Look up a rule or resolve a volley.</p><a class="button" href="#reference">Open field manual</a></section>
-  </div>
 </main>
 <main class="shell page" id="settings" hidden><h1>Settings</h1><label class="rules-version">Rules <select id="version" aria-label="Game version"></select></label><span hidden id="builder-version">Build {{builder}}</span><p id="build-info">TACOM 198X {{builder}} · Rules {{version}} · Build {{fingerprint}}</p>
 <div class="settings-grid">
@@ -330,10 +331,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <label>Open file <input type="file" id="map-file" accept=".json,.svg,.pdf"></label>
 </section></main>
 
-<main class="shell page" id="scenarios" hidden><h1>Scenarios</h1><section class="panel">        <div class="roster-actions">
-          <label class="preset-field">Scenario preset
-            <select id="preset"><option value="">Choose a scenario</option></select>
-          </label>
+<main class="shell page" id="scenarios" hidden><h1>Scenarios</h1><section class="panel scenario-desk"><div class="mission-setup"><div class="roster-actions">
+          <div class="preset-field"><label for="preset">Scenario</label><select id="preset"><option value="">Choose a scenario</option></select></div>
           <label class="preset-field">Force
             <select id="preset-side" disabled><option value="both">Both sides</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select>
           </label>
@@ -342,14 +341,14 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         </div>
         <p class="preset-details" role="status" id="preset-details"></p>
 <div class="scenario-actions">
-<button class="button" id="load-preset" type="button" disabled>Edit forces<small>Load the selected forces in Armies</small></button>
+<button class="button" id="load-preset" type="button" disabled>Edit forces<small>Open in Army Builder</small></button>
 <button class="button" id="print-mission">Load for printing<small>Arrange fresh sheets and include the briefing</small></button>
-<button class="button primary" id="start-mission">Start scenario<small>Start a new game with fresh assignments</small></button>
-<button class="button" id="map-scenario">Open scenario table<small>Set up the battlefield in Maps</small></button>
+<button class="button primary" id="start-mission">Start scenario<small>Assign new blind IDs</small></button>
+<button class="button" id="map-scenario">Open map<small>View terrain and deployment</small></button>
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print → Sheets</a>.</p>
-<div id="mission-summary"></div></section>
-<section class="panel"><details><summary>Custom scenario editor</summary>
+</div><div id="mission-summary"></div></section>
+<section class="panel mission-editor"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
 <button class="button" id="link-table">Use current map name and dimensions</button>

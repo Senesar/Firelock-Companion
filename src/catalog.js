@@ -253,7 +253,7 @@ function updateCatalogChoice(select) {
   if(!trigger?.classList.contains('catalog-choice')) return;
   const value=select.selectedOptions[0]?.textContent||'Choose';
   trigger.textContent=value;
-  trigger.setAttribute('aria-label',(select.id==='source'?'Source sheet':'Unit type')+' · '+value);
+  trigger.setAttribute('aria-label',({source:'Source sheet',category:'Unit type',preset:'Scenario'}[select.id])+' · '+value);
 }
 
 function renderActiveFilters() {

@@ -8,14 +8,17 @@ function selectedPreset() {
 
 function updatePresetDetails() {
   const choice = selectedPreset();
+  updateCatalogChoice(control('preset'));
   control('load-preset').disabled = !choice;
   control('preset-side').disabled = !choice;
   const details = control('preset-details');
   control('map-scenario').disabled=!choice||!missionGuides[choice.preset.id];
-  showMission(control('mission-summary'),choice);
+  const briefing=control('mission-summary');
+  showMission(briefing,choice);
+  briefing.scrollTop=0;
   for(const id of ['print-mission','start-mission','edit-mission']) control(id).disabled=!choice;
   if (!choice) {
-    details.textContent = 'Choose a scenario to see its forces and point totals.';
+    details.textContent = 'Select both sides or prepare one force.';
     return;
   }
   const count = choice.forces.reduce((sum, force) => sum + Object.values(force.units).reduce((n, qty) => n + qty, 0), 0);
