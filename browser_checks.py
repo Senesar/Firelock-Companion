@@ -367,11 +367,13 @@ PROBE = """
         control(id).dispatchEvent(new Event('change'));
       };
       chooseGrade('attack-second','4');
+      control('ref-chart').click();
       chooseGrade('chart-strength','8');
       chooseGrade('chart-toughness','1');
       assert(control('chart-result').textContent.includes('++')&&control('attack-second').value==='4','chart preview changed volley');
       control('chart-apply').click();
       assert(document.activeElement===control('attack-strength')&&control('attack-strength').value==='8'&&control('attack-second').value==='Same'&&control('attack-toughness').value==='1','chart application');
+      control('ref-chart').click();
       const chart=control('kill-image');
       await chart.decode();
       const armedTile=catalog.find(tile=>tile.profile?.lines.length&&!tile.blind);
@@ -389,6 +391,7 @@ PROBE = """
       const bounds=chart.getBoundingClientRect();
       chart.dispatchEvent(new MouseEvent('click',{clientX:bounds.left+bounds.width*1239/1266,clientY:bounds.top+bounds.height*49/929}));
       assert(control('chart-result').textContent.includes('7+')&&control('attack-toughness').value==='30'&&control('attack-strength').value==='1-','chart pointer mapping');
+      control('ref-volley').click();
       control('clear-volley').click();
       control('attack-filling').click();
       control('rolls').value='1';
@@ -1595,6 +1598,7 @@ PROBE = """
             byId('map-files').open=false;
           }
           if(route==='settings') {
+            assert(!byId('pack-panel').offsetWidth && byId('backup-export').offsetWidth,'backup without cache UI');
             for(const id of ['theme','scale']) {
               const choices=byId(id+'-choices'),field=byId(id);
               const buttons=Array.from(choices.querySelectorAll('button'));
@@ -1618,6 +1622,11 @@ PROBE = """
             doc.documentElement.style.fontSize=scale+'%';
           }
           if(route==='reference') {
+            for(const key of ['manual','profiles','volley','chart']) {
+              byId('ref-'+key).click();
+              assert(byId(key).offsetWidth && byId('ref-'+key).getAttribute('aria-pressed')==='true','reference selector '+key);
+              auditControls(route,width,scale);
+            }
             const chartBox=byId('chart-window'),zoom=byId('chart-zoom');
             await byId('kill-image').decode();
             zoom.click();
@@ -1627,6 +1636,9 @@ PROBE = """
             byId('kill-image').dispatchEvent(new view.MouseEvent('click',{clientX:x,clientY:y}));
             assert(byId('attack-strength').value===byId('chart-strength').value&&byId('attack-toughness').value===byId('chart-toughness').value,'zoom pointer grades '+width);
             zoom.click();
+            byId('chart-apply').click();
+            assert(byId('volley').offsetWidth && !byId('chart').offsetWidth,'chart to volley');
+            byId('ref-manual').click();
           }
           if(route==='scenarios') {
             const preset=byId('preset'),side=byId('preset-side');

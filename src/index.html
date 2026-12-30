@@ -85,7 +85,7 @@
     <p>Already have pieces and no need to match printed IDs? Choose Start scenario in Scenarios.</p>
   </details>
 </main>
-<main class="shell page" id="settings" hidden><h1>Settings</h1><label class="rules-version">Rules <select id="version" aria-label="Game version"></select></label><span hidden id="builder-version">Build {{builder}}</span><p id="build-info">TACOM 198X {{builder}} · Rules {{version}} · Build {{fingerprint}}</p>
+<main class="shell page" id="settings" hidden><div class="reference-heading"><h1>Settings</h1><label class="rules-version">Rules <select id="version" aria-label="Game version"></select></label><span hidden id="builder-version">Build {{builder}}</span></div>
 <div class="settings-grid">
 <section class="panel preferences"><h2>Appearance</h2>
 <fieldset class="appearance-options"><legend>Theme</legend><div id="theme-choices"></div></fieldset>
@@ -115,15 +115,16 @@
 <p>Installing a shortcut and saving artwork are separate steps. Browser storage can be cleared. Export important games and maps before clearing site data.</p>
 </section>
 <section class="panel backup-panel"><h2>Backup and recovery</h2>
-<p>Save the current roster, army revisions, custom scenarios, game and map checkpoints, collection, rule bookmarks, printer profiles and preferences for this rules edition.</p>
-<p class="backup-warning"><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads stay out of the backup.</p>
+<p>Back up this edition’s armies, scenarios, game and map checkpoints, collection, bookmarks, printer profiles and settings.</p>
+<p class="backup-warning"><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads are excluded.</p>
 <button class="button primary" id="backup-export">Download private backup</button>
 <h3>Restore a backup</h3>
-<label>Check backup <input type="file" id="backup-file" accept=".json,application/json"></label>
+<label>Choose a backup to check <input type="file" id="backup-file" accept=".json,application/json"></label>
 <p id="backup-status" role="status"></p>
 <button class="button" id="backup-restore" disabled>Restore and reload</button>
 <button class="button" id="backup-undo" hidden>Switch to previous data</button>
 </section></div>
+<p id="build-info">TACOM 198X {{builder}} · Rules {{version}} · Build {{fingerprint}}</p>
 <p class="credits">TACOM 198X is an unofficial tool for Firelock 198X.</p>
 </main>
 <main class="shell page" id="assistant" hidden>
@@ -190,8 +191,15 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="battle-row"><label>Find a session <input id="session-search" type="search" placeholder="Name, scenario or player"></label>
 <label>Progress <select id="session-progress"><option value="">All games</option><option value="finished">Finished</option><option value="open">In progress</option></select></label></div>
 <p id="library-status" role="status"></p><div id="saved-sessions"></div></details></main>
-<main class="shell page" id="reference" hidden><h1>Reference</h1>
+<main class="shell page" id="reference" hidden data-tool="manual"><div class="reference-heading"><h1>Reference</h1>
 <a id="return-table" class="button primary" href="#assistant" hidden>Return to table</a>
+</div>
+<div class="reference-picker" role="group" aria-label="Reference tool">
+<button type="button" class="button" id="ref-manual" aria-controls="manual" aria-pressed="true">Rules</button>
+<button type="button" class="button" id="ref-volley" aria-controls="volley" aria-pressed="false">Volley</button>
+<button type="button" class="button" id="ref-chart" aria-controls="chart" aria-pressed="false">Kill table</button>
+<button type="button" class="button" id="ref-profiles" aria-controls="profiles" aria-pressed="false">Army</button>
+</div>
 <div id="reference-dock"><div id="reference-tools">
 <section class="panel" id="manual"><h2>Field manual</h2>
 <div class="army-fields"><label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>
@@ -221,7 +229,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="chart-toolbar"><button class="button" id="chart-zoom" type="button" aria-controls="chart-window" aria-pressed="false">Enlarge chart</button><span>Color coding by Optimore</span></div>
 <div id="chart-window"><div class="chart-frame"><span id="chart-cursor" aria-hidden="true"></span><img id="kill-image" alt="Strength versus toughness kill roll chart and combat modifiers"></div></div><button id="reference-download" class="button primary">Download kill table PDF</button><p role="status" id="reference-status"></p></section>
 </div></div>
-<section class="panel"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print → Sheets to print profiles and related rules.</p><div id="army-cards"></div></section></main>
+<section class="panel" id="profiles"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print → Sheets to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
 <h1>Maps</h1>
 <div class="map-dock">

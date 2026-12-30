@@ -1540,3 +1540,31 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   #maps .map-work .panel { padding:.5rem; }
   #maps .map-fields { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
 }
+
+.reference-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.5rem; }
+#settings .reference-heading h1,#reference .reference-heading h1 { font-size:1.45rem; margin:0 auto 0 0; }
+.reference-picker { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+#reference .reference-picker .button {
+  margin:0; border-radius:0; padding:.4rem .2rem; min-height:44px;
+  white-space:normal; overflow-wrap:anywhere; border-bottom:3px solid var(--line);
+}
+#reference .reference-picker [aria-pressed=true] { background:var(--hover); color:var(--ink); border-bottom-color:var(--action); }
+#reference:not([data-tool="manual"]) #manual,
+#reference:not([data-tool="volley"]) #volley,
+#reference:not([data-tool="chart"]) #chart,
+#reference:not([data-tool="profiles"]) #profiles { display:none; }
+#reference .panel { margin:0; border-radius:0; padding:clamp(.55rem,1.5vw,1rem); }
+#reference .panel > h2 { margin:0 0 .55rem; font-size:1.2rem; }
+#reference #results { overscroll-behavior:contain; }
+#reference #manual .army-fields { margin-block:.4rem; }
+#settings { padding-block:.55rem; }
+#settings .settings-grid { gap:.65rem; }
+#settings .panel { padding:clamp(.65rem,1.5vw,1rem); min-width:0; }
+#settings .panel h2 { margin-top:0; }
+#settings .backup-panel h3 { border-top:1px solid var(--line); padding-top:.8rem; }
+#settings #backup-file { max-width:100%; }
+#settings :is(#build-info,.credits) { margin-block:.45rem; font-size:var(--type-label); }
+@media(max-width:35rem) {
+  .reference-picker { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #settings .backup-panel .button { width:100%; }
+}

@@ -73,9 +73,9 @@ async function savePack(cache,pack,url,progress,verifyExisting=false) {
 async function initializeOffline() {
   const meta=control('pack-build');
   if(!meta.content) {control('pack-badge').hidden=true;return;}
-  const badge=control('pack-badge'), status=control('pack-status'), panel=control('pack-panel');
+  const badge=control('pack-badge'), status=control('pack-status');
   const save=control('pack-save'), check=control('pack-check'), reload=control('pack-reload');
-  panel.hidden=false;
+  // Keep the legacy cache compatible with existing installs. Settings no longer offers browser downloads.
   const progress=control('pack-progress');
   const say=message=>{status.textContent=message;};
   if(!window.isSecureContext||!navigator.serviceWorker||!window.caches||!/^https?:$/.test(location.protocol)) {
