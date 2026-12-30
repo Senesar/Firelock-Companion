@@ -1487,3 +1487,30 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 }
 
 .printing:has(#tokens:not([hidden])) #army-workspace { display:none; }
+
+/* Play entry and private save controls */
+#assistant .play-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.5rem; }
+#assistant .play-heading h1 { margin:0 auto 0 0; }
+#assistant .play-heading .button { display:inline-flex; align-items:center; margin:0; }
+#assistant.night-mode .play-heading, #assistant #battle-status:empty,
+#assistant #battle-live[hidden] ~ #play-controls :is(#checkpoint,#export-table) { display:none; }
+#assistant > details.panel { margin-block:.5rem; padding:.45rem .8rem; }
+#assistant > details.panel > summary { margin:0; padding:.65rem 0; }
+.play-options { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); }
+.play-options section { border-top:1px solid var(--line); min-width:0; padding-block:.6rem; }
+.play-options h2 { margin:0 0 .6rem; font-size:1.15rem; }
+.play-options p, #play-library p { margin:.45rem 0 .75rem; color:var(--muted); line-height:1.45; }
+.play-options p:last-child { margin-bottom:0; }
+#play-controls .button { width:100%; margin:0; white-space:normal; }
+.play-save-actions { display:grid; gap:.45rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); }
+#play-controls label { display:grid; margin:.7rem 0 0; }
+#play-controls input,#play-library :is(label,input,select) { min-width:0; max-width:100%; }
+#play-library .battle-row { margin-block:.6rem; }
+#play-library .battle-row label { margin:0; flex:1 1 12rem; }
+#play-library .battle-row :is(input,select) { flex:1 1 10rem; }
+@media(max-width:36rem) {
+  #assistant .play-heading h1 { font-size:1.35rem; }
+  #assistant .play-heading .button { padding-inline:.5rem; }
+  #assistant > details.panel { padding:.2rem .55rem; }
+  .play-options { gap:.35rem; }
+}

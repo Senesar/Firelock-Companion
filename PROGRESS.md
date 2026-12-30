@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 6 · Play entry · 2026-12-30
+
+P04–P05 · After [Tokens #140](https://github.com/Senesar/Firelock-Companion/pull/140), review of Play found launch and recovery hidden behind a disclosure and unrelated links below an empty table. Group Scenarios and Reference with the title. Expose new game, checkpoint recovery and import on entry. Collapse setup and the library when loading a game. Keep both outside Game Night. The web and offline builds share these controls. Browser checks cover launch and layout. Active play, handoff and physical tablet review remain separate. Army follow-up is tracked in [#141](https://github.com/Senesar/Firelock-Companion/issues/141).
+
 ## Phase 4 · Token printing · 2026-12-30
 
 Following [Sheets #139](https://github.com/Senesar/Firelock-Companion/pull/139), Tokens pairs the catalogue with stock setup on wide screens and switches between them on phones. Search and faction filters preserve quantities. The PDF includes selections across all groups. Setup contains image imports, supplied labels and the kill table. Web and offline share the same controls. Physical label registration still requires a print check.

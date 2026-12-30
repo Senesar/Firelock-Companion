@@ -326,8 +326,9 @@ function showSession() {
   control('game-night').setAttribute('aria-pressed',String(gameNight));
   control('teach-game').textContent=teaching?'Teaching on':'Teaching off';
   control('teach-game').setAttribute('aria-pressed',String(teaching));
+  panel.hidden=!battle;
   if(!battle) {
-    panel.append(element('p','','Choose a scenario or open New game and saves to start a table. A single unassigned army goes to BLUFOR.'));
+    control('play-controls').open=true;
     return;
   }
   const b=battle.board;
@@ -465,11 +466,14 @@ function installBattle(next) {
   runningSince=null;
   gameNight=false;
   battle=next;
+  control('play-controls').open=false;
+  control('play-library').open=false;
   persistBattle();
   showSession();
   control('battle-status').textContent='Table loaded. Clock paused.';
 }
 function initializeDashboard() {
+  control('play-controls').open=!battle;
   initializeSessions();
   initializeGameNight();
   const status=control('battle-status');

@@ -1499,7 +1499,10 @@ PROBE = """
         }
       }
       go('assistant');
+      assert(byId('play-controls').open && byId('new-table').offsetWidth && byId('restore-table').offsetWidth,'Play entry actions');
+      assert(!byId('checkpoint').offsetWidth && !byId('session').offsetHeight,'no empty table controls');
       byId('empty-table').click();
+      assert(!byId('play-controls').open && byId('session').offsetHeight,'active game takes priority');
       assert(!byId('decision').open,'unexpected saved game before offline checks');
       byId('game-night').click();
       byId('teach-game').click();
@@ -1568,6 +1571,14 @@ PROBE = """
             byId('token-view-setup').click();
             assert(byId('token-stock').offsetWidth && byId('export-tokens').offsetWidth,'token setup '+width);
             byId('token-view-catalog').click();
+          }
+          if(route==='assistant') {
+            for(const id of ['play-controls','play-library']) {
+              const panel=byId(id);
+              panel.open=true;
+              if(panel.offsetWidth) assert(panel.scrollWidth<=panel.clientWidth+2,'Play overflow '+id+' '+width);
+              panel.open=false;
+            }
           }
           if(route==='settings') {
             for(const id of ['theme','scale']) {
