@@ -1,5 +1,9 @@
 # Change history
 
+## Army layout and artwork · 2026-12-30
+
+V11-08 · D02/D03 · A06/A07. Keep the active budget and workspace tabs on phones. Manage opens force tools. Content choices live under search. Replace the sheet selector and catalogue pager with incremental results and an explicit Show more fallback. Compare forces in consistent category order. Add unit portraits, a command illustration and optional background art. Keep print artwork unchanged. Physical phone and tablet review, long-list performance and the remaining workspaces are pending.
+
 ## Army illustration and tabletop reference
 
 2026-12-30 · V11-08 · D02/D03 · A06/A07 · Six Federal command variants use their base vehicle drawing. The record uses a larger contained illustration and a separate thumbnail above the cost when the printed piece differs. [PR 137](https://github.com/Senesar/Firelock-Companion/pull/137) includes 132 approved Antipodes illustrations for 133 profiles. West Wind uses the facing page. Amphora uses the single-face thumbnail fallback. No folding sheet appears as a unit portrait. Print files and selection remain independent. Physical device review pending.

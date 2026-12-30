@@ -38,3 +38,13 @@ Start with available content width in rem. At a 16 px base, start single below 7
 ## Accessibility acceptance
 
 Target WCAG 2.2 AA. Check normal text at 4.5 to 1 and large text and meaningful control boundaries at 3 to 1. Measure actual themes, disabled, hover, selected and focus states. Pair colour with text, shape or underlining. Preserve visible focus, reading order, meaningful names and native control semantics. Primary touch targets are at least 44 × 44 CSS px. No hover-only action. Respect reduced motion and forced colours. Verify 200% scaling, long names and user text spacing without clipping. Follow the [test matrix](TESTING.md#v11-verification-matrix).
+
+
+## Approved cross-workspace revisions · 2026-12-30
+
+- Prioritize mobile reading. Aim for 70–80% usable content height, hide secondary tools in contextual menus and preserve tap sizes, scroll position and selection across rotation. Keep essential actions reachable with the keyboard open.
+- Use 4 px between paired controls, 8 px between related elements and 12–16 px between sections as starting points. Align comparable rows, zero absent categories and stack on narrow screens. Avoid duplicate totals, wrapping navigation and animated displacement.
+- Prefer continuous catalogue browsing with stable rows and bounded initial rendering. Verify performance and position retention before acceptance. Keep search, removable filters and extensible official/unofficial content choices together.
+- Use approved Firelock artwork, muted faction imagery in roster headers and portraits in lists. Keep force identity independent of faction colors. Use battlefield art on Home and Play, technical imagery in Print and Reference, map excerpts in Scenarios and contours in Maps. Keep Settings quiet. Use illustrations in saved armies and empty states where useful.
+- Keep decorative images behind legible surfaces and out of accessibility announcements. Offer reduced artwork and reduced motion. Preserve contrast, focus, text scaling and low glare from 320 to 3440 px. Reserve the artwork area during loading.
+- Continue with anchored help, optional image enlargement, related ammunition, local feedback and reversible actions. Keep destructive tools separate. Review Army on devices before Print, Play, Maps, Reference and Settings. Keep the Play and production approvals separate.

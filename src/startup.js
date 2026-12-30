@@ -26,7 +26,7 @@ control('show-scenario').addEventListener('change', event => {
   state.showScenario = event.target.checked;
   renderRoster();
   state.catalogPage = 0;
-  renderSourceOptions();
+  savePreference('scenario-units',state.showScenario);
   renderCatalog();
 });
 control('include-kill').addEventListener('change', event => {
@@ -72,7 +72,6 @@ control('filter-done').onclick=()=>{
   control('unit-browser').scrollIntoView({block:'start'});
 };
 control('search').addEventListener('input', event => { state.search = event.target.value.trim(); state.catalogPage = 0; renderCatalog(); });
-control('source').addEventListener('change', event => { state.source = event.target.value; state.catalogPage = 0; renderCatalog(); });
 control('catalog-force').addEventListener('change', event => { state.catalogSide = event.target.value; renderCatalog(); saveState(); });
 // Keep keyboard users on an enabled control at the first and last page.
 // Only explicit catalog paging should scroll, never a roster edit or drag.
@@ -84,14 +83,15 @@ function bindPager(prefix, pageKey, render) {
       state[pageKey]+=delta;
       render();
       if(focused&&button.disabled&&!other.disabled) other.focus({preventScroll:true});
-      if(prefix==='catalog') {
-        const grid=control('catalog');
-        grid.scrollIntoView({block:'start'});
-      }
+
     });
   }
 }
-bindPager('catalog','catalogPage',renderCatalog);
+control('catalog-more').onclick=()=>appendCatalogBatch(true);
+control('unit-browser').addEventListener('scroll',event=>{
+  const pane=event.currentTarget;
+  if(pane.scrollHeight-pane.scrollTop-pane.clientHeight<320) appendCatalogBatch(false);
+},{passive:true});
 bindPager('sheet','sheetPage',renderSheet);
 initializeTapPlacement();
 control('quantity-undo').onclick=()=>restoreQuantity(false);
@@ -160,9 +160,9 @@ control('clear-roster').addEventListener('click', async () => {
   focusEmptyRoster();
 });
 
-control('expansion').checked=false;
+control('expansion').checked=readPreference('antipodes')==='true';
 control('condensed').checked=false;
-control('expansion').onchange=updateExpansion;
+control('expansion').onchange=()=>{savePreference('antipodes',control('expansion').checked);updateExpansion();};
 control('condensed').onchange=repackRoster;
 initializeInterface();
 initializeQuickFind();
@@ -191,3 +191,10 @@ initializeOffline();
 initializeChoiceSearch();
 
 initializeUnitArt();
+
+const armyMenu=control('army-menu');
+armyMenu.onclick=()=>{
+  const expanded=armyMenu.getAttribute('aria-expanded')!=='true';
+  armyMenu.setAttribute('aria-expanded',String(expanded));
+  if(!expanded) for(const id of ['force-options','advice','library-panel']) control(id).open=false;
+};

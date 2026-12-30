@@ -8,17 +8,9 @@ function initializeChoiceSearch() {
   let current=null, rows=[], matches=[], active=-1, group='', limit=batch;
 
   function readOptions(select) {
-    const factions=new Map();
-    if(select.id==='source') {
-      for(const tile of catalog.filter(visibleInCatalog)) {
-        const prior=factions.get(tile.sheet);
-        factions.set(tile.sheet,prior && prior!==tile.faction?'Shared':tile.faction);
-      }
-    }
     return Array.from(select.options).filter(option=>!option.matches(':disabled,[hidden],optgroup[hidden] option')).map(option=>{
       const label=option.label;
       let section=option.closest('optgroup')?.label || '';
-      if(!section && select.id==='source') section=factions.get(option.value)||'';
       if(!section && select.id==='saved-armies' && label.includes(' / ')) section=label.split(' / ')[0];
       if(!section && select.id==='reprint' && label.includes(' · ')) section=label.split(' · ')[0];
       return {option,label,section,key:(section+' '+label).toLocaleLowerCase()};
@@ -130,7 +122,7 @@ function initializeChoiceSearch() {
   dialog.addEventListener('close',()=>{if(!dialog.open) reset();});
   window.addEventListener('hashchange',()=>{if(dialog.open) dialog.close();});
 
-  for(const id of ['source','preset','category','saved-armies','revisions','printer','reprint',
+  for(const id of ['preset','category','saved-armies','revisions','printer','reprint',
     'token-stock','token-faction','ready-label-stock','ready-label-page','work-list','map-layers','boundary-point','entry-choice']) {
     const select=control(id);
     const label=select.labels[0];
@@ -153,7 +145,7 @@ function initializeChoiceSearch() {
       openWorkspaceDialog(dialog);
       query.focus();
     };
-    const integrated=['source','category','preset'].includes(id);
+    const integrated=['category','preset'].includes(id);
     if(integrated) {
       trigger.classList.add('catalog-choice');
       select.after(trigger);

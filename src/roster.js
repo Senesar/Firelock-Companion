@@ -48,10 +48,10 @@ const storageKey = 'firelock.roster.' + game.version;
 const maxQuantity = 999;
 const state = {
   caps: { main: 100, blue: 100, gray: 100 }, exceptions: false,
-  selectedFactions:new Set(), source: '', search: '', catalogPage: 0, sheetPage: 0,
+  selectedFactions:new Set(), search: '', catalogPage: 0, sheetPage: 0,
   paper: 'letter', orientation: 'auto', includeKey: false, roster: new Map(), pages: [],
   loadedPreset: '', loadedSide: '', catalogSide: '',
-  showScenario: false, includeKill: false, includeTokens: false,
+  showScenario: readPreference("scenario-units")==="true", includeKill: false, includeTokens: false,
 };
 const control = id => document.getElementById(id);
 const rosterKey = (id, side) => side ? `${side}:${id}` : id;

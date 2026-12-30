@@ -27,7 +27,7 @@
 <label>Category<select id="find-kind"><option value="">All categories</option><option>Units</option><option>Rules</option><option>Scenarios</option></select></label></div>
 <div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button>
 </dialog>
-<nav class="routes" aria-label="Workspaces"><a class="brand" href="#home">TACOM <b>198X</b></a><button class="button" id="find-open" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)">Find</button><label class="shell compact-routes"><span class="sr-only">Workspace</span><select id="route-picker"></select></label><div class="shell route-links">
+<nav class="routes" aria-label="Workspaces"><a class="brand" href="#home">TACOM <b>198X</b></a><button class="button" id="find-open" aria-label="Find" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)"><span>Find</span></button><label class="shell compact-routes"><span class="sr-only">Workspace</span><select id="route-picker"></select></label><div class="shell route-links">
   <div class="destinations">
     <a id="nav-home" href="#home">Home</a>
     <a id="nav-builder" href="#builder">Armies</a>
@@ -93,6 +93,7 @@
 <fieldset class="appearance-options"><legend>Interface size</legend><div id="scale-choices"></div></fieldset>
 <label hidden>Interface size<select id="scale"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option></select></label>
 <label class="export-option"><input type="checkbox" id="motion">Reduce motion</label>
+<label class="export-option"><input type="checkbox" id="reduce-art"> Reduce decorative artwork</label>
 <button class="button" id="fullscreen">Enter fullscreen</button><p role="status" id="settings-status"></p>
 <details class="unit-art-settings">
 <summary>Unit artwork</summary>
@@ -380,8 +381,10 @@ Latest changes are only in memory. Keep this page open and use Export private sa
   </div>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <section class="panel army-tools" id="army-tools">
+    <button type="button" class="button" id="army-menu" aria-expanded="false" aria-controls="force-options advice library-panel">Manage</button>
     <details name="army-toolbar" id="force-options">
       <summary>Force<span class="tool-long"> settings<span id="force-context"></span></span></summary><div class="army-flyout">
+      <div id="force-detail"></div>
       <div class="army-fields">
       <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
       <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
@@ -424,6 +427,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <input type="search" id="search" class="search" placeholder="Search units, weapons…" autocomplete="off">
         <button type="button" class="button" id="filter-toggle" aria-expanded="false" aria-controls="catalog-filters">Filters</button>
       </div>
+      <details id="content-picker" class="catalog-checklist">
+        <summary>Content · <span id="content-selection">Core</span></summary>
+        <label class="export-option"><input type="checkbox" id="show-scenario"> Scenario units</label>
+        <label class="export-option"><input type="checkbox" id="expansion"> Antipodes (unofficial)</label>
+      </details>
       <div id="active-filters" class="filters" hidden></div>
       <details id="catalog-filters">
         <summary hidden>Filters</summary>
@@ -434,10 +442,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
           <p id="faction-empty" hidden>No matching factions.</p>
           <button class="button" id="reset-factions" type="button">All factions</button>
         </details>
-        <div class="sources">
-        <label for="source">Source sheet</label>
-        <select id="source"><option value="">All source sheets</option></select>
-      </div>
+
       <div class="sources" id="force-filter" hidden>
         <label for="catalog-force">Edit force</label>
         <select id="catalog-force"></select>
@@ -450,17 +455,13 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <input id="ability-query" type="search" aria-label="Find an ability" placeholder="Find an ability" autocomplete="off">
 <div class="check-options"><div class="toggles" id="abilities"></div></div>
 <p id="ability-empty" hidden>No matching abilities.</p><button class="button" id="reset-tags">Clear abilities</button></details>
-<div class="toggles"><label class="export-option scenario-toggle"><input type="checkbox" id="show-scenario"> Show scenario units</label><label class="export-option scenario-toggle"><input type="checkbox" id="expansion"> (Unofficial) Antipodes Expansion</label></div><label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Print booklet artwork (Antipodes)</label>
+<label id="art-option" class="export-option" hidden><input type="checkbox" id="official-art"> Print booklet artwork (Antipodes)</label>
         <button type="button" class="button primary" id="filter-done">Show units</button>
       </details>
       <small id="catalog-feedback"></small>
-      <nav class="pagination" aria-label="Standee catalog pages">
-        <button class="button small" id="catalog-prev" aria-label="Previous catalog page" aria-controls="catalog" type="button"><span aria-hidden="true">‹</span></button>
-        <span id="catalog-page" aria-live="polite"></span>
-        <button class="button small" id="catalog-next" aria-label="Next catalog page" aria-controls="catalog" type="button"><span aria-hidden="true">›</span></button>
-
-      </nav>
+      <span id="catalog-page" class="sr-only" aria-live="polite"></span>
       <div id="catalog" class="catalog-grid"></div>
+      <button class="button" id="catalog-more" type="button" aria-controls="catalog">Show more units</button>
     </section>
     <section class="record-pane" id="unit-record" aria-label="Unit record" hidden>
       <div class="record-header"><button type="button" class="button" id="record-back">Back</button>
@@ -567,13 +568,15 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button id="edit-army" aria-controls="army-tools unit-browser" class="button edit-army">Edit army</button>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
         <div class="quantity-history" role="group" aria-label="Army tools">
-          <button class="button small" id="quantity-undo" type="button" aria-label="Undo quantity" disabled>Undo</button>
-          <button class="button small" id="quantity-redo" type="button" aria-label="Redo quantity" disabled>Redo</button>
+          <button class="button small" id="quantity-undo" type="button" aria-label="Undo quantity" disabled title="Undo quantity"><span>Undo</span></button>
+          <button class="button small" id="quantity-redo" type="button" aria-label="Redo quantity" disabled title="Redo quantity"><span>Redo</span></button>
           <a class="button small" href="#scenarios">Scenarios</a>
         </div>
         <p id="quantity-result" role="status" aria-atomic="true"></p>
         <div id="roster-items"></div>
-        <button class="button small" id="clear-roster" type="button" disabled>Clear army</button>
+        <details class="roster-management"><summary>Manage army</summary>
+          <button class="button small" id="clear-roster" type="button" disabled>Clear army</button>
+        </details>
       </div>
 
     </aside>

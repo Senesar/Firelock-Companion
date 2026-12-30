@@ -158,6 +158,10 @@ function applyAppearance() {
   const root = document.documentElement;
   root.dataset.theme = control('theme').value;
   root.style.fontSize = control('scale').value + '%';
+  const backdrop=catalog.find(tile=>tile.name.includes('“Duck”') && tile.profile?.illustrationUrl);
+  if(backdrop && !control('reduce-art').checked)
+    root.style.setProperty('--field-art','url("'+assetSource(backdrop.profile.illustrationUrl)+'")');
+  root.dataset.reduceArt=String(control('reduce-art').checked);
   root.dataset.reduced = String(control('motion').checked);
   for(const id of ['theme','scale']) {
     for(const button of control(id+'-choices').children) {
@@ -187,7 +191,7 @@ function trackNavigationHeight() {
     control('builder').style.setProperty('--pane-height',panes.offsetHeight+'px');
   }).observe(panes,{box:'border-box'});
   // Each pager wraps independently as text size and tablet orientation change.
-  for(const [id,target] of [['catalog-prev','catalog'],['sheet-prev','paper-preview']]) {
+  for(const [id,target] of [['sheet-prev','paper-preview']]) {
     const pager=control(id).parentElement;
     new ResizeObserver(()=>{
       control(target).style.setProperty('--pager-height',pager.offsetHeight+'px');
@@ -245,6 +249,11 @@ function initializeInterface() {
     const saved = readPreference(id);
     control(id).value = choices.includes(saved) ? saved : choices[0];
   }
+  control('reduce-art').checked=readPreference('reduce-art')==='true';
+  control('reduce-art').onchange=()=>{
+    applyAppearance();
+    savePreference('reduce-art',control('reduce-art').checked);
+  };
   control('motion').checked = readPreference('motion') === 'true';
   for (const id of ['theme', 'scale', 'motion']) {
     const field = control(id);
