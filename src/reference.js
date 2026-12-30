@@ -136,7 +136,18 @@ function renderArmyCards() {
 
 // Move the actual public controls so dice, grades and listeners stay intact.
 // Army profiles and private orders never enter the shared table dialog.
+function selectReferenceTool(name) {
+  control('reference').setAttribute('data-tool',name);
+  for(const key of ['manual','volley','chart','profiles'])
+    control('ref-'+key).setAttribute('aria-pressed',String(key===name));
+}
+
 function initializeTableRules() {
+  for(const key of ['manual','volley','chart','profiles'])
+    control('ref-'+key).addEventListener('click',()=>selectReferenceTool(key));
+  control('chart-apply').addEventListener('click',()=>{
+    if(!control('reference').hidden) selectReferenceTool('volley');
+  });
   const dialog=control('table-rules'), tools=control('reference-tools');
   const names=['manual','volley','chart'];
   const body=control('table-tool-body');
