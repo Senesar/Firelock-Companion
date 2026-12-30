@@ -1,0 +1,57 @@
+"""Watch one PR head or a develop push, without merging or deploying."""
+import argparse
+import json
+import re
+import subprocess
+import time
+
+
+def gh(*args):
+    return json.loads(subprocess.check_output(['gh', *args], text=True))
+
+
+def pr_head(number):
+    pr = gh('pr', 'view', number, '--json', 'headRefOid,baseRefName,state')
+    if pr['baseRefName'] != 'develop' or pr['state'] != 'OPEN':
+        raise SystemExit('Expected an open PR targeting develop')
+    return pr['headRefOid']
+
+
+def watch(pr, sha):
+    required = {'Build and verify'}
+    if pr:
+        sha = pr_head(pr)
+    else:
+        if not re.fullmatch('[0-9a-f]{40}', sha):
+            raise SystemExit('Provide the full develop commit SHA')
+        required.add('Deploy Firelock Companion to Pages')
+    print('Watching', sha, flush=True)
+    deadline = time.monotonic() + 1800
+    while time.monotonic() < deadline:
+        filters = ['--event', 'pull_request'] if pr else ['--event', 'push', '--branch', 'develop']
+        runs = gh('run', 'list', '--commit', sha, *filters, '--json',
+                  'workflowName,status,conclusion,url,createdAt')
+        latest = {r['workflowName']: r for r in sorted(runs, key=lambda r: r['createdAt'])}
+        for name in sorted(required):
+            run = latest.get(name)
+            if not run or run['status'] != 'completed':
+                continue
+            if run['conclusion'] != 'success':
+                raise SystemExit(f"{name} {run['conclusion']} {run['url']}")
+            print('PASS', name, run['url'], flush=True)
+            required.remove(name)
+        if not required:
+            if pr and pr_head(pr) != sha:
+                raise SystemExit('PR head changed, rerun checks')
+            return
+        time.sleep(30)
+    raise SystemExit('Timed out waiting for ' + ', '.join(sorted(required)))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--pr')
+    mode.add_argument('--develop')
+    args = parser.parse_args()
+    watch(args.pr, args.develop)

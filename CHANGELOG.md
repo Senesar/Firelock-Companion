@@ -1,5 +1,9 @@
 # Change history
 
+## Development efficiency
+
+Added quick and standard local verification, reusable Chromium checks, compact test logs and GitHub workflow monitoring. Release verification retains both distribution formats and the clean source rebuild.
+
 ## UI review 10 · 2026-12-30
 
 Primary actions underline on hover. Checkbox labels underline when the checkbox has keyboard focus. Show reference in Maps wraps on narrow screens with enlarged text.

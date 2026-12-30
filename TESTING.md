@@ -3,9 +3,28 @@
 ## Choosing checks
 
 - Documentation edits · Run `python verify.py --docs` in a checkout. It checks required guides, README headings and local file links.
-- Python edits · Run `python -m py_compile` on the changed modules. Browser scripts · Run `node --check` on each changed script. These checks cover syntax only.
-- Application changes · Build once with `python build.py` and run `node test.cjs` with the generated standalone HTML path. Reuse the build for related checks. Test the affected workflows below.
+- Run `python verify.py --quick` for guide links and changed Python, JS and JSON syntax, including staged and untracked files. The comparison defaults to local develop. Use `--base HEAD` for working changes only. HTML and CSS need browser review.
+- Run `python verify.py --standard` for quick checks plus validated artwork, an incremental hosted build and the hosted Node suite. Reuse `check/web` locally only. Old unreferenced files can remain there. Release archives never use this directory.
+- Add `--browser` to standard for concurrent Chromium checks of primary hover, route changes and Maps keyboard focus and wrapping at 320–3440 px. Requires Python Playwright and Chromium or Chrome. Install with `python -m pip install playwright` and, if needed, `python -m playwright install chromium`.
+- Node and smoke logs stay in `check/*.log`. Read the failure excerpt first. Full verification still tests standalone and source rebuilds. PDF.js downloads are cached in `.pdfjs` and checksum-verified every build.
+- With authenticated GitHub CLI, run `python watch_ci.py --pr NUMBER` for the open develop PR verification workflow. Confirm all required checks and merge only with the matching head SHA. Then use `python watch_ci.py --develop FULL_SHA` once for integration and Pages. Neither command changes GitHub.
+
 - CI compares the PR merge commit to its base. Only existing allowlisted guides qualify for focused checks. Missing history, mixed changes and unknown paths run full verification. Pushes to develop and main, tags and manual runs keep the full suite. Use `python verify.py --release` for release candidates.
+
+## Workspace lookup
+
+Search these names in src/ and use the last column as search terms in browser_checks.py or test.cjs. See DESIGN_DECISIONS.md by ID.
+
+| Workspace | Modules | Decision | Test search |
+| --- | --- | --- | --- |
+| Navigation and Home | interface, startup | D03 | route-picker, home-library |
+| Army | army, roster, catalog, unit-record | D05 | army-workspace, unit-browser |
+| Scenarios | scenarios, guided-setup | D03 | scenarios |
+| Print | layout, packet, print-review | D06 | checkPages, checkStrips |
+| Play | session, command, game-night | D07 | assistant, session |
+| Maps | map-editor, map-tools, map-output | D08 | trace-visible, map-export |
+| Reference | reference, quick-find | D04 | reference, find-results |
+| Settings and saves | backup, storage, offline | D11 | theme-choices, backup-export |
 
 ## TACOM 198X integration checks
 

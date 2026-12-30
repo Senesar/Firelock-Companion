@@ -4,7 +4,7 @@
 
 2026-12-30 · Work item UI review 10. Work on develop. The [development preview](https://senesar.github.io/Firelock-Companion/development/) is separate from production.
 
-- [Shared controls and Maps](FEATURE_PARITY.md#ui-review-10) cover hover feedback, checkbox focus and reference label wrapping. Verify integration before marking the batch complete.
+- [Shared controls and Maps](FEATURE_PARITY.md#ui-review-10) cover hover feedback, checkbox focus and reference label wrapping. Integrated in [#149](https://github.com/Senesar/Firelock-Companion/pull/149).
 - Next review empty states, sticky focus clearance and nested scroll boundaries across workspaces. Check keyboard order and screen-reader labels on real devices.
 - Preserve the primary working area and touch targets. Reuse existing controls before adding components.
 - Keep army background artwork deferred. Physical device and print checks remain open. No production approval.
@@ -12,6 +12,10 @@
 ## Last verified milestone
 
 Army, printing, Play entry, Maps, Reference and Settings are integrated on develop. [Issue 141](https://github.com/Senesar/Firelock-Companion/issues/141) closed after [Details #145](https://github.com/Senesar/Firelock-Companion/pull/145) and [tooltips #146](https://github.com/Senesar/Firelock-Companion/pull/146). [Verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52840189515) and [preview deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/52840599792) passed. Printed field notes keep their original page budgets.
+
+## Development efficiency
+
+Use the [verification levels and workspace lookup](TESTING.md#choosing-checks). Local Chromium smoke and hosted Node checks passed. Full Chrome and Firefox verification remains the integration gate. Resume UI review 10 next.
 
 ## Working agreement
 
