@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Army composition review
+
+2026-12-29 · [PR 134](https://github.com/Senesar/Firelock-Companion/pull/134) · V11-08 · Show capacity and infantry shortfall for each force. Separate checks from notes. Limit open tools to the available screen height. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52672424323). Army device review remains open before Print.
+
 ## Phase 3 · Home and scenario briefing
 
 2026-12-29 · [PR 133](https://github.com/Senesar/Firelock-Companion/pull/133) · V11-08 UI review · Home prioritizes resume and army actions over the tutorial. Use public Tusker-K art and contour lines. Scenarios pairs setup with a briefing and counted force lists. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52666941298). Physical and owner review pending.

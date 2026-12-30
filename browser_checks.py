@@ -968,6 +968,11 @@ PROBE = """
       assert(!control('force-options').open&&control('advice').open,'one toolbar panel');
       const summaries=control('warnings').querySelectorAll('.composition-force');
       assert(summaries.length===2&&[...summaries].every(section=>section.querySelector('dd').textContent.includes('pts')),'composition by force');
+      for(const section of summaries) {
+        const capacity=section.querySelectorAll('.transport-counts dd');
+        assert(capacity.length===2&&capacity[0].textContent==='0'&&Number(capacity[1].textContent)>0,'transport seats and shortfall');
+        assert(!section.textContent.includes('internal transport spaces'),'no duplicate transport note');
+      }
       assert(control('army-workspace').getBoundingClientRect().top===workspaceTop,'toolbar stays in place');
       control('advice').open=false;
       budgets[0].click();
@@ -1485,6 +1490,16 @@ PROBE = """
             assert(view.getComputedStyle(pane).overscrollBehaviorY==='contain'&&view.getComputedStyle(byId('roster-items')).overscrollBehaviorY==='contain','local scroll '+width);
             assert(armyBox.height>0&&armyBox.bottom<=height+2,'bounded Army workspace '+width+' '+scale+' '+armyBox.bottom);
             assert(!byId('jump').offsetHeight,'single Sheets action');
+            for(const id of ['force-options','advice','library-panel']) {
+              const tool=byId(id);
+              if(tool.hidden) continue;
+              tool.open=true;
+              const panel=tool.querySelector('.army-flyout');
+              await waitFor(()=>panel.getBoundingClientRect().bottom<=height+1,3,'visible tool '+id+' '+width);
+              assert(panel.clientHeight>0&&panel.scrollWidth<=panel.clientWidth+2,'tool fits '+id+' '+width);
+              assert(byId('army-workspace').getBoundingClientRect().top===armyBox.top,'stable open tool '+id);
+              tool.open=false;
+            }
             const field=byId('catalog').querySelector('.quantity-input');
             const pager=byId('catalog-prev').parentElement;
             assert(parseFloat(view.getComputedStyle(pager).top)===0,'pager aligns with local scroll area '+width);
