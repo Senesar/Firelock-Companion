@@ -1,5 +1,9 @@
 # Development handoff
 
+## Milestone delivery · 2026-12-30
+
+Next batch · Cross-page accessibility and visual consistency. Group related fixes, browser coverage and documentation in one review. Keep army background artwork deferred. Follow the milestone delivery standard in AGENTS.md.
+
 ## Army rule help · 2026-12-30
 
 A06 and R01 · Following [Details #145](https://github.com/Senesar/Firelock-Companion/pull/145), complete [#141](https://github.com/Senesar/Firelock-Companion/issues/141) with approved summaries for Chemical Weapon and Nuclear. FM 1-8X edition 0.9.8 PDF pages 76 and 93. Use the shared rule index for unit records and Reference. Test click, citation, dismissal and delayed hover on Chemical Team and Atomic Pilgrims. No combat automation or manual files added. Physical touch and visual review remain open.

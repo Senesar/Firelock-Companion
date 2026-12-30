@@ -1,5 +1,9 @@
 # TACOM 198X — design decisions and delivery checklist
 
+## Milestone delivery · 2026-12-30
+
+Owner decision · Batch related changes in one reviewable milestone. Continue independent work during CI and verify the exact PR head before merging. Confirm deployment and summarize results at user-facing milestone boundaries. This supersedes the practice of waiting for a full deployment after each small revision. No change to release permissions or required checks.
+
 ## Army rule help · 2026-12-30
 
 A06 and R01 · Following [Details #145](https://github.com/Senesar/Firelock-Companion/pull/145), complete [#141](https://github.com/Senesar/Firelock-Companion/issues/141) with approved summaries for Chemical Weapon and Nuclear. FM 1-8X edition 0.9.8 PDF pages 76 and 93. Use the shared rule index for unit records and Reference. Test click, citation, dismissal and delayed hover on Chemical Team and Atomic Pilgrims. [PR #146](https://github.com/Senesar/Firelock-Companion/pull/146) keeps both explanations in interactive help. Duplicating them in field notes increased Manoel from the 28-page Letter limit to 29. Retain the original printed profiles and page budgets. No combat automation or manual files added. Physical touch and visual review remain open.
