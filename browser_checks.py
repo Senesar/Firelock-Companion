@@ -1516,7 +1516,7 @@ PROBE = """
             if(byId('army-menu').offsetHeight && byId('army-menu').getAttribute('aria-expanded')==='false') byId('army-menu').click();
             const pane=byId('unit-browser'),armyBox=byId('army-workspace').getBoundingClientRect();
             assert(view.getComputedStyle(pane).overscrollBehaviorY==='contain'&&view.getComputedStyle(byId('roster-items')).overscrollBehaviorY==='contain','local scroll '+width);
-            assert(armyBox.height>0&&armyBox.bottom<=height+2,'bounded Army workspace '+width+' '+scale+' '+armyBox.bottom);
+            assert(armyBox.height>0&&armyBox.bottom<=height+2,'bounded Army workspace '+width+' '+scale+' '+armyBox.bottom+' '+JSON.stringify([...doc.querySelectorAll('body > :not([hidden]),#builder > :not([hidden])')].filter(n=>n.offsetHeight).map(n=>[n.id||n.className,n.offsetHeight,n.offsetTop])));
             assert(!byId('jump').offsetHeight,'single Sheets action');
             for(const id of ['force-options','advice','library-panel']) {
               const tool=byId(id);

@@ -1352,3 +1352,13 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 @container army (width < 44rem) { #force-detail { display:block; white-space:pre-line; margin-bottom:.5rem; } }
 
 #builder:not(.printing) #unit-browser { overflow-anchor:none; }
+
+/* Size the Army workspace from the space left by the actual navigation and
+   any browser-storage notice. The scrolling panels own the remaining height. */
+@media screen {
+  body:has(> #builder:not([hidden],.printing)) {
+    display:flex; flex-direction:column; height:100dvh;
+  }
+  body:has(> #builder:not([hidden],.printing)) > .workspace-bars { flex:none; }
+  body > #builder:not([hidden],.printing) { width:100%; flex:1 1 0; height:auto; min-height:0; }
+}
