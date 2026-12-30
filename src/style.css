@@ -1115,3 +1115,19 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 .roster-force > summary h3 { flex:1 1 8rem; min-width:0; overflow-wrap:anywhere; }
 .roster-force .force-identity { flex:1 1 10rem; text-align:end; overflow-wrap:anywhere; }
 .roster-force > summary:hover { background:var(--hover); }
+
+.record-copy .rule-term {
+  display:inline; font:inherit; color:var(--heading); background:none; border:none;
+  text-decoration:underline dotted; text-underline-offset:.2em; cursor:help; padding:0;
+}
+.record-copy .rule-term:is(:hover,[aria-expanded=true]) { background:var(--hover); text-decoration-style:solid; }
+.rule-tip {
+  position:fixed; inset:auto; margin:0; width:min(23rem,calc(100vw - 16px)); max-height:55dvh;
+  padding:.9rem; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+  background:var(--paper); color:var(--ink); border:1px solid var(--line);
+  border-top:3px solid var(--action); box-shadow:0 6px 22px #0006;
+  font-size:1rem; line-height:1.5;
+}
+.rule-tip p { margin:.5rem 0; }
+.rule-tip cite { display:block; color:var(--muted); }
+.rule-tip .button { display:block; margin:.5rem 0 0 auto; min-height:44px; }

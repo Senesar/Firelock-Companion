@@ -1,6 +1,12 @@
 // The selection is transient. Quantities and pricing always come from the
 // same grouped roster as the catalogue, including alternate sheet IDs.
 let inspected=null;
+
+// The display choice must never change printable pieces or their IDs.
+function unitIllustration(tile,large=false) {
+  const art=tile.booklet || tile;
+  return (large && tile.booklet?.artUrl) || art.thumbUrl || tile.thumbUrl;
+}
 function showArmyPane(pane) {
   const workspace=control('army-workspace');
   workspace.dataset.pane=pane;
@@ -21,6 +27,11 @@ function resetArmyRecord(pane) {
 }
 
 function initializeRecord() {
+  function dismissRuleHelp() {
+    document.querySelector('.rule-tip:popover-open')?.hidePopover();
+  }
+  window.addEventListener('hashchange',dismissRuleHelp);
+  control('unit-record').addEventListener('scroll',dismissRuleHelp);
   showArmyPane(state.roster.size?'force':'units');
   for(const pane of ['units','record','force']) {
     control('pane-'+pane).onclick=()=>{
@@ -136,6 +147,85 @@ function recordEquipment(lines) {
   return list;
 }
 
+// Match whole rule terms in equipment text. Ambiguous aliases stay plain.
+function annotateRecordRules(list,tile) {
+  const names=new Map();
+  for(const name of linkedRules(tile)) {
+    if(expansionRule(details.rules[name][0]) && battle && !usesAntipodes()) continue;
+    for(const term of name.split(' · ')) {
+      const key=term.trim().toLowerCase();
+      if(key.length>=3) names.set(key,names.has(key)?null:name);
+    }
+  }
+  const terms=[...names.keys()].filter(key=>names.get(key)).sort((a,b)=>b.length-a.length);
+  if(!terms.length) return;
+  const pattern=new RegExp('\\b(?:'+terms.map(term=>term.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')).join('|')+')\\b','gi');
+  for(const line of list.querySelectorAll('.equipment-line')) {
+    for(const node of [...line.childNodes]) {
+      if(node.nodeType!==Node.TEXT_NODE) continue;
+      const parts=[];
+      let start=0;
+      for(const match of node.data.matchAll(pattern)) {
+        const name=names.get(match[0].toLowerCase());
+        const trigger=element('button','rule-term',match[0]);
+        trigger.type='button';
+        trigger.setAttribute('aria-expanded','false');
+        attachRuleHelp(trigger,name);
+        parts.push(node.data.slice(start,match.index),trigger);
+        start=match.index+match[0].length;
+      }
+      if(parts.length) node.replaceWith(...parts,node.data.slice(start));
+    }
+  }
+}
+
+function attachRuleHelp(trigger,name) {
+  let timer,pinned=false;
+  const tip=element('div','rule-tip');
+  if(!tip.showPopover) return;
+  tip.setAttribute('popover','auto');
+  const [page,body]=details.rules[name];
+  const close=element('button','button','Close');
+  close.type='button';
+  tip.append(element('strong','',ruleTitle(name)),element('p','',body),element('cite','',ruleSource(page)),close);
+  function hide() {
+    clearTimeout(timer);
+    if(tip.matches(':popover-open')) tip.hidePopover();
+  }
+  function leave() {
+    clearTimeout(timer);
+    if(!pinned) timer=setTimeout(hide,240);
+  }
+  function show() {
+    clearTimeout(timer);
+    if(!trigger.isConnected||!trigger.getClientRects().length) return;
+    if(!tip.isConnected) control('record-body').append(tip);
+    if(!tip.matches(':popover-open')) tip.showPopover();
+    trigger.setAttribute('aria-expanded','true');
+    const box=trigger.getBoundingClientRect();
+    tip.style.left=Math.max(8,Math.min(box.left,innerWidth-tip.offsetWidth-8))+'px';
+    const top=box.bottom+tip.offsetHeight+16<=innerHeight?box.bottom+6:box.top-tip.offsetHeight-6;
+    tip.style.top=Math.max(8,top)+'px';
+  }
+  trigger.onpointerenter=event=>{
+    if(event.pointerType==='mouse'&&!pinned) {
+      clearTimeout(timer);
+      timer=setTimeout(show,500);
+    }
+  };
+  trigger.onpointerleave=leave;
+  tip.onpointerenter=()=>clearTimeout(timer);
+  tip.onpointerleave=leave;
+  tip.onbeforetoggle=event=>{
+    if(event.newState==='closed') {
+      pinned=false;
+      trigger.setAttribute('aria-expanded','false');
+    }
+  };
+  trigger.onclick=()=>{ pinned=true; show(); };
+  close.onclick=()=>{ hide(); trigger.focus({preventScroll:true}); };
+}
+
 function recordBody(tile) {
   const body=control('record-body'), p=tile.profile;
   const hero=element('div','record-art');
@@ -144,7 +234,7 @@ function recordBody(tile) {
     const image=element('img');
     image.alt='';
     image.decoding='async';
-    image.src=assetSource(tile.thumbUrl);
+    image.src=assetSource(unitIllustration(tile,true));
     hero.append(image);
   }
   const title=element('div','record-title');
@@ -164,6 +254,7 @@ function recordBody(tile) {
   const warning=footprintWarning(tile);
   if(warning) equipment.append(element('p','warning',warning));
   const list=recordEquipment(p.lines);
+  annotateRecordRules(list,tile);
   if(list.querySelector('.equipment-value')) {
     const key=element('div','equipment-key');
     for(const [code,label] of [['R','Range'],['A','Accuracy'],['S','Strength'],['D','Dice']]) {
@@ -218,8 +309,10 @@ function syncRecord(rebuild=false) {
     inspected.side=state.catalogSide;
     rebuild=true;
   }
-  if(rebuild || inspected.art!==tile.thumbUrl) {
-    inspected.art=tile.thumbUrl;
+  const art=unitIllustration(tile,true);
+  if(rebuild || !inspected.artReady || inspected.art!==art) {
+    inspected.artReady=true;
+    inspected.art=art;
     recordBody(tile);
     control('record-quantity').replaceChildren(quantityControl(tile,inspected.side));
   }

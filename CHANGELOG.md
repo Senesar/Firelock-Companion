@@ -1,5 +1,9 @@
 # Change history
 
+## Phase 3 · Inspector preview and rule help
+
+2026-12-29 · [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · V11-08 · The first result previews without changing the active phone tab or roster. Equipment terms link to cited rules. Use existing booklet assets when available and otherwise retain thumbnails. Private study illustrations remain excluded. Physical review pending.
+
 ## Phase 3 · Filters and force lists
 
 2026-12-29 · [PR 130](https://github.com/Senesar/Firelock-Companion/pull/130) · V11-08 · Search factions and abilities without clearing selections. Match any selected faction and all selected abilities. Force summaries retain counts, faction names and points when collapsed. Check on physical devices. Next up are the default inspector, artwork and rule help.

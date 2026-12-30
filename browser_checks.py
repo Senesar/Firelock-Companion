@@ -904,6 +904,15 @@ PROBE = """
       assert(gun.nextElementSibling.classList.contains('equipment-ammo') &&
         gun.nextElementSibling.textContent.includes('115mm Sabot') && gun.nextElementSibling.textContent.includes('S14/21'),'ammunition hierarchy');
       assert(body.querySelector('.equipment-key').textContent.includes('Strength'),'weapon legend');
+      const term=body.querySelector('.rule-term');
+      assert(term,'linked equipment rule');
+      term.click();
+      const help=body.querySelector('.rule-tip:popover-open');
+      assert(help?.querySelector('cite').textContent.includes('FM ')&&help.querySelector('p').textContent,'rule explanation and source');
+      help.querySelector('button').click();
+      assert(!help.matches(':popover-open'),'dismiss rule');
+      const bookletTile=catalog.find(t=>t.booklet?.artUrl);
+      if(bookletTile) assert(unitIllustration(bookletTile,true)===bookletTile.booklet.artUrl&&unitIllustration(bookletTile)===bookletTile.booklet.thumbUrl,'booklet preference');
       const heroImage=body.querySelector('.record-art img');
       await heroImage.decode();
       assert(heroImage.naturalWidth && getComputedStyle(heroImage).objectFit==='contain','uncropped record artwork');
@@ -941,7 +950,7 @@ PROBE = """
       const mixed={...before,side:'blue',preset:'',exceptions:false,
         caps:{main:100,blue:200,gray:150},roster:{'blue:FED_INF_PLT-1':1,'gray:FED_INF_PLT-1':2}};
       await replaceArmy(parseArmy(armyText(mixed)));
-      assert(control('unit-record').hidden && control('pane-record').disabled,'replace clears old inspector');
+      assert(inspected?.preview&&inspected.side==='blue'&&!control('pane-record').disabled,'replacement previews current side');
       const budgets=rosterBox.querySelectorAll('.force-budget');
       assert(budgets.length===2 && budgets[0].textContent.includes('BLUFOR') &&
         budgets[1].textContent.includes('GRAYFOR') && budgets[1].textContent.includes('/ 150 pts'),'grouped side budgets');
@@ -989,7 +998,7 @@ PROBE = """
         decision.close(accept?'yes':'no');
         await dismissed;
         await Promise.resolve();
-        assert(accept?(!state.roster.size && !inspected):state.pages===livePages && state.roster.size===2,'clear decision');
+        assert(accept?(!state.roster.size && (!inspected||inspected.preview)):state.pages===livePages && state.roster.size===2,'clear decision');
       }
       await replaceArmy(validateArmy(before));
       await visitWorkspace('#print');
@@ -1332,7 +1341,7 @@ PROBE = """
       searchField.value='rotation';
       searchField.focus();
       const columns=()=>view.getComputedStyle(layout).gridTemplateColumns.split(' ').map(parseFloat);
-      for(const [w,h,scale,count] of [[375,667,100,1],[1024,768,100,2],[768,1024,130,1],[3440,1440,100,2]]) {
+      for(const [w,h,scale,count] of [[375,667,100,1],[1024,768,100,2],[768,1024,130,1],[3440,1440,100,3]]) {
         frame.style.width=w+'px';
         frame.style.height=h+'px';
         doc.documentElement.style.fontSize=scale+'%';
@@ -1349,7 +1358,9 @@ PROBE = """
       assert(identity.getBoundingClientRect().right<=quantity.getBoundingClientRect().left,'wide row controls');
       assert(firstRow.querySelector('.thumbnail').offsetWidth>=56,'catalogue artwork size');
       const detailBox=firstRow.querySelector('.unit-details');
-      assert(detailBox.getBoundingClientRect().left>=quantity.getBoundingClientRect().right,'wide inline details');
+      assert(!byId('unit-record').hidden&&byId('record-body').querySelector('h2')&&trigger.getAttribute('aria-pressed')==='true','initial inspector');
+      const detailRect=detailBox.getBoundingClientRect(),qtyRect=quantity.getBoundingClientRect();
+      assert(detailRect.left>=qtyRect.right-1||detailRect.top>=qtyRect.bottom-1||detailRect.right<=qtyRect.left+1,'catalogue details clearance');
       detailBox.open=true;
       assert(detailBox.getBoundingClientRect().top>=identity.getBoundingClientRect().bottom,'expanded details below row');
       detailBox.open=false;
