@@ -103,7 +103,9 @@ def package_digests(entry, hosted):
             data = base64.b64decode(body, validate=True)
         result[name] = sha256(data).digest()
     if hosted:
-        for path in (entry.parent / 'assets').glob('*.jpg'):
+        for path in (entry.parent / 'assets').iterdir():
+            if path.suffix not in ('.jpg', '.webp'):
+                continue
             result['assets/' + path.name] = sha256(path.read_bytes()).digest()
     for name, pattern in [('catalog', rb'<script type="application/json" id="standee-data">(.*?)</script>'),
                           ('scripts', rb'<script>(.*?)</script>'), ('styles', rb'<style>(.*?)</style>')]:

@@ -23,7 +23,7 @@ Approved direction · 2026-12-29 · D02–D07, D09–D11. This is the implementa
 | Equipment | Separate bold weapon names, ammunition variants, labeled values and rule text. Keep game notation intact. Use one uniform italic citation, e.g. *The Federal States-Army, FM 100-1-8X · p.32*. Avoid duplicate source panels. |
 | Print | Use shared hierarchy, source references, page numbers, aligned figures and clear handout labels on low-ink paper. Preserve physical scale, legible type, card grouping and cut alignment. |
 
-Package only assets approved for distribution. The 35-record study used manual illustrations for private review. Do not publish the study, supplied manuals or extracted artwork as production assets.
+Design for the hosted application first. Use the same profile artwork in the standalone HTML. Approved unit illustrations belong in the catalogue and record. Standee thumbnails are the fallback. Keep manuals, private studies and saves separate.
 
 ## Responsive contract
 

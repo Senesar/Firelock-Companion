@@ -2,7 +2,9 @@
 // decoded on demand, so startup never parses a catalog full of base64.
 function assetSource(url) {
   const embedded = document.getElementById(url);
-  return embedded ? 'data:image/jpeg;base64,' + embedded.textContent : url;
+  if (!embedded) return url;
+  const type = url.endsWith('.webp') ? 'webp' : 'jpeg';
+  return 'data:image/' + type + ';base64,' + embedded.textContent;
 }
 
 function artworkSource(tile) {

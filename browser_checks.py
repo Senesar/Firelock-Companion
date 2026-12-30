@@ -922,6 +922,11 @@ PROBE = """
       const bookletTile=catalog.find(t=>t.booklet?.artUrl);
       if(bookletTile) assert(unitIllustration(bookletTile,true)===bookletTile.booklet.artUrl&&unitIllustration(bookletTile)===bookletTile.booklet.thumbUrl,'booklet preference');
       const sampleTile=inspected.tile, originalPrint=sampleTile.artUrl;
+      const bundled=sampleTile.profile.illustrationUrl;
+      assert(bundled?.endsWith('.webp') && unitIllustration(sampleTile)===bundled &&
+        unitIllustration(sampleTile,true)===bundled && bundled!==originalPrint,'built-in profile illustration');
+      assert(new Set(catalog.filter(t=>t.profile?.illustrationUrl).map(unitArtKey)).size===179,'profile coverage');
+      assert(body.querySelector('.record-art img').getAttribute('src')===assetSource(bundled),'record uses bundled image');
       const sampleKey=unitArtKey(sampleTile);
       const sampleData=document.createElement('canvas').toDataURL('image/webp').split(',')[1];
       const savedArt=localUnitArt;
