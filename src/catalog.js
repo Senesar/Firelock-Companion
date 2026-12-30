@@ -221,7 +221,7 @@ function renderCard(tile) {
     thumb.alt = '';
     thumb.loading='lazy';
     thumb.decoding='async';
-    thumb.src = assetSource(tile.thumbUrl);
+    thumb.src = assetSource(unitIllustration(tile));
   }
   const desc = element('div', 'unit-description');
   const heading=element('h3');
@@ -330,6 +330,18 @@ function renderCatalog() {
   }
   if (!cards.length) cards.push(element('p', 'empty catalog-empty', 'No standees match these filters.'));
   control('catalog').replaceChildren(...cards);
+  // Preview the first result until the user makes an explicit choice.
+  // Leave the active phone tab, edit side, history and roster untouched.
+  const first=matches[start];
+  const opener=control('catalog').querySelector('.record-link');
+  if(inspected && ((inspected.tile.antipodes&&!state.expanded)||
+      (inspected.tile.scenario&&!state.showScenario))) resetArmyRecord('units');
+  if(first && opener && (!inspected || inspected.preview)) {
+    if(inspected?.tile!==first) {
+      inspected={tile:first,side:state.catalogSide,origin:'units',opener,scroll:window.scrollY,preview:true};
+      control('unit-record').scrollTop=0;
+    } else inspected.opener=opener;
+  }
   syncRecord();
   control('catalog-page').textContent = matches.length ? `${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length}` : '0 results';
   control('catalog-prev').disabled = state.catalogPage === 0;
