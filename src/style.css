@@ -190,6 +190,8 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 .button.primary, .button.primary:hover:not(:disabled), .filter[aria-pressed="true"] {
   background:var(--action); color:var(--on-action); border-color:var(--action);
 }
+.button.primary:hover:not(:disabled),
+.export-option:has(input:focus-visible),
 .filter[aria-pressed="true"] { text-decoration:underline; text-underline-offset:4px; }
 .status, .unit-faction, .stepper { color:var(--heading); }
 .proxy-art,.proxy-thumb { color:#17231e; }
@@ -199,7 +201,7 @@ dialog, .unit-card, .token-card, input, select, .quantity, .stepper, .button, .p
 }
 .button { white-space:normal; }
 .stepper { font-size:1.2rem; }
-.export-option { cursor:pointer; margin:0; gap:10px; }
+.export-option { cursor:pointer; margin:0; gap:10px; max-width:100%; overflow-wrap:anywhere; }
 .export-option input { width:23px; height:23px; flex:none; accent-color:var(--action); }
 .toggles, .section-heading, .roster-row, .unit-actions { display:flex; flex-wrap:wrap; gap:6px 18px; }
 .roster-description { flex:1 1 8rem; overflow-wrap:anywhere; }
@@ -1531,7 +1533,7 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 #maps .map-fields { align-items:end; gap:.55rem; margin:.6rem 0; }
 #maps .map-fields label { align-content:end; }
 #maps .map-fields :is(input:not([type=checkbox]),select) { height:max(44px,2.75rem); min-height:44px; }
-#maps #map-reference .export-option { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; white-space:nowrap; }
+#maps #map-reference .export-option { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; }
 #maps .export-option input { flex:none; }
 #maps #map-layers { min-width:0; }
 #maps .battle-row label:has(#map-layers) { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.5rem; align-items:center; flex:1 1 11rem; min-width:0; }
