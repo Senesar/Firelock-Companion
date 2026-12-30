@@ -2,6 +2,14 @@
   "weapons": {},
   "abilities": {},
   "rules": {
+    "Chemical Weapon": [
+      "FM 1-8X · 0.9.8 p. 76",
+      "The effect lingers within the listed radius. Ground units inside, including embarked infantry, can remove only one pin at a time and cannot join brigades or support missions. Airborne units are unaffected. During Upkeep, make one unmodified 6+ kill roll per affected unit without NBC, even where areas overlap."
+    ],
+    "Nuclear": [
+      "FM 1-8X · 0.9.8 p. 93",
+      "The three radii mark fireball, overpressure and thermal radiation. Apply only the innermost zone reached. Planes are exempt. The fireball destroys units and terrain, leaving scorched ground. Overpressure causes 6 minus Cover Modifier kill rolls. Thermal radiation causes D6 minus twice Cover Modifier kill rolls. Both kill on 6+ and leave survivors at maximum pin. See Appendix I for terrain and launch rules."
+    ],
     "Ammo": [
       "FM 1-8X · 0.9.8 p. 36",
       "Spend one Ammo to fire a weapon with a listed ammunition supply. Choose the shot type before resolving the attack. Check special rules for additional costs."
