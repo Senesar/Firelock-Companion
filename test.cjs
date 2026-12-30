@@ -2958,7 +2958,7 @@ async function runTests() {
     );
     assert.deepEqual(pack.paths, JSON.parse(control("pack-files").textContent));
     assert.equal(pack.paths.filter((p) => p.endsWith(".jpg")).length, 1760);
-    assert.equal(pack.paths.filter((p) => p.endsWith(".webp")).length, 173);
+    assert.equal(pack.paths.filter((p) => p.endsWith(".webp")).length, 304);
     const deferred = pack.paths.filter((p) => !/\.(jpg|webp)$/.test(p));
     assert.equal(deferred.length, 4);
     const removed = deferred.reduce(

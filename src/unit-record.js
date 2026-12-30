@@ -6,12 +6,12 @@ let inspected=null;
 // Private illustrations stay separate from tile data, print assets and roster exports.
 const unitArtKey = tile => tile.faction+'|'+tile.name;
 let localUnitArt = new Map();
-function unitIllustration(tile,large=false) {
+function unitIllustration(tile) {
   const art=localUnitArt.get(unitArtKey(tile));
-  if(art) return art;
-  if(tile.profile?.illustrationUrl) return tile.profile.illustrationUrl;
-  const book=tile.booklet;
-  return (large ? book?.artUrl : book?.thumbUrl) || book?.artUrl || book?.thumbUrl || tile.thumbUrl;
+  // Ignore the old pack's shared sight picture, even in cached imports.
+  if(art && !art.startsWith('data:image/webp;base64,UklGRq4PAQBXRUJQVlA4IKIPAQBQqgKdASr1AdACPjkaikQiIaET')) return art;
+  // A booklet artUrl can contain both faces, tabs and the folding base.
+  return tile.profile?.illustrationUrl || tile.alternate?.thumbUrl || tile.thumbUrl;
 }
 
 async function readUnitArt(pack) {
@@ -310,7 +310,16 @@ function recordBody(tile) {
   }
   const title=element('div','record-title');
   const parts=tile.name.match(/^(.+?)\s+“([^”]+)”$/);
-  title.append(element('h2','',parts?.[2]||tile.name),element('strong','',priceLabel(tile)),
+  const price=element('div','record-price');
+  if(!tile.proxy && tile.thumbUrl && tile.thumbUrl!==unitIllustration(tile)) {
+    const piece=element('img','record-piece');
+    piece.src=assetSource(tile.thumbUrl);
+    piece.alt='Printed standee for '+tile.name;
+    piece.title='Printed standee';
+    price.append(piece);
+  }
+  price.append(element('strong','',priceLabel(tile)));
+  title.append(element('h2','',parts?.[2]||tile.name),price,
     element('span','',[parts?.[1],tile.faction].filter(Boolean).join(' · ')));
   hero.append(title);
   body.replaceChildren(hero);
@@ -381,7 +390,8 @@ function syncRecord(rebuild=false) {
     rebuild=true;
   }
   const art=unitIllustration(tile,true);
-  if(rebuild || !inspected.artReady || inspected.art!==art) {
+  if(rebuild || !inspected.artReady || inspected.art!==art || inspected.piece!==tile.thumbUrl) {
+    inspected.piece=tile.thumbUrl;
     inspected.artReady=true;
     inspected.art=art;
     recordBody(tile);
