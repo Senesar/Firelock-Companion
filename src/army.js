@@ -352,11 +352,14 @@ function initializeArmy() {
       refresh();
     };
     boxes.push(input);
+    input.dataset.expansion=String(!coreTags.has(tag));
     if(!coreTags.has(tag)) expansionTags.push({tag,input,label});
     label.append(input,coreTags.has(tag)?tag:'Antipodes · '+tag);
     control('abilities').append(label);
   }
   control('reset-tags').onclick = () => {
+    control('ability-query').value='';
+    filterChoices('ability');
     activeTags.clear();
     for (const box of boxes) box.checked = false;
     refresh();

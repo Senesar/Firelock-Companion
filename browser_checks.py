@@ -601,7 +601,24 @@ PROBE = """
     const showFilters=control('filter-toggle');
     assert(!filterPanel.open && !filterPanel.offsetHeight,'compact initial catalogue');
     showFilters.click();
-    assert(filterPanel.open && control('factions').offsetHeight,'factions in filter panel');
+    assert(filterPanel.open && control('faction-picker').offsetHeight,'factions in filter panel');
+    control('faction-picker').open=true;
+    const factionInputs=control('factions').querySelectorAll('input');
+    factionInputs[0].click();
+    factionInputs[1].click();
+    const factionQuery=control('faction-query');
+    factionQuery.value=factionInputs[1].value;
+    factionQuery.dispatchEvent(new Event('input'));
+    assert(factionInputs[0].closest('label').hidden&&factionInputs[0].checked&&state.selectedFactions.size===2,'search preserves faction selection');
+    assert(!catalog.some(tile=>visibleInCatalog(tile)&&!state.selectedFactions.has(tile.faction)),'restrict faction results');
+    control('reset-factions').click();
+    control('faction-picker').open=false;
+    control('ability-picker').open=true;
+    control('ability-query').value='xyz-absent';
+    control('ability-query').dispatchEvent(new Event('input'));
+    assert(!control('ability-empty').hidden,'empty ability search');
+    control('ability-query').value='';
+    control('ability-query').dispatchEvent(new Event('input'));
     const abilityBox=control('abilities').querySelector('label:not([hidden]) input');
     abilityBox.click();
     assert(showFilters.textContent==='Filters (1)' && control('filter-done').textContent.startsWith('Show '),'live filter count');
@@ -928,10 +945,14 @@ PROBE = """
       const budgets=rosterBox.querySelectorAll('.force-budget');
       assert(budgets.length===2 && budgets[0].textContent.includes('BLUFOR') &&
         budgets[1].textContent.includes('GRAYFOR') && budgets[1].textContent.includes('/ 150 pts'),'grouped side budgets');
+      budgets[0].click();
+      assert(!budgets[0].parentElement.open&&budgets[1].parentElement.open,'collapse BLUFOR independently');
       armyRow('gray').querySelector('.record-link').click();
       assert(control('army-side').value==='gray' && control('cap').value==='150','roster sets edit side and cap');
       control('record-quantity').querySelector('.stepper:last-child').click();
       assert(state.roster.get('gray:FED_INF_PLT-1')===3 && state.roster.get('blue:FED_INF_PLT-1')===1,'isolated side change');
+      assert(!armyRow('blue').closest('details').open&&armyRow('gray').closest('details').open,'force disclosure survives edit');
+      armyRow('blue').closest('details').open=true;
       assert(armyRow('gray').classList.contains('quantity-changed') && !armyRow('blue').classList.contains('quantity-changed'),'only edited side marked');
       control('library-panel').open=true;
       control('army-name').value='Side review';
@@ -1378,7 +1399,7 @@ PROBE = """
             first.top>searchTop,'phone first unit visible '+JSON.stringify([searchTop,tabs.getBoundingClientRect().bottom,first.top,first.bottom,view.innerHeight,byId('unit-browser').scrollTop]));
           const start=first.top;
           byId('filter-toggle').click();
-          assert(trigger.getBoundingClientRect().top>start && byId('factions').offsetHeight,'phone filters expand');
+          assert(trigger.getBoundingClientRect().top>start && byId('faction-picker').offsetHeight,'phone filters expand');
           byId('filter-done').click();
           assert(trigger.getBoundingClientRect().bottom<=view.innerHeight,'phone return to matches');
         }

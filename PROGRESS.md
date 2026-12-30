@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Filters and force lists
+
+2026-12-29 · [PR 130](https://github.com/Senesar/Firelock-Companion/pull/130) · V11-08 · Search factions and abilities without clearing selections. Match any selected faction and all selected abilities. Force summaries retain counts, faction names and points when collapsed. Check on physical devices. Next up are the default inspector, artwork and rule help.
+
 ## Phase 3 · Navigation and Army panes
 
 2026-12-29 · [PR 129](https://github.com/Senesar/Firelock-Companion/pull/129) · V11-08 UI review · [Revision queue](UI_REVIEW.md). Inline branding, primary Scenarios link, edition in Settings, compact Home and bounded Army panes. The duplicate catalogue Sheets shortcut is hidden. Force headings and costs occupy separate lines. [Browser and source archive checks passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52641727704). Check touch scrolling and short screens on devices. Next up are filters, default inspector and force grouping.

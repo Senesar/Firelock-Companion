@@ -1089,3 +1089,29 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 #warnings > strong { display:block; border-top:1px solid var(--line); padding-top:.65rem; margin-top:.75rem; color:var(--heading); }
 #warnings > small { display:block; margin-block:.3rem .5rem; color:var(--ink); font-size:1rem; font-variant-numeric:tabular-nums; }
 #warnings > p { margin:.25rem 0; }
+
+#catalog-filters .catalog-checklist {
+  border-block-start:1px solid var(--line); margin-block:.5rem; min-width:0;
+}
+.catalog-checklist summary {
+  cursor:pointer; padding:.7rem .25rem; text-transform:none; letter-spacing:normal; font-size:1rem;
+}
+.catalog-checklist > input { width:100%; min-height:44px; }
+.catalog-checklist .check-options {
+  max-height:min(15rem,32dvh); overflow:auto; overscroll-behavior:contain; margin-block:.5rem;
+}
+.catalog-checklist .check-options label {
+  display:flex; gap:.6rem; align-items:center; cursor:pointer; min-height:44px;
+  padding:.35rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere;
+}
+.catalog-checklist label:has(:checked) { background:var(--hover); font-weight:700; }
+.catalog-checklist .button { min-height:44px; }
+.roster-force > .force-budget {
+  cursor:pointer; margin-top:.25rem; min-height:48px; text-transform:none; letter-spacing:normal;
+  line-height:1.4; font-size:1rem; padding:.65rem;
+}
+.roster-force > summary::before { content:'▸'; color:var(--heading); }
+.roster-force[open] > summary::before { content:'▾'; }
+.roster-force > summary h3 { flex:1 1 8rem; min-width:0; overflow-wrap:anywhere; }
+.roster-force .force-identity { flex:1 1 10rem; text-align:end; overflow-wrap:anywhere; }
+.roster-force > summary:hover { background:var(--hover); }
