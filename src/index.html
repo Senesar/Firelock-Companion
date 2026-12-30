@@ -517,7 +517,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <div class="toggles">
         <label class="export-option"><input type="checkbox" id="booklet-bases">Use booklet bases and repack</label>
         <label class="export-option"><input type="checkbox" id="equal-blinds">Add matching blinds</label>
-        
+
       </div>
         <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
         <p class="sheet-helper" id="sheet-estimate" role="status"></p>
@@ -594,22 +594,33 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 
     </aside>
   </div>
-  <section hidden id="tokens" class="panel token-panel" aria-labelledby="tokens-title">
-    <div class="section-heading token-heading">
-      <h2 id="tokens-title">Tokens and reference</h2>
-      <div class="token-buttons">
-        <button class="button small" id="export-kill" type="button">Kill table PDF</button>
-        <button class="button primary" id="export-tokens" type="button" disabled>Token PDF</button>
-      </div>
+  <section hidden id="tokens" class="panel token-panel" aria-labelledby="tokens-title" data-pane="catalog">
+    <div class="print-bar">
+      <h2 id="tokens-title">Tokens</h2>
+      <span id="token-total" aria-live="polite"></span>
+      <button class="button primary" id="export-tokens" type="button" disabled>Token PDF</button>
     </div>
-    <div class="token-options">
-      <label>Token faction<select id="token-faction"><option value="">All factions</option></select></label>
-      <label>Token stock<select id="token-stock"></select></label>
+    <p id="token-status" class="status" role="status"></p>
+    <div class="print-tabs" role="group" aria-label="Token view">
+      <button type="button" class="button" id="token-view-catalog" aria-pressed="true" aria-controls="token-browser">Catalogue</button>
+      <button type="button" class="button" id="token-view-setup" aria-pressed="false" aria-controls="token-setup">Setup</button>
+    </div>
+    <div class="token-workspace">
+      <div id="token-browser">
+        <div class="token-options">
+          <label>Search tokens<input type="search" id="token-query" autocomplete="off"></label>
+          <label>Token faction<select id="token-faction"><option value="">All factions</option></select></label>
+        </div>
+        <div id="token-catalog"></div>
+      </div>
+      <div id="token-setup">
+        <div class="token-options">
+          <label>Token stock<select id="token-stock"></select></label>
       <label id="token-size-field">Round token diameter<select id="token-size"><option value="15">15 mm</option><option value="20" selected>20 mm</option><option value="25">25 mm</option></select></label>
       <label id="token-first-field" hidden>Start at label<input type="number" id="token-first" min="1" value="1"></label>
-      <label>Import token images<input type="file" id="token-files" accept="image/png,image/jpeg,image/webp" multiple></label>
-    </div>
-    <div class="custom-stock" id="custom-stock" hidden>
+
+        </div>
+        <div class="custom-stock" id="custom-stock" hidden>
       <label>Sheet<select id="custom-paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
       <label>Shape<select id="custom-shape"><option value="square">Rectangular</option><option value="circle">Round</option></select></label>
       <label>Width (mm)<input id="custom-width" type="number" min="5" value="25.4" step="any"></label>
@@ -622,14 +633,22 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <label>Row pitch (mm)<input id="custom-stepY" type="number" min="5" value="28.575" step="any"></label>
     </div>
     <p class="sheet-helper">Print at 100%. Use plain paper for full-size corpses, husks, and emplacements.</p>
-    <div class="token-options supplied-options">
+
+        <details><summary>Import images</summary>
+          <div class="token-options"><label>Import token images<input type="file" id="token-files" accept="image/png,image/jpeg,image/webp" multiple></label></div>
+        </details>
+        <details><summary>Ready-made labels</summary>
+          <div class="token-options supplied-options">
       <label>Ready-made label sheet<select id="ready-label-stock"></select></label>
       <label>Pages<select id="ready-label-page"></select></label>
       <button class="button small" type="button" id="export-ready-labels">Label sheet PDF</button>
     </div>
-    <p class="sheet-helper">Thanks to Walesgrey for providing the tokens.</p>
-    <p id="token-status" class="status" role="status"></p>
-    <div id="token-catalog"></div>
+
+        </details>
+        <button class="button small" id="export-kill" type="button">Kill table PDF</button>
+        <p class="sheet-helper">Tokens by Walesgrey</p>
+      </div>
+    </div>
   </section>
 </main>
 {{data}}

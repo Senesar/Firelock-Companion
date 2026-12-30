@@ -198,3 +198,8 @@ armyMenu.onclick=()=>{
   armyMenu.setAttribute('aria-expanded',String(expanded));
   if(!expanded) for(const id of ['force-options','advice','library-panel']) control(id).open=false;
 };
+
+for (const key of ['catalog','setup']) {
+  control('token-view-'+key).addEventListener('click',()=>showTokenPane(key));
+}
+control('token-query').addEventListener('input',renderTokenCatalog);

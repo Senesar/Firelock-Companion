@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 4 · Token printing · 2026-12-30
+
+Following [Sheets #139](https://github.com/Senesar/Firelock-Companion/pull/139), Tokens pairs the catalogue with stock setup on wide screens and switches between them on phones. Search and faction filters preserve quantities. The PDF includes selections across all groups. Setup contains image imports, supplied labels and the kill table. Web and offline share the same controls. Physical label registration still requires a print check.
+
 ## Phase 4 · Print workspace · 2026-12-30
 
 T01–T05 · Sheets opens the preview beside setup on wide displays. On phones switch between Preview, Setup and Roster. Check sheets opens the review in Setup. Keep one editable roster, one set of placement controls and the original PDF coordinates. Verify sheet fit and export access on both builds. Physical stock, touch review and the Tokens layout remain open. Defer the Army background adjustment until owner review.

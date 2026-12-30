@@ -24,7 +24,10 @@ function selectedTokens() {
 }
 
 function refreshExportButtons() {
-  const hasTokens = tokenGroups.some(([,items]) => items.some(t => tokenQuantity(t.id)));
+  const total = tokenGroups.reduce((sum,[,items]) =>
+    items.reduce((count,tile) => count + tokenQuantity(tile.id),sum),0);
+  const hasTokens = total > 0;
+  control('token-total').textContent = total + ' selected across all groups';
   control('layout-start').hidden=!state.pages.some(page=>page.slots.some(slot=>!slot.tile.blind));
   updateEstimate();
   control('include-tokens').disabled = !hasTokens;
@@ -61,12 +64,24 @@ function readTokenSettings() {
   return { tiles, stock, first, paper: state.paper, diameter: Number(control('token-size').value) || 20 };
 }
 
+function showTokenPane(pane) {
+  control('tokens').setAttribute('data-pane',pane);
+  for (const key of ['catalog','setup']) control('token-view-'+key).setAttribute('aria-pressed',String(key===pane));
+}
+
 function renderTokenCatalog() {
+  const query = control('token-query').value.trim().toLowerCase();
   const container = control('token-catalog');
   const selectedFaction = control('token-faction').value;
   const visible=tokenGroups.filter(([name])=>
     (!expansion.includes(name)||state.expanded) &&
-    (!selectedFaction || !activeFactions().includes(name) || name===selectedFaction));
+    (!selectedFaction || !activeFactions().includes(name) || name===selectedFaction))
+    .map(([group,items,sheet]) => [group,items.filter(tile =>
+      [group,tile.name,tile.location,tile.faction].join(' ').toLowerCase().includes(query)),sheet]);
+  if (!visible.some(([,items]) => items.length)) {
+    container.replaceChildren(element('p','sheet-helper','No matching tokens. Try another name or faction.'));
+    return;
+  }
   container.replaceChildren(...visible.filter(([, items]) => items.length).map(([name, items, fromSheet]) => {
     const group = element('section', 'token-group');
     const grid = element('div', 'token-grid');

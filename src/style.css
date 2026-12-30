@@ -1444,3 +1444,44 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   #builder.printing:has(#sheet-controls:not([hidden])) { height:auto; }
   .printing #print-canvas #preview-area { flex-basis:65dvh; }
 }
+
+/* Keep stock configuration outside the scrolling catalogue. */
+.printing #tokens:not([hidden]), #token-browser {
+  display:flex; flex-direction:column; gap:.45rem; min-height:0; min-width:0;
+}
+.printing #tokens { padding:.5rem; margin:0; }
+#tokens .print-bar { justify-content:space-between; }
+#tokens .print-bar h2, #tokens .status { margin:0; }
+#token-total { font-size:var(--type-label); color:var(--muted); }
+#tokens .print-tabs, #tokens .status:empty { display:none; }
+.token-workspace {
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(18rem,30%,26rem);
+  gap:.6rem; min-height:0; flex:auto; grid-template-rows:minmax(0,1fr);
+}
+#token-catalog,#token-setup { overflow:auto; overscroll-behavior:contain; padding:.25rem; }
+#token-setup { border-inline-start:1px solid var(--line); padding-inline:.7rem; }
+#tokens .token-options,#tokens .custom-stock {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem;
+}
+#tokens #custom-stock[hidden] { display:none; }
+#tokens #custom-stock:not([hidden]), #token-browser .token-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#tokens :is(input,select) { min-width:0; width:100%; min-height:44px; }
+#tokens :is(label,summary,.sheet-helper) { font-size:var(--type-label); }
+#token-setup details { border-top:1px solid var(--line); padding-block:.3rem; }
+#token-setup summary { min-height:44px; padding-block:.6rem; cursor:pointer; }
+#tokens .token-name { overflow-wrap:anywhere; }
+@media screen and (min-height:30rem) {
+  #builder.printing:has(#tokens:not([hidden])) {
+    display:flex; flex-direction:column; height:calc(100dvh - var(--nav-height,62px)); padding-bottom:.35rem;
+  }
+  .printing #tokens { flex:1 1 0; }
+}
+@media (max-width:55.999rem) {
+  .token-workspace { grid-template-columns:minmax(0,1fr); }
+  #tokens .print-tabs { display:flex; flex:0 0 auto; }
+  #tokens .print-tabs button { flex:1; min-height:44px; }
+  #tokens[data-pane=catalog] #token-setup, #tokens[data-pane=setup] #token-browser,
+  #tokens .print-bar h2 { display:none; }
+  #token-setup { border:0; padding:.25rem; }
+  #token-total { flex:1; }
+}
