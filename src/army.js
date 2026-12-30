@@ -152,6 +152,7 @@ function analyzeForce(entries, cap, exceptions = false) {
 
 function renderAnalysis(reports) {
   const totals = [], messages = [];
+  let checks=0;
   let sum = 0;
   for (const side of ['', 'blue', 'gray']) {
     const entries = [];
@@ -170,20 +171,26 @@ function renderAnalysis(reports) {
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
 
     if (entries.length) {
-      messages.push(element('strong','',label + ' · ' + report.command + ' TACOM slots filled' + (state.exceptions ? '' : ' / ' + report.slots)));
-      messages.push(element('small','',Array.from(report.costs, ([name,value]) => name + ' ' + value).join(' · ')));
+      const section=element('section','composition-force');
+      const slots=report.command+(state.exceptions?'':' / '+report.slots);
+      section.append(element('h3','',label),element('p','composition-command','TACOM slots filled · '+slots));
+      const costs=element('dl','composition-costs');
+      for(const [type,points] of report.costs)
+        costs.append(element('dt','',type),element('dd','',points+' pts'));
+      section.append(costs);
+      checks+=report.warnings.length;
+      messages.push(section);
       if(report.warnings.length) totals.push(element('span','force-warning',report.warnings[0]+
         (report.warnings.length>1?' · '+(report.warnings.length-1)+' more':'')));
-      for (const warning of report.warnings) messages.push(element('p','warning','Check · ' + warning));
-      for (const note of report.notes) messages.push(element('p','',note));
+      for (const warning of report.warnings) section.append(element('p','warning','Check · ' + warning));
+      for (const note of report.notes) section.append(element('p','',note));
     }
   }
   control('force-context').textContent=state.exceptions?' · Exceptions on':'';
   control('breakdown').replaceChildren(...totals);
   control('warnings').replaceChildren(...messages);
   control('advice').hidden = !messages.length;
-  const checks=messages.filter(node=>node.className==='warning').length;
-  control('advice-summary').textContent=checks?'Composition · '+checks+' to check':'Composition notes';
+  control('advice-summary').textContent=checks?'Composition ('+checks+')':'Composition';
   updateRecordCost();
   return sum;
 }
@@ -305,7 +312,7 @@ function unitDetails(tile) {
       panel.open = true;
       control('comparison').replaceChildren(...Array.from(comparing.values(),profilePanel));
       panel.querySelector('summary').focus({preventScroll:true});
-      panel.scrollIntoView({block:'center'});
+      control('comparison').parentElement.scrollTop=0;
     };
     const tools=element('div','collection-tools');
     tools.append(favorite,compare,owned);
@@ -328,6 +335,20 @@ function syncExpansionTags() {
   control('tag-count').textContent=activeTags.size||'';
 }
 function initializeArmy() {
+  const toolbar=control('army-tools');
+  toolbar.addEventListener('keydown',event=>{
+    if(event.key!=='Escape') return;
+    const panel=toolbar.querySelector(':scope > details[open]');
+    if(panel) {
+      panel.open=false;
+      panel.querySelector('summary').focus({preventScroll:true});
+    }
+  });
+  window.addEventListener('pointerdown',event=>{
+    if(toolbar.contains(event.target)||event.target.closest('dialog')) return;
+    const panel=toolbar.querySelector(':scope > details[open]');
+    if(panel) panel.open=false;
+  });
   try {
     const saved = JSON.parse(readPreference(collectionKey));
     if (Array.isArray(saved?.favorite) && Array.isArray(saved.recent) && saved.owned) collection = saved;

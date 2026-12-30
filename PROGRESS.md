@@ -1,5 +1,9 @@
 # Development handoff
 
+## Phase 3 · Army toolbar and composition
+
+2026-12-29 · [PR 132](https://github.com/Senesar/Firelock-Companion/pull/132) · V11-08 · Open one Army tool at a time above the panes. Group category costs and notes by force. Long source and type lists now open search directly. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52657136203). Compact Army screens use the permanent Print route in place of duplicate switches. Verify touch and short landscape layouts on devices.
+
 ## Phase 3 · Inspector preview and rule help
 
 2026-12-29 · [PR 131](https://github.com/Senesar/Firelock-Companion/pull/131) · V11-08 · The first result previews without changing the active phone tab or roster. Equipment terms link to cited rules. Use existing booklet assets when available and otherwise retain thumbnails. Private study illustrations remain excluded. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52652527062). Physical review pending.

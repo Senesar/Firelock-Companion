@@ -248,7 +248,16 @@ function visibleInCatalog(tile) {
 
 // Catalog constraints are temporary. Clearing them must never change the
 // selected force, expansion opt-in, scenario permissions or sheet layout.
+function updateCatalogChoice(select) {
+  const trigger=select.nextElementSibling;
+  if(!trigger?.classList.contains('catalog-choice')) return;
+  const value=select.selectedOptions[0]?.textContent||'Choose';
+  trigger.textContent=value;
+  trigger.setAttribute('aria-label',(select.id==='source'?'Source sheet':'Unit type')+' · '+value);
+}
+
 function renderActiveFilters() {
+  for(const id of ['source','category']) updateCatalogChoice(control(id));
   const row=control('active-filters');
   const chips=[];
   function add(title,remove) {

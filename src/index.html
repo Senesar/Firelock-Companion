@@ -374,17 +374,17 @@ Latest changes are only in memory. Keep this page open and use Export private sa
   </div>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <section class="panel army-tools" id="army-tools">
-    <details id="force-options">
-      <summary>Force settings <span id="force-context"></span></summary>
+    <details name="army-toolbar" id="force-options">
+      <summary>Force<span class="tool-long"> settings<span id="force-context"></span></span></summary><div class="army-flyout">
       <div class="army-fields">
       <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
       <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
       <label class="export-option"><input id="exceptions" type="checkbox">Scenario / custom exceptions</label>
     </div>
-    </details>
+    </div></details>
     <div id="breakdown" role="status" aria-atomic="true"></div>
-    <details id="advice"><summary id="advice-summary">Composition notes</summary><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></details>
-    <details id="library-panel"><summary>Save, load or share</summary>
+    <details name="army-toolbar" id="advice"><summary id="advice-summary">Composition</summary><div class="army-flyout"><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></div></details>
+    <details name="army-toolbar" id="library-panel"><summary>Library</summary><div class="army-flyout"><h2>Save, load or share</h2>
       <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
       <p id="army-matches" role="status"></p>
       <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><button class="button primary" id="save-army">Save revision</button></div>
@@ -398,9 +398,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <label>Army text · quantity and unit ID per line<textarea id="army-text" rows="6" placeholder="2 FED_INF_PLT-1"></textarea></label>
       <div class="toggles"><button class="button" id="export-army">Copy army text</button><button class="button" id="check-army">Check text</button><button class="button" id="army-qr" aria-haspopup="dialog">Show full army QR</button><button class="button" id="share-army">Share army</button><button class="button" id="import-army">Import text</button><button class="button" id="army-file">Download JSON</button><label>Open JSON<input type="file" id="open-army" accept=".json"></label></div>
       </details>
-      <p id="list-feedback" role="status"></p>
+      <p id="list-feedback" role="status"></p></div>
     </details>
-    <details id="compare-panel" hidden><summary>Compare units</summary><div class="desk" id="comparison"></div></details>
+    <details name="army-toolbar" id="compare-panel" hidden><summary>Compare</summary><div class="army-flyout"><div class="desk" id="comparison"></div></div></details>
   </section>
   <div id="army-panes" class="army-panes" role="group" aria-label="Army panels">
     <button class="button" id="pane-units" aria-controls="unit-browser">Units</button>
@@ -437,7 +437,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <select id="catalog-force"></select>
       </div>
       <div class="army-fields">
-<label>Unit type<select id="category"><option value="">All types</option></select></label>
+<div class="type-field"><label for="category">Unit type</label><select id="category"><option value="">All types</option></select></div>
 <label>Collection<select id="collection"><option value="">All units</option><option value="favorite">Favorites</option><option value="recent">Recent</option><option value="owned">Owned</option></select></label>
 </div>
 <details class="catalog-checklist" id="ability-picker"><summary>Abilities · match all <span id="tag-count"></span></summary>

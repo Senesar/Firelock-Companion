@@ -153,10 +153,22 @@ function initializeChoiceSearch() {
       openWorkspaceDialog(dialog);
       query.focus();
     };
+    const integrated=id==='source'||id==='category';
+    if(integrated) {
+      trigger.classList.add('catalog-choice');
+      select.after(trigger);
+      select.addEventListener('change',()=>updateCatalogChoice(select));
+    }
     function sync() {
       if(current===select && dialog.open) dialog.close();
       trigger.hidden=select.options.length<8 || select.hidden || field.hidden;
       trigger.disabled=select.disabled;
+      if(integrated) {
+        select.classList.toggle('choice-replaced',!trigger.hidden);
+        label.htmlFor=trigger.hidden?id:trigger.id;
+        updateCatalogChoice(select);
+        return;
+      }
       if(!trigger.hidden && !trigger.isConnected) {
         const wrap=element('div','choice-field');
         field.before(wrap);
