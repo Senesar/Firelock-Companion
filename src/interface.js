@@ -174,6 +174,14 @@ function trackNavigationHeight() {
   const measure=()=>document.documentElement.style.setProperty('--nav-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
   measure();
   new ResizeObserver(measure).observe(bar,{box:'border-box'});
+  // Wrapped summaries and notices can move the toolbar without a resize.
+  const tools=control('army-tools');
+  const fitTools=()=>{
+    if(tools.offsetHeight) tools.style.setProperty('--tools-bottom',Math.ceil(tools.getBoundingClientRect().bottom)+'px');
+  };
+  const toolObserver=new ResizeObserver(fitTools);
+  for(const node of [bar,tools,control('status'),document.querySelector('#builder .intro')])
+    toolObserver.observe(node,{box:'border-box'});
   const panes=control('army-panes');
   new ResizeObserver(()=>{
     control('builder').style.setProperty('--pane-height',panes.offsetHeight+'px');

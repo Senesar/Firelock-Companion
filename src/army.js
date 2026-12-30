@@ -26,6 +26,7 @@ function priceLabel(tile) {
 // Paid commanders occupy slots before allocating free Node Teams or Captains.
 function analyzeForce(entries, cap, exceptions = false) {
   const slots = Math.ceil(cap / 100);
+  let transport=null;
   const groups = new Map();
   for (const [tile, count] of entries) {
     if (tile.blind) continue;
@@ -123,6 +124,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     if (teams || squads || ineligible) {
       const fit = Math.min(squadSeats,squads);
       const short = ineligible+squads-fit + Math.max(0,teams-(seats-fit*2));
+      transport={seats,short,noteIndex:notes.length};
       notes.push(seats+' internal transport '+(seats===1?'space':'spaces')+' · '+
         short+' infantry '+(short===1?'unit':'units')+' without seats if all embark.');
     }
@@ -147,7 +149,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
   }
-  return { total, command, slots, costs, lineCosts, warnings, notes };
+  return { total, command, slots, costs, lineCosts, warnings, notes, transport };
 }
 
 function renderAnalysis(reports) {
@@ -182,8 +184,23 @@ function renderAnalysis(reports) {
       messages.push(section);
       if(report.warnings.length) totals.push(element('span','force-warning',report.warnings[0]+
         (report.warnings.length>1?' · '+(report.warnings.length-1)+' more':'')));
-      for (const warning of report.warnings) section.append(element('p','warning','Check · ' + warning));
-      for (const note of report.notes) section.append(element('p','',note));
+      if(report.transport) {
+        const {seats,short}=report.transport;
+        const capacity=element('dl','composition-costs transport-counts');
+        capacity.append(element('dt','','Internal spaces'),element('dd','',String(seats)),
+          element('dt','','Infantry units without seats'),element('dd',short?'warning':'',String(short)));
+        section.append(element('h4','','Transport if all embark'),capacity);
+      }
+      const groups=[
+        ['Checks', report.warnings, 'warning'],
+        ['Notes', report.notes.filter((_,i)=>i!==report.transport?.noteIndex), '']
+      ];
+      for(const [title,lines,style] of groups) {
+        if(!lines.length) continue;
+        const list=element('ul','composition-notes');
+        for(const line of lines) list.append(element('li',style,line));
+        section.append(element('h4','',title),list);
+      }
     }
   }
   control('force-context').textContent=state.exceptions?' · Exceptions on':'';
