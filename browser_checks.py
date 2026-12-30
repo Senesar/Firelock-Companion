@@ -675,6 +675,7 @@ PROBE = """
       const list=control('choice-results'),dialog=control('choice-search');
       const type=value=>{query.value=value;query.dispatchEvent(new Event('input'));};
       const key=value=>query.dispatchEvent(new KeyboardEvent('keydown',{key:value,cancelable:true}));
+      assert(!select.offsetHeight&&trigger.offsetHeight&&trigger.textContent==='Sample sheet 0','one source picker');
       trigger.focus();
       trigger.click();
       assert(dialog.open && document.activeElement===query && list.children.length===30,'choice initial batch');
@@ -692,7 +693,7 @@ PROBE = """
       trigger.click();
       type('sheet 4');
       key('ArrowDown');key('ArrowDown');key('ArrowUp');key('Enter');
-      assert(!dialog.open && select.value==='demo-4' && state.source==='demo-4','commit existing change handler');
+      assert(!dialog.open && select.value==='demo-4' && state.source==='demo-4'&&trigger.textContent==='Sample sheet 4','commit existing change handler');
       trigger.click();
       const closedChoice=new Promise(done=>dialog.addEventListener('close',done,{once:true}));
       select.replaceChildren(...savedOptions);
@@ -961,6 +962,14 @@ PROBE = """
       const budgets=rosterBox.querySelectorAll('.force-budget');
       assert(budgets.length===2 && budgets[0].textContent.includes('BLUFOR') &&
         budgets[1].textContent.includes('GRAYFOR') && budgets[1].textContent.includes('/ 150 pts'),'grouped side budgets');
+      const workspaceTop=control('army-workspace').getBoundingClientRect().top;
+      control('force-options').open=true;
+      control('advice-summary').click();
+      assert(!control('force-options').open&&control('advice').open,'one toolbar panel');
+      const summaries=control('warnings').querySelectorAll('.composition-force');
+      assert(summaries.length===2&&[...summaries].every(section=>section.querySelector('dd').textContent.includes('pts')),'composition by force');
+      assert(control('army-workspace').getBoundingClientRect().top===workspaceTop,'toolbar stays in place');
+      control('advice').open=false;
       budgets[0].click();
       assert(!budgets[0].parentElement.open&&budgets[1].parentElement.open,'collapse BLUFOR independently');
       armyRow('gray').querySelector('.record-link').click();
