@@ -1555,6 +1555,20 @@ PROBE = """
             assert(byId('print-setup').offsetHeight && byId('print-checks').open,'open checks from preview');
             byId('print-checks').open=false;
           }
+          if(route==='tokens') {
+            byId('token-view-catalog').click();
+            assert(!byId('army-workspace').offsetHeight,'unused workspace collapsed');
+            const search=byId('token-query');
+            assert(search.offsetWidth && byId('token-catalog').offsetHeight,'token catalogue '+width);
+            search.value='no-matches-zzzz';
+            search.dispatchEvent(new Event('input'));
+            assert(byId('token-catalog').textContent.includes('No matching'),'token search');
+            search.value='';
+            search.dispatchEvent(new Event('input'));
+            byId('token-view-setup').click();
+            assert(byId('token-stock').offsetWidth && byId('export-tokens').offsetWidth,'token setup '+width);
+            byId('token-view-catalog').click();
+          }
           if(route==='settings') {
             for(const id of ['theme','scale']) {
               const choices=byId(id+'-choices'),field=byId(id);
