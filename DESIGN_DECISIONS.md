@@ -1,5 +1,9 @@
 # TACOM 198X — design decisions and delivery checklist
 
+## Phase 4 · Print workspace · 2026-12-30
+
+T01–T05 · Sheets opens the preview beside setup on wide displays. On phones switch between Preview, Setup and Roster. Check sheets opens the review in Setup. Keep one editable roster, one set of placement controls and the original PDF coordinates. Verify sheet fit and export access on both builds. Physical stock, touch review and the Tokens layout remain open. Defer the Army background adjustment until owner review.
+
 ## Army layout and artwork · 2026-12-30
 
 V11-08 · D02/D03 · A06/A07. Keep the active budget and workspace tabs on phones. Manage opens force tools. Content choices live under search. Replace the sheet selector and catalogue pager with incremental results and an explicit Show more fallback. Compare forces in consistent category order. Add unit portraits, a command illustration and optional background art. Keep print artwork unchanged. Physical phone and tablet review, long-list performance and the remaining workspaces are pending.

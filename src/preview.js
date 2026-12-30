@@ -277,12 +277,12 @@ function renderSheet() {
     display = state.orientation === 'portrait' ? { width: w, height: h } : { width: h, height: w };
   }
   preview.style.aspectRatio = `${display.width} / ${display.height}`;
-  preview.style.width = `min(100%, ${350 * display.width / display.height}px)`;
+  preview.style.width = `min(100%, calc(var(--sheet-height, 350px) * ${display.width / display.height}))`;
   const boundary = element('div', 'print-boundary');
   positionOnSheet(boundary, display, PaperLayouts.margin, PaperLayouts.margin,
     display.width - 2 * PaperLayouts.margin, display.height - PaperLayouts.margin - PaperLayouts.bottomMargin);
   const children = page ? page.slots.map(item => makePlacedStandee(item, page, preview)) :
-    [element('p', 'blank-paper', 'Your standees will appear here.')];
+    [element('p', 'blank-paper', 'Choose units in Armies to preview a sheet.')];
   preview.replaceChildren(boundary, ...children);
   control('sheet-page').textContent = page ? `Sheet ${state.sheetPage + 1} of ${state.pages.length} · ${page.width > page.height ? 'Landscape' : 'Portrait'}` : 'No sheets';
   control('sheet-prev').disabled = state.sheetPage === 0;

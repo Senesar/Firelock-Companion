@@ -474,31 +474,69 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     </section>
     <aside class="panel work-panel" id="sheet-panel" tabindex="-1" aria-label="Army list and print sheets">
       <div id="sheet-controls">
-      <div class="section-heading export-heading">
-        <h2 id="sheet-title">Print sheets</h2>
-        <button type="button" class="button" id="quick-review" aria-controls="print-checks">Check sheets</button>
-        <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
+      <div class="print-bar">
+        <div class="print-tabs" role="group" aria-label="Sheet workspace">
+          <button class="button" id="print-preview-tab" aria-controls="print-canvas" aria-pressed="true">Preview</button>
+          <button class="button" id="print-setup-tab" aria-controls="print-setup" aria-pressed="false">Setup</button>
+          <button class="button" id="print-roster-tab" aria-controls="builder-roster" aria-pressed="false">Roster</button>
+        </div>
+        <div class="print-actions">
+          <button type="button" class="button" id="quick-review" aria-controls="print-checks">Check sheets</button>
+          <button type="button" class="button primary" id="export-pdf" disabled>Download PDF</button>
+        </div>
       </div>
-      <div class="toggles">
-        <label class="export-option"><input type="checkbox" id="booklet-bases">Use booklet base sizes where specified (repacks sheets)</label>
-        <label class="export-option"><input type="checkbox" id="equal-blinds">Add Equal Blinds</label>
-        <button class="button" id="complete">Prepare complete packet</button>
+      <section id="print-canvas" aria-label="Sheet layout">
+        <nav class="pagination sheet-nav" aria-label="Print sheet pages">
+        <button class="button small" id="sheet-prev" aria-label="Previous print sheet" aria-controls="paper-preview" type="button">Previous</button>
+        <span id="sheet-page" role="status">No sheets</span>
+        <button class="button small" id="sheet-next" aria-label="Next print sheet" aria-controls="paper-preview" type="button">Next</button>
+      </nav>
+        <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
+        <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>
       </div>
-      <div id="layout-start" hidden>
-        <button type="button" class="button" id="play-layout">Start with this layout</button>
-        <small>Use the entire army and its current blind IDs, including sheets outside a reprint.</small>
+        <div class="placement-tools">
+        <label class="export-option"><input type="checkbox" id="tap-move">Tap to move</label>
+        <button class="button" id="placement-undo" disabled>Undo move</button>
+        <button class="button" id="placement-redo" disabled>Redo move</button>
+        <span id="placement-status" role="status"></span>
       </div>
-      <p class="sheet-helper" id="sheet-estimate" role="status"></p>
+      <div class="placement-tools" id="tap-tools" hidden>
+        <button class="button" id="tap-place">Place on this sheet</button>
+        <button class="button" id="tap-cancel">Cancel move</button>
+      </div>
+        <details class="placement-guide"><summary>Moving standees</summary><p class="sheet-helper" id="placement-help">With Tap to move, select a piece, change sheets if needed and tap the destination. Repacking clears move history. Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p></details>
+      </section>
+      <section id="print-setup" aria-labelledby="sheet-title">
+        <h2 id="sheet-title">Sheet setup</h2>
+        <div class="sheet-options">
+        <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+        <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
+        <button class="button small" id="repack" type="button" disabled>Repack</button>
+      </div>
+      <label class="export-option"><input type="checkbox" id="condensed"> Condensed</label>
+        <div class="toggles">
+        <label class="export-option"><input type="checkbox" id="booklet-bases">Use booklet bases and repack</label>
+        <label class="export-option"><input type="checkbox" id="equal-blinds">Add matching blinds</label>
+        
+      </div>
+        <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
+        <p class="sheet-helper" id="sheet-estimate" role="status"></p>
       <p id="component-note" class="sheet-helper"></p>
-      <details class="print-tools"><summary>Packet contents</summary>
+        <button class="button" id="complete">Prepare complete packet</button>
+        <details class="print-tools"><summary>Packet contents</summary>
         <div class="toggles">
           <label class="export-option"><input type="checkbox" id="print-roster">Army roster</label>
           <label class="export-option"><input type="checkbox" id="unit-reference">Unit references</label>
           <label class="export-option"><input type="checkbox" id="blind-key">Private blind key (included in unit key)</label>
           <label class="export-option"><input type="checkbox" id="instructions">Scenario summary</label>
         </div>
+<label class="export-option"><input type="checkbox" id="include-key"> Unit key with blind locations and Avery 5160 ID labels</label>
+      <p class="sheet-helper">Print the ID label pages on 5160 stock. Cut each sticker along the outlines. Print at 100%.</p>
+      <label class="export-option"><input type="checkbox" id="include-kill"> Add color kill table</label>
+      <label class="export-option"><input type="checkbox" id="include-tokens" disabled> Add selected token sheets</label>
         <p class="sheet-helper">Each force gets separate private pages. The unit key includes paired blind locations.</p>
-        <h3>Suggested tokens</h3>
+        </details>
+        <details class="print-tools"><summary>Suggested tokens</summary>
         <div class="toggles">
           <label class="export-option"><input type="checkbox" id="auto-casualties">Infantry casualties</label>
           <label class="export-option"><input type="checkbox" id="auto-wrecks">Vehicle and aircraft wrecks</label>
@@ -510,7 +548,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <p class="sheet-helper">Edit the suggested quantities under Tokens. Use plain paper for full-size wrecks and emplacements.</p>
         <button id="reset-markers" class="button">Reset suggestion overrides</button>
       </details>
-      <details class="print-tools"><summary>Printer and cutting options</summary>
+        <details class="print-tools"><summary>Printer and cutting options</summary>
         <div class="army-fields">
           <label>Profile<select id="printer"></select></label>
           <label>Profile name<input id="printer-name" maxlength="50"></label>
@@ -529,42 +567,17 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <label>Token page<input type="number" min="1" value="1" id="cut-page"></label>
         <button class="button" id="svg">Cut SVG</button></div>
       </details>
-      <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
-
-      <details class="print-tools" id="print-checks"><summary>Print checks and label alignment</summary>
+        <details class="print-tools" id="print-checks"><summary>Print checks and label alignment</summary>
       <p>Check the current selection after changing placement or settings. Use plain paper for alignment proofs.</p>
       <div class="toggles"><button class="button" id="review-job">Check selection</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
       <p tabindex="-1" id="print-review" class="weapon-lines" role="status"></p></details>
-      <div class="sheet-options">
-        <label>Paper<select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
-        <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
-        <button class="button small" id="repack" type="button" disabled>Repack</button>
+        <div id="layout-start" hidden>
+        <button type="button" class="button" id="play-layout">Start with this layout</button>
+        <small>Play uses the full army and its current blind IDs, even for a reprint.</small>
       </div>
-      <label class="export-option"><input type="checkbox" id="condensed"> Condensed</label><nav class="pagination sheet-nav" aria-label="Print sheet pages">
-        <button class="button small" id="sheet-prev" aria-label="Previous print sheet" aria-controls="paper-preview" type="button">Previous</button>
-        <span id="sheet-page" role="status">No sheets</span>
-        <button class="button small" id="sheet-next" aria-label="Next print sheet" aria-controls="paper-preview" type="button">Next</button>
-      </nav>
-      <div class="placement-tools">
-        <label class="export-option"><input type="checkbox" id="tap-move">Tap to move</label>
-        <button class="button" id="placement-undo" disabled>Undo move</button>
-        <button class="button" id="placement-redo" disabled>Redo move</button>
-        <span id="placement-status" role="status"></span>
+      </section>
       </div>
-      <div class="placement-tools" id="tap-tools" hidden>
-        <button class="button" id="tap-place">Place on this sheet</button>
-        <button class="button" id="tap-cancel">Cancel move</button>
-      </div>
-      <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
-        <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>
-      </div>
-      <label class="export-option"><input type="checkbox" id="include-key"> Unit key with blind locations and Avery 5160 ID labels</label>
-      <p class="sheet-helper">Print the ID label pages on 5160 stock. Cut each sticker along the outlines. Print at 100%.</p>
-      <label class="export-option"><input type="checkbox" id="include-kill"> Add color kill table</label>
-      <label class="export-option"><input type="checkbox" id="include-tokens" disabled> Add selected token sheets</label>
-      <details class="placement-guide"><summary>Moving standees</summary><p class="sheet-helper" id="placement-help">With Tap to move, select a piece, change sheets if needed and tap the destination. Repacking clears move history. Drag onto a standee to swap or move it aside. Drop on a sheet number, or hover there to switch sheets before placing. Use arrows to nudge, Shift + arrows for larger steps, or Shift + Page Up / Page Down to move to the previous or next sheet.</p></details>
-      </div>
-      <div class="roster">
+      <div class="roster" id="builder-roster">
         <button id="edit-army" aria-controls="army-tools unit-browser" class="button edit-army">Edit army</button>
         <div class="section-heading"><h2>Army list</h2><span id="roster-count">0 units</span></div>
         <div class="quantity-history" role="group" aria-label="Army tools">

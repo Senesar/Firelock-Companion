@@ -1364,3 +1364,83 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   body:has(> #builder:not([hidden],.printing)) > .workspace-bars { flex:none; }
   body > #builder:not([hidden],.printing) { width:100%; flex:1 1 0; height:auto; min-height:0; }
 }
+
+/* Print shares the live roster and page geometry with Armies. Only the
+   preview scale changes with the viewport. PDF measurements stay in points. */
+#builder.printing { max-width:140rem; padding-inline:clamp(.35rem,1.25vw,1.25rem); }
+.printing .intro { align-items:center; gap:.4rem; padding-block:.3rem; }
+.printing .intro > :first-child { display:flex; gap:.85rem; align-items:baseline; flex-wrap:wrap; }
+.printing #workspace-heading { font-size:1.55rem; }
+.printing #selection-summary { margin:0; color:var(--muted); }
+.printing .builder-switch { gap:0; }
+.printing .builder-switch button { border-radius:0; }
+.printing #sheet-panel {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+  gap:.4rem; padding:0; background:transparent; border:0;
+}
+.printing #sheet-controls { display:contents; }
+.print-bar,.print-tabs,.print-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.print-bar {
+  grid-column:1/-1; justify-content:space-between; padding:.3rem;
+  background:var(--paper); border:1px solid var(--line);
+}
+.print-tabs { gap:0; }
+.print-tabs .button { border-radius:0; border:0; border-bottom:3px solid transparent; background:transparent; }
+.print-tabs .button[aria-pressed=true] { border-bottom-color:var(--action); background:var(--hover); color:var(--ink); }
+.printing :is(#print-setup,#print-canvas,#builder-roster) {
+  min-width:0; min-height:0; margin:0; padding:.65rem; overflow:auto; overscroll-behavior:contain;
+  background:var(--paper); border:1px solid var(--line); overflow-wrap:anywhere;
+}
+.printing #sheet-panel:not([data-print-pane=roster]) #builder-roster,
+.printing #sheet-panel:not([data-print-pane=setup]) #print-setup { display:none; }
+.printing #print-canvas {
+  display:flex; flex-direction:column; gap:.4rem; padding:.4rem;
+}
+#print-canvas > * { flex:none; margin:0; }
+#print-canvas .sheet-nav { position:static; flex-wrap:nowrap; justify-content:space-between; padding:0; }
+#print-canvas #sheet-page { order:0; flex:1; min-width:0; }
+#print-canvas #targets:empty,#placement-status:empty { display:none; }
+#print-canvas #preview-area {
+  flex:1 0 14rem; container-type:size; padding:.6rem; background:var(--surface); border-radius:2px;
+}
+#print-canvas #paper-preview { --sheet-height:100cqh; flex:none; }
+#print-canvas .placement-tools { gap:.4rem; }
+#print-canvas .placement-tools .button { flex:0 1 auto; min-height:44px; }
+#print-canvas .placement-guide > summary,#print-setup summary {
+  padding:.6rem .2rem; min-height:44px; font-size:1rem; letter-spacing:normal; text-transform:none;
+}
+#print-setup .sheet-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); margin:.5rem 0; }
+#print-setup :is(label,select,.sheet-helper) { font-size:var(--type-label); }
+#print-setup :is(.sheet-helper,.print-tools) { margin:.35rem 0; }
+#print-setup .toggles { gap:.2rem .8rem; }
+#print-setup #sheet-estimate { font-variant-numeric:tabular-nums; font-weight:650; color:var(--heading); }
+#print-setup #complete { margin-block:.5rem; }
+#print-setup :is(input,select,button) { max-width:100%; min-width:0; }
+#print-setup .export-option input { flex-shrink:0; }
+.printing #roster-items { max-height:none; overflow:visible; }
+@media screen {
+  #builder.printing:has(#sheet-controls:not([hidden])) {
+    display:flex; flex-direction:column; height:calc(100dvh - var(--nav-height,62px)); padding-bottom:.35rem;
+  }
+  .printing:has(#sheet-controls:not([hidden])) > :is(.intro,#status) { flex:none; }
+  .printing #status:not(:empty) { max-height:12dvh; overflow:auto; margin:.25rem 0; }
+  .printing .workspace { min-height:0; flex:1 1 0; }
+  .printing #sheet-panel { height:100%; }
+}
+@media (min-width:56rem) {
+  .printing #sheet-panel:not([data-print-pane=preview]) { grid-template-columns:minmax(0,1fr) clamp(21rem,33%,33rem); }
+}
+@media (max-width:55.999rem) {
+  .printing #sheet-panel:not([data-print-pane=preview]) #print-canvas { display:none; }
+  .printing .intro > :first-child { display:none; }
+  .printing .builder-switch { width:100%; }
+  .print-tabs,.print-actions { flex:1 1 17rem; }
+  .print-bar .button { flex:1 1 auto; padding-inline:.35rem; min-height:44px; }
+  #print-canvas .sheet-nav .button { padding-inline:.35rem; }
+  #print-canvas .placement-tools .button { flex:auto; }
+}
+@media (max-height:30rem) {
+  .printing #sheet-panel { height:auto; grid-template-rows:auto auto; }
+  #builder.printing:has(#sheet-controls:not([hidden])) { height:auto; }
+  .printing #print-canvas #preview-area { flex-basis:65dvh; }
+}

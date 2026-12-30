@@ -837,6 +837,8 @@ PROBE = """
     const enteredPrint=new Promise(done=>window.addEventListener('hashchange',done,{once:true}));
     location.hash='#print';
     await enteredPrint;
+    control('print-roster-tab').click();
+    assert(control('builder-roster').offsetHeight,'editable print roster');
     state.roster=new Map([['blue:FED_INF_PLT-1',2],['gray:FED_INF_PLT-1',1]]);
     renderRoster();
     const armyRow=side=>control('roster-items').querySelector('[data-side="'+side+'"]');
@@ -1101,6 +1103,7 @@ PROBE = """
     state.pages=PaperLayouts.arrange(Array.from({length:24},(_,ordinal)=>({...printTile,ordinal})),'letter','portrait');
     state.sheetPage=0;
     renderSheet();
+    control('print-preview-tab').click();
     checkPager('sheet');
     const placedButtons=()=>control('paper-preview').querySelectorAll('.placed');
     const firstSlot=state.pages[0].slots[0];
@@ -1535,6 +1538,22 @@ PROBE = """
             const style=view.getComputedStyle(field);
             probe.font=style.fontSize+' '+style.fontFamily;
             assert(field.clientWidth>=probe.measureText('999').width+2,'three digit quantity '+width+' '+scale);
+          }
+          if(route==='print') {
+            for(const [key,id] of [['roster','builder-roster'],['setup','print-setup'],['preview','print-canvas']]) {
+              byId('print-'+key+'-tab').click();
+              const box=byId(id), rect=box.getBoundingClientRect();
+              assert(rect.height>0 && rect.bottom<=height+2 && box.scrollWidth<=box.clientWidth+2,
+                'print pane '+key+' '+[width,scale,rect.height,rect.bottom,box.scrollWidth,box.clientWidth]);
+              assert(byId('export-pdf').offsetHeight && byId('quick-review').offsetHeight,'print actions '+width);
+            }
+            const proof=byId('paper-preview').getBoundingClientRect();
+            const frameBox=byId('preview-area').getBoundingClientRect();
+            assert(proof.width>0 && proof.height>0 && proof.width<=frameBox.width+1 &&
+              proof.height<=frameBox.height+1,'paper fits '+[width,scale,proof.width,proof.height,frameBox.width,frameBox.height]);
+            byId('quick-review').click();
+            assert(byId('print-setup').offsetHeight && byId('print-checks').open,'open checks from preview');
+            byId('print-checks').open=false;
           }
           if(route==='settings') {
             for(const id of ['theme','scale']) {
