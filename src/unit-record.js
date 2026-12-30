@@ -9,6 +9,7 @@ let localUnitArt = new Map();
 function unitIllustration(tile,large=false) {
   const art=localUnitArt.get(unitArtKey(tile));
   if(art) return art;
+  if(tile.profile?.illustrationUrl) return tile.profile.illustrationUrl;
   const book=tile.booklet;
   return (large ? book?.artUrl : book?.thumbUrl) || book?.artUrl || book?.thumbUrl || tile.thumbUrl;
 }

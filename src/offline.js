@@ -12,7 +12,7 @@ async function fetchPack(summary=false) {
   if(!/^[a-f0-9]{20}$/.test(pack.revision)||!Number.isSafeInteger(pack.size)) throw Error('Invalid version.');
   if(summary) return pack;
   if(!/^[a-f0-9]{64}$/.test(pack.sha256)||
-    !Array.isArray(pack.paths)||!pack.paths.length||!pack.paths.every(p=>/^assets\/[a-f0-9]{24}\.(?:jpg|js|wasm)$/.test(p)))
+    !Array.isArray(pack.paths)||!pack.paths.length||!pack.paths.every(p=>/^assets\/[a-f0-9]{24}\.(?:jpg|webp|js|wasm)$/.test(p)))
     throw Error('Invalid download list.');
   return pack;
 }

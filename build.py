@@ -61,6 +61,13 @@ def catalog(version, spec):
     game = dict(version=version, factions=factions)
     details = read_data(spec['supplement'])
     profiles = read_data(spec['profiles'])
+    # Display art belongs to a profile, independent of print variants and saves.
+    if 'illustrations' in spec:
+        for faction, artwork in read_data(spec['illustrations']).items():
+            for name, path in artwork.items():
+                if not path.endswith('.webp') or name not in profiles.get(faction, {}):
+                    raise ValueError(f'Invalid illustration for {faction} / {name}')
+                profiles[faction][name]['illustrationUrl'] = path
     for faction, units in profiles.items():
         if faction not in factions:
             raise ValueError(f'Unknown faction {faction}')
@@ -109,7 +116,7 @@ def asset_paths(value):
             yield from asset_paths(item)
     elif isinstance(value, dict):
         for key, item in value.items():
-            if key in ('artUrl', 'thumbUrl'):
+            if key in ('artUrl', 'thumbUrl', 'illustrationUrl'):
                 yield item
             else:
                 yield from asset_paths(item)
@@ -118,7 +125,7 @@ def asset_paths(value):
 def write_entry(archive, name, content):
     # Fixed timestamps and sorted inputs keep repeated builds comparable.
     info = ZipInfo(name)
-    if not name.endswith('.jpg'):
+    if not name.endswith(('.jpg', '.webp')):
         info.compress_type = ZIP_DEFLATED
     archive.writestr(info, content)
 
@@ -131,7 +138,7 @@ def build(out, *, offline=False):
     data = dict(defaultVersion=game['version'], editions=editions)
     paths = sorted(set(asset_paths(data)))
     for path in paths:
-        if not re.fullmatch(r'assets/[a-f0-9]{24}\.jpg', path):
+        if not re.fullmatch(r'assets/[a-f0-9]{24}\.(?:jpg|webp)', path):
             raise ValueError(path)
         content = (ROOT / path).read_bytes()
         if hashlib.sha256(content).hexdigest()[:24] != Path(path).stem:
