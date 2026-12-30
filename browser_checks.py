@@ -657,9 +657,17 @@ PROBE = """
       for(let i=0;i<100&&!previous.disabled;i++) previous.click();
       assert(previous.disabled&&document.activeElement===next,prefix+' first page focus');
     };
-    checkPager('catalog');
     {
-      const select=control('source'),savedOptions=[...select.children],savedValue=select.value;
+      const grid=control('catalog'), first=grid.querySelector('.unit-card');
+      const before=grid.querySelectorAll('.unit-card').length;
+      assert(!control('catalog-more').hidden && !document.getElementById('source'),'continuous catalogue without sheet picker');
+      control('catalog-more').click();
+      assert(grid.querySelectorAll('.unit-card').length>before && first===grid.querySelector('.unit-card'),'append without replacing earlier units');
+      state.catalogPage=0;
+      renderCatalog();
+    }
+    {
+      const select=control('category'),savedOptions=[...select.children],savedValue=select.value;
       const filters=select.closest('details'),wasOpen=filters.open;
       filters.open=true;
       const folder=document.createElement('optgroup');
@@ -671,11 +679,11 @@ PROBE = """
       unavailable.disabled=true;
       select.replaceChildren(folder,excluded,unavailable);
       await Promise.resolve();
-      const trigger=control('source-search-options'),query=control('choice-query');
+      const trigger=control('category-search-options'),query=control('choice-query');
       const list=control('choice-results'),dialog=control('choice-search');
       const type=value=>{query.value=value;query.dispatchEvent(new Event('input'));};
       const key=value=>query.dispatchEvent(new KeyboardEvent('keydown',{key:value,cancelable:true}));
-      assert(!select.offsetHeight&&trigger.offsetHeight&&trigger.textContent==='Sample sheet 0','one source picker');
+      assert(!select.offsetHeight&&trigger.offsetHeight&&trigger.textContent==='Sample sheet 0','one type picker');
       trigger.focus();
       trigger.click();
       assert(dialog.open && document.activeElement===query && list.children.length===30,'choice initial batch');
@@ -693,7 +701,7 @@ PROBE = """
       trigger.click();
       type('sheet 4');
       key('ArrowDown');key('ArrowDown');key('ArrowUp');key('Enter');
-      assert(!dialog.open && select.value==='demo-4' && state.source==='demo-4'&&trigger.textContent==='Sample sheet 4','commit existing change handler');
+      assert(!dialog.open && select.value==='demo-4' && trigger.textContent==='Sample sheet 4','commit existing change handler');
       trigger.click();
       const closedChoice=new Promise(done=>dialog.addEventListener('close',done,{once:true}));
       select.replaceChildren(...savedOptions);
@@ -1077,7 +1085,7 @@ PROBE = """
       const paper=css('#paper-preview').backgroundColor;
       assert(contrast(css('.blank-paper').color,paper)>=4.5,theme+' blank paper text');
       assert(contrast(css('.print-boundary').borderTopColor,paper)>=3,theme+' margin guide');
-      for(const selector of ['#edit-army','#find-open','#version','#catalog-next']) {
+      for(const selector of ['#edit-army','#find-open','#version','#catalog-more']) {
         const style=css(selector);
         assert(contrast(style.color,style.backgroundColor)>=4.5,theme+' control '+selector);
       }
@@ -1505,9 +1513,10 @@ PROBE = """
           if(route==='builder') {
             const bar=doc.querySelector('.routes');
             await waitFor(()=>Math.abs(parseFloat(view.getComputedStyle(doc.documentElement).getPropertyValue('--nav-height'))-bar.offsetHeight)<=1,10,'navigation measured');
+            if(byId('army-menu').offsetHeight && byId('army-menu').getAttribute('aria-expanded')==='false') byId('army-menu').click();
             const pane=byId('unit-browser'),armyBox=byId('army-workspace').getBoundingClientRect();
             assert(view.getComputedStyle(pane).overscrollBehaviorY==='contain'&&view.getComputedStyle(byId('roster-items')).overscrollBehaviorY==='contain','local scroll '+width);
-            assert(armyBox.height>0&&armyBox.bottom<=height+2,'bounded Army workspace '+width+' '+scale+' '+armyBox.bottom);
+            assert(armyBox.height>0&&armyBox.bottom<=height+2,'bounded Army workspace '+width+' '+scale+' '+armyBox.bottom+' '+JSON.stringify([...doc.querySelectorAll('body > :not([hidden]),#builder > :not([hidden])')].filter(n=>n.offsetHeight).map(n=>[n.id||n.className,n.offsetHeight,n.offsetTop])));
             assert(!byId('jump').offsetHeight,'single Sheets action');
             for(const id of ['force-options','advice','library-panel']) {
               const tool=byId(id);
@@ -1520,10 +1529,8 @@ PROBE = """
               tool.open=false;
             }
             const field=byId('catalog').querySelector('.quantity-input');
-            const pager=byId('catalog-prev').parentElement;
-            assert(parseFloat(view.getComputedStyle(pager).top)===0,'pager aligns with local scroll area '+width);
-            assert(byId('catalog-prev').offsetTop===byId('catalog-next').offsetTop,'single-line pager '+width);
-            await waitFor(()=>parseFloat(view.getComputedStyle(field).scrollMarginTop)>=bar.offsetHeight+pager.offsetHeight,20,'catalog focus clearance '+width);
+            assert(byId('content-picker').offsetHeight>0,'content picker beneath search '+width);
+            await waitFor(()=>parseFloat(view.getComputedStyle(field).scrollMarginTop)>=bar.offsetHeight,20,'catalog focus clearance '+width);
             const probe=doc.createElement('canvas').getContext('2d');
             const style=view.getComputedStyle(field);
             probe.font=style.fontSize+' '+style.fontFamily;

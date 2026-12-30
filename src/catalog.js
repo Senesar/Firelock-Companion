@@ -15,10 +15,8 @@ function filterChoices(kind) {
 }
 
 function applyFactionFilter() {
-  state.source='';
   state.catalogPage=0;
   control('faction-count').textContent=state.selectedFactions.size||'All';
-  renderSourceOptions();
   renderCatalog();
 }
 
@@ -54,12 +52,6 @@ function renderFactionFilters() {
   }
 }
 
-function renderSourceOptions() {
-  const sources = new Set(catalog.filter(tile => visibleInCatalog(tile)).map(tile => tile.sheet));
-  if (state.source && !sources.has(state.source)) state.source = '';
-  control('source').replaceChildren(new Option('All source sheets', ''), ...[...sources].sort().map(name => new Option(name, name)));
-  control('source').value = state.source;
-}
 
 function renderForceControl() {
   control('army-side').value = state.catalogSide;
@@ -253,11 +245,11 @@ function updateCatalogChoice(select) {
   if(!trigger?.classList.contains('catalog-choice')) return;
   const value=select.selectedOptions[0]?.textContent||'Choose';
   trigger.textContent=value;
-  trigger.setAttribute('aria-label',({source:'Source sheet',category:'Unit type',preset:'Scenario'}[select.id])+' · '+value);
+  trigger.setAttribute('aria-label',({category:'Unit type',preset:'Scenario'}[select.id])+' · '+value);
 }
 
 function renderActiveFilters() {
-  for(const id of ['source','category']) updateCatalogChoice(control(id));
+  updateCatalogChoice(control('category'));
   const row=control('active-filters');
   const chips=[];
   function add(title,remove) {
@@ -276,9 +268,7 @@ function renderActiveFilters() {
   for(const name of state.selectedFactions) add(name,()=>{
     state.selectedFactions.delete(name);
     renderFactionFilters();
-    renderSourceOptions();
   });
-  if(state.source) add(state.source,()=>{control('source').value=state.source='';});
   for(const id of ['category','collection']) {
     const select=control(id);
     if(select.value) add(select.selectedOptions?.[0]?.textContent||select.value,()=>{select.value='';});
@@ -296,12 +286,11 @@ function renderActiveFilters() {
   if(chips.length>1) {
     const clear=element('button','button small','Clear filters');
     clear.onclick=()=>{
-      state.search=state.source='';
+      state.search='';
       state.selectedFactions.clear();
       control('faction-query').value=control('ability-query').value='';
       for(const id of ['search','category','collection']) control(id).value='';
       renderFactionFilters();
-      renderSourceOptions();
       control('reset-tags').click();
       control('search').focus();
     };
@@ -311,14 +300,35 @@ function renderActiveFilters() {
   row.hidden=!chips.length;
 }
 
+let catalogMatches=[];
+function appendCatalogBatch(focusFirst=false,reset=false) {
+  const matches=catalogMatches;
+  const start=reset?0:(state.catalogPage+1)*pageSize;
+  if(!reset && start>=matches.length) return;
+  if(!reset) state.catalogPage++;
+  const end=Math.min((state.catalogPage+1)*pageSize,matches.length);
+  const cards=[];
+  let previous=matches[start-1]?.category;
+  for(const tile of matches.slice(start,end)) {
+    if(tile.category!==previous) cards.push(element('h3','group-label',tile.category));
+    previous=tile.category;
+    cards.push(renderCard(tile));
+  }
+  const grid=control('catalog');
+  if(reset) grid.replaceChildren(...(cards.length?cards:[element('p','empty catalog-empty','No units match these filters.')]));
+  else grid.append(...cards);
+  control('catalog-more').hidden=end>=matches.length;
+  control('catalog-page').textContent=matches.length?end+' of '+matches.length+' units':'0 results';
+  if(focusFirst) cards.find(card=>card.querySelector('.record-link'))?.querySelector('.record-link').focus();
+}
 function renderCatalog() {
+  control('content-selection').textContent=['Core',state.showScenario?'Scenarios':'',state.expanded?'Antipodes':''].filter(Boolean).join(' + ');
   renderActiveFilters();
   const tokens = state.search.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = [];
   for (const [, options] of groups) {
     const visible = options.filter(tile => {
       if (!matchesArmyFilter(tile) || !visibleInCatalog(tile)) return false;
-      if (state.source && tile.sheet !== state.source) return false;
       const text = tile.searchText;
       return tokens.every(token => text.includes(token));
     });
@@ -329,19 +339,11 @@ function renderCatalog() {
     ? 'Show '+matches.length+(matches.length===1?' unit':' units') : 'Return to search';
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   state.catalogPage = Math.min(state.catalogPage, pages - 1);
-  const start = state.catalogPage * pageSize;
-  const cards = [];
-  let previous;
-  for (const tile of matches.slice(start, start + pageSize)) {
-    if (tile.category !== previous) cards.push(element('h3', 'group-label', tile.category));
-    previous = tile.category;
-    cards.push(renderCard(tile));
-  }
-  if (!cards.length) cards.push(element('p', 'empty catalog-empty', 'No standees match these filters.'));
-  control('catalog').replaceChildren(...cards);
+  catalogMatches=matches;
+  appendCatalogBatch(false,true);
   // Preview the first result until the user makes an explicit choice.
   // Leave the active phone tab, edit side, history and roster untouched.
-  const first=matches[start];
+  const first=matches[0];
   const opener=control('catalog').querySelector('.record-link');
   if(inspected && ((inspected.tile.antipodes&&!state.expanded)||
       (inspected.tile.scenario&&!state.showScenario))) resetArmyRecord('units');
@@ -352,9 +354,15 @@ function renderCatalog() {
     } else inspected.opener=opener;
   }
   syncRecord();
-  control('catalog-page').textContent = matches.length ? `${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length}` : '0 results';
-  control('catalog-prev').disabled = state.catalogPage === 0;
-  control('catalog-next').disabled = state.catalogPage >= pages - 1;
+}
+
+function rosterPortrait(tile,style) {
+  const image=element('img',style);
+  image.alt='';
+  image.loading='lazy';
+  image.decoding='async';
+  image.src=assetSource(unitIllustration(tile));
+  return image;
 }
 
 function renderRoster() {
@@ -402,6 +410,9 @@ function renderRoster() {
     const count=units.reduce((sum,{tile})=>sum+groupQuantity(tile,side),0);
     const names=[...new Set(units.map(({tile})=>tile.faction))];
     header.append(element('span','force-identity',names.join(', ')+' · '+count+(count===1?' unit':' units')));
+    const emblem=units.find(({tile})=>tile.category==='Command' && tile.profile?.illustrationUrl)
+      || units.find(({tile})=>tile.profile?.illustrationUrl);
+    if(emblem) header.append(rosterPortrait(emblem.tile,'force-art'));
     section.append(header);
     rows.push(section);
     for(const {tile} of units) {
@@ -409,6 +420,7 @@ function renderRoster() {
       row.dataset.group = tile.groupId;
       row.dataset.side = side;
       const desc = element('div', 'roster-description');
+      if(!tile.proxy) desc.append(rosterPortrait(tile,'roster-art'));
       const line=report.lineCosts.get(tile.groupId)||0;
       desc.append(recordLink(tile,side,'force'),element('small','',tile.faction+' · '+tile.category));
       const subtotal=element('strong','roster-subtotal',line+' pts');
@@ -440,7 +452,6 @@ function updateExpansion() {
   if (activeFactions().includes(selected)) control('token-faction').value=selected;
   control('total-catalog').textContent=groups.filter(([,tiles])=>state.expanded || !tiles[0].antipodes).length+' unit types';
   renderFactionFilters();
-  renderSourceOptions();
   renderCatalog();
   renderTokenCatalog();
 }

@@ -153,7 +153,7 @@ function analyzeForce(entries, cap, exceptions = false) {
 }
 
 function renderAnalysis(reports) {
-  const totals = [], messages = [];
+  const totals = [], messages = [], tables=[];
   let checks=0;
   let sum = 0;
   for (const side of ['', 'blue', 'gray']) {
@@ -169,6 +169,8 @@ function renderAnalysis(reports) {
     sum += report.total;
     const label = sideLabel(side);
     const balance = cap-report.total;
+    if(side===state.catalogSide) totals.push(element('strong','compact-budget',
+      (side==='blue'?'BLUFOR':side==='gray'?'GRAYFOR':'Army')+' · '+report.total+'/'+cap+' pts'+(balance<0?' · '+(-balance)+' over':'')));
     totals.push(element('strong','',label + ' · ' + report.total + '/' + cap + ' pts · ' +
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
 
@@ -177,8 +179,7 @@ function renderAnalysis(reports) {
       const slots=report.command+(state.exceptions?'':' / '+report.slots);
       section.append(element('h3','',label),element('p','composition-command','TACOM slots filled · '+slots));
       const costs=element('dl','composition-costs');
-      for(const [type,points] of report.costs)
-        costs.append(element('dt','',type),element('dd','',points+' pts'));
+      tables.push({costs,report});
       section.append(costs);
       checks+=report.warnings.length;
       messages.push(section);
@@ -198,13 +199,21 @@ function renderAnalysis(reports) {
       for(const [title,lines,style] of groups) {
         if(!lines.length) continue;
         const list=element('ul','composition-notes');
+        list.classList.add(title==='Checks'?'checks-list':'notes-list');
         for(const line of lines) list.append(element('li',style,line));
-        section.append(element('h4','',title),list);
+        section.append(element('h4',title==='Checks'?'checks-title':'notes-title',title),list);
       }
     }
   }
+  const types=new Set(tables.flatMap(({report})=>[...report.costs.keys()]));
+  for(const type of new Set([...categories,...types])) {
+    if(!types.has(type)) continue;
+    for(const {costs,report} of tables)
+      costs.append(element('dt','',type),element('dd','',(report.costs.get(type)||0)+' pts'));
+  }
   control('force-context').textContent=state.exceptions?' · Exceptions on':'';
   control('breakdown').replaceChildren(...totals);
+  control('force-detail').textContent=totals.filter(item=>item.className!=='compact-budget').map(item=>item.textContent).join('\n');
   control('warnings').replaceChildren(...messages);
   control('advice').hidden = !messages.length;
   control('advice-summary').textContent=checks?'Composition ('+checks+')':'Composition';

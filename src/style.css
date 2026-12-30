@@ -1185,9 +1185,11 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 }
 
 /* A local contour drawing and survey grid keep the mastheads low contrast. */
-:is(#home,#scenarios) {
+:root {
   --contours:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20500%20230%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%239ba792%22%20stroke-opacity%3D%22.23%22%3E%3Cpath%20transform%3D%22translate(0%200)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(14%20-4)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(28%20-8)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(42%20-12)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(56%20-16)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(70%20-20)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(84%20-24)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(98%20-28)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(112%20-32)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(126%20-36)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(140%20-40)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(154%20-44)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(168%20-48)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(182%20-52)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3Cpath%20transform%3D%22translate(196%20-56)%22%20d%3D%22M50%20-120%20C45%2020%20235%20-30%20175%2090%20S-10%20120%2045%20350%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --survey:linear-gradient(#87988b15 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#87988b15 1px,transparent 1px);
+}
+:is(#home,#scenarios) {
   padding-block:clamp(.65rem,2vw,1.5rem);
 }
 #home .desk .home-army, #scenarios #preset-details {
@@ -1254,4 +1256,111 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 @media (max-height:30rem) {
   #army-tools #breakdown { max-height:2.8rem; overflow:auto; padding-block:.15rem; }
   #army-tools > details > summary { padding-block:.35rem; }
+}
+
+/* Army workspace. Keep decoration separate from controls and print output. */
+@media screen {
+  body::before {
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:var(--field-art,none) right 4vw bottom 5vh / min(62vw,62rem) auto no-repeat,
+               var(--contours) center / 48rem auto;
+    opacity:.1; filter:grayscale(.6);
+  }
+  #builder:not(.printing) { padding-inline:clamp(.35rem,1.2vw,1.4rem); padding-bottom:.25rem; }
+  #builder:not(.printing) .intro { padding-block:.25rem; }
+  #builder:not(.printing) :is(#army-tools,.army-panes) { margin-bottom:.3rem; }
+  #builder:not(.printing) #army-workspace { gap:.4rem; }
+  #army-tools #breakdown { padding-block:.2rem; gap:.1rem; }
+  #army-tools { background:linear-gradient(90deg,var(--paper) 10%,transparent),var(--contours) center/44rem,var(--paper); }
+}
+#army-menu,.compact-budget,.compact-cost { display:none; }
+#catalog-more { margin-block:.5rem; width:100%; }
+#catalog { --pager-height:0px; }
+#content-picker > summary,.weapon-legend > summary,.roster-management > summary {
+  cursor:pointer; padding-block:.55rem; min-height:44px; font-weight:650;
+  text-transform:none; letter-spacing:normal; color:var(--heading);
+}
+#content-picker label { display:flex; align-items:center; gap:.6rem; }
+#content-selection { color:var(--muted); }
+.record-actions .stepper:last-child:focus-visible { outline-color:var(--on-action); }
+.roster-force > .force-budget { position:relative; isolation:isolate; overflow:hidden; }
+.force-art {
+  position:absolute; inset:0 0 0 auto; z-index:-1; width:55%; height:100%;
+  object-fit:contain; opacity:.14; pointer-events:none;
+}
+.roster-art { width:3.25rem; height:3.25rem; object-fit:contain; background:#deddd2; border-radius:2px; }
+#roster-items .roster-description:has(.roster-art) { grid-template-columns:auto minmax(0,1fr); column-gap:.55rem; }
+.roster-description .roster-art { grid-row:1/6; align-self:center; }
+.roster-description:has(.roster-art) > :not(img) { grid-column:2; }
+#roster-items .roster-row { padding:.45rem; gap:.25rem; }
+.roster-management > summary { text-align:end; }
+.roster-management[open] { padding-bottom:.4rem; }
+:root:is([data-reduce-art=true],[data-theme=contrast]) body::before,
+:root:is([data-reduce-art=true],[data-theme=contrast]) .force-art { display:none; }
+:root:is([data-reduce-art=true],[data-theme=contrast]) #army-tools { background:var(--paper); }
+@container roster (width < 18rem) {
+  .roster-art { width:2.5rem; height:2.5rem; }
+}
+@supports (grid-template-rows:subgrid) {
+  @container army (min-width:43rem) {
+    #warnings { row-gap:0; }
+    .composition-force { display:grid; grid-row:span 9; grid-template-rows:subgrid; }
+    .composition-force > h3 { grid-row:1; }
+    .composition-command { grid-row:2; }
+    .composition-costs { grid-row:3; align-content:start; }
+    .composition-force > h4 { grid-row:4; }
+    .composition-force .transport-counts { grid-row:5; }
+    .composition-force .checks-title { grid-row:6; }
+    .composition-force .checks-list { grid-row:7; }
+    .composition-force .notes-title { grid-row:8; }
+    .composition-force .notes-list { grid-row:9; }
+  }
+}
+@container army (width < 44rem) {
+  #builder:not(.printing) .intro { display:none; }
+  #army-menu { display:block; min-height:44px; padding:.3rem .55rem; }
+  #army-tools #breakdown { flex:1 1 8rem; max-height:none; overflow:visible; }
+  #breakdown > :not(.compact-budget) { display:none; }
+  #breakdown .compact-budget { display:block; }
+  #army-tools:has(#army-menu[aria-expanded=false]) > details:not([open]) { display:none; }
+  #army-tools:has(#army-menu[aria-expanded=true]) #breakdown { flex-basis:calc(100% - 7rem); }
+  #army-tools > details { flex:1 1 auto; text-align:center; }
+  #army-tools .army-flyout { text-align:left; }
+  #builder:not(.printing) #sheet-panel { padding:.35rem; }
+  #builder:not(.printing) .roster > .section-heading { display:none; }
+  .roster .quantity-history { margin:0 0 .3rem; }
+  .quantity-history button span { display:none; }
+  #quantity-undo::before { content:"↶"; font-size:1.4rem; }
+  #quantity-redo::before { content:"↷"; font-size:1.4rem; }
+  .roster-force > .force-budget { padding:.35rem .5rem; gap:.15rem .4rem; }
+  .roster-force .force-meter { height:.18rem; }
+  .roster-force .force-identity { flex-basis:auto; }
+  .record-actions { gap:.4rem; padding:.35rem; }
+  #record-cost { flex:1 1 6rem; line-height:1.25; }
+  #record-cost :is(.record-current,.record-next) { display:none; }
+  #record-cost .compact-cost { display:block; font-size:var(--type-label); }
+  #record-cost.over .compact-cost { color:var(--warning); }
+  #unit-browser .catalog-heading { display:none; }
+  .record-header { padding:.3rem; }
+}
+@media(max-width:40rem) {
+  #find-open span { display:none; }
+  #find-open { min-width:44px; min-height:44px; position:relative; }
+  #find-open::before { content:""; display:block; margin:auto; width:.85rem; height:.85rem; border:2px solid; border-radius:50%; }
+  #find-open::after { content:""; position:absolute; left:61%; top:64%; width:.48rem; height:2px; transform:rotate(45deg); background:currentColor; }
+}
+
+#force-detail { display:none; }
+@container army (width < 44rem) { #force-detail { display:block; white-space:pre-line; margin-bottom:.5rem; } }
+
+#builder:not(.printing) #unit-browser { overflow-anchor:none; }
+
+/* Size the Army workspace from the space left by the actual navigation and
+   any browser-storage notice. The scrolling panels own the remaining height. */
+@media screen {
+  body:has(> #builder:not([hidden],.printing)) {
+    display:flex; flex-direction:column; height:100dvh;
+  }
+  body:has(> #builder:not([hidden],.printing)) > .workspace-bars { flex:none; }
+  body > #builder:not([hidden],.printing) { width:100%; flex:1 1 0; height:auto; min-height:0; }
 }

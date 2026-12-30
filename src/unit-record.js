@@ -107,8 +107,14 @@ function initializeRecord() {
   for(const pane of ['units','record','force']) {
     control('pane-'+pane).onclick=()=>{
       showArmyPane(pane);
-      const target=control({units:'unit-browser',force:'sheet-panel',record:'unit-record'}[pane]);
-      target.scrollTop=0;
+      // After a layout change keep a partially clipped search field usable.
+      // Preserve deeper catalogue positions and the other panels' scroll offsets.
+      if(pane==='units') {
+        const browser=control('unit-browser');
+        const field=control('search').getBoundingClientRect();
+        const top=browser.getBoundingClientRect().top;
+        if(field.top<top && field.bottom>top) browser.scrollTop=0;
+      }
     };
   }
   control('record-favorite').onclick=()=>{
@@ -342,7 +348,9 @@ function recordBody(tile) {
       item.append(element('b','',code),' '+label);
       key.append(item);
     }
-    equipment.append(key);
+    const legend=element('details','weapon-legend');
+    legend.append(element('summary','','Weapon abbreviations'),key);
+    equipment.append(legend);
   }
   equipment.append(list);
   const source=p.source.replace(/ · (?:\d+\.\d+\.\d+ · )?PDF p\. /,' · p.');
@@ -373,7 +381,9 @@ function updateRecordCost() {
   const current=element('span','record-current',sideLabel(side)+' · '+now+'/'+cap+' pts · '+count+' in force ('+line+' pts)');
   const forecast=element('strong','record-next',count>=maxQuantity?'Maximum quantity':
     'Next +'+(next-now)+' pts · '+Math.abs(balance)+(balance<0?' over':' remaining'));
-  cost.replaceChildren(current,forecast);
+  const compact=element('strong','compact-cost',count>=maxQuantity?'Maximum':
+    '+'+(next-now)+' pts · '+Math.abs(balance)+(balance<0?' over':' left'));
+  cost.replaceChildren(current,forecast,compact);
   cost.classList.toggle('over',balance<0 && count<maxQuantity);
 }
 
