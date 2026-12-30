@@ -1557,6 +1557,7 @@ PROBE = """
           }
           if(route==='tokens') {
             byId('token-view-catalog').click();
+            assert(!byId('army-workspace').offsetHeight,'unused workspace collapsed');
             const search=byId('token-query');
             assert(search.offsetWidth && byId('token-catalog').offsetHeight,'token catalogue '+width);
             search.value='no-matches-zzzz';

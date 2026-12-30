@@ -1485,3 +1485,5 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   #token-setup { border:0; padding:.25rem; }
   #token-total { flex:1; }
 }
+
+.printing:has(#tokens:not([hidden])) #army-workspace { display:none; }
