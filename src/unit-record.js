@@ -107,7 +107,14 @@ function initializeRecord() {
   for(const pane of ['units','record','force']) {
     control('pane-'+pane).onclick=()=>{
       showArmyPane(pane);
-
+      // After a layout change keep a partially clipped search field usable.
+      // Preserve deeper catalogue positions and the other panels' scroll offsets.
+      if(pane==='units') {
+        const browser=control('unit-browser');
+        const field=control('search').getBoundingClientRect();
+        const top=browser.getBoundingClientRect().top;
+        if(field.top<top && field.bottom>top) browser.scrollTop=0;
+      }
     };
   }
   control('record-favorite').onclick=()=>{
