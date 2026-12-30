@@ -1573,12 +1573,15 @@ PROBE = """
             byId('token-view-catalog').click();
           }
           if(route==='assistant') {
+            assert(!byId('play-controls').offsetWidth && !byId('play-library').offsetWidth,'Game Night hides saves');
+            byId('game-night').click();
             for(const id of ['play-controls','play-library']) {
               const panel=byId(id);
               panel.open=true;
-              if(panel.offsetWidth) assert(panel.scrollWidth<=panel.clientWidth+2,'Play overflow '+id+' '+width);
+              assert(panel.offsetWidth && panel.scrollWidth<=panel.clientWidth+2,'Play overflow '+id+' '+width);
               panel.open=false;
             }
+            byId('game-night').click();
           }
           if(route==='settings') {
             for(const id of ['theme','scale']) {
