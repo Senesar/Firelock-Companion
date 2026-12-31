@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.0-rc2
+
+Milestone 22 · G08, H01, A03, T10, P01–P05, G05 · D03, D05–D07, D09, D11. Confirm archive names, Settings identities, source rebuild, legacy recovery and browser results on the candidate tree. See the [RC2 review](AUDIT.md#builder-110-rc2).
+
 ## Live play and offline recovery
 
 Milestones 20–21 · P01, P02, P04, P05, G05, G08 · D05, D07, D09. Check double taps and Undo in browser_smoke.py. Browser release probes cover failed replacements, private handoff, reload and pause/resume. Node exercises cancellation during transfer, cache reuse, large games and maps. Browser exit warnings depend on user interaction and platform support.
@@ -16,7 +20,7 @@ A fresh Chromium walkthrough at 390 px found the guide below five panels, empty 
 
 ## Builder 11.0 RC1
 
-G08 · D09, D11. Compare Settings across Web and Offline with the packaged builder, rules and fingerprint check in verify.py. Use the [acceptance record](TESTING.md#rc1-acceptance-record) for physical evidence.
+G08 · D09, D11. Compare Settings across Web and Offline with the packaged builder, rules and fingerprint check in verify.py. Use the [acceptance record](TESTING.md#rc2-acceptance-record) for physical evidence.
 
 ## Army through release review
 
