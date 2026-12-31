@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.1-rc1
+
+Reference and briefings flag unresolved faction and scenario questions. Maps shows booklet support and waits for the image before export. Repeated profile lookups reuse rule links. The quick start covers upgrades, recovery and missing map images.
+
 ## Builder 11.1-dev
 
 Start with prepared sheets from Home. Review shortages first, filter private units by status and save finished games for replay. Check scenario duration and confirm before overwriting a pasted package. Find replacements by printed ID or sheet/cutout.

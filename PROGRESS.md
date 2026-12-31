@@ -2,9 +2,9 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.1-dev
+## Active queue · Builder 11.1-rc1
 
-- Milestones 28–32 · [Player workflows](UI_REVIEW.md) integrated as one batch. Next review rules sources, map coverage, performance and documentation.
+- Freeze features at 11.1-rc1. Review [candidate evidence](AUDIT.md#builder-111-rc1) and record [acceptance](TESTING.md#builder-111-rc1-acceptance) separately from earlier builds.
 - Keep archived RC3 separate. Initial physical feedback is positive. See [RC3 acceptance](TESTING.md#rc3-acceptance-record). Record defects against the Settings fingerprint. Compare outstanding errata, source sheets and map files when supplied. Keep unresolved rules advisory.
 - Defer new keyboard navigation. Verify new Army, scenario and replay workflows on physical devices. Assistive technology remains pending. No production approval.
 

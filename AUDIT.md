@@ -58,6 +58,12 @@ Compared with #101 under local Node using 240 deterministic varied jobs across b
 
 The full-packet tests check exported standee and token page dimensions, physical piece counts and sizes, margins, clearance between strips, rotation and uniform marker rows in the layout model. This does not test printer scaling, artwork registration or the physical blade. See [test procedure](TESTING.md).
 
+## Builder 11.1-rc1
+
+Milestones 33–37. A02–A04 remain open. Existing print and faction evidence supports advisory prompts only. The Bauza preset still uses Don, mixed Mandate remains an estimate and Sandpiper has no inferred capacity. Check nine table sizes and five supported Compendium layouts. Tabchak, Zarój, Manoel and Bauza require separate map sources. No diagrams were inferred.
+
+[Candidate acceptance](TESTING.md#builder-111-rc1-acceptance) covers upgrade recovery, paired prints, privacy and physical map scale. Keep 11.0-rc3 available for comparison. No production approval.
+
 ## Builder 11.0-rc3
 
 RC2 H1 · Reloading a stale tab reverted a saved 7–0 score to 0–0. Check two tabs on RC3. Reload and close the older tab, attempt edits, replacement and clock saves from a stale copy, and verify the newer save survives. Export local changes privately before reload. Storage checks cannot serialize simultaneous writes. Early printing and gameplay feedback was positive. Physical acceptance and source comparisons remain open. See the [RC3 checklist](TESTING.md#rc3-acceptance-record).

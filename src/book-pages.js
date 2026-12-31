@@ -84,9 +84,10 @@ function originalHandout(dialog,session,seat) {
 function scenarioBackground(current,redraw) {
   const file=control('plate-file'),layout=control('plate-layout'),half=control('plate-half');
   const status=control('plate-status'),panel=control('plate-panel');
-  let image=null,scenario=null,revision=0;
+  let image=null,scenario=null,revision=0,loading=false;
   function clear() {
     revision++;
+    loading=false;
     image=null;
     file.value='';
     status.textContent='';
@@ -97,7 +98,7 @@ function scenarioBackground(current,redraw) {
     if(scenario!==m.scenario) {clear();scenario=m.scenario;}
     if(panel.hidden) return;
     control('plate-side').hidden=scenario!=='ghent';
-    file.disabled=missionGuides[scenario][0]!==m.width+' × '+m.height;
+    file.disabled=!publishedSize(m);
     if(file.disabled) {
       clear();
       status.textContent='Restore the published dimensions to load this map.';
@@ -106,22 +107,24 @@ function scenarioBackground(current,redraw) {
   async function load() {
     const ticket=++revision,chosen=file.files[0];
     image=null;
+    loading=Boolean(chosen&&!file.disabled&&!panel.hidden);
+    if(!loading) {sync();redraw();return;}
     redraw();
-    if(!chosen||file.disabled||panel.hidden) return;
     const plate=mapPlates[scenario][layout.selectedIndex];
     const side=scenario==='ghent'?half.value:null;
     status.textContent='Reading map…';
     try {
       const src=await bookletImage(chosen,false,plate[0],plate,side);
       if(ticket!==revision) return;
+      loading=false;
       image=src;
       status.textContent='Page '+plate[0]+(side?' · '+side+' half':'')+' · included in map output.';
       redraw();
     } catch(error) {
-      if(ticket===revision) {clear();status.textContent=error.message;}
+      if(ticket===revision) {clear();status.textContent=error.message;redraw();}
     }
   }
   for(const input of [file,layout,half]) input.addEventListener('change',load);
   control('plate-clear').addEventListener('click',()=>{clear();sync();redraw();});
-  return {sync,clear,src:()=>image};
+  return {sync,clear,src:()=>image,loading:()=>loading};
 }

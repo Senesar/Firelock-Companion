@@ -839,6 +839,12 @@ async function runTests() {
       100,
     ).notes.some((n) => n.includes("4 of 5 fit")),
   );
+  assert(details.rules.Mandate[1].includes('provisional'));
+  assert.equal(desantTraits(named('ANWAN OSH-K “SANDPIPER”')).capacity,null);
+  assert(details.rules.Sandpiper[1].includes('no rider count'));
+  const bauzaList=byPreset.get('bauza');
+  assert.equal(bauzaList.blue.units['SANTI_FAST_PLT-7'],1);
+  assert(missionLines(bauzaList).some(line=>line.includes('Reunión')&&line.includes('Don')));
   assert(ruleSource(details.rules.Mandate[0]).startsWith("FM 100-1-AP"));
   assert.equal(ruleSource("75"), "FM 1-8X p. 75");
   const transport = analyzeForce(
@@ -2945,6 +2951,12 @@ async function runTests() {
   for (const preset of presets) {
     const table = scenarioTable(preset);
     assert.equal(mapVariant(table, "Public").scenario, preset.id);
+    assert(publishedSize(table));
+    const supported=['hackensack','hill9','dowager','ghent','beast'].includes(preset.id);
+    assert(scenarioMapHelp(preset.id).includes(supported?'Compendium PDF':'Blank table only'));
+    assert(mapOutputReview(table,'SVG','Public').includes('No booklet image'));
+    assert(mapOutputReview({...table,width:table.width+1},'PNG','Public').includes('Custom table size'));
+    if(supported) assert(mapOutputReview(table,'Letter','Public',true).includes('image included'));
     for (const [i] of entryChecks[preset.id].entries())
       assert(checkEntry(table, i, 0, 0).length);
   }

@@ -99,8 +99,8 @@
       "Roll a D6 when killed. A 6 prevents the kill or depletion, including a lost carrier or aircraft. Against ++ only one of the two kills can be prevented. Royal Navy variants already include their Quality increase."
     ],
     "Mandate": [
-      "FM 100-1-AP · 0.9.8 pp. 11, 70",
-      "Use the highest surviving Mandate after matching values cancel. A living Inner Court Witness generates nothing itself and protects Mandates under 9. Those TACOMs each generate their value."
+      "FM 100-1-AP · 0.9.8 pp. 11, 70, 74",
+      "Use the highest surviving Mandate after matching values cancel. A living Inner Court Witness generates nothing itself and protects Mandates under 9. Those TACOMs each generate their value. If a higher Mandate also contributes, confirm the combined total with the other player before Support. Adding both is provisional."
     ],
     "Sergeant at Arms": [
       "FM 100-2-AP · 0.9.7 p. 23",
@@ -156,7 +156,7 @@
     ],
     "Sandpiper": [
       "FM 100-2-AP · 0.9.7 p. 46",
-      "The Sandpiper may carry exterior riders even while airborne. Agree on capacity before play."
+      "The Sandpiper may carry exterior riders even while airborne. The card gives no rider count. Agree on capacity before play. The normal two-team vehicle allowance does not establish an aircraft limit."
     ],
     "Desanting · exterior riders": [
       "FM 1-8X pp. 41, 44",

@@ -25,6 +25,7 @@ function missionLines(preset) {
   const [board,pages,terrain]=missionGuides[preset.id];
   const [,deployment,objectives]=briefings[preset.id];
   return [board+' inches · Assign one player or team per side.',terrain,'Deployment · '+deployment,'Objectives · '+objectives,
+    ...(preset.id==='bauza'?['Profile check · FM 1-8X-1 lists Don on p. 3 and identifies Xinete’s gunship as Reunión on p. 22 of the 28-page edition. Agree on a profile before setup. The roster retains Don.']:[]),
     'Map and full instructions · '+(preset.id==='bauza'?'FM 1-8X-1':'FM 1-8X-2')+' PDF pp. '+pages];
 }
 

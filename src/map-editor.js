@@ -5,7 +5,7 @@ function initializeMaps() {
   const status=control('map-message'), fields={};
   const say=s=>{status.textContent=s;};
   const traceTools=initializeTracing(()=>mapSize(m));
-  const background=scenarioBackground(()=>m,drawPreview);
+  const background=scenarioBackground(()=>m,()=>{reviewOutput();drawPreview();});
   const side=()=>fields.view.value;
   const metric=()=>fields.units.value==='mm'?25.4:1;
   const rounded=n=>Math.round(n*10000)/10000;
@@ -54,10 +54,15 @@ function initializeMaps() {
     const t=terrainTypes[fields.type.value];
     control('terrain-info').textContent=t.page?'FM 1-8X p. '+t.page+' · Height '+t.heights.join(', ')+' · Cover '+t.cover+' (Inf / Vec or structure)':'Workshop marker';
   }
-  function reviewOutput() {control('map-output-review').textContent=mapOutputReview(m,control('map-format').value,side());}
+  function reviewOutput() {
+    const format=control('map-format').value;
+    const wait=background.loading()&&!['Project','Legend'].includes(format);
+    control('map-export').disabled=wait;
+    control('map-output-review').textContent=wait?'Reading booklet image. Wait for the preview before exporting.':
+      mapOutputReview(m,format,side(),Boolean(background.src()));
+  }
   control('map-format').addEventListener('change',reviewOutput);
   function render() {
-    reviewOutput();
     const o=m.items[selected];
     control('boundary').hidden=!o?.vertices||o.locked;
     pointMenu.replaceChildren();
@@ -85,17 +90,18 @@ function initializeMaps() {
     deploymentPanel(m);
     referenceControls(m);
     background.sync();
+    reviewOutput();
     drawPreview();
     const preset=byPreset.get(m.scenario);
-    control('map-guide').textContent=preset?missionLines(preset).at(-1)+
-      (missionGuides[m.scenario][0]===m.width+' × '+m.height?'':' · Table differs from published dimensions.'):'';
+    control('map-guide').textContent=preset?missionLines(preset).at(-1)+' · '+scenarioMapHelp(m.scenario)+
+      (publishedSize(m)?'':' · Table differs from published dimensions.'):'';
     control('entry-result').textContent='';
     traceTools.align();
     const menu=control('map-layers');
     menu.replaceChildren();
     menu.add(new Option('New terrain','-1'));
     m.items.forEach((item,i)=>{
-      if(item.side==='Public'||item.side===side()) menu.add(new Option((i+1)+' · '+item.type+' '+item.label+(item.group?' ['+item.group+']':'')+(item.locked?' (locked)':''),i));
+      if(visibleTerrain(item,side())) menu.add(new Option((i+1)+' · '+item.type+' '+item.label+(item.group?' ['+item.group+']':'')+(item.locked?' (locked)':''),i));
     });
     menu.value=String(selected);
     const size=mapSize(m);
@@ -235,7 +241,7 @@ function initializeMaps() {
   function inspectEntry() {
     if(!m.scenario) return;
     const x=control('entry-x').value,y=control('entry-y').value;
-    const warning=missionGuides[m.scenario][0]===m.width+' × '+m.height?'':'Custom dimensions. ';
+    const warning=publishedSize(m)?'':'Custom dimensions. ';
     control('entry-result').textContent=x===''||y===''?'Enter both coordinates.':
       warning+checkEntry(m,Number(control('entry-choice').value),Number(x),Number(y),readReference());
     if(control('entry-preview').checked) drawPreview();
@@ -266,7 +272,8 @@ function initializeMaps() {
   on('scenario',async()=>{
     const preset=selectedPreset()?.preset;
     if(!preset) return;
-    if(m.items.length&&!await confirmAction('Start a blank scenario table? Undo recovers the current map.', 'Clear map', true)) return;
+    const localImage=background.src()||background.loading()||control('trace-file').files?.length;
+    if((m.items.length||localImage)&&!await confirmAction('Start a blank scenario table? Undo recovers terrain. Reattach local images separately.', 'Clear map', true)) return;
     fields.view.value='Public';
     control('trace-clear').click();
     background.clear();

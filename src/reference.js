@@ -24,7 +24,18 @@ function ruleSource(page) {
   return String(page).startsWith('FM ')?page:'FM 1-8X p. '+page;
 }
 
+// Rule data is fixed for the active edition. Cache only catalogue links,
+// never the active game's faction visibility, favorites or private fields.
+const unitRuleLinks=new WeakMap();
+const ruleMatchers=Object.entries(details.rules).map(([name,[page,body]])=>({
+  name,expanded:expansionRule(page),
+  terms:name.toLowerCase().split(' · ').map(term=>new RegExp('\\b'+term+'\\b')),
+  text:foldLookup([ruleTitle(name),ruleSource(page),body].join(' '))
+}));
+const ruleText=new Map(ruleMatchers.map(rule=>[rule.name,rule.text]));
 function linkedRules(tile) {
+  const cached=unitRuleLinks.get(tile);
+  if(cached) return cached;
   const text=[tile.name,tile.profile?.stats,...(tile.profile?.lines||[])].join(' ').toLowerCase();
   const stats=tile.profile?.stats||'';
   const related=new Set();
@@ -34,9 +45,10 @@ function linkedRules(tile) {
     related.add('Hitching · tow chains');
     if(stats.startsWith('Air')) related.add('Towing aircraft · airborne tow');
   }
-  return Object.keys(details.rules).filter(name=>!expansionRule(details.rules[name][0])||tile.antipodes)
-    .filter(name=>related.has(name)||name.split(' · ').some(term=>
-    new RegExp('\\b'+term.toLowerCase()+'\\b').test(text)));
+  const names=ruleMatchers.filter(rule=>(!rule.expanded||tile.antipodes)&&
+    (related.has(rule.name)||rule.terms.some(term=>term.test(text)))).map(rule=>rule.name);
+  unitRuleLinks.set(tile,names);
+  return names;
 }
 
 function ruleHeading(title,source) {
@@ -58,7 +70,7 @@ function renderRules() {
   for(const name of names) {
     const [page,body]=details.rules[name];
     if(!expanded&&expansionRule(page)) continue;
-    const text=foldLookup([ruleTitle(name),ruleSource(page),body].join(' '));
+    const text=ruleText.get(name);
     if(!terms.every(term=>text.includes(term))) continue;
     const item=element('details','unit-details');
     const star=element('button','button small',favorites.includes(name)?'Remove favorite':'Save favorite');
