@@ -8,7 +8,7 @@ Builder 10.0 supports Firelock 198X rules 0.9.8. Open the [web app](https://sene
 
 1. In **Scenarios**, choose **Skirmish on the Hackensack**, **Both sides** and **Load for printing**. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
 2. In **Print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
-3. Choose **Start with this layout** in Print → Sheets. You can also use **Start from builder** under **New game and saves** in Play. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
+3. Choose **Start with this layout** in Print → Sheets. You can also use **Start from builder** under **Game setup and saves** in Play. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
 4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
 5. Use **Save checkpoint** before a break. **Export private save** creates a separate recovery file for the game runner. Check the crossings at the end of each round and review the result by round six.
 
@@ -108,7 +108,7 @@ For any of the nine presets, choose Guided under Table and players. Complete the
 
 In any mode, choose Private view beside a player, pass the device, then select Show my orders for that side’s scenario handout summary. Choose Hide and return before passing it back.
 
-Start a scenario or open New game and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. All nine presets offer objective prompts. Players confirm the result and award points manually.
+Start a scenario or open Game setup and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. All nine presets offer objective prompts. Players confirm the result and award points manually.
 
 Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
 
@@ -136,7 +136,7 @@ Use the workspace selector on narrow screens. Home links back to the current gam
 
 ### Multiplayer tables
 
-Choose Play → New game and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
+Choose Play → Game setup and saves → Start empty table for separate armies. Alternatively start with a scenario or builder list. In Table setup, name the initial Blue and Gray players and add teammates. Up to 64 players share two sides. Each player has a clock, a turn and a private roster. Scores and orders belong to the side.
 
 Use Private view → Show my orders → Import my army during setup. Load one force as text or JSON, check the preview and choose Replace my pieces. Imported pieces use local IDs. Enter printed blind assignments manually in Advanced mode. For a combined builder list, open a piece in its owner's private view and assign it to a teammate to retain the printed ID. Neither action changes Armies. Save a checkpoint before making private changes.
 
@@ -262,7 +262,7 @@ Under Settings, choose **Download private backup** to move saved data for the se
 
 Save drafts before exporting. Temporary print arrangements, token selections, reference images and cached application files are excluded. Keep the standalone HTML separately. The backup includes saved army revisions and collection counts, the current roster, scenarios, map and game with their checkpoints, rule bookmarks and recent entries, printer settings and appearance preferences.
 
-Choose **Check backup** to validate a file and preview its contents. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.
+Under **Choose a backup to check**, select the file. Review the validated contents before restoring. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.
 
 **If a snapshot fails to save**, keep the game open and export a private save before freeing space. Archiving a snapshot keeps it in storage. Back up the library before deleting archived copies.
 
