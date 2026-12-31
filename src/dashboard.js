@@ -228,8 +228,17 @@ function publicScores(board) {
 
 // A board update replaces the session DOM. Restore keyboard focus by action
 // and seat, never by player name or a label that changes with the phase.
+const turnTaps=new WeakMap();
 function tableButton(parent,key,label,action,primary=false) {
-  const button=battleButton(parent,label,()=>{
+  const button=battleButton(parent,label,event=>{
+    // A phase change rebuilds the bar and may put Pass under the second tap.
+    // Share the guard across both controls, never across games or score edits.
+    if((key==='pass'||key==='advance')&&event?.detail>0) {
+      const last=turnTaps.get(battle);
+      if(last&&event.timeStamp-last.time<350&&event.timeStamp>=last.time&&
+          Math.hypot(event.clientX-last.x,event.clientY-last.y)<16) return;
+      turnTaps.set(battle,{time:event.timeStamp,x:event.clientX,y:event.clientY});
+    }
     const focused=document.activeElement===button;
     action();
     const board=battle.board;
@@ -243,7 +252,7 @@ function tableButton(parent,key,label,action,primary=false) {
     const receipt=control('session').querySelector('.action-receipt');
     if(receipt) {
       receipt.textContent=key==='pass'?'Turn passed · '+turn:
-        key==='advance'?'Phase changed · '+battleSteps[board.step][0]:
+        key==='advance'?battleSteps[board.step][0]+' · '+turn+' · Undo to go back':
         key==='clock'?(runningSince===null?'Clock paused':'Clock running'):
         key.startsWith('night-')||key.startsWith('score-')?
           publicScores(board):label+' applied';
@@ -522,17 +531,27 @@ function showSession() {
   tickBattle();
 }
 
-function installBattle(next) {
+function installBattle(next, requireSave=false) {
+  // Keep a running game and its private state intact if the replacement
+  // cannot be stored. A fresh table can still start in memory-only mode.
+  const saved=savePreference(battleKey,JSON.stringify(next),false);
+  if(!saved&&(battle||requireSave)) {
+    control('battle-status').textContent=battle
+      ?'Could not save the replacement. Current game kept. Export a private save and check storage.'
+      :'Could not open the snapshot. Check storage and retry.';
+    return false;
+  }
   hideOrders();
   runningSince=null;
   gameNight=false;
   battle=next;
   control('play-controls').open=false;
   control('play-library').open=false;
-  persistBattle();
+  control('table-unsaved').hidden=saved;
   showSession();
   control('checkpoint-status').textContent='';
-  control('battle-status').textContent='Table loaded. Clock paused.';
+  control('battle-status').textContent=saved?'Table loaded. Clock paused.':'Playing in memory. Export a private save before leaving.';
+  return true;
 }
 function updateCheckpointAvailability() {
   const available=readPreference(checkpointKey)!==null;
@@ -629,6 +648,12 @@ function initializeDashboard() {
     if(document.hidden) {hideOrders(); if(battle) persistBattle();}
     else if(!control('assistant').hidden) tickBattle();
     syncBattleTimers();
+  });
+  window.addEventListener('beforeunload',event=>{
+    if(battle&&!control('table-unsaved').hidden&&!persistBattle()) {
+      event.preventDefault();
+      event.returnValue=true;
+    }
   });
   window.addEventListener('pagehide',()=>{hideOrders(); if(battle) persistBattle();});
   const full=control('table-full');

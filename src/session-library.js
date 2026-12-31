@@ -100,9 +100,11 @@ function initializeSessions() {
     }
     battleButton(row,'Open copy',async()=>{
       if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', 'Open copy')) return;
-      const value=JSON.stringify(item.game);
-      if(!savePreference(battleKey,value)) {status.textContent='Cannot open. Current game retained.';return;}
-      installBattle(parseBattle(value));status.textContent='Opened '+item.name+' with clocks paused.';
+      if(!installBattle(parseBattle(JSON.stringify(item.game)),true)) {
+        status.textContent='Cannot open. Current game retained.';
+        return;
+      }
+      status.textContent='Opened '+item.name+' with clocks paused.';
     });
     battleButton(row,'Duplicate',()=>copy(item.game));
     battleButton(row,archived?'Unarchive':'Archive',()=>commit(records.map(r=>r===item?{...r,archived:!archived}:r)));

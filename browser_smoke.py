@@ -205,7 +205,7 @@ def check_live_play(page):
     expect(page.locator('#elapsed')).to_contain_text('Running')
     action('clock').click()
     expect(page.locator('#elapsed')).to_contain_text('Paused')
-    action('pass').click()
+    action('pass').dblclick()
     expect(session.locator('.night-player')).to_contain_text('Other player')
     action('night-1-1').click()
     expect(session.locator('.action-receipt')).to_contain_text('GRAYFOR 1 VP')
@@ -213,6 +213,11 @@ def check_live_play(page):
     expect(session.locator('.night-team strong').last).to_have_text('0')
     action('redo').click()
     expect(session.locator('.night-team strong').last).to_have_text('1')
+    action('advance').dblclick()
+    assert page.evaluate('battle.board.step') == 5, 'Double tap skipped Maneuver'
+    expect(session.locator('.action-receipt')).to_contain_text('Undo to go back')
+    action('undo').click()
+    assert page.evaluate('battle.board.step') == 4, 'Undo did not restore Fire'
 
 
 def smoke(page, routes):

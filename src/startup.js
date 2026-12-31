@@ -64,7 +64,7 @@ control('ready-label-stock').value = '0';
 control('ready-label-stock').addEventListener('change', renderReadyLabelPages);
 renderReadyLabelPages();
 renderForceControl();
-renderRoster();
+// updateExpansion renders the roster once the saved faction settings are applied.
 repackRoster();
 const catalogFilters=control('catalog-filters');
 const filterToggle=control('filter-toggle');

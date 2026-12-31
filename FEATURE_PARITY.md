@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Live play and offline recovery
+
+Milestones 20–21 · P01, P02, P04, P05, G05, G08 · D05, D07, D09. Check double taps and Undo in browser_smoke.py. Browser release probes cover failed replacements, private handoff, reload and pause/resume. Node exercises cancellation during transfer, cache reuse, large games and maps. Browser exit warnings depend on user interaction and platform support.
+
 ## Preparation before play
 
 Milestones 17–19 · H01, S01, A03, T10 · D03, D05, D06. Test mixed faction pairs, exception limits and actual page counts on both stocks. Review a complete Hackensack packet without moving any pieces.

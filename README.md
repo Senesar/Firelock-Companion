@@ -110,7 +110,7 @@ In any mode, choose Private view beside a player, pass the device, then select S
 
 Start a scenario or open Game setup and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. All nine presets offer objective prompts. Players confirm the result and award points manually.
 
-Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. Each edition stores one checkpoint and one current game in this browser. **Replace checkpoint** asks before overwriting the recovery copy. If another tab changes it during confirmation, review that copy before trying again.
+Rapid repeated taps on the same spot in the phase and pass controls count once. Check the active seat and phase after a handoff. Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. Each edition stores one checkpoint and one current game in this browser. **Replace checkpoint** asks before overwriting the recovery copy. If another tab changes it during confirmation, review that copy before trying again.
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
@@ -251,6 +251,8 @@ Choose **Trace polygon**. Enter X from the west and Y from the north in the curr
 ### Hosted offline access
 
 Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. If a saved image or the PDF reader fails, connect and choose **Repair download**. The app verifies stored artwork and reader files locally and fetches replacements for missing or damaged ones. Keep the tab open until **Offline ready** appears. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
+
+Use **Pause download** to interrupt a save or repair. **Resume download** rechecks the current version and reuses downloaded files. Wait for **Offline ready** before disconnecting. If storage fills, back up important data before freeing space.
 
 The service worker handles only this directory’s app page, icons, manifest, artwork and PDF reader files. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
 
