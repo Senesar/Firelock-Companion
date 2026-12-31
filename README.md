@@ -1,12 +1,12 @@
 # TACOM 198X
 
-Builder 11.1-rc1 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+Builder 11.1 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
-## Trying Builder 11.1
+## Upgrading to Builder 11.1
 
-Back up the current edition under Settings. Open the candidate in a separate browser profile and check **11.1-rc1** in Settings. If a second tab reports a changed game, export local edits privately before reloading. If an offline install shows an older build, reconnect and check for updates. Keep the previous backup until the roster, active game and checkpoint have been verified.
+Back up the current edition under Settings. Open Builder 11.1 in a separate browser profile for restore testing and check **11.1** in Settings. If a second tab reports a changed game, export local edits privately before reloading. If an offline install shows an older build, reconnect and check for updates. Keep the previous backup until the roster, active game and checkpoint have been verified.
 
 For a first game follow the steps below. Returning players can compare collection shortages under Army list, find a replacement in Print by sheet/cutout and save a finished game for replay. Advanced private filters cover pins, activation, casualties and transport links.
 
@@ -313,10 +313,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_1-rc1_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_1-rc1_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_1-rc1_Offline.html
+    node test.cjs check/Firelock_Builder_v11_1_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
