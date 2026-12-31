@@ -190,18 +190,32 @@ def verify(release=False):
                 if differences:
                     raise ValueError('Hosted and offline content differs for ' + ', '.join(differences[:10]))
                 print('Matched hosted and offline content', len(web), 'entries')
-            check('node', 'test.cjs', str(Path(folder) / entry))
+            from development import logged
+            logged(variant, ['node', 'test.cjs', str(Path(folder) / entry)])
             for family, executable in browsers:
                 check_browser(Path(folder) / entry, variant == 'Web', family, executable)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--release', action='store_true', help='Require Chrome and Firefox for both packages')
-    parser.add_argument('--docs', action='store_true', help='Check guides and local links only')
-    parser.add_argument('--pr-base', default='', help='Run focused checks for documentation-only PRs')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--quick', action='store_true', help='Changed syntax and documentation')
+    modes.add_argument('--standard', action='store_true', help='Incremental web build and hosted Node suite')
+    parser.add_argument('--base', default='develop', help='Local comparison ref for quick checks')
+    parser.add_argument('--browser', action='store_true', help='Include Chromium smoke checks with --standard')
+    modes.add_argument('--release', action='store_true', help='Require Chrome and Firefox for both packages')
+    modes.add_argument('--docs', action='store_true', help='Check guides and local links only')
+    modes.add_argument('--pr-base', default='', help='Run focused checks for documentation-only PRs')
     args = parser.parse_args()
-    if not args.release and (args.docs or (args.pr_base and guides_only(args.pr_base))):
+    if args.browser and not args.standard:
+        parser.error('--browser requires --standard')
+    if args.quick or args.standard:
+        from development import quick, standard
+        verify_docs(ROOT)
+        quick(args.base)
+        if args.standard:
+            standard(args.browser)
+    elif not args.release and (args.docs or (args.pr_base and guides_only(args.pr_base))):
         verify_docs(ROOT)
     else:
         verify(args.release or os.environ.get('GITHUB_ACTIONS') == 'true')

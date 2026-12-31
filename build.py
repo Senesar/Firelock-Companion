@@ -130,7 +130,7 @@ def write_entry(archive, name, content):
     archive.writestr(info, content)
 
 
-def build(out, *, offline=False):
+def build(out, *, offline=False, preview=False):
     game = read_data('game')
     editions = {key: catalog(key, spec) for key, spec in game['rulesets'].items()}
     if game['version'] not in editions:
@@ -193,8 +193,24 @@ def build(out, *, offline=False):
             values['scripts'] = hosted_modules + fields['scripts'][len(modules):]
         return re.sub(r'{{(\w+)}}', lambda match: values[match[1]], template)
 
+    files = web_files(render('', True), (SRC / 'sw.js').read_bytes(), paths, ROOT, deferred)
+    if preview:
+        # Local iteration only. Compare bytes so edits and damaged cache entries
+        # are detected even when timestamps and lengths are unchanged.
+        changed = 0
+        for name in [*files, *paths]:
+            target = out / name
+            content = files[name] if name in files else (ROOT / name).read_bytes()
+            if target.is_file() and target.read_bytes() == content:
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            changed += 1
+        print(f'Web preview updated {changed} files')
+        return
+
     with ZipFile(out / (base + '_Web.zip'), 'w') as archive:
-        for name, data_file in web_files(render('', True), (SRC / 'sw.js').read_bytes(), paths, ROOT, deferred).items():
+        for name, data_file in files.items():
             write_entry(archive, name, data_file)
         for path in paths:
             write_entry(archive, path, (ROOT / path).read_bytes())
