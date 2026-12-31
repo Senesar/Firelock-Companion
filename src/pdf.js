@@ -71,9 +71,12 @@ function drawPdfStamp(page, font, section, timestamp, y = 18) {
   page.drawText(timestamp, { x: page.getWidth() - margin - font.widthOfTextAtSize(timestamp, size), y, font, size });
 }
 
+function cutoutOrder(page) {
+  return [...page.slots].sort((a,b)=>Math.abs(a.y-b.y)<.01?a.x-b.x:a.y-b.y);
+}
+
 function makeKeyRows(pages) {
-  const pieces = pages.flatMap((page, sheet) => [...page.slots]
-    .sort((a, b) => Math.abs(a.y - b.y) < .01 ? a.x - b.x : a.y - b.y)
+  const pieces = pages.flatMap((page, sheet) => cutoutOrder(page)
     .map(({ tile }, index) => ({ tile, position: `${sheet + 1} / ${index + 1}` })));
   pieces.sort((a, b) => (a.tile.ordinal ?? 0) - (b.tile.ordinal ?? 0));
   // Consume each matching unit once, in roster order, without rescanning all

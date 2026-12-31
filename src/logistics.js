@@ -145,7 +145,7 @@ function actingCallerOptions(table,owner) {
   return (called.length?called:candidates).filter(u=>u.team===owner);
 }
 
-function privateLogistics(dialog,table,owner) {
+function privateLogistics(dialog,table,owner,onLink=()=>{}) {
   const units=table.units.filter(u=>u.team===owner);
   if(!units.length) return ()=>{};
   const box=element('details','unit-details'), report=element('div'), calls=element('div');
@@ -191,7 +191,7 @@ function privateLogistics(dialog,table,owner) {
     try {
       const u=units[choices.indexOf(cargo.value)];
       setTransport(units,u,units[choices.indexOf(host.value)].key,kind);
-      persistBattle();refresh();
+      persistBattle();refresh();onLink();
       message.textContent=u.key+(kind?' linked.':' detached.');
     } catch(error) {message.textContent=error.message;}
   });

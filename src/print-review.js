@@ -93,7 +93,7 @@ function reviewPrintJob() {
     const plan=packetPagePlan(pages,options,state.paper,state.includeKey,tokens,state.includeKill,reprint,rows);
     if(!plan.total) {status.textContent='No sheets to check. Add units in Armies or select tokens.';return;}
     const header=['PDF · '+plan.total+(plan.total===1?' page':' pages')+' · '+state.paper.toUpperCase()+' · print at 100%'];
-    if(reprint) header.push('Reprint only · no keys, markers or briefing.');
+    if(reprint) header.push('Reprint only · '+reprintDescription()+' · no keys, markers or briefing.');
     if(plan.ranges.some(range=>range.includes('Private'))) header.push('Keep private pages separate by side.');
     if(tokens?.tiles.length&&!tokens.stock.shape) header.push('Token paper · '+tokens.paper.toUpperCase());
     if(!reprint) {

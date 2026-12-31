@@ -2,6 +2,8 @@
 
 ## Builder 11.1-dev
 
+Start with prepared sheets from Home. Review shortages first, filter private units by status and save finished games for replay. Check scenario duration and confirm before overwriting a pasted package. Find replacements by printed ID or sheet/cutout.
+
 Scenario starts preserve sheets on failed game replacement. Edited drafts prompt before replacement. Compare both forces with your collection, see booklet illustrations behind Army items and start a fresh replay from a finished snapshot. Play explains when to use checkpoints, snapshots and private files.
 
 ## Builder 11.0-rc3

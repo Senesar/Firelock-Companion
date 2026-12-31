@@ -91,6 +91,7 @@ function initializeSessions() {
     row.append(element('strong','',item.name+' · Round '+item.game.board.round+' · '+new Date(item.saved).toLocaleString()));
     row.append(element('span','',item.game.title+' · '+(item.game.board.result||'In progress')));
     if(item.game.board.result) {
+      row.append(element('span','',publicScores(item.game.board)));
       const recap=element('details','unit-details');
       recap.append(element('summary','','Review result'));
       recap.addEventListener('toggle',()=>{

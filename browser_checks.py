@@ -152,6 +152,11 @@ PROBE = """
       largeTable.units[998].blind='SHARED-MARK';
       largeTable.units[0].blindPosition='11 / 20';
       largeTable.units[998].blindPosition='1 / 2';
+      largeTable.mode='Advanced';
+      largeTable.units[998].lost=true;
+      largeTable.units[997].pins=2;
+      largeTable.units[996].spent='1/0';
+      largeTable.units[995].link={key:largeTable.units[994].key,kind:'Inside'};
       installBattle(largeTable);
       passDevice(0);
       button(dialog,'Show my orders').click();
@@ -173,6 +178,10 @@ PROBE = """
         visibility.value=value;
         visibility.dispatchEvent(new Event('change'));
       };
+      for(const [kind,count,key] of [['Casualties',1,'P1-999'],['Pinned',1,'P1-998'],['Spent',1,'P1-997'],['Transport links',2,'P1-995']]) {
+        filterBy(kind);
+        assert(privateCards().length===count&&privateCards()[0].textContent.includes(key),'private filter '+kind);
+      }
       filterBy('Duplicate blind IDs');
       assert(privateCards().length===2&&privateCards()[1].textContent.includes('P1-999'),'duplicates across pages');
       filterPieces.value='1/2';
@@ -543,6 +552,8 @@ PROBE = """
       showSession();
       const summary=panel.querySelector('[aria-label="Public game summary"]');
       assert(summary.value.includes('Draw')&&!summary.value.includes('Private test')&&!summary.value.includes('P3-01'),'public result');
+      button(panel,'Save for replay').click();
+      assert(control('play-library').open&&control('session-name').value,'replay save shortcut');
       control('session-name').value='Final review';
       control('save-session').click();
       control('session-progress').value='finished';
@@ -584,6 +595,9 @@ PROBE = """
         control('edit-mission').click();
         const input=control('mission-fields').querySelector('textarea'),paste=control('mission-json');
         for(const field of [input,paste]) {field.value='Keep me';field.dispatchEvent(new Event('input'));}
+        control('export-mission').click();
+        await decide('Replace package',false);
+        assert(paste.value==='Keep me','package cancellation');
         control('edit-mission').click();
         await decide('Replace draft',false);
         assert(input.value==='Keep me'&&paste.value==='Keep me','draft cancellation');
@@ -593,6 +607,15 @@ PROBE = """
         await decide('Replace draft',true);
         assert(!paste.value&&input.value!=='Keep me','replace draft');
       }
+      const firstPrint=makeKeyRows(arranged)[0];
+      const options=[...control('reprint').options];
+      const findCut=position=>options.find(o=>o.textContent.split(' · ')[1]===position.replaceAll(' ',''));
+      const single=findCut(firstPrint.position);
+      assert(single.textContent.includes(firstPrint.id)&&!findCut(firstPrint.blindPosition).textContent.includes(firstPrint.id),'print labels');
+      control('reprint').value=single.value;
+      assert(selectedSheets()[0].slots[0].tile===firstPrint.tile,'wrong printed piece');
+      control('review-job').click();
+      assert(control('print-review').textContent.includes(single.textContent),'reprint review');
       control('reprint').value='0/0';
       assert(selectedSheets()[0].slots.length===1,'single piece reprint');
       control('complete').click();
@@ -1159,8 +1182,8 @@ PROBE = """
       const bundled=sampleTile.profile.illustrationUrl;
       assert(armyBackground(sampleTile)===bundled&&armyBackground({})===catalog.find(t=>t.name==='Riflemen').profile.illustrationUrl,'Army backdrops');
       const both=new Map([['blue:'+sampleTile.id,2],['gray:'+sampleTile.id,1]]);
-      assert(inventoryLines(both,{}).join().includes('unknown')&&inventoryLines(both,{[sampleTile.groupId]:0})[0].includes('3 short')&&
-        inventoryLines(both,{[sampleTile.groupId]:3})[0].includes('covered'),'shared collection');
+      assert(inventoryReview(both,{})[0].unknown&&inventoryReview(both,{[sampleTile.groupId]:0})[0].short===3&&
+        inventoryReview(both,{[sampleTile.groupId]:3})[0].line.includes('covered'),'shared collection');
       assert(bundled?.endsWith('.webp') && unitIllustration(sampleTile)===bundled &&
         unitIllustration(sampleTile,true)===bundled && bundled!==originalPrint,'built-in profile illustration');
       assert(new Set(catalog.map(t=>t.profile?.illustrationUrl).filter(Boolean)).size===304,'unique illustrations');
