@@ -1084,7 +1084,8 @@ PROBE = """
         const decision=control('decision');
         const dismissed=new Promise(done=>decision.addEventListener('close',done,{once:true}));
         control('clear-roster').click();
-        assert(decision.open,'confirm clear');
+        assert(decision.open && control('accept').textContent==='Clear army' &&
+          decision.querySelector('[value=no]')===document.activeElement,'confirm clear with cancel focused');
         decision.close(accept?'yes':'no');
         await dismissed;
         await Promise.resolve();

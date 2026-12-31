@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Interface consistency
+
+Milestone 2 · UI review 10 · G03, G07, A06, R01 · D02, D05, D11. Check the workspace headings and panels at phone and desktop widths. In Armies inspect inline equipment rules and try empty filters and Library. Check Cancel receives focus and the action names the change when clearing a roster. See browser_smoke.py for visible rule targets and browser_checks.py for confirmation and theme coverage. Physical touch comfort remains open.
+
 ## Active Play and Game Night
 
 Milestone 1 · UI review 10 · P01–P03, P06, G07 · D05, D07, D11. Check long names and public score totals in Play. Use Display for individual clocks. Check the private handoff names the recipient, reveals only that seat’s orders and clears on return. Game Night stays public. Use the first action to advance setup or pass in alternating phases. Exercise objective review, scoring, undo and redo. See check_live_play in browser_smoke.py for 320–1024 px and 200% text and browser_checks.py for both packages. Physical group handoff, fullscreen and wake lock remain device checks.

@@ -69,7 +69,7 @@ function initializeSessions() {
           row.append(recap);
         }
         battleButton(row,'Open copy',async()=>{
-          if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.')) return;
+          if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', 'Open copy')) return;
           const value=JSON.stringify(item.game);
           if(!savePreference(battleKey,value)) {status.textContent='Cannot open. Current game retained.';return;}
           installBattle(parseBattle(value));status.textContent='Opened '+item.name+' with clocks paused.';
@@ -77,7 +77,7 @@ function initializeSessions() {
         battleButton(row,'Duplicate',()=>copy(item.game));
         battleButton(row,archived?'Unarchive':'Archive',()=>commit(records.map(r=>r===item?{...r,archived:!archived}:r)));
         if(archived) battleButton(row,'Delete',async()=>{
-          if(await confirmAction('Permanently remove '+item.name+' from this library?')) commit(records.filter(r=>r!==item));
+          if(await confirmAction('Permanently remove '+item.name+' from this library?', 'Delete snapshot', true)) commit(records.filter(r=>r!==item));
         });
         panel.append(row);
       }

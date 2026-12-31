@@ -132,7 +132,7 @@ async function initializeOffline() {
   }
   check.addEventListener('click',()=>checkRelease());
   remove.addEventListener('click',async()=>{
-    if(busy||!await confirmAction('Remove cached pages and artwork? Saved armies, games and maps will remain. You will need a connection to reopen the site.')) return;
+    if(busy||!await confirmAction('Remove cached pages and artwork? Saved armies, games and maps will remain. You will need a connection to reopen the site.', 'Remove cache', true)) return;
     try {
       await caches.delete('firelock-pack:'+base);
       cache=await caches.open('firelock-pack:'+base);
@@ -170,7 +170,7 @@ async function initializeOffline() {
   });
   reload.addEventListener('click',async()=>{
     if(battle&&!battle.board.result) {
-      if(!await confirmAction('Save the current table and reload? The clock will pause.')) return;
+      if(!await confirmAction('Save the current table and reload? The clock will pause.', 'Save and reload')) return;
     }
     if(battle&&!persistBattle()) {
       say('Reload canceled. Export a private save from Game Assistant before leaving.');

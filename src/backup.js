@@ -170,7 +170,7 @@ function initializeBackups() {
     const importing=button===restore;
     if(importing&&!pending) return;
     if(!await confirmAction((importing?'Restore this backup':'Switch to the previous data')+
-      ' for '+game.version+' and reload? The current saved data will be available under Settings. Unsaved edits will close.')) return;
+      ' for '+game.version+' and reload? The current saved data will be available under Settings. Unsaved edits will close.', importing ? 'Restore backup' : 'Switch data')) return;
     try {
       if(!canWriteHere()) throw Error('Another tab restored data. Reload first.');
       if(battle&&!saveLocation.damaged) {settleClock();writeStored('firelock.'+battleKey,JSON.stringify(battle));}
