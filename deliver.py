@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
+from development import CHECK, quick, standard
+from workspace_index import plan, refresh, ROUTES
 
 from verify import GUIDES, ROOT
 from watch_ci import gh, watch
@@ -12,7 +15,8 @@ from watch_ci import gh, watch
 REPO = 'Senesar/Firelock-Companion'
 TOOLS = {'ci_scope.py', 'test_ci_scope.py', 'development.py', 'verify.py',
          'watch_ci.py', 'deliver.py', 'test_deliver.py', 'browser_smoke.py',
-         'browser_checks.py', 'test.cjs', '.github/workflows/verify.yml'}
+         'browser_checks.py', 'test.cjs', 'workspace_index.py', 'audit_ui.py', 'test_efficiency.py',
+         'preview_scope.py', '.github/workflows/verify.yml'}
 
 
 def require(condition, message):
@@ -52,14 +56,25 @@ def clean_head():
     return branch, git('rev-parse', 'HEAD')
 
 
-def check_local(mode, base):
+def check_local(mode, base, paths, metrics):
+    refresh()
+    metrics['mode'] = mode
+    metrics['routes'] = []
+    metrics['node'] = False
     if mode == 'docs':
         commands = [['verify.py', '--docs']]
     elif mode == 'tools':
         commands = [['verify.py', '--quick', '--base', base],
-                    ['-m', 'unittest', 'test_ci_scope', 'test_deliver']]
+                    ['-m', 'unittest', 'test_ci_scope', 'test_deliver', 'test_efficiency']]
     else:
-        commands = [['verify.py', '--standard', '--browser', '--base', base]]
+        from verify import verify_docs
+        verify_docs(ROOT)
+        quick(base)
+        routes, node = plan(paths - GUIDES - TOOLS)
+        metrics.update(routes=routes, node=node, skipped_routes=sorted(set(ROUTES)-set(routes)))
+        print('Browser', ', '.join(routes), '· Node', 'run' if node else 'skipped')
+        standard(True, routes, node, metrics)
+        return
     for command in commands:
         subprocess.run([sys.executable, *command], check=True)
 
@@ -89,7 +104,10 @@ def deliver(merge):
         require(git('merge-base', prior['head']['sha'], head) == prior['head']['sha'],
                 'Remote feature history diverged')
     print(f'{mode} · {len(paths)} paths · {head[:8]}', flush=True)
-    check_local(mode, base)
+    metrics = dict(head=head, paths=len(paths))
+    started = time.monotonic()
+    check_local(mode, base, paths, metrics)
+    metrics['local_seconds'] = round(time.monotonic()-started, 2)
     require(clean_head() == (branch, head), 'Local checkout changed during checks')
     git('push', '--quiet', 'origin', f'{head}:refs/heads/{branch}')
     if not prs:
@@ -99,7 +117,8 @@ def deliver(merge):
     endpoint = f'repos/{REPO}/pulls/{number}'
     print(f'https://github.com/{REPO}/pull/{number}', flush=True)
     validate_pr(gh('api', endpoint), branch, head, base)
-    watch(number, head)
+    metrics['pr'] = number
+    metrics['pr_seconds'] = watch(number, head)
     output('gh', 'pr', 'checks', number, '--watch', '--interval', '20', '--fail-fast')
     if not merge:
         return
@@ -110,7 +129,12 @@ def deliver(merge):
     require(result['merged'], 'Merge did not complete')
     sha = result['sha']
     print('Merged into develop', sha, flush=True)
-    watch(None, sha, pages=mode == 'app')
+    metrics['develop_seconds'] = watch(None, sha, pages=mode == 'app')
+    metrics['merge'] = sha
+    metrics['elapsed_seconds'] = round(time.monotonic()-started, 2)
+    with (CHECK / 'efficiency.jsonl').open('a') as log:
+        print(json.dumps(metrics), file=log)
+    print(f"Local {metrics['local_seconds']}s · delivery {metrics['elapsed_seconds']}s · check/efficiency.jsonl")
     Path('check').mkdir(exist_ok=True)
     Path('check/verified-develop').write_text(sha+'\n')
     print('Verified develop', sha[:8], '· Pages confirmed' if mode == 'app' else '· no Pages wait')

@@ -155,7 +155,9 @@ def check_play_setup(page):
     expect(library).to_contain_text('A' * 80)
 
 
-def smoke(page):
+def smoke(page, routes):
+    from audit_ui import inspect, report
+    findings = []
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     action = page.locator('#home .button.primary').first
@@ -166,10 +168,11 @@ def smoke(page):
     for width, scale in [(320, 100), (320, 200), (768, 200), (3440, 100)]:
         page.set_viewport_size({'width': width, 'height': 800})
         page.evaluate('scale => document.documentElement.style.fontSize=scale+"%"', scale)
-        for route in 'home builder scenarios print assistant reference maps settings'.split():
+        for route in routes:
             print(width, scale, route, flush=True)
             page.evaluate('name => location.hash=name', route)
             expect(page.locator('#nav-'+route)).to_have_attribute('aria-current', 'page')
+            inspect(page, route, width, scale, findings)
             if route == 'builder':
                 check_empty_army(page)
             if route == 'scenarios':
@@ -191,21 +194,29 @@ def smoke(page):
                 if not label.evaluate("""e => e.scrollWidth <= e.clientWidth+2 &&
                     e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth+2"""):
                     raise ValueError('Reference toggle overflow')
-    check_populated_panels(page)
-    check_play_setup(page)
+    if 'builder' in routes or 'print' in routes:
+        check_populated_panels(page)
+    if 'assistant' in routes:
+        check_play_setup(page)
+    report(findings)
     if errors:
         raise RuntimeError(errors[:3])
 
 
-if __name__ == '__main__':
-    handler = partial(QuietHandler, directory=sys.argv[1])
+def run_preview(folder, callback):
+    handler = partial(QuietHandler, directory=folder)
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as playwright:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = playwright.chromium.launch(executable_path=which('chromium') or which('google-chrome'))
         try:
             page = browser.new_page()
             page.goto(f'http://127.0.0.1:{server.server_port}/#home')
-            smoke(page)
+            callback(page)
         finally:
             browser.close()
             server.shutdown()
+
+
+if __name__ == '__main__':
+    from workspace_index import ROUTES
+    run_preview(sys.argv[1], lambda page: smoke(page, sys.argv[2:] or ROUTES))

@@ -1,6 +1,7 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
+ignore = "python3 preview_scope.py"
 command = 'archive_dir=$(mktemp -d) && python prepare.py && python build.py --out "$archive_dir" && python -m zipfile -e "$archive_dir"/*_Web.zip dist/netlify'
 publish = "dist/netlify"
 

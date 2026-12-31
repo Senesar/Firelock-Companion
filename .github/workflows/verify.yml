@@ -47,7 +47,7 @@ jobs:
       - name: Full regression suite
         if: steps.scope.outputs.mode == 'full'
         run: |
-          python -m unittest test_ci_scope test_deliver
+          python -m unittest test_ci_scope test_deliver test_efficiency
           python verify.py --release
       - name: Record verified PR tree
         id: evidence
