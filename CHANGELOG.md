@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.1-dev
+
+Scenario starts preserve sheets on failed game replacement. Edited drafts prompt before replacement. Compare both forces with your collection, see booklet illustrations behind Army items and start a fresh replay from a finished snapshot. Play explains when to use checkpoints, snapshots and private files.
+
 ## Builder 11.0-rc3
 
 Play checks for a changed save before writing. An idle tab no longer rewrites the game on exit. Export conflicting edits privately before reloading. Rules remain at 0.9.8.

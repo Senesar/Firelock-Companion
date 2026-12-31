@@ -246,7 +246,7 @@ function renderCard(tile) {
   controls.append(quantityControl(tile, state.catalogSide));
   const identity=element('div','unit-identity');
   identity.append(thumb,desc);
-  card.append(identity,controls,unitDetails(tile));
+  card.append(rosterPortrait(tile,'army-backdrop'),identity,controls,unitDetails(tile));
   return card;
 }
 
@@ -384,16 +384,47 @@ function renderCatalog() {
   syncRecord();
 }
 
+// Decorative Army art uses the booklet illustrations, never a folding sheet.
+let riflePortrait;
+function armyBackground(tile) {
+  riflePortrait??=catalog.find(t=>t.faction==='Rygolic Host'&&t.name==='Riflemen'&&t.profile?.illustrationUrl);
+  return tile.profile?.illustrationUrl || riflePortrait?.profile.illustrationUrl;
+}
 function rosterPortrait(tile,style) {
   const image=element('img',style);
   image.alt='';
   image.loading='lazy';
   image.decoding='async';
-  image.src=assetSource(unitIllustration(tile));
+  image.src=assetSource(style==='roster-art'?unitIllustration(tile):armyBackground(tile));
   return image;
 }
 
+function inventoryLines(roster,owned) {
+  const groups=new Map();
+  for(const [key,n] of roster) {
+    const {tile}=rosterEntry(key);
+    if(tile.blind||tile.proxy) continue;
+    const entry=groups.get(tile.groupId)??{tile,count:0};
+    entry.count+=n;
+    groups.set(tile.groupId,entry);
+  }
+  return [...groups.values()].map(({tile,count})=>{
+    const have=owned[tile.groupId];
+    const gap=have===undefined?'unknown':have<count?(count-have)+' short':'covered';
+    return tile.name+' · '+tile.faction+' · '+count+' needed · '+(have===undefined?'':have+' owned · ')+gap;
+  });
+}
+function renderInventory() {
+  const panel=control('inventory-review');
+  panel.hidden=!state.roster.size;
+  if(!panel.open) return;
+  const lines=inventoryLines(state.roster,collection.owned);
+  control('inventory-lines').replaceChildren(...(lines.length?lines:['No collectible units.']).map(line=>element('li','',line)));
+}
+control('inventory-review').addEventListener('toggle',renderInventory);
+
 function renderRoster() {
+  renderInventory();
   let count = 0;
   const reports=new Map();
   const points = renderAnalysis(reports);
@@ -442,11 +473,12 @@ function renderRoster() {
     header.append(element('span','force-identity',names.join(', ')+' · '+count+(count===1?' unit':' units')));
     const emblem=units.find(({tile})=>tile.category==='Command' && tile.profile?.illustrationUrl)
       || units.find(({tile})=>tile.profile?.illustrationUrl);
-    if(emblem) header.append(rosterPortrait(emblem.tile,'force-art'));
+    header.append(rosterPortrait((emblem||units[0]).tile,'force-art'));
     section.append(header);
     rows.push(section);
     for(const {tile} of units) {
       const row = element('div', 'roster-row');
+      row.append(rosterPortrait(tile,'army-backdrop'));
       row.dataset.group = tile.groupId;
       row.dataset.side = side;
       const desc = element('div', 'roster-description');

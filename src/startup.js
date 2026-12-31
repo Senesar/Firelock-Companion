@@ -137,24 +137,37 @@ async function loadScenario(destination) {
   const { preset, side, forces } = choice;
   if (state.roster.size && !await confirmAction(`Replace the current army list with ${preset.title}?`, 'Replace army')) return;
   if(destination==='#assistant' && battle && !await confirmAction('Replace the current game?', 'Replace game')) return;
+  const roster=new Map();
+  for (const force of forces) {
+    for (const [id, quantity] of Object.entries(force.units)) roster.set(rosterKey(id, force.side), quantity);
+  }
+  let pages=null;
+  if(destination==='#assistant') {
+    // Stage the print keys without clearing the live arrangement or its undo history.
+    pages=PaperLayouts.arrange(rosterComponents(roster,true),state.paper,state.orientation,control('condensed').checked);
+    if(!installBattle(newBattle(preset,pages))) {
+      control('scenario-error').textContent=control('table-conflict').hidden
+        ? 'Could not save the game. Army and sheets unchanged. Check available storage.'
+        : 'Another tab changed the game. Army and sheets unchanged. Export local edits privately in Play before reloading.';
+      return;
+    }
+  }
+  control('scenario-error').textContent='';
   resetArmyRecord('force');
-  state.roster = new Map();
+  state.roster = roster;
   state.exceptions = true;
   state.caps = validCaps({blue:preset.blue.cap ?? preset.blue.points, gray:preset.gray.cap ?? preset.gray.points});
   state.loadedPreset = preset.id;
   state.loadedSide = side;
   state.catalogSide = forces[0].side;
-  for (const force of forces) {
-    for (const [id, quantity] of Object.entries(force.units)) state.roster.set(rosterKey(id, force.side), quantity);
-  }
   renderForceControl();
   state.sheetPage = 0;
-  repackRoster();
+  repackRoster(pages);
   renderRoster();
   renderCatalog();
-  saveState();
+  const saved=saveState();
   if(destination==='#print') control('instructions').checked=true;
-  if(destination==='#assistant') installBattle(newBattle(preset,state.pages));
+  if(!saved&&pages) control('battle-status').textContent+=' Army only in memory. Export it from Army before leaving.';
   location.hash = destination;
   message(`Loaded ${preset.title}.`);
 }

@@ -177,6 +177,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </section>
 <section>
 <h2>Checkpoints and files</h2>
+<p>Taking a break? Save one checkpoint to roll back. Keep several named games in Session library. To move devices, export a private save. It contains both sides’ orders.</p>
 <p id="checkpoint-empty">No checkpoint saved on this device.</p>
 <p id="checkpoint-present" hidden>One checkpoint saved. Use Session library to keep more than one copy.</p>
 <div class="play-save-actions">
@@ -385,7 +386,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button class="button" id="map-scenario">Open map<small>View terrain and deployment</small></button>
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print → Sheets</a>.</p>
-</div><div id="mission-summary"></div></section>
+</div><p id="scenario-error" role="alert"></p><div id="mission-summary"></div></section>
 <section class="panel mission-editor"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
@@ -618,6 +619,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
           <a class="button small" href="#scenarios">Scenarios</a>
         </div>
         <p id="quantity-result" role="status" aria-atomic="true"></p>
+        <details id="inventory-review" class="unit-details" hidden>
+          <summary>Compare with collection</summary>
+          <p>All forces combined. Record Owned under Profile &amp; collection. Blank means unknown. Counts do not affect points or printing.</p>
+          <ul id="inventory-lines"></ul>
+        </details>
         <div id="roster-items"></div>
         <details class="roster-management"><summary>Manage army</summary>
           <button class="button small" id="clear-roster" type="button" disabled>Clear army</button>

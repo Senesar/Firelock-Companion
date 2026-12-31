@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.1-dev
+
+A03, A06, A07, P01, P04 · D02, D03, D07, D09. Browser checks cover conflicting starts, draft replacement and cancellation, shared collection quantities, Army art fallback and clean replay from Session library. Physical testing of these changes remains pending.
+
 ## Builder 11.0-rc3
 
 Milestones 24–26 · P01, P04 · D07, D09, D11. See the [save conflict review](AUDIT.md#builder-110-rc3).

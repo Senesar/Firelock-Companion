@@ -14,12 +14,25 @@ const battleKey='battle.'+game.version;
 const checkpointKey=battleKey+'.checkpoint';
 const battleLimits={hackensack:6,hill9:8,beast:8,zaroj:9,manoel:5};
 let battle=null, runningSince=null;
+function freshUnit(key,id,team,blindPosition='') {
+  return {key,id,team,blind:blindPosition?key:'',blindPosition,revealed:false,
+    pins:0,ammo:'',condition:'',transport:'',notes:'',lost:false,spent:''};
+}
+
+// Allowlist printed identifiers only. A completed table contains private edits,
+// transport links and histories that must never become the next setup.
+function replayBattle(source) {
+  const next=newBattle(byPreset.get(source.missionId),[]);
+  next.title=source.title;
+  next.brief=[...source.brief];
+  next.limit=source.limit;
+  next.units=source.units.map(u=>freshUnit(u.key,u.id,playerSide(source,u.team),u.blindPosition));
+  return parseBattle(JSON.stringify(next));
+}
 function newBattle(preset,pages) {
   const custom=preset?.custom;
-  const units=makeKeyRows(pages).filter(r=>!r.tile.blind).map(r=>({
-    key:r.id,id:r.tile.id,team:r.tile.force?.side==='gray'?1:0,blind:r.blindPosition?r.id:'',blindPosition:r.blindPosition||'',revealed:false,
-    pins:0,ammo:'',condition:'',transport:'',notes:'',lost:false,spent:''
-  }));
+  const units=makeKeyRows(pages).filter(r=>!r.tile.blind).map(r=>
+    freshUnit(r.id,r.tile.id,r.tile.force?.side==='gray'?1:0,r.blindPosition));
   const limit=Number(custom?.rounds || battleLimits[preset?.id] || 0);
   return {schema:1,version:game.version,title:preset?.title||'Open play',brief:preset?missionLines(preset):[],
     missionId:preset&&!custom?preset.id:"",

@@ -97,6 +97,14 @@ function initializeSessions() {
         if(recap.open&&recap.children.length===1) recap.append(postgameSummary(item.game));
       });
       row.append(recap);
+      battleButton(row,'Play again',async()=>{
+        if(!await confirmAction('Replace the active table with a fresh two-side game from '+item.name+'? Keep the briefing, round limit, final roster and printed IDs. Re-enter players, reserves and private orders. The saved result stays in the library.', 'Play again')) return;
+        if(!installBattle(replayBattle(item.game),true)) {
+          status.textContent='Could not start replay. Current game retained.';
+          return;
+        }
+        control('battle-status').textContent='Fresh setup. Check forces and reserves before passing the device.';
+      });
     }
     battleButton(row,'Open copy',async()=>{
       if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', 'Open copy')) return;
