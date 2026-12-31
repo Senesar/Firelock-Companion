@@ -1,5 +1,9 @@
 # Change history
 
+## Game rehearsal and recovery checks
+
+Release checks now play Hackensack from a paired print layout through round six, restore a checkpoint after cancelling once, and check that private notes stay out of the public recap. The hosted check also tests an unavailable update and cancelled cache removal between offline launches.
+
 ## Interface consistency
 
 Army rule buttons now have at least 44 pixels of touch space. Workspace headings scale together on phones. Confirmation buttons name the action and use a separate warning style for deletions and clearing. Empty Army searches and the library suggest a next step.

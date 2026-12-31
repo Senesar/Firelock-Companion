@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Hackensack and recovery
+
+Milestones 3–5 · S01, T10, P01, P02, P04, G05, G08 · D03, D06, D07, D09, D11. See the [rehearsal](TESTING.md#hackensack-rehearsal) for browser coverage and physical gaps. The browser checks use scripted control reports and a player-selected result. They do not establish new rulings.
+
 ## Interface consistency
 
 Milestone 2 · UI review 10 · G03, G07, A06, R01 · D02, D05, D11. Check the workspace headings and panels at phone and desktop widths. In Armies inspect inline equipment rules and try empty filters and Library. Check Cancel receives focus and the action names the change when clearing a roster. See browser_smoke.py for visible rule targets and browser_checks.py for confirmation and theme coverage. Physical touch comfort remains open.
