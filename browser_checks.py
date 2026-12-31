@@ -107,6 +107,11 @@ PROBE = """
           control('rescue-table').click();
         } finally {HTMLAnchorElement.prototype.click=download;}
         assert(rescue?.startsWith('blob:'),'private save missing');
+        const live=battle;
+        assert(!installBattle(newBattle(null,[]))&&battle===live,'failed replacement lost the live game');
+        const leave=new Event('beforeunload',{cancelable:true});
+        window.dispatchEvent(leave);
+        assert(leave.defaultPrevented,'failed save did not request exit warning');
         assert(readPreference(battleKey)===priorTable,'overwrote prior save');
       } finally {Storage.prototype.setItem=originalWrite;}
       control('retry-table').click();
@@ -1531,7 +1536,11 @@ PROBE = """
       };
       await waitFor(()=>!control('pack-save').hidden&&navigator.serviceWorker.controller,30,'worker registration');
       control('pack-save').click();
-      assert(!control('pack-progress').hidden,'download progress');
+      assert(!control('pack-progress').hidden&&!control('pack-stop').hidden,'download progress');
+      control('pack-stop').click();
+      await waitFor(()=>!control('pack-save').disabled,10,'pause offline save');
+      assert(control('pack-stop').hidden&&control('pack-save').textContent==='Resume download','pause feedback');
+      control('pack-save').click();
       await waitFor(()=>!control('pack-save').disabled,180,'offline save');
       assert(control('pack-progress').hidden,'download completion');
       assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);

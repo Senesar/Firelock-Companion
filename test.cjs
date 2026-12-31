@@ -3087,6 +3087,11 @@ async function runTests() {
       );
       assert.equal(entries.get("index.html"), "old build");
       fail = false;
+      const pause = new AbortController();
+      await assert.rejects(savePack(cache,sample,x=>x,()=>pause.abort(),false,pause.signal),
+        {name:"AbortError"});
+      assert.equal(entries.get("index.html"),"old build");
+      assert(entries.size>1);
       await savePack(
         cache,
         sample,

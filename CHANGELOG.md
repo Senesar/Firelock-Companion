@@ -1,5 +1,9 @@
 # Change history
 
+## Live play and offline recovery
+
+Rapid repeated taps on Pass or Advance count once. A failed replacement preserves the current game. Offline downloads can pause and resume. The roster renders once at startup.
+
 ## Preparation before play
 
 Composition separates corrections, manual checks, allowances and optional roles. Check sheets highlights missing components, print size, private pages and potential savings from repacking.

@@ -2,9 +2,9 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Preparation before play
+## Active queue · Live play and offline recovery
 
-- Next · Live game safeguards and offline resilience. Keep RC1 packages separate from the development preview.
+- Next · Package RC2 after full release verification. Physical checks remain separate.
 - Defer new keyboard navigation and Army background artwork. Physical devices, assistive technology and print remain unverified. No production approval.
 
 ## Delivery and evidence
