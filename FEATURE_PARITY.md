@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Army through release review
+
+Milestones 6–12 · A03, T10, S01, P04–P05, R01, M05–M06, G08 · D03, D06–D09, D11. See [release review](AUDIT.md#develop-release-review) for coverage, limits and open decisions. Recheck Print → Prepare complete packet after a reprint, Play → Review result, Reference → Rules and Maps → Check deployment entry.
+
 ## Hackensack and recovery
 
 Milestones 3–5 · S01, T10, P01, P02, P04, G05, G08 · D03, D06, D07, D09, D11. See the [rehearsal](TESTING.md#hackensack-rehearsal) for browser coverage and physical gaps. The browser checks use scripted control reports and a player-selected result. They do not establish new rulings.

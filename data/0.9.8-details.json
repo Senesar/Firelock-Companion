@@ -138,6 +138,22 @@
       "75",
       "Add the highest toughness of each towed unit when checking the chain against X."
     ],
+    "Denmother": [
+      "FM 100-2-8X · 0.9.8 p. 31",
+      "Choose interior passengers or exterior riders. The Denmother cannot carry both at once."
+    ],
+    "Active Camouflage": [
+      "FM 100-3-8X · 0.9.8 p. 69",
+      "Exterior riders share their carrier’s Active Camouflage."
+    ],
+    "Osuang-II": [
+      "FM 100-2-AP · 0.9.7 p. 29",
+      "Infantry cannot ride outside the Osuang-II. Check the matching profile before assigning desants."
+    ],
+    "Kappa": [
+      "FM 100-2-AP · 0.9.7 p. 40",
+      "The Kappa cannot carry exterior riders."
+    ],
     "Sandpiper": [
       "FM 100-2-AP · 0.9.7 p. 46",
       "The Sandpiper may carry exterior riders even while airborne. Agree on capacity before play."

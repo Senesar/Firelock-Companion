@@ -82,7 +82,7 @@ function analyzeForce(entries, cap, exceptions = false) {
       else teams+=count;
     }
     // Stationary unbounded links can extend an existing chain only.
-    if (tow && Number.isFinite(tow)) towRatings.push(...Array(count).fill({rating:tow,air:p.stats.startsWith('Air')}));
+    if (tow && Number.isFinite(tow)) towRatings.push({rating:tow,air:p.stats.startsWith('Air'),count});
     if (/TOWED/.test(p.role)) {
       const highest=towLoad(p);
       if(!Number.isFinite(highest)) {
@@ -92,7 +92,7 @@ function analyzeForce(entries, cap, exceptions = false) {
       // FM 100-4-8X p. 29. A stationary War Wagon can extend a chain
       // but never serves as its own tractor. Each wagon adds T3.
       if(tile.faction==='Santagria'&&tile.name==='War Wagon') wagons+=count;
-      else loads.push(...Array(count).fill(highest));
+      else loads.push({load:highest,count});
     }
   }
   const units=Array.from(groups.values(),({tile,count})=>[tile,count]);
@@ -132,19 +132,22 @@ function analyzeForce(entries, cap, exceptions = false) {
     // spare capacity in a chain, whereas an aircraft can take one direct tow.
     towRatings.sort((a,b) => a.rating-b.rating || Number(b.air)-Number(a.air));
     let unmatched = 0, wagonSpace=0;
-    for (const load of loads.sort((a,b) => b-a)) {
-      const index = towRatings.findIndex(tower => tower.rating >= load);
-      if (index === -1) unmatched++;
-      else {
-        const [tower]=towRatings.splice(index,1);
-        // FM 1-8X p. 75. Aircraft can carry one direct tow but cannot
-        // extend that tow into a chain, regardless of spare rating.
-        const {rating,air}=tower;
-        if(!air) wagonSpace+=Math.floor((rating-load)/3);
+    // Match identical loads in batches. Preserve the smallest fitting rating
+    // and aircraft tie break without expanding every roster copy.
+    for (const {load,count} of loads.sort((a,b)=>b.load-a.load)) {
+      let remaining=count;
+      for (const tower of towRatings) {
+        if(!remaining) break;
+        if(!tower.count||tower.rating<load) continue;
+        const used=Math.min(remaining,tower.count);
+        tower.count-=used;
+        remaining-=used;
+        if(!tower.air) wagonSpace+=used*Math.floor((tower.rating-load)/3);
       }
+      unmatched+=remaining;
     }
     if(wagons) {
-      wagonSpace+=towRatings.reduce((n,{rating,air})=>n+(air?Number(rating>=3):Math.floor(rating/3)),0);
+      wagonSpace+=towRatings.reduce((n,{rating,air,count})=>n+count*(air?Number(rating>=3):Math.floor(rating/3)),0);
       notes.push('War Wagon · '+Math.min(wagons,wagonSpace)+' of '+wagons+' fit by Tow rating in this allocation. Check chain order and clearance.');
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');

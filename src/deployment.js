@@ -117,12 +117,12 @@ function entryPreview(m,index,x,y,ref) {
   const strip=n=>north+' V'+Math.min(n,h)+' H0 Z';
   const measured=measuredBoundary(m,index,ref);
   const path=referenceType(m,index)?measured?.path:{N:north,S:south,E:'M'+w+' 0 V'+h,W:west,NW:north+west,SWedges:south+west,
-    NE20:ne(20),NE28:ne(28),N16:strip(16),N20:strip(20),
-    SW20:w>=20&&h>=20?'M0 '+h+' h20 a20 20 0 0 0 -20 -20 Z':''}[rule];
-  const zone=['N16','N20','SW20'].includes(rule);
+    NE20:ne(20),NE28:ne(28),N16:strip(16),N20:strip(20)}[rule];
+  const zone=['N16','N20'].includes(rule);
   let svg='<g transform="translate('+left+' '+top+')" stroke="#962354" stroke-width=".22" stroke-linecap="round" fill="none">';
-  if(measured?.circle!==undefined) {
-    svg+=`<clipPath id="entry-table"><rect width="${w}" height="${h}"/></clipPath><circle clip-path="url(#entry-table)" cx="${measured.circle}" cy="${h}" r="28" fill="#962354" fill-opacity=".16"/>`;
+  if(measured?.circle!==undefined||rule==='SW20') {
+    const radius=rule==='SW20'?20:28;
+    svg+=`<clipPath id="entry-table"><rect width="${w}" height="${h}"/></clipPath><circle clip-path="url(#entry-table)" cx="${measured?.circle??0}" cy="${h}" r="${radius}" fill="#962354" fill-opacity=".16"/>`;
   }
   if(path) svg+='<path d="'+path+'"'+(zone?' fill="#962354" fill-opacity=".16"':'')+'/>';
   if(rule==='SW') svg+='<circle cx="0" cy="'+h+'" r=".34"/>';

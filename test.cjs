@@ -192,6 +192,17 @@ async function runTests() {
         tile.name,
       );
   }
+  // Exercise every faction pair without imposing standard restrictions
+  // on published or custom scenario forces.
+  const representatives = [...new Map(catalog.filter(t=>t.profile&&!t.blind&&t.faction!=="Neutral")
+    .map(t=>[t.faction,t])).values()];
+  assert.equal(representatives.length,7);
+  for(const a of representatives) for(const b of representatives) {
+    const entries=[[a,1],[b,1]];
+    const mixed=report=>report.warnings.includes("Standard lists use one faction.");
+    assert.equal(mixed(analyzeForce(entries,100)),a.faction!==b.faction);
+    assert(!mixed(analyzeForce(entries,100,true)));
+  }
   const nodes = named("Node Team");
   const captain = named("DISTRICT CAPTAIN");
   for (const cap of [100, 101, 150, 200, 300, 400, 500]) {
@@ -606,6 +617,12 @@ async function runTests() {
     assert.equal(estimate(towers), estimate([...towers].reverse()));
     assert(estimate(towers).includes("5 of 5 fit"));
   }
+  // A full 10,000-piece allocation, with two loads left unmatched.
+  const gun = named("Field Gun");
+  const fleet = analyzeForce([[tractor,4999],[gun,5001]],99999);
+  assert(fleet.notes.includes("2 towed units lack a matching direct Tow rating."));
+  assert.deepEqual(fleet.notes.filter(n=>n.includes("direct Tow")),analyzeForce(
+    [[gun,2500],[tractor,4999],[gun,2501]],99999).notes.filter(n=>n.includes("direct Tow")));
   const train = [tractor, wagon, wagon].map((tile, i) => ({
     team: 0,
     key: String(i),
@@ -721,6 +738,10 @@ async function runTests() {
       term,
     );
   }
+  for (const [name,rule] of [
+    ["VBD-U “Denmother”","Denmother"],["Y1 “Yardfish”","Active Camouflage"],
+    ["RAJA VCI “OSUANG-II”","Osuang-II"],["RAJA VCC “KAPPA”","Kappa"],
+  ]) assert(linkedRules(named(name)).includes(rule),name);
   const paddleNotes = linkedRules(named("S36 “Paddle”"));
   for (const tag of ["Multi-Gun", "Turret", "Slow Round"])
     assert(paddleNotes.includes(tag));
@@ -862,7 +883,12 @@ async function runTests() {
   limitTable.units = playerArmy(limitTable, 0, armyText(limitArmy)).units;
   assert.equal(limitTable.units.length, 10000);
   assert.equal(new Set(limitTable.units.map((unit) => unit.key)).size, 10000);
-  assert.equal(parseBattle(JSON.stringify(limitTable)).units.length, 10000);
+  const largeSave=JSON.stringify(limitTable);
+  assert(Buffer.byteLength(largeSave)<=12000000);
+  assert.equal(parseBattle(largeSave).units.length, 10000);
+  const largeSnapshot={name:"Large",saved:1,archived:false,game:limitTable};
+  assert.equal(validateSessions([largeSnapshot])[0].game.units.length,10000);
+  assert.throws(()=>validateSessions([{...largeSnapshot,game:{...limitTable,units:[...limitTable.units,limitTable.units[0]]}}]));
   assert.throws(() => playerArmy(limitTable, 1, "1 FED_INF_PLT-1"), /10,000/);
   limitArmy.roster[largeRosterTiles[10].id]++;
   assert.throws(() => parseArmy(armyText(limitArmy)), /10,000/);
@@ -2072,6 +2098,15 @@ async function runTests() {
     installBattle(road);
     clickPrompt("Save road totals");
     assert.deepEqual(battle.board.roadPoints, [null, null]);
+    const roadReport = structuredClone(battle);
+    roadReport.board.roadPoints=[0,null];
+    roadReport.orders[0]="HIDDEN-ORDER";
+    const roadText=publicRecap(roadReport);
+    assert.match(roadText,/Blue points exited · 0/);
+    assert.match(roadText,/Gray points alive · Unreported/);
+    assert(!roadText.includes("HIDDEN-ORDER"));
+    roadReport.board.step=2;
+    assert(!publicRecap(roadReport).includes("Blue points exited"));
     const gangGame = newBattle(byPreset.get("manoel"), []);
     gangGame.board.step = 3;
     gangGame.board.gang = { consumed: 3, cleared: 3, destroyed: false };
@@ -2079,6 +2114,14 @@ async function runTests() {
     clickPrompt("Mark Man-at-Arms destroyed");
     assert.match(gangOutcome(battle.board, battle.board.gang), /Confirm Gray/);
     const gangSave = parseBattle(JSON.stringify(battle));
+    assert(!publicRecap(gangSave).includes("Pennants consumed"));
+    gangSave.board.step=8;
+    gangSave.board.gang.private="HIDDEN-GANG";
+    const gangText=publicRecap(gangSave);
+    assert.match(gangText,/Pennants consumed · 3/);
+    assert.match(gangText,/Shot-callers cleared · 3/);
+    assert.match(gangText,/Man-at-Arms destroyed · Yes/);
+    assert(!gangText.includes("HIDDEN-GANG"));
     gangSave.past[0].gang.consumed = 8;
     assert.throws(() => parseBattle(JSON.stringify(gangSave)));
     rewindBoard();
@@ -2701,6 +2744,11 @@ async function runTests() {
   ];
   const traced = { ...tree, ...tracedShape(outline) };
   assert.deepEqual(mapVertices(traced), outline);
+  for(const [from,to] of [[[8,2.5],[8,3.5]],[[8,3.5],[8,2.5]],[[8,3],[9,3]]]) {
+    const hit=sightCrossings({items:[traced]}, {x:from[0],y:from[1]}, {x:to[0],y:to[1]});
+    assert.equal(hit[0].distance,0);
+  }
+  assert.equal(sightCrossings({items:[traced]}, {x:8.01,y:3}, {x:8.01,y:4}).length,0);
   const free = { ...traced, locked: false };
   const extra = editBoundary(free, 0, "insert", [5, 1]);
   assert.equal(polygonArea(mapVertices(extra)), 23);
@@ -2894,6 +2942,18 @@ async function runTests() {
   }
   const entry = (id, i, x, y) =>
     checkEntry(scenarioTable(byPreset.get(id)), i, x, y);
+  for (const [id,width,height] of [
+    ["hackensack",72,48],["hill9",72,48],["dowager",72,48],["ghent",36,48],
+    ["beast",72,48],["tabchak",72,72],["zaroj",72,72],["manoel",72,48],["bauza",72,48],
+  ]) {
+    const m=scenarioTable(byPreset.get(id));
+    assert.deepEqual([m.width,m.height],[width,height],id);
+    for(const [i] of entryChecks[id].entries()) {
+      assert.match(checkEntry(m,i,-0.01,0),/^Outside the playable table/);
+      assert.match(checkEntry(m,i,width,height+0.01),/^Outside the playable table/);
+      if(referenceType(m,i)) assert.match(checkEntry(m,i,0,0),/^Diagram/);
+    }
+  }
   const westGuide = { ...blankMap(), markFrom: "West", mark: 36 };
   assert.equal(validateMap(westGuide).mark, 36);
   assert.equal(mapVariant(westGuide, "Public").markFrom, "West");
@@ -2924,6 +2984,14 @@ async function runTests() {
   );
   assert.match(entry("hackensack", 0, 30, 48), /^Within/);
   assert.match(entry("hackensack", 0, 30, 0), /^Outside/);
+  const smallRiver={...scenarioTable(byPreset.get("dowager")),width:18,height:16};
+  assert.match(checkEntry(smallRiver,0,12,0),/^Within/);
+  assert.match(checkEntry(smallRiver,0,12.01,0),/^Outside/);
+  const riverGuide=entryPreview(smallRiver,0,12,0);
+  assert.match(riverGuide,/<rect width="18" height="16"/);
+  const riverArc=riverGuide.match(/<circle[^>]*r="20"[^>]*>/)[0];
+  for(const attribute of ['cx="0"','cy="16"','clip-path="url(#entry-table)"'])
+    assert(riverArc.includes(attribute),attribute);
   assert.match(entry("dowager", 0, 12, 32), /^Within/);
   assert.match(entry("dowager", 0, 13, 32), /^Outside/);
   assert.match(entry("manoel", 1, 44, 0), /^Within/);

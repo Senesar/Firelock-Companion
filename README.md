@@ -42,7 +42,7 @@ The bundled encoder uses Kazuhiko Arase’s QRCode from qrcode-terminal 0.12.0. 
 
 Armies and Print share a roster. Open Print for Sheets or Tokens. Switching tools preserves manual placement. Existing print bookmarks open Sheets.
 
-Choose Prepare complete packet before arranging pieces. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Plain-paper markers print in straight strips by size and shape, then faction. Cut the horizontal strips first, then stack matching strips for the crosscuts. The PDF and cutter SVG use the same layout. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
+Choose Prepare complete packet before arranging pieces. This clears a previous single-piece or single-sheet reprint. If matching blinds are already enabled, your layout stays in place. This selects matching blinds and common markers, roster, reference pages, private keys, labels and the kill table. Review quantities, then Download PDF. Adding blinds repacks the sheet. Token suggestions alone preserve placement. The optional emplacement set provides one of each type for represented factions. Plain-paper markers print in straight strips by size and shape, then faction. Cut the horizontal strips first, then stack matching strips for the crosscuts. The PDF and cutter SVG use the same layout. Stock labels scale markers into the label area. Use plain paper when bases must be full size.
 
 Special markers follow each piece’s printed Mandate rating, even when duplicate ratings cancel for command. Square Antipodes vehicles use matching faction wreck debris. Check the packet notes for missing Rygonet markers and oversized wrecks.
 
@@ -126,7 +126,7 @@ Teaching adds a short explanation, a question for the table and a manual referen
 
 Choose Exit Game Night to resolve scenario events or open private orders. Stop screen sharing before leaving the scoreboard. Display choices do not restrict access to other workspaces. Player names, scenario titles and results are public. Reloading the app starts in the regular view.
 
-At the next round, control selections, Fire turn counters and tripwire checks reset. Objective and reinforcement notes remain. When a game ends in the Objective Phase, the public summary includes the current control selections. Check older saves against the table if a previous version carried selections forward.
+At the next round, control selections, Fire turn counters and tripwire checks reset. Objective and reinforcement notes remain. When a game ends in the Objective Phase, the public summary includes the current control selections. It also includes recorded road totals for Beast or Pennant, shot-caller and Man-at-Arms status for Manoel. Blank road totals stay unreported. Review the summary before sharing. Check older saves against the table if a previous version carried selections forward.
 
 ### Shared screens
 
@@ -263,6 +263,8 @@ Under Settings, choose **Download private backup** to move saved data for the se
 Save drafts before exporting. Temporary print arrangements, token selections, reference images and cached application files are excluded. Keep the standalone HTML separately. The backup includes saved army revisions and collection counts, the current roster, scenarios, map and game with their checkpoints, rule bookmarks and recent entries, printer settings and appearance preferences.
 
 Choose **Check backup** to validate a file and preview its contents. **Restore and reload** replaces the active set after confirmation. Close other tabs first. Restoring needs enough browser storage for both sets. If staging fails the current data stays active. **Switch to previous data** swaps the active and previous saved sets. A later import replaces the previous recovery option. Clearing site data removes both sets.
+
+**If a snapshot fails to save**, keep the game open and export a private save before freeing space. Archiving a snapshot keeps it in storage. Back up the library before deleting archived copies.
 
 **If a game fails to save** — Keep the tab open. Use Export private save in Play and keep the file private. Retry save after restoring storage access. Closing or refreshing the page can lose changes.
 

@@ -34,12 +34,15 @@ function validateMap(m) {
   }
   return m;
 }
+// Reuse normalized oval vertices during validation, dragging and export.
+const ovalOutline=Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]);
 function mapVertices(o) {
   const a=o.angle*Math.PI/180;
-  const corners=o.vertices??(o.oval?Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24),Math.sin(i*Math.PI/24)]):
+  const cos=Math.cos(a),sin=Math.sin(a);
+  const corners=o.vertices??(o.oval?ovalOutline:
     [[-1,-1],[1,-1],[1,1],[-1,1]]);
-  return corners.map(([u,v])=>[o.x+(u*o.w*Math.cos(a)-v*o.d*Math.sin(a))/2,
-    o.y+(u*o.w*Math.sin(a)+v*o.d*Math.cos(a))/2]);
+  return corners.map(([u,v])=>[o.x+(u*o.w*cos-v*o.d*sin)/2,
+    o.y+(u*o.w*sin+v*o.d*cos)/2]);
 }
 function mapSize(m) {
   return {w:m.width+2*m.margin,h:m.height+2*(m.margin+m.zone),left:m.margin,top:m.margin+m.zone};

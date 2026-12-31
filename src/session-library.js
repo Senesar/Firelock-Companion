@@ -2,6 +2,12 @@
 // write commits the whole catalog. Retain the previous view on failed writes.
 const libraryKey=battleKey+'.sessions';
 function validateSessions(records) {
+  validateSessionHeaders(records);
+  for(const item of records) parseBattle(JSON.stringify(item.game));
+  return records;
+}
+
+function validateSessionHeaders(records) {
   if(!Array.isArray(records)) throw Error('Invalid session library.');
   const names=new Set();
   for(const item of records) {
@@ -9,9 +15,7 @@ function validateSessions(records) {
       typeof item.archived!=='boolean'||!Number.isSafeInteger(item.saved)||!Number.isFinite(new Date(item.saved).getTime()))
       throw Error('Invalid session record.');
     names.add(item.name);
-    parseBattle(JSON.stringify(item.game));
   }
-  return records;
 }
 
 function matchesSession(item,query,progress) {
@@ -33,7 +37,10 @@ function initializeSessions() {
   function commit(next) {
     try {
       if(readStored('firelock.'+libraryKey)!==raw) throw Error('Library changed. Reload before editing.');
-      const value=JSON.stringify(validateSessions(next));
+      // Read and copy validate each private game. Archive and delete only
+      // change metadata, and opening a game always creates a separate copy.
+      validateSessionHeaders(next);
+      const value=JSON.stringify(next);
       if(!savePreference(libraryKey,value)) throw Error('Save failed. Existing sessions retained.');
       raw=value;records=next;name.value='';render();status.textContent='Library saved.';
     } catch(error) {status.textContent=error.message;}
@@ -41,7 +48,10 @@ function initializeSessions() {
   function copy(game) {
     const title=name.value.trim();
     if(!title||records.some(item=>item.name===title)) {status.textContent='Enter a new, unique session name.';return;}
-    commit([...records,{name:title,saved:Date.now(),archived:false,game:parseBattle(JSON.stringify(game))}]);
+    try {
+      const snapshot=parseBattle(JSON.stringify(game));
+      commit([...records,{name:title,saved:Date.now(),archived:false,game:snapshot}]);
+    } catch(error) {status.textContent=error.message;}
   }
   function render() {
     panel.replaceChildren();

@@ -139,6 +139,17 @@ function publicRecap(table) {
   const sites=controlSites.get(table.missionId);
   const controlLines=sites&&b.step===8&&b.controlReport?
     sites.map((site,i)=>site+' · '+(b.controlReport[i]||'Unreported')):[];
+  // Only report totals entered on the shared board. Never calculate
+  // surviving points from concealed pieces or infer the winning side.
+  if(b.step===8&&table.missionId==='beast'&&b.roadPoints) {
+    const [exited,alive]=b.roadPoints;
+    controlLines.push('Blue points exited · '+(exited??'Unreported'),'Gray points alive · '+(alive??'Unreported'));
+  }
+  if(b.step===8&&table.missionId==='manoel'&&b.gang) {
+    const {consumed,cleared,destroyed}=b.gang;
+    controlLines.push('Pennants consumed · '+consumed,'Shot-callers cleared · '+cleared,
+      'Man-at-Arms destroyed · '+(destroyed?'Yes':'No'));
+  }
   return [table.title,table.table,'Result · '+b.result,
     'Round '+b.round+' · '+battleSteps[b.step][0],
     'BLUFOR '+b.scores[0]+' VP · GRAYFOR '+b.scores[1]+' VP',

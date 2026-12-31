@@ -547,6 +547,12 @@ PROBE = """
       control('print-mission').click();
       showView();
       control('complete').click();
+      const arranged=state.pages;
+      control('reprint').value='0/0';
+      assert(selectedSheets()[0].slots.length===1,'single piece reprint');
+      control('complete').click();
+      assert(selectedSheets()===arranged&&state.includeTokens&&state.includeKey&&state.includeKill,
+        'complete packet left reprint active or repacked blinds');
       control('play-layout').click();
       await decide('Replace table',true);
       showView();
