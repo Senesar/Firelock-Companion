@@ -645,8 +645,10 @@ PROBE = """
       control('play-library').open=true;
       await libraryOpen;
       const list=control('saved-sessions');
-      const visibleRows=()=>list.querySelectorAll('.session-rows:first-of-type .battle-row').length;
-      assert(visibleRows()===20&&!list.textContent.includes('Final review'),'initial snapshot batch');
+      // Firefox can restore the Finished filter selected before reload.
+      if(!control('clear-session-filters').hidden) control('clear-session-filters').click();
+      const visibleRows=()=>list.querySelector('.session-rows')?.querySelectorAll('.battle-row').length;
+      assert(visibleRows()===20&&!list.textContent.includes('Final review'),'initial snapshot batch '+visibleRows());
       list.querySelector('.session-rows > button').click();
       assert(visibleRows()>20&&list.textContent.includes('Final review'),'expand snapshot batch');
       for(const term of ['Batch','Final review']) {
