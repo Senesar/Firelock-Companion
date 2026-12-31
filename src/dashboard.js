@@ -554,13 +554,13 @@ function initializeDashboard() {
     catch {status.textContent='Saved table could not be restored.';}
   }
   control('empty-table').addEventListener('click',async()=>{
-    if(battle&&!await confirmAction('Replace the current table with an empty game?')) return;
+    if(battle&&!await confirmAction('Replace the current table with an empty game?', 'Start empty game')) return;
     installBattle(newBattle(null,[]));
   });
   // Preserve manual sheet order and blind pairing. Loading the preset
   // again would generate a different layout and potentially different IDs.
   async function startFromBuilder() {
-    if(battle&&!await confirmAction('Replace this table with the current builder list?')) return;
+    if(battle&&!await confirmAction('Replace this table with the current builder list?', 'Replace table')) return;
     installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));
     if(location.hash!=='#assistant') location.hash='#assistant';
   }
@@ -574,7 +574,7 @@ function initializeDashboard() {
   async function restore(raw) {
     try {
       const next=parseBattle(raw);
-      if(!battle||await confirmAction('Replace the current game with this save?')) installBattle(next);
+      if(!battle||await confirmAction('Replace the current game with this save?', 'Load save')) installBattle(next);
     } catch {status.textContent='Cannot load this save. Check the file and game edition.';}
   }
   control('restore-table').addEventListener('click',()=>restore(readPreference(checkpointKey)));

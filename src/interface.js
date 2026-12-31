@@ -126,9 +126,12 @@ function openWorkspaceDialog(dialog) {
   dialog.showModal();
 }
 
-function confirmAction(question) {
+function confirmAction(question, action, destructive = false) {
   const dialog = control('decision');
   control('question').textContent = question;
+  const accept = control('accept');
+  accept.textContent = action;
+  accept.classList.toggle('destructive', destructive);
   dialog.returnValue = 'no';
   return new Promise(resolve => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
@@ -249,7 +252,7 @@ function initializeInterface() {
     const next = selector.value;
     selector.value = game.version;
     if (!versions.includes(next) || next === game.version) return;
-    if (!await confirmAction('Switch rules? This reloads the page. Token selections and manual placements will reset.')) return;
+    if (!await confirmAction('Switch rules? This reloads the page. Token selections and manual placements will reset.', 'Switch rules')) return;
     if(battle&&!persistBattle()) {
       location.hash='#assistant';
       return;

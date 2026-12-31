@@ -266,7 +266,7 @@ function initializeMaps() {
   on('scenario',async()=>{
     const preset=selectedPreset()?.preset;
     if(!preset) return;
-    if(m.items.length&&!await confirmAction('Start a blank scenario table? Undo recovers the current map.')) return;
+    if(m.items.length&&!await confirmAction('Start a blank scenario table? Undo recovers the current map.', 'Clear map', true)) return;
     fields.view.value='Public';
     control('trace-clear').click();
     background.clear();

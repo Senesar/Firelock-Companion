@@ -1,5 +1,9 @@
 # Change history
 
+## Interface consistency
+
+Army rule buttons now have at least 44 pixels of touch space. Workspace headings scale together on phones. Confirmation buttons name the action and use a separate warning style for deletions and clearing. Empty Army searches and the library suggest a next step.
+
 ## Active Play and Game Night
 
 The primary turn action comes first. Long names and turn orders expand on demand. The clock shows its state and active time, with individual times under Display when player clocks are enabled. Play shows both scores in the turn header and keeps Hide and return at the top of private orders. Game Night shows public objective control during supported round reviews. Score changes show updated totals and edits to objective and reinforcement notes immediately enable Undo.

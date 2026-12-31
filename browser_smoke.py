@@ -54,6 +54,8 @@ def check_rules(page):
 
 
 def check_empty_army(page):
+    terms = page.locator('.record-copy .rule-term:visible')
+    assert terms.evaluate_all('(buttons) => buttons.every(b => b.offsetWidth >= 44 && b.offsetHeight >= 44)'), 'Small Army rule button'
     search = page.locator('#search')
     search.fill('zzzz-no-such-unit')
     page.locator('.catalog-empty button').press('Enter')

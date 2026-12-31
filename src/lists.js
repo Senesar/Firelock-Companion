@@ -62,7 +62,7 @@ function parseArmy(text) {
 }
 
 async function replaceArmy(record) {
-  if (state.roster.size && !await confirmAction('Replace the current list with this army?')) return;
+  if (state.roster.size && !await confirmAction('Replace the current list with this army?', 'Replace army')) return;
   resetArmyRecord(record.roster.size?'force':'units');
   Object.assign(state, {roster:record.roster,caps:record.caps,exceptions:record.exceptions,
     loadedPreset:record.preset,loadedSide:'both',catalogSide:record.side,sheetPage:0});
@@ -150,7 +150,7 @@ function initializeLists() {
       .sort().map(f=>new Option(f,f)));
     showHistory();
     const total = lists.length;
-    control('army-matches').textContent = !total ? 'No saved armies yet.' :
+    control('army-matches').textContent = !total ? 'No saved armies yet. Enter an army name and choose Save revision.' :
       !matches.length ? 'No matches. Clear the search to see all armies.' :
       matches.length+' of '+total+' saved · '+lists[index].history.length+' revision'+(lists[index].history.length===1?'':'s');
     for (const id of ['load-army','compare-revision','move-army','rename-army','duplicate-army','delete-army']) {
@@ -226,7 +226,7 @@ function initializeLists() {
       if (id === 'load-army') return replaceArmy(validateArmy(list.history[Number(revisions.value)].army));
       const remaining = lists.filter(item => item !== list);
       if (id === 'delete-army') {
-        if (await confirmAction('Delete ' + list.name + ' and all its revisions?')) persist(remaining,0);
+        if (await confirmAction('Delete ' + list.name + ' and all its revisions?', 'Delete army', true)) persist(remaining,0);
         return;
       }
       const title = targetName();
