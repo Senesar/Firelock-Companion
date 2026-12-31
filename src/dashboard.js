@@ -73,6 +73,9 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
   field.placeholder='Name, ID or sheet/cutout (2/3)';
   field.spellcheck=false;
   const filters=['All pieces','Duplicate blind IDs','Revealed','Concealed'];
+  const advanced=battle.mode==='Advanced';
+  const phase=battle.board.round+'/'+battle.board.step;
+  if(advanced) filters.push('Ready','Spent','Pinned','Casualties','Transport links');
   const filter=battleField(box,'Show pieces',filters[0],()=>{start=0;refresh();},filters);
   battleButton(box,'Clear search',()=>{
     field.value='';
@@ -102,7 +105,8 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
     // Match exact cutout coordinates, so 1/2 never selects 11/20.
     const position=query.match(/^(\d+)\s*\/\s*(\d+)$/);
     const coordinate=position?Number(position[1])+'/'+Number(position[2]):'';
-    const ids=new Set(),duplicates=new Set();
+    const ids=new Set(),duplicates=new Set(),carriers=new Set();
+    for(const u of units) if(u.link) carriers.add(u.link.key);
     for(const entry of entries) {
       const {unit}=entry;
       const id=unit.blind.trim().toLowerCase();
@@ -115,6 +119,13 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
       if(filter.value===filters[1]&&!duplicates.has(id)) return false;
       if(filter.value===filters[2]&&!unit.revealed) return false;
       if(filter.value===filters[3]&&unit.revealed) return false;
+      switch(filter.value) {
+        case 'Ready': if(unit.lost||unit.spent===phase) return false; break;
+        case 'Spent': if(unit.lost||unit.spent!==phase) return false; break;
+        case 'Pinned': if(unit.lost||!unit.pins) return false; break;
+        case 'Casualties': if(!unit.lost) return false; break;
+        case 'Transport links': if(!unit.link&&!carriers.has(unit.key)) return false; break;
+      }
       const printed=unit.blindPosition||'';
       if(coordinate) return printed.replace(/\s/g,'')===coordinate||id===query;
       return !query||[title,id,printed].some(text=>text.toLowerCase().includes(query));
@@ -128,6 +139,12 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
       view.summary.textContent=title+(blind&&blind!==unit.key?' · blind '+blind:'')+
         (duplicates.has(blind.toLowerCase())?' · Duplicate ID':'')+
         (unit.revealed?' · Revealed':' · Concealed');
+      if(advanced) {
+        const flags=[unit.lost?'Casualty':unit.spent===phase?'Spent':'Ready',
+          unit.pins?'Pins '+unit.pins:'',unit.link?unit.link.kind+' · '+unit.link.key:'',
+          carriers.has(unit.key)?'Carrier / tower':''];
+        view.summary.textContent+=' · '+flags.filter(Boolean).join(' · ');
+      }
       current.set(unit,view);
     }
     // Avoid detaching focused controls when only a summary changed.
@@ -149,6 +166,7 @@ function privateRosterSearch(dialog,toolbar,units,makeCard) {
   }
   field.addEventListener('input',()=>{start=0;refresh();});
   refresh();
+  return refresh;
 }
 
 function passDevice(team) {
@@ -174,11 +192,11 @@ function passDevice(team) {
     originalHandout(dialog,battle,team);
     dialog.append(element('p','',battle.orders[playerSide(battle,team)]||'No private orders.'));
     if(battle.board.step===0&&!battle.board.result) playerImport(dialog,team);
-    const refreshLinks=battle.mode==='Advanced'?privateLogistics(dialog,battle,team):()=>{};
+    const refreshLinks=battle.mode==='Advanced'?privateLogistics(dialog,battle,team,()=>refreshPieces()):()=>{};
     const teammates=battle.names.map((name,i)=>({name,i})).filter(p=>
       p.i!==team&&playerSide(battle,p.i)===playerSide(battle,team));
     rosterHandoff(dialog,battle,team,teammates);
-    privateRosterSearch(dialog,toolbar,battle.units.filter(u=>u.team===team),(u,refresh)=>{
+    const refreshPieces=privateRosterSearch(dialog,toolbar,battle.units.filter(u=>u.team===team),(u,refresh)=>{
       const tile=byId.get(u.id);
       const card=element('details','unit-details');
       const summary=element('summary');
@@ -195,15 +213,16 @@ function passDevice(team) {
       if(battle.mode==='Advanced') {
         const phase=battle.board.round+'/'+battle.board.step;
         for(const [key,label] of Object.entries({pins:'Pins',ammo:'Ammunition',condition:'Conditions',transport:'Transport / passengers',notes:'Notes',blind:'Blind ID'})) {
-          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind') refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
+          battleField(card,label,u[key],v=>{u[key]=key==='pins'?Number(v):v; persistBattle();if(key==='pins') refreshLinks();if(key==='blind'||key==='pins') refresh();},key==='pins'?[0,1,2,3,4,5,6]:null);
         }
         battleField(card,'Status',u.lost?'Casualty':'In play',v=>{
           u.lost=v==='Casualty';
           persistBattle();
           refreshLinks();
           refreshCommand();
+          refresh();
         },['In play','Casualty']);
-        battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();},['Ready','Spent']);
+        battleField(card,'Activation',u.spent===phase?'Spent':'Ready',v=>{u.spent=v==='Spent'?phase:''; persistBattle();refresh();},['Ready','Spent']);
       }
       if(battle.board.step===0&&!battle.board.result) for(const player of teammates) {
         battleButton(card,'Assign to '+player.name,()=>{
@@ -435,7 +454,19 @@ function showSession() {
   tableActions(panel,b,next,act);
   panel.append(banner);
   if(teaching&&!b.result) panel.append(teachPhase(battle));
-  if(b.result) panel.append(postgameSummary(battle));
+  if(b.result) {
+    const summary=postgameSummary(battle);
+    battleButton(summary,'Save for replay',()=>{
+      control('play-library').open=true;
+      if(!control('clear-session-filters').hidden) control('clear-session-filters').click();
+      const field=control('session-name');
+      if(!field.value.trim()) field.value=(battle.title+' · Round '+b.round).slice(0,80);
+      field.focus();
+      field.select();
+      control('library-status').textContent='Choose a unique name and save the snapshot. Play again keeps the finished result.';
+    });
+    panel.append(summary);
+  }
   showSetupGuide(panel,battle);
   if(!fixedInitiative&&(!scriptedDeployment||b.step===2)&&b.step<=2&&!b.result) panel.append(initiativePanel(battle,act));
   if(battle.brief.length) {
@@ -595,6 +626,7 @@ function initializeDashboard() {
     location.hash='#builder';
   });
   control('play-layout').addEventListener('click',startFromBuilder);
+  control('home-layout').addEventListener('click',startFromBuilder);
   const checkpointStatus=control('checkpoint-status');
   control('checkpoint').addEventListener('click',async()=>{
     if(!battle) return;

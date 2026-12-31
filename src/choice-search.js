@@ -45,8 +45,12 @@ function initializeChoiceSearch() {
   }
 
   function filter() {
-    const terms=query.value.trim().toLocaleLowerCase().split(/\s+/);
-    const found=rows.filter(row=>terms.every(term=>row.key.includes(term)));
+    const text=query.value.trim().toLocaleLowerCase();
+    const position=current?.id==='reprint'&&text.match(/^(\d+)\s*\/\s*(\d+)$/);
+    const terms=text.split(/\s+/);
+    const found=rows.filter(row=>position?
+      row.label.split(' · ')[1]===Number(position[1])+'/'+Number(position[2]):
+      terms.every(term=>row.key.includes(term)));
     const counts=new Map();
     for(const row of found) if(row.section) counts.set(row.section,(counts.get(row.section)||0)+1);
     if(!counts.has(group)) group='';

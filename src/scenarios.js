@@ -29,10 +29,12 @@ function updatePresetDetails() {
   const notes = choice.forces.flatMap(force => force.note ? [force.note] : []);
   const title = element('strong','scenario-title',choice.preset.title);
   const totals = element('span','scenario-totals',count+' pieces · '+points+' pts');
+  const rounds=Number(choice.preset.custom?.rounds||battleLimits[choice.preset.id]||0);
+  totals.textContent+=rounds?' · '+rounds+(rounds===1?' round':' rounds'):' · Check ending conditions in briefing';
   details.replaceChildren(title,totals);
   for (const force of choice.forces) {
     const label = force.side === 'blue' ? 'BLUFOR' : 'GRAYFOR';
-    details.append(element('span','scenario-force',label+' · '+force.points+' pts'));
+    details.append(element('span','scenario-force',label+' · '+Object.values(force.units).reduce((n,q)=>n+q,0)+' pieces · '+force.points+' pts'));
   }
   for (const note of notes) details.append(element('span','scenario-note',note));
 }

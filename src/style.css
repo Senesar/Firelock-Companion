@@ -1692,9 +1692,15 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 .army-backdrop {
   position:absolute; z-index:-1; pointer-events:none; inset:0 4% 0 auto;
   width:58%; height:100%; object-fit:contain; object-position:right center; opacity:.12;
+  mask-image:linear-gradient(to right,transparent,#000 38%);
 }
 :root:is([data-reduce-art=true],[data-theme=contrast]) .army-backdrop { display:none; }
 #inventory-lines { padding-inline-start:1.25rem; overflow-wrap:anywhere; }
 #inventory-lines li { margin-block:.5rem; }
 #scenario-error:empty { display:none; }
 @media print, (forced-colors:active) { .army-backdrop { display:none; } }
+
+#inventory-total { font-weight:700; margin-block:.5rem; }
+#inventory-review .export-option { min-height:44px; }
+#home-layout { margin-block:.5rem; max-width:100%; white-space:normal; }
+#sheet-estimate { overflow-wrap:anywhere; }

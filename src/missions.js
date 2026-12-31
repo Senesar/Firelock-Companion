@@ -233,7 +233,7 @@ function initializeMissions() {
     fill(draft);
   });
   control('share-orders').addEventListener('change',invalidateExport);
-  for(const action of ['save','export','import']) control(action+'-mission').addEventListener('click',()=>{
+  for(const action of ['save','export','import']) control(action+'-mission').addEventListener('click',async()=>{
     try {
       if(action==='import') return fill(customMission(JSON.parse(transfer.value)).custom,true);
       const values=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value]));
@@ -243,6 +243,8 @@ function initializeMissions() {
         throw Error('Use a whole round limit from 0 to 999 or leave it blank. Put conditional endings in Objectives.');
       const preset=customMission(JSON.parse(scenarioText(values,true)));
       if(action==='export') {
+        if(!generated&&transfer.value.trim()&&!await confirmAction(
+          'Replace the pasted package with an export of this draft? Copy any text you need first.', 'Replace package',true)) return;
         transfer.value=scenarioText(preset.custom,control('share-orders').checked);
         generated=true;
         transfer.focus();

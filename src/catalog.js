@@ -399,7 +399,7 @@ function rosterPortrait(tile,style) {
   return image;
 }
 
-function inventoryLines(roster,owned) {
+function inventoryReview(roster,owned) {
   const groups=new Map();
   for(const [key,n] of roster) {
     const {tile}=rosterEntry(key);
@@ -411,16 +411,23 @@ function inventoryLines(roster,owned) {
   return [...groups.values()].map(({tile,count})=>{
     const have=owned[tile.groupId];
     const gap=have===undefined?'unknown':have<count?(count-have)+' short':'covered';
-    return tile.name+' · '+tile.faction+' · '+count+' needed · '+(have===undefined?'':have+' owned · ')+gap;
-  });
+    const short=have===undefined?0:Math.max(0,count-have);
+    return {short,unknown:have===undefined,line:tile.name+' · '+tile.faction+' · '+count+' needed · '+(have===undefined?'':have+' owned · ')+gap};
+  }).sort((a,b)=>b.short-a.short||Number(b.unknown)-Number(a.unknown));
 }
 function renderInventory() {
   const panel=control('inventory-review');
   panel.hidden=!state.roster.size;
   if(!panel.open) return;
-  const lines=inventoryLines(state.roster,collection.owned);
-  control('inventory-lines').replaceChildren(...(lines.length?lines:['No collectible units.']).map(line=>element('li','',line)));
+  const rows=inventoryReview(state.roster,collection.owned);
+  const missing=rows.reduce((sum,row)=>sum+row.short,0);
+  const unknown=rows.filter(row=>row.unknown).length;
+  control('inventory-total').textContent='Known shortage · '+missing+' pieces · '+unknown+' groups unrecorded';
+  const gaps=control('inventory-gaps').checked;
+  const lines=rows.filter(row=>!gaps||row.short||row.unknown).map(row=>element('li','',row.line));
+  control('inventory-lines').replaceChildren(...(lines.length?lines:[element('li','',rows.length?'All recorded needs covered.':'No collectible units.')]));
 }
+control('inventory-gaps').addEventListener('change',renderInventory);
 control('inventory-review').addEventListener('toggle',renderInventory);
 
 function renderRoster() {

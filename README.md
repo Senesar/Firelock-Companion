@@ -20,6 +20,8 @@ Remove any active filter with its × button. **Clear filters** appears when seve
 
 Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Missing profiles need a manual cost and ability check. Tow estimates use the highest toughness facing, including its grade. Equal-rated aircraft take direct loads first to keep ground tractors available for chains. Check actual links in the private view. Scenario exceptions suppress standard faction and TACOM warnings.
 
+The collection review puts the largest shortages first. Select **Only shortages and unknown counts** to hide groups already covered.
+
 Under Army list, expand **Compare with collection** to review recorded quantities across both forces. A blank count is unknown. Enter zero for a known shortage. These counts are private and do not change points or print quantities. Reduced artwork hides decorative Army backgrounds.
 
 Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
@@ -59,6 +61,8 @@ Print the calibration square first. Adjust printer offsets in millimeters, then 
 Select **Check sheets** beside Download PDF, or open **Print checks and label alignment** and select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
 
 ### Booklet base sizes
+
+For a replacement, use **Download scope** to find the unit ID or the original sheet/cutout such as 2/3. Check the selected piece before downloading at 100%. Paired blinds show their own position only. Reprints omit keys and markers. Keep the original sheet layout until finished.
 
 Use booklet base sizes repacks the sheets for ten Antipodes profiles with explicit base exceptions. Enable Add Equal Blinds for matching sizes. Manually selected blinds retain their original footprints. Resized pieces include fold guides. The 50 × 100 mm pieces have a 5 mm white margin on each side of the artwork. Cut the outer border and print at 100%. Check the marker notices for missing wreck sizes.
 
@@ -178,6 +182,8 @@ Seat totals use the printed profile. Resolve depletion, casualties, external rid
 
 ### Finding a blind during play
 
+In Advanced mode, filter private pieces by Ready, Spent, Pinned, Casualties or Transport links. Ready and Spent refer to the current phase. Transport links includes carriers and their passengers or tow loads.
+
 Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit name or sheet / cutout position. New games built from paired sheets use the unit ID printed on the blind. Older saves keep their original entries. In Advanced mode, edit **Blind ID** to match a physical label. Duplicate warnings apply to your own pieces.
 
 ### Session library
@@ -187,6 +193,8 @@ Use Play → Session library to save a named private snapshot. The library opens
 The private edition backup includes all snapshots and their schedules. Export private save includes only the working game. Keep both files with the game runner. A full browser store can prevent new snapshots. Export before removing archived games.
 
 ### Reviewing a game
+
+After recording a result, choose **Save for replay** outside Game Night. Confirm the name and choose **Save snapshot**. Keep this private.
 
 Choose **Play again** on a finished snapshot for a fresh two-side game using the final roster, printed IDs, briefing and round limit. Review reserves and enter players and orders again. To preserve an exact custom starting setup, save a named snapshot before play and use **Open copy**.
 

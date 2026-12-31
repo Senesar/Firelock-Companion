@@ -64,12 +64,14 @@
     <section class="panel home-army">
       <img id="home-art" alt="" hidden>
       <h2>Current army</h2><p id="resume"></p>
-      <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" href="#print">Print sheets</a></div>
+      <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" id="home-print" href="#print">Print sheets</a></div>
       <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
         <div class="toggles" id="recent-armies"></div>
       </details>
     </section>
-    <section class="panel" id="home-table"><h2>Play</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a></section>
+    <section class="panel" id="home-table"><h2>Play</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a>
+      <button type="button" class="button" id="home-layout" hidden>Start with this layout</button>
+    </section>
     <section class="panel"><h2>Maps</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
     <section class="panel"><h2>Scenarios</h2><p>Review the briefing and choose your forces.</p><a class="button" href="#scenarios">Choose scenario</a></section>
 
@@ -420,6 +422,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
       <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
       <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
       <label class="export-option"><input id="exceptions" type="checkbox">Scenario / custom exceptions</label>
+      <small>Exceptions skip faction and TACOM checks. The points limit still applies.</small>
     </div>
     </div></details>
     <div id="breakdown" role="status" aria-atomic="true"></div>
@@ -427,6 +430,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     <details name="army-toolbar" id="library-panel"><summary>Library</summary><div class="army-flyout"><h2>Save, load or share</h2>
       <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
       <p id="army-matches" role="status"></p>
+      <small>Compare revision shows changes from the selected save to your current army without loading it.</small>
       <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><button class="button primary" id="save-army">Save revision</button></div>
       <div class="toggles"><button class="button" id="load-army">Load revision</button><button class="button" id="compare-revision" type="button" aria-haspopup="dialog">Compare revision</button></div>
       <details class="library-group"><summary>Organize armies</summary>
@@ -553,6 +557,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 
       </div>
         <div class="army-fields"><label>Download scope<select id="reprint"></select></label></div>
+        <small>Find a piece by printed ID or sheet/cutout (2/3). Use the same layout as your printed key. A single piece moves to the page margin.</small>
         <p class="sheet-helper" id="sheet-estimate" role="status"></p>
       <p id="component-note" class="sheet-helper"></p>
         <button class="button" id="complete">Prepare complete packet</button>
@@ -621,6 +626,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <p id="quantity-result" role="status" aria-atomic="true"></p>
         <details id="inventory-review" class="unit-details" hidden>
           <summary>Compare with collection</summary>
+          <p id="inventory-total" role="status"></p>
+          <label class="export-option"><input id="inventory-gaps" type="checkbox"> Only shortages and unknown counts</label>
           <p>All forces combined. Record Owned under Profile &amp; collection. Blank means unknown. Counts do not affect points or printing.</p>
           <ul id="inventory-lines"></ul>
         </details>

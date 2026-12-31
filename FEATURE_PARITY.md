@@ -2,6 +2,8 @@
 
 ## Builder 11.1-dev
 
+28–32 · G08, A03, A06, P01, P04, T10 · D02, D03, D07, D09, D11. [Workflow review](UI_REVIEW.md). Browser fixtures exercise collection gaps, private status filters, snapshot preparation, pasted package protection, reprint identity and blind privacy.
+
 A03, A06, A07, P01, P04 · D02, D03, D07, D09. Browser checks cover conflicting starts, draft replacement and cancellation, shared collection quantities, Army art fallback and clean replay from Session library. Physical testing of these changes remains pending.
 
 ## Builder 11.0-rc3

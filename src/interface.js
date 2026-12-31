@@ -28,10 +28,13 @@ function renderHome() {
     else control('resume').parentElement.after(card);
   }
   control('home-edit').textContent=state.roster.size?'Edit army':'Build an army';
+  control('home-print').textContent=state.pages.length?'Review sheets':'Print sheets';
+  control('home-layout').hidden=Boolean(board)||!state.pages.length;
   control('home-game').textContent=board?
     [battle.title,'Round '+board.round,battleSteps[board.step][0],board.result?'Finished':runningSince===null?'Paused':'In play'].join(' · '):
-    'Choose a scenario or start with your current roster.';
-  control('home-game-link').textContent=board?'Return to table':'Set up a game';
+    state.pages.length?'Use the current sheet layout to keep its unit and blind IDs. Check them against any printed keys.':
+      'New here? Review Hackensack in First game, or set up an empty table.';
+  control('home-game-link').textContent=board?(board.result?'Review result':'Return to table'):'Set up a game';
   let map;
   try {map=validateMap(JSON.parse(readPreference(mapStorage)));} catch { /* No readable saved table. */ }
   control('home-map').textContent=map?

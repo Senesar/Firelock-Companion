@@ -140,7 +140,7 @@ function updateEstimate() {
   const target = control('sheet-estimate');
   try {
     if (control('reprint').value) {
-      target.textContent = 'Reprint · one standee sheet only, without additional packet pages.';
+      target.textContent = 'Reprint · '+reprintDescription()+' · one sheet only, without additional packet pages.';
       return;
     }
     const pages = state.pages;
@@ -162,10 +162,24 @@ function updateEstimate() {
 
 function refreshReprints() {
   const select = control('reprint');
-  select.replaceChildren(new Option('Entire selection',''),new Option('Current sheet','sheet'),
-    ...state.pages.flatMap((page,i) => page.slots.map(({tile},j) =>
-      new Option('Sheet ' + (i+1) + ' · ' + tile.name + ' · #' + (tile.ordinal+1), i + '/' + j))));
+  // Keep the slot index as the download value. Paired blinds get only their own
+  // coordinates, never a label revealing which unit they conceal.
+  const keys=new Map(makeKeyRows(state.pages).map(row=>[row.position,row.id]));
+  const options=state.pages.flatMap((page,i)=>{
+    const indices=new Map(page.slots.map((slot,j)=>[slot,j]));
+    return cutoutOrder(page).map((slot,j)=>{
+      const id=keys.get((i+1)+' / '+(j+1));
+      const label='Sheet '+(i+1)+' · '+(i+1)+'/'+(j+1)+' · '+(id?id+' · ':'')+slot.tile.name;
+      return new Option(label,i+'/'+indices.get(slot));
+    });
+  });
+  select.replaceChildren(new Option('Entire selection',''),new Option('Current sheet','sheet'),...options);
   select.value = '';
+}
+
+function reprintDescription() {
+  const scope=control('reprint');
+  return scope.value==='sheet'?'Sheet '+(state.sheetPage+1):scope.selectedOptions[0].textContent;
 }
 
 function selectedSheets() {
