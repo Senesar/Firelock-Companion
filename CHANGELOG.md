@@ -6,6 +6,8 @@ Show all rules clears empty searches and filters. Removing a favorite keeps keyb
 
 ## Development efficiency
 
+Develop now reuses successful full PR verification for identical merged files. Documentation-only changes use focused checks. Release verification stays independent.
+
 Added quick and standard local verification, reusable Chromium checks, compact test logs and GitHub workflow monitoring. Release verification retains both distribution formats and the clean source rebuild.
 
 ## UI review 10 · 2026-12-30

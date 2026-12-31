@@ -16,7 +16,7 @@ Army, printing, Play entry, Maps, Reference and Settings are integrated on devel
 
 ## Development efficiency
 
-Use the [verification levels and workspace lookup](TESTING.md#choosing-checks). Local Chromium smoke and hosted Node checks passed. Full Chrome and Firefox verification remains the integration gate.
+Use the [verification levels and workspace lookup](TESTING.md#choosing-checks). Batch related UI fixes into one PR. Run the full Chrome and Firefox suite on the PR. Develop reuses its successful run for an identical tree. Check the run summary if verification repeats.
 
 ## Working agreement
 

@@ -7,6 +7,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
@@ -22,17 +24,44 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Select verification scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python ci_scope.py
+      - name: Reuse verified PR tree
+        if: steps.scope.outputs.mode == 'reuse'
+        run: echo "Exact tree match recorded in the job summary"
+      - name: Verify documentation
+        if: steps.scope.outputs.mode == 'docs'
+        run: python verify.py --docs
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.mode == 'full'
         with:
           node-version: '22'
       - uses: actions/cache@v4
+        if: steps.scope.outputs.mode == 'full'
         with:
           path: .pdfjs
           key: pdfjs-${{ hashFiles('pdf_assets.py') }}
-      - name: Verify changed scope
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-        run: python verify.py --pr-base "$PR_BASE"
+      - name: Full regression suite
+        if: steps.scope.outputs.mode == 'full'
+        run: |
+          python -m unittest test_ci_scope
+          python verify.py --release
+      - name: Record verified PR tree
+        id: evidence
+        if: github.event_name == 'pull_request' && github.base_ref == 'develop' && steps.scope.outputs.mode == 'full'
+        run: |
+          git rev-parse 'HEAD^{tree}' > verified-tree.txt
+          echo "tree=$(cat verified-tree.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.evidence.outputs.tree != ''
+        with:
+          name: verified-${{ github.event.number }}-${{ steps.evidence.outputs.tree }}-${{ github.run_attempt }}
+          path: verified-tree.txt
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

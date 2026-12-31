@@ -9,7 +9,7 @@
 - Node and smoke logs stay in `check/*.log`. Read the failure excerpt first. Full verification still tests standalone and source rebuilds. PDF.js downloads are cached in `.pdfjs` and checksum-verified every build.
 - With authenticated GitHub CLI, run `python watch_ci.py --pr NUMBER` for the open develop PR verification workflow. Confirm all required checks and merge only with the matching head SHA. Then use `python watch_ci.py --develop FULL_SHA` once for integration and Pages. Neither command changes GitHub.
 
-- CI compares the PR merge commit to its base. Only existing allowlisted guides qualify for focused checks. Missing history, mixed changes and unknown paths run full verification. Pushes to develop and main, tags and manual runs keep the full suite. Use `python verify.py --release` for release candidates.
+- CI compares the PR merge commit to its base. Only existing allowlisted guides qualify for focused checks. The same guide allowlist applies to develop pushes. For other develop changes, ci_scope.py checks the merged same-repository PR, head, successful verification run and exact tested Git tree against a seven-day artifact name for that PR and run attempt. No artifact contents are downloaded. Missing, expired or mismatched evidence triggers full verification. Main pushes, release tags and manual runs always run the full suite. Test this policy with `python -m unittest test_ci_scope` and check the develop job summary for the reused run ID. Use `python verify.py --release` for release candidates.
 
 ## Workspace lookup
 
