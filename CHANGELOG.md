@@ -1,5 +1,9 @@
 # Change history
 
+## Milestone delivery
+
+Added guarded develop delivery, automatic verification selection and a compact task index. Documentation and tooling batches skip the Pages wait.
+
 ## UI review 10 · Play and Scenarios
 
 Scenarios shows force choices and actions after selection and stacks actions on narrow screens. Play indicates when no checkpoint is available. The session library explains how to create a first snapshot, wraps long names and offers Clear filters.
