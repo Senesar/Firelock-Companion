@@ -229,6 +229,7 @@ function initializeInterface() {
     }
     showView();
   }
+  control('browse-units').onclick=browseUnits;
   for(const tool of ['army','sheets','tokens'])
     control('build-'+tool).onclick=()=>switchTool(tool);
   for(const [id,tool] of [['jump','sheets'],['edit-army','army']]) {

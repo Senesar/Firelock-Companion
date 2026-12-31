@@ -861,9 +861,13 @@ PROBE = """
     const savedPositions=state.pages;
     removeOne('gray').click();
     assert(document.activeElement===control('edit-army'),'empty print roster focus');
+    assert(!control('browse-units').hidden && control('sheet-prev').hidden &&
+      control('sheet-next').hidden,'empty sheet navigation');
     const undoQuantity=control('quantity-undo'),redoQuantity=control('quantity-redo');
     undoQuantity.focus();
     undoQuantity.click();
+    assert(control('browse-units').hidden && !control('sheet-prev').hidden &&
+      !control('sheet-next').hidden,'undo restores sheet navigation');
     assert(state.pages===savedPositions && armyRow('gray') && !armyRow('blue'),'undo quantity and positions');
     assert(document.activeElement===redoQuantity && control('quantity-result').textContent.includes('Undone'),'undo feedback');
     redoQuantity.click();
