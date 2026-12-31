@@ -186,9 +186,11 @@ For the physical check, compare one unit and blind per faction with the printed 
 
 Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
 
-## RC2 acceptance record
+## RC3 acceptance record
 
-Test Builder 11.0-rc2 with rules 0.9.8 in an isolated browser profile. Record the Settings fingerprint, date, tester and any failures. Keep private keys, saves and orders out of shared reports. Leave untested rows pending.
+Earlier printing and gameplay worked in initial use. Candidate-specific physical checks remain pending.
+
+Test Builder 11.0-rc3 with rules 0.9.8 in an isolated browser profile. Record the Settings fingerprint, date, tester and any failures. Keep private keys, saves and orders out of shared reports. Leave untested rows pending.
 
 | Check | Expected observation | Result and measurements |
 | --- | --- | --- |

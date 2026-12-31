@@ -2,9 +2,9 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.0-rc2
+## Active queue · Builder 11.0-rc3
 
-- Feature freeze for [RC2 acceptance](TESTING.md#rc2-acceptance-record). Record defects against the Settings fingerprint. Compare outstanding errata, source sheets and map files when supplied. Keep unresolved rules advisory.
+- Feature freeze for [RC3 acceptance](TESTING.md#rc3-acceptance-record). Record defects against the Settings fingerprint. Compare outstanding errata, source sheets and map files when supplied. Keep unresolved rules advisory.
 - Defer new keyboard navigation and Army background artwork. Physical devices, assistive technology and print remain unverified. No production approval.
 
 ## Delivery and evidence

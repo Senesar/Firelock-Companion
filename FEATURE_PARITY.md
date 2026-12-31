@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.0-rc3
+
+Milestones 24–26 · P01, P04 · D07, D09, D11. See the [save conflict review](AUDIT.md#builder-110-rc3).
+
 ## Builder 11.0-rc2
 
 Milestone 22 · G08, H01, A03, T10, P01–P05, G05 · D03, D05–D07, D09, D11. Confirm archive names, Settings identities, source rebuild, legacy recovery and browser results on the candidate tree. See the [RC2 review](AUDIT.md#builder-110-rc2).

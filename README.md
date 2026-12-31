@@ -1,6 +1,6 @@
 # TACOM 198X
 
-Builder 11.0-rc2 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+Builder 11.0-rc3 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -110,7 +110,7 @@ In any mode, choose Private view beside a player, pass the device, then select S
 
 Start a scenario or open Game setup and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. All nine presets offer objective prompts. Players confirm the result and award points manually.
 
-Rapid repeated taps on the same spot in the phase and pass controls count once. Check the active seat and phase after a handoff. Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. Each edition stores one checkpoint and one current game in this browser. **Replace checkpoint** asks before overwriting the recovery copy. If another tab changes it during confirmation, review that copy before trying again.
+Rapid repeated taps on the same spot in the phase and pass controls count once. Check the active seat and phase after a handoff. Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Use one tab per game. If another tab changes the save, export your local game privately before reloading. Simultaneous edits are not merged. Reloading resumes the saved table with clocks paused. Each edition stores one checkpoint and one current game in this browser. **Replace checkpoint** asks before overwriting the recovery copy. If another tab changes it during confirmation, review that copy before trying again.
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
@@ -291,10 +291,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_0-rc2_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_0-rc2_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_0-rc3_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_0-rc3_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_0-rc2_Offline.html
+    node test.cjs check/Firelock_Builder_v11_0-rc3_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 
