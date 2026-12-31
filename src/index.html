@@ -515,7 +515,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <button type="button" class="button" id="browse-units" hidden>Browse units</button>
         <button class="button small" id="sheet-next" aria-label="Next print sheet" aria-controls="paper-preview" type="button">Next</button>
       </nav>
-        <div id="targets" class="filters" style="max-height:84px;overflow:auto"></div><div class="preview-area" id="preview-area">
+        <span class="sr-only" id="sheet-keys">Use the arrow keys to change sheets, Home for the first or End for the last.</span>
+        <div id="targets" class="filters" role="toolbar" aria-label="Choose sheet" aria-describedby="sheet-keys"></div><div class="preview-area" id="preview-area">
         <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>
       </div>
         <div class="placement-tools">

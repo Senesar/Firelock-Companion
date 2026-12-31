@@ -255,18 +255,37 @@ function makePlacedStandee(item, page, preview) {
 
 function renderSheet() {
   placementControls();
-  control('targets').replaceChildren(...(state.pages.length>1?state.pages.map((_,index)=>{
+  const targets=control('targets');
+  targets.replaceChildren(...(state.pages.length>1?state.pages.map((_,index)=>{
     const b=element('button','button small filter',String(index+1));
     b.dataset.sheet=index;
+    b.tabIndex=index===state.sheetPage?0:-1;
+    b.onkeydown=event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+      const last=state.pages.length-1;
+      const destination={ArrowLeft:index-1,ArrowUp:index-1,ArrowRight:index+1,
+        ArrowDown:index+1,Home:0,End:last}[event.key];
+      if(destination===undefined) return;
+      event.preventDefault();
+      if(destination!==index) targets.children[destination]?.click();
+    };
     b.setAttribute('aria-label','Sheet '+(index+1));
     b.setAttribute('aria-pressed',String(index===state.sheetPage));
     b.onclick=()=>{
       state.sheetPage=index;
       renderSheet();
-      control('targets').children[index].focus();
+      targets.children[index].focus();
     };
     return b;
   }):[]));
+  // Paging or moving a piece can also change the selected sheet. Scroll
+  // only the number strip so the preview and the outer page stay put.
+  const current=targets.children[state.sheetPage];
+  if(current && targets.clientHeight) {
+    const strip=targets.getBoundingClientRect(), button=current.getBoundingClientRect();
+    if(button.top<strip.top) targets.scrollTop+=button.top-strip.top;
+    else if(button.bottom>strip.bottom) targets.scrollTop+=button.bottom-strip.bottom;
+  }
   const preview = control('paper-preview');
   const page = state.pages[state.sheetPage];
   control('tap-tools').hidden=!tapSelection;

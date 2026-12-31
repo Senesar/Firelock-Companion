@@ -205,8 +205,17 @@ function quantityControl(tile, side, inRoster = false) {
     }
     update(input.value,'.quantity-input');
   });
-  input.addEventListener('keydown', event => { if (event.key === 'Escape') input.value=groupQuantity(tile,side);
-    if (event.key === 'Enter') input.blur(); });
+  input.addEventListener('keydown', event => {
+    if(event.isComposing) return;
+    if(event.key==='Escape') input.value=groupQuantity(tile,side);
+    if(event.key==='Enter') {
+      event.preventDefault();
+      // Commit through the native change handler. A rebuilt roster has
+      // already moved focus to its replacement field or an adjacent row.
+      input.blur();
+      if(input.isConnected) input.focus();
+    }
+  });
   minus.addEventListener('click', () => update(groupQuantity(tile, side) - 1, '.stepper:first-child'));
   plus.addEventListener('click', () => update(groupQuantity(tile, side) + 1, '.stepper:last-child'));
   wrap.append(minus, input, plus);

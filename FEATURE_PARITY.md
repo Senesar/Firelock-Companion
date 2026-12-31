@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Populated panel navigation
+
+UI review 10 · G07, A06, A07, T01–T05 · D05, D06, D11. In Armies commit a quantity with Enter and tab to the next control. In Print use arrows, Home and End to select sheets and Tab to reach the first piece. See browser_smoke.py for long-list visibility and browser_checks.py for packaged keyboard checks. Physical keyboards and screen readers remain open.
+
 ## Army and Print recovery
 
 UI review 10 · G03, A06, A07, T01–T05 · D03, D05, D06. Check Clear search after a failed unit query. Browse units from the empty Force list or Print preview must reveal the catalogue and focus search. Back returns to Print. See browser_smoke.py for keyboard and visibility checks and browser_checks.py for last-unit removal and undo. Physical touch and screen readers remain open.
