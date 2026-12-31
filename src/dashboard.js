@@ -380,6 +380,10 @@ function showSession() {
   for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
   control('battle-live').hidden=!battle;
   control('save-session').disabled=!battle;
+  control('new-table').textContent=state.pages.length?'Start from builder':'Build an army';
+  control('builder-hint').textContent=state.pages.length
+    ?'Use the current list and printed blind IDs. An unassigned army joins BLUFOR.'
+    :'Choose units in Armies first, or start an empty table to import each side.';
   control('assistant').classList.toggle('night-mode',Boolean(battle&&gameNight));
   control('game-night').textContent=gameNight?'Exit Game Night':'Game Night';
   control('game-night').setAttribute('aria-pressed',String(gameNight));
@@ -527,12 +531,15 @@ function installBattle(next) {
   control('play-library').open=false;
   persistBattle();
   showSession();
+  control('checkpoint-status').textContent='';
   control('battle-status').textContent='Table loaded. Clock paused.';
 }
 function updateCheckpointAvailability() {
-  const available=!!readPreference(checkpointKey);
+  const available=readPreference(checkpointKey)!==null;
   control('restore-table').disabled=!available;
   control('checkpoint-empty').hidden=available;
+  control('checkpoint-present').hidden=!available;
+  control('checkpoint').textContent=available?'Replace checkpoint':'Save checkpoint';
 }
 
 function initializeDashboard() {
@@ -541,7 +548,6 @@ function initializeDashboard() {
     if(control('play-controls').open) updateCheckpointAvailability();
   });
   control('table-display').addEventListener('toggle',tickBattle);
-  control('play-controls').open=!battle;
   initializeSessions();
   initializeGameNight();
   const status=control('battle-status');
@@ -553,6 +559,7 @@ function initializeDashboard() {
     try {battle=parseBattle(saved);}
     catch {status.textContent='Saved table could not be restored.';}
   }
+  control('play-controls').open=!battle;
   control('empty-table').addEventListener('click',async()=>{
     if(battle&&!await confirmAction('Replace the current table with an empty game?', 'Start empty game')) return;
     installBattle(newBattle(null,[]));
@@ -564,11 +571,34 @@ function initializeDashboard() {
     installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));
     if(location.hash!=='#assistant') location.hash='#assistant';
   }
-  control('new-table').addEventListener('click',startFromBuilder);
+  control('new-table').addEventListener('click',()=>{
+    if(state.pages.length) return startFromBuilder();
+    location.hash='#builder';
+  });
   control('play-layout').addEventListener('click',startFromBuilder);
-  control('checkpoint').addEventListener('click',()=>{
-    persistBattle();
-    status.textContent=savePreference(checkpointKey,JSON.stringify(battle))?'Checkpoint saved.':'Checkpoint unavailable.';
+  const checkpointStatus=control('checkpoint-status');
+  control('checkpoint').addEventListener('click',async()=>{
+    if(!battle) return;
+    checkpointStatus.textContent='';
+    const key='firelock.'+checkpointKey;
+    const current=battle;
+    try {
+      const previous=readStored(key);
+      if(previous!==null&&!await confirmAction('Replace the saved checkpoint with the current game? This cannot be undone.', 'Replace checkpoint', true)) return;
+      if(current!==battle||readStored(key)!==previous) {
+        checkpointStatus.textContent='The game or checkpoint changed. Nothing was replaced.';
+      } else {
+        settleClock();
+        const value=JSON.stringify(current);
+        // Only replace the recovery copy with a game the importer can reopen.
+        parseBattle(value);
+        writeStored(key,value);
+        checkpointStatus.textContent='Checkpoint saved.';
+        persistBattle();
+      }
+    } catch {
+      checkpointStatus.textContent='Checkpoint failed. Export a private save before leaving.';
+    }
     updateCheckpointAvailability();
   });
   async function restore(raw) {

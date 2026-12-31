@@ -21,9 +21,13 @@ function renderHome() {
   // DOM order should agree with the first visible action for keyboard users.
   const desk=card.parentElement;
   if(desk) {
+    const guide=control('first-game');
+    if(!board&&!state.roster.size) desk.before(guide);
+    else desk.after(guide);
     if(active) desk.prepend(card);
     else control('resume').parentElement.after(card);
   }
+  control('home-edit').textContent=state.roster.size?'Edit army':'Build an army';
   control('home-game').textContent=board?
     [battle.title,'Round '+board.round,battleSteps[board.step][0],board.result?'Finished':runningSince===null?'Paused':'In play'].join(' · '):
     'Choose a scenario or start with your current roster.';

@@ -405,7 +405,9 @@ function renderRoster() {
   control('selection-summary').textContent = control('roster-count').textContent;
   control('catalog-feedback').textContent='';
   const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
-  control('resume').textContent = scenarioName + ' · ' + control('roster-count').textContent;
+  control('resume').textContent = state.roster.size
+    ? scenarioName + ' · ' + control('roster-count').textContent
+    : 'Add units in Armies or start from a scenario.';
   control('clear-roster').disabled = count === 0;
   control('pane-force').textContent='Force ('+count+')';
   const representatives = new Map();

@@ -6,7 +6,7 @@ Builder 11.0-rc1 uses Firelock 198X rules 0.9.8. Test the [development preview](
 
 ## First game on the Hackensack
 
-1. In **Scenarios**, choose **Skirmish on the Hackensack**, **Both sides** and **Load for printing**. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
+1. On Home, expand **First game** and choose **Review Hackensack · Both sides**. This opens the briefing without replacing your army or table. Choose **Load for printing** when ready. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
 2. In **Print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
 3. Choose **Start with this layout** in Print → Sheets. You can also use **Start from builder** under **Game setup and saves** in Play. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
 4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
@@ -110,7 +110,7 @@ In any mode, choose Private view beside a player, pass the device, then select S
 
 Start a scenario or open Game setup and saves to copy the current builder list. Choose Standard for a shared scoreboard, Guided for phase reminders or Advanced for private piece tracking. A single unassigned list belongs to Blue. Set initiative after rolling at the table. Pass turn advances to the next player in initiative order, while Next advances the phase. All nine presets offer objective prompts. Players confirm the result and award points manually.
 
-Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. A checkpoint and current game are stored per edition in this browser.
+Undo and redo cover the latest 100 table actions. Clocks, setup and private edits are independent. Restore a checkpoint to recover all fields. Reloading resumes the saved table with clocks paused. Each edition stores one checkpoint and one current game in this browser. **Replace checkpoint** asks before overwriting the recovery copy. If another tab changes it during confirmation, review that copy before trying again.
 
 Use fullscreen when passing the device. Private views protect against accidental display only. Anyone with the device can open either view. Builder, Scenarios, Print → Sheets and exported game saves can disclose both forces. A blind ID refers to the sheet and cutout at game start. Repacking later does not update that assignment.
 
@@ -178,7 +178,7 @@ Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit na
 
 ### Session library
 
-Use Play → Session library to save a named private snapshot. Enter another name before Duplicate. Open copy replaces the working table after confirmation and starts paused. Save further progress under a new name. Archive hides a snapshot from the active list. Unarchive or permanently delete it from the archived list. The working game and checkpoint remain separate.
+Use Play → Session library to save a named private snapshot. The library opens with up to 20 entries per group. Search covers all snapshots, including older entries. Enter another name before Duplicate. Open copy replaces the working table after confirmation and starts paused. Save further progress under a new name. Archive hides a snapshot from the active list. Unarchive or permanently delete it from the archived list. The working game and checkpoint remain separate.
 
 The private edition backup includes all snapshots and their schedules. Export private save includes only the working game. Keep both files with the game runner. A full browser store can prevent new snapshots. Export before removing archived games.
 

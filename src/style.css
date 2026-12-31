@@ -174,10 +174,12 @@ select { min-height: 33px; }
 .page p, dialog h2 { margin-block:14px; line-height:1.55; }
 .eyebrow, summary { color:var(--heading); font-size:var(--type-label); font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
 summary { padding-block:14px; cursor:pointer; }
-#first-game { margin-bottom:1rem; padding-block:.25rem }
+#first-game { padding-block:.25rem; overflow-wrap:anywhere; }
 #first-game li { margin-block:.75rem; line-height:1.55 }
 #first-game ol { padding-inline-start:1.5rem }
-#first-game a { color:var(--heading); font-weight:650 }
+#first-game #first-scenario { width:100%; min-height:48px; white-space:normal; margin:0; }
+#first-game summary { padding-block:.75rem; line-height:1.4; }
+#first-game:has(+ .desk) { margin:0 0 1rem; border-inline-start:4px solid var(--action); }
 .desk { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:16px; }
 .desk section { display:flex; flex-direction:column; align-items:start; border-top:3px solid var(--heading); }
 .desk a { margin-top:auto; }
@@ -1530,10 +1532,18 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 #play-controls input,#play-library :is(label,input,select) { min-width:0; max-width:100%; }
 #play-library .battle-row { margin-block:.6rem; }
 #play-library .button { margin:0; min-height:48px; max-width:100%; }
-#play-library #saved-sessions > .battle-row { border-top:1px solid var(--line); padding-block:.65rem; }
+#play-library #saved-sessions .session-rows > .battle-row { border-top:1px solid var(--line); padding-block:.65rem; }
 #saved-sessions .battle-row > :is(strong,span,details) { flex:1 1 100%; min-width:0; }
 #saved-sessions .battle-row > .button { flex:1 1 8rem; }
-#library-status:empty { display:none; }
+#library-status:empty, #checkpoint-status:empty { display:none; }
+#assistant :is(#checkpoint-status,#library-status):not(:empty) {
+  padding:.6rem .75rem; background:var(--surface); color:var(--ink); border-inline-start:3px solid var(--action);
+}
+#table-unsaved:not([hidden]) {
+  margin-block:.75rem; padding:.75rem; border:2px solid var(--warning); background:var(--paper);
+  color:var(--warning); overflow-wrap:anywhere; line-height:1.5;
+}
+#table-unsaved .button { min-height:48px; white-space:normal; max-width:100%; margin:.5rem .25rem 0 0; }
 #play-library .battle-row label { margin:0; flex:1 1 12rem; }
 #play-library .battle-row :is(input,select) { flex:1 1 10rem; }
 @media(max-width:36rem) {
