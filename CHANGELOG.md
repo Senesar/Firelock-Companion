@@ -1,5 +1,9 @@
 # Change history
 
+## UI review 10 · Rule search
+
+Show all rules clears empty searches and filters. Removing a favorite keeps keyboard focus in the list or on Show all rules. Quick lookup keeps focused results clear of its heading and scrolls as one panel on narrow or short screens.
+
 ## Development efficiency
 
 Added quick and standard local verification, reusable Chromium checks, compact test logs and GitHub workflow monitoring. Release verification retains both distribution formats and the clean source rebuild.

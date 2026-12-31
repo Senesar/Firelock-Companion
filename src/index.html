@@ -23,9 +23,9 @@
 </dialog>
 <dialog id="quick-find" aria-labelledby="find-title">
 <div class="section-heading"><h2 id="find-title">Quick lookup</h2><button class="button" id="find-refine">Search</button><button id="find-close" class="button">Close</button></div>
-<div class="army-fields"><label>Search the field manual<input id="find-text" type="search" placeholder="Unit, rule, weapon or scenario" autocomplete="off"></label>
+<div id="find-body"><div class="army-fields"><label>Search the field manual<input id="find-text" type="search" placeholder="Unit, rule, weapon or scenario" autocomplete="off"></label>
 <label>Category<select id="find-kind"><option value="">All categories</option><option>Units</option><option>Rules</option><option>Scenarios</option></select></label></div>
-<div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button>
+<div class="find-feedback"><p role="status" id="find-count"></p><button class="button" id="find-reset">Clear</button></div><div id="find-results"></div><button id="find-more" class="button">More results</button></div>
 </dialog>
 <nav class="routes" aria-label="Workspaces"><a class="brand" href="#home">TACOM <b>198X</b></a><button class="button" id="find-open" aria-label="Find" aria-haspopup="dialog" aria-keyshortcuts="/" title="Quick lookup (/)"><span>Find</span></button><label class="shell compact-routes"><span class="sr-only">Workspace</span><select id="route-picker"></select></label><div class="shell route-links">
   <div class="destinations">
@@ -205,7 +205,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="army-fields"><label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>
 <label>Show <select id="rule-filter"><option>All</option><option>Favorites</option><option>Recent</option></select></label></div>
 <p>Selected FM 1-8X summaries and clarifications. No separate errata loaded.</p>
-<p id="rule-count" role="status"></p><div id="results"></div></section>
+<p id="rule-count" role="status"></p><button class="button" id="rule-reset" hidden>Show all rules</button><div id="results"></div></section>
 <section class="panel" id="volley"><h2>Resolve a volley</h2>
 <p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 76–81 and 88.</p>
 <p>Second strength applies at half range. For Shaped Charge it applies only against infantry unless desanting. Fresh squad and desanting both imply infantry. For variable strength, resolve each hit separately and roll strength for Air-Filling misses too.</p>

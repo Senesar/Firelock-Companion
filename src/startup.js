@@ -6,6 +6,12 @@ initializeCombat();
 control('profile-search').addEventListener('input',renderArmyCards);
 control('lookup').addEventListener('input',renderRules);
 control('rule-filter').addEventListener('change',renderRules);
+control('rule-reset').addEventListener('click',()=>{
+  control('lookup').value='';
+  control('rule-filter').value='All';
+  renderRules();
+  control('lookup').focus();
+});
 readState();
 initializeRecord();
 initializeArmy();

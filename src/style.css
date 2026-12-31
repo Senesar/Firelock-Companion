@@ -460,7 +460,7 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #skip-workspace { position:fixed; left:.5rem; top:.5rem; z-index:100; transform:translateY(-160%) }
 #skip-workspace:focus { transform:none }
 #quick-find { width:min(94vw,44rem); max-width:94vw; max-height:86dvh; overflow:auto; overscroll-behavior:contain }
-#quick-find .section-heading { position:sticky; top:0; background:var(--surface); padding-block:.35rem }
+#quick-find .section-heading { background:var(--surface); padding-block:.35rem }
 #find-results p { white-space:pre-line; overflow-wrap:anywhere }
 #find-results summary { font-size:1rem; padding:.65rem; cursor:pointer }
 #find-results details { border-top:1px solid var(--line) }
@@ -528,9 +528,15 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #find-count { flex:1; overflow-wrap:anywhere; margin:0 }
 #find-results summary { min-height:48px; overflow-wrap:anywhere }
 #find-results small { display:block; margin-top:.25rem; color:var(--muted); font-weight:400 }
-@media(max-height:30rem) {
-  #quick-find .section-heading { position:static }
+/* Keep the controls outside the scrollport when there is room.
+   On short or narrow screens let the whole dialog scroll. */
+@media(min-height:31rem) and (min-width:40rem) {
+  #quick-find[open] { display:flex; flex-direction:column; overflow:hidden; }
+  #quick-find .section-heading { flex:none; }
+  #find-body { overflow:auto; overscroll-behavior:contain; padding:.4rem; }
 }
+#find-body :is(summary,button,input,select) { scroll-margin-block:.5rem; }
+:is(#find-results,#results) summary:focus-visible { outline-offset:-4px; }
 
 .placement-tools { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-block:.5rem }
 .placement-tools .button { min-height:48px; flex:1 1 7rem }
