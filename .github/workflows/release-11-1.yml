@@ -1,0 +1,31 @@
+name: Attach verified Builder 11.1 archives
+on:
+  push:
+    branches: [feature/release-assets-11-1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the release tag and verified workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          repo=Senesar/Firelock-Companion
+          sha=45738b7552d41f81c4cfcd4d99fee66396cc6d7e
+          test "$(gh api repos/$repo/git/ref/tags/v11.1 --jq .object.sha)" = "$sha"
+          test "$(gh run view 53052561863 -R "$repo" --json headSha --jq .headSha)" = "$sha"
+          gh run watch 53052561863 -R "$repo" --interval 20 --exit-status
+          gh run download 53052561863 -R "$repo" -n "Firelock-$sha"
+          cat >SHA256SUMS.txt <<'SUMS'
+          472d5773f5ebe8ed3abfa7e21d8dbb0cdfee2bf9b32b1cc9b35b27f23de0087a  Firelock_Builder_v11_1_Offline.zip
+          bdf15c23fb7abd32e3661bfd182b2036ad8f123eef110d0992b5051d431a8f91  Firelock_Builder_v11_1_Source.zip
+          10e46859943eb9676d185b6cb6b448560a43df9ff1825aa1e8568a95402a425a  Firelock_Builder_v11_1_Web.zip
+          SUMS
+          sha256sum -c SHA256SUMS.txt
+          test "$(gh api repos/$repo/releases/505917119 --jq '[.draft,.tag_name]|@tsv')" = "$(printf 'true\tv11.1')"
+          gh release upload v11.1 -R "$repo" Firelock_Builder_v11_1_Offline.zip Firelock_Builder_v11_1_Source.zip Firelock_Builder_v11_1_Web.zip SHA256SUMS.txt
