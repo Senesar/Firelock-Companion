@@ -1,5 +1,13 @@
 # Verification
 
+## Milestone delivery
+
+From a clean feature branch based on current origin/develop, use authenticated Git and GitHub CLI. Put the PR title and description in the latest commit subject and body. Run `python deliver.py --develop` for authorized integration or `python deliver.py --pr-only` for review. Neither command stages files. Existing open feature PRs retain their descriptions.
+
+Guide-only batches run docs checks. Known tooling changes run quick checks and policy tests. Application or unknown paths run standard checks with Chromium. PR verification remains independent. Delivery checks GitHub status and the PR base, head and mergeability before a SHA-guarded squash. It monitors the merged SHA, waiting for Pages only for app batches. The feature checkout stays in place. Start the next branch from freshly fetched develop.
+
+If checks fail inspect the reported run or local log, correct the cause and retry on the same feature branch. After a successful merge monitor its SHA instead of publishing again. If Git access fails use the GitHub connector to verify the base, publish only the committed changes, check the exact head and required checks, and merge only into develop with the expected head. Confirm integration and applicable deployment by merge SHA.
+
 ## Choosing checks
 
 - Documentation edits · Run `python verify.py --docs` in a checkout. It checks required guides, README headings and local file links.

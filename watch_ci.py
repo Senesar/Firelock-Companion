@@ -17,14 +17,18 @@ def pr_head(number):
     return pr['headRefOid']
 
 
-def watch(pr, sha):
+def watch(pr, sha, *, pages=True):
     required = {'Build and verify'}
     if pr:
-        sha = pr_head(pr)
+        current = pr_head(pr)
+        if sha and sha != current:
+            raise SystemExit('Unexpected PR head')
+        sha = current
     else:
         if not re.fullmatch('[0-9a-f]{40}', sha):
             raise SystemExit('Provide the full develop commit SHA')
-        required.add('Deploy Firelock Companion to Pages')
+        if pages:
+            required.add('Deploy Firelock Companion to Pages')
     print('Watching', sha, flush=True)
     deadline = time.monotonic() + 1800
     while time.monotonic() < deadline:
