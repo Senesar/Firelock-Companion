@@ -50,7 +50,7 @@ function showGameNight(panel,table,next,act) {
     element('h2','',battleSteps[b.step][0]));
   const player=element('div','night-player');
   player.append(element('span','',b.result?'Result':'Current turn · '+teamTitle(current)+' · Seat '+(b.active+1)),
-    element('strong','',b.result||table.names[b.active]));
+    b.result?element('strong','',b.result):turnName(table.names[b.active]));
   const scores=element('div','night-scores');
   // Passing and scoring leave phase controls (including pending rolls) in
   // place. History navigation and phase changes still rebuild from the board.
@@ -67,7 +67,7 @@ function showGameNight(panel,table,next,act) {
     const seat=table.board.active;
     const side=playerSide(table,seat);
     player.firstElementChild.textContent='Current turn · '+teamTitle(side)+' · Seat '+(seat+1);
-    player.lastElementChild.textContent=table.names[seat];
+    player.lastElementChild.replaceWith(turnName(table.names[seat]));
     teams.forEach((card,i)=>card.classList.toggle('acting',i===side));
     refreshHistory();
   }
@@ -107,9 +107,9 @@ function showGameNight(panel,table,next,act) {
   tableActions(panel,b,next,act,refreshTurn);
   panel.append(scores);
   if(teaching&&!b.result) panel.append(teachPhase(table));
-  const order=playerOrder(b).map(i=>table.names[i]).join(' → ');
-  if(!b.result&&(table.names.length>2||table.missionId==='bauza'))
-    panel.append(element('p','night-order',table.missionId==='bauza'?'Blue has initiative':'Turn order · '+order));
+  if(!b.result&&table.missionId==='bauza') panel.append(element('p','night-order','Blue has initiative'));
+  else if(!b.result&&(table.names.length>2||table.names.some(name=>name.length>36)))
+    appendTurnOrder(panel,table,'Turn order');
   tickBattle();
 }
 

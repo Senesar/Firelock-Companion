@@ -222,7 +222,8 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 .round-review h3 { margin:0 }
 #assistant .round-review label, #assistant .round-review select, #assistant .phase-tools .button { min-width:0; max-width:calc(100% - 1rem); overflow-wrap:anywhere; white-space:normal }
 @media(min-height:38rem) {
-  .turn-strip { position:sticky; z-index:2; top:var(--nav-height,62px); max-height:20vh; overflow:auto }
+  .turn-strip { position:sticky; z-index:2; top:var(--nav-height,62px); max-height:20vh; overflow:auto; overscroll-behavior:contain }
+  .turn-strip:has(.turn-name[open]) { position:static; max-height:none; }
   #assistant:fullscreen .turn-strip { top:0 }
   #session :is(button,input,select,summary,textarea) { scroll-margin-top:calc(var(--nav-height,62px) + 20vh + .5rem) }
 }
@@ -1603,3 +1604,69 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 .profile .equipment-weapon > strong { color:var(--heading); }
 .profile .equipment-ammo { margin:.55rem 0; padding-inline-start:.6rem; }
 .profile > small:last-of-type { font-style:italic; color:var(--muted); }
+
+/* Live table. Keep status and recovery beside the actions they describe. */
+#assistant:has(#battle-live:not([hidden])) { padding-block:clamp(.45rem,1.5vw,1rem); }
+#assistant .table-tools { gap:.4rem; padding-block:.35rem; }
+#assistant .table-tools .button,#assistant .table-tools summary {
+  margin:0; min-height:48px; font-size:var(--type-label); text-transform:none; letter-spacing:normal;
+}
+#assistant .table-tools > .button { flex:1 1 auto; }
+#assistant .table-tools > .display-options { order:1; }
+#assistant #elapsed { margin:0; font-size:1rem; color:var(--heading); line-height:1.4; }
+#seat-times { white-space:pre-line; line-height:1.6; font-variant-numeric:tabular-nums; }
+#assistant #session { border-radius:2px; padding:clamp(.55rem,1.4vw,1rem); min-width:0; }
+#session .turn-strip { align-items:center; font-variant-numeric:tabular-nums; }
+#session .turn-strip > * { min-width:0; }
+.turn-scores { font-size:var(--type-label); color:var(--muted); font-weight:650; }
+#session .turn-order,#session .turn-notes p { margin:.5rem 0; line-height:1.5; }
+#session .turn-order summary,#session .turn-notes summary { text-transform:none; letter-spacing:normal; }
+#session .turn-notes:not(:empty) { border-inline-start:3px solid var(--line); padding-inline:.7rem; }
+#assistant #session .phase-actions .button { min-width:0; }
+#assistant #session .night-utility,#assistant #session .phase-tools {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:.4rem; margin:.45rem 0;
+}
+#assistant #session :is(.night-utility,.phase-tools,.night-points) .button {
+  min-height:48px; min-width:0; max-width:100%; margin:0; overflow-wrap:anywhere; line-height:1.3;
+}
+#assistant #session .action-receipt:empty { display:none; }
+#session .action-receipt:not(:empty) { padding:.45rem; background:var(--hover); line-height:1.4; }
+#session .night-player,#session .night-team,#session .battle-sides section { border-radius:2px; }
+#session .night-phase > *,#session .night-player > * { min-width:0; max-width:100%; }
+#session .night-points { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr)); gap:.35rem; }
+#session .night-points .button { padding-inline:.3rem; }
+#session .round-review { margin-block:.5rem; background:var(--surface); }
+#session .review-scores { display:block; font-variant-numeric:tabular-nums; margin-block:.6rem; }
+#session .round-review .button { margin:0; min-height:48px; }
+#orders .handoff-name { margin:0 0 .4rem; font-size:1.35rem; }
+#orders .handoff-seat { display:block; color:var(--heading); }
+#orders .hide-orders { border-width:2px; border-color:var(--action); }
+#assistant #orders .reveal-orders { width:100%; min-height:56px; margin:0; }
+@media(max-width:40rem) {
+  #session .turn-strip { position:static; max-height:none; padding:.45rem; font-size:1rem; }
+  #assistant #session .night-player { padding:.45rem; margin:.4rem 0; }
+  #assistant #session .night-player strong,#assistant #session .night-phase h2 { font-size:clamp(1.2rem,6vw,1.7rem); }
+  #assistant #session .night-phase { gap:.2rem; }
+  #assistant #session .phase-actions .button { font-size:1rem; min-height:56px; padding:.5rem; }
+  #assistant .table-tools .button { padding-inline:.45rem; }
+  #session .battle-sides h3 { margin:.25rem 0 .5rem; }
+}
+@media(max-width:22rem) {
+  #session .night-scores { grid-template-columns:1fr; }
+}
+#session .turn-name { max-width:100%; min-width:0; }
+#assistant #session .turn-name summary {
+  margin:0; padding:.25rem 0; min-height:44px; text-transform:none; letter-spacing:normal;
+  font-size:1.1rem; color:var(--heading);
+}
+#session .turn-seat { font-size:1rem; font-weight:650; }
+#assistant.night-mode #session .phase-actions { display:grid; }
+#session .night-player { grid-template-columns:minmax(0,1fr); }
+@media(max-width:40rem) {
+  #assistant .table-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #assistant .table-tools .display-options { order:0; }
+  #assistant .table-tools .display-options[open],#assistant #elapsed { grid-column:1/-1; }
+  #assistant #elapsed { order:1; text-align:center; font-size:var(--type-label); }
+  #assistant .table-tools summary { justify-content:center; padding-inline:0; }
+  #assistant .table-tools .button { padding:.35rem .2rem; }
+}

@@ -4,8 +4,8 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 
 ## Active queue · UI review 10
 
-- Next batch · Active Play, Game Night and turn summaries. Check long player names, scrolling, touch targets and wrapping together. Preserve private handoffs and keep current actions reachable at 320 px, tablet widths and 200% text.
-- Start with src/dashboard.js, src/game-night.js and src/style.css. Use the [workspace lookup](TESTING.md#workspace-lookup), Play rows in FEATURE_PARITY.md and D05, D07, D11. Include the relevant mobile cases in browser_smoke.py before combined verification.
+- [Active Play and Game Night](FEATURE_PARITY.md#active-play-and-game-night) cover phase priority, handoff, long names, clocks, public objectives, scores and history controls. Verify gesture comfort and handoff with a group on a physical tablet.
+- Next batch · Final interface consistency across workspaces. Review the eight inline Army rule targets flagged at 3440 px, theme contrast, spacing and remaining mobile overflow together. Use DESIGN_SYSTEM.md, D02, D05, D11 and the workspace lookup. Preserve readable inline text and avoid shrinking the working area.
 - Defer new keyboard navigation and Army background artwork. Physical devices, assistive technology and print remain unverified. No production approval.
 
 ## Delivery and evidence
