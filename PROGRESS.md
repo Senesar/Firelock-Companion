@@ -2,10 +2,10 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.0-rc3
+## Active queue · Builder 11.1-dev
 
-- Feature freeze for [RC3 acceptance](TESTING.md#rc3-acceptance-record). Record defects against the Settings fingerprint. Compare outstanding errata, source sheets and map files when supplied. Keep unresolved rules advisory.
-- Defer new keyboard navigation and Army background artwork. Physical devices, assistive technology and print remain unverified. No production approval.
+- Keep archived RC3 separate. Initial physical feedback is positive. See [RC3 acceptance](TESTING.md#rc3-acceptance-record). Record defects against the Settings fingerprint. Compare outstanding errata, source sheets and map files when supplied. Keep unresolved rules advisory.
+- Defer new keyboard navigation. Verify new Army, scenario and replay workflows on physical devices. Assistive technology remains pending. No production approval.
 
 ## Delivery and evidence
 

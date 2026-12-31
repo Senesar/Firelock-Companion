@@ -123,9 +123,10 @@ function rosterSnapshot() {
 }
 
 function saveState() {
-  if (state.readOnlySave) return;
+  if (state.readOnlySave) return false;
   try {
     writeStored(storageKey,JSON.stringify(rosterSnapshot()));
+    return true;
   } catch {
     control('storage-note').hidden = false;
   }

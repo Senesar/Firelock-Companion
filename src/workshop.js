@@ -96,8 +96,8 @@ function tokenQuantity(id) {
   return Math.max(tokenCounts.get(id) || 0,suggestions.get(id) || 0);
 }
 
-function rebuildComponents(pieces) {
-  const missing = componentIssues;
+function rebuildComponents(pieces,preview=false) {
+  const missing = preview ? new Set() : componentIssues;
   missing.clear();
   let bookletNote='';
   if(checked('booklet-bases')) {
@@ -105,6 +105,7 @@ function rebuildComponents(pieces) {
     const count=pieces.filter(t=>t.originalBase).length;
     if(count) bookletNote=' · '+count+' booklet bases · fold guides included';
   }
+  if(preview) return checked('equal-blinds') ? completeBlinds(pieces,missing) : pieces;
   const enabled = Object.fromEntries(markerTypes.map(name => [name,checked('auto-' + name)]));
   const next = recommendMarkers(pieces,enabled,missing);
   const changed = next.size !== suggestions.size || [...next].some(([id,n]) => suggestions.get(id) !== n);

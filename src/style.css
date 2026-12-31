@@ -1686,3 +1686,15 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   #assistant .table-tools summary { justify-content:center; padding-inline:0; }
   #assistant .table-tools .button { padding:.35rem .2rem; }
 }
+
+/* Keep the illustration behind the text and clear of the quantity controls. */
+#catalog .unit-card, #roster-items .roster-row { position:relative; isolation:isolate; }
+.army-backdrop {
+  position:absolute; z-index:-1; pointer-events:none; inset:0 4% 0 auto;
+  width:58%; height:100%; object-fit:contain; object-position:right center; opacity:.12;
+}
+:root:is([data-reduce-art=true],[data-theme=contrast]) .army-backdrop { display:none; }
+#inventory-lines { padding-inline-start:1.25rem; overflow-wrap:anywhere; }
+#inventory-lines li { margin-block:.5rem; }
+#scenario-error:empty { display:none; }
+@media print, (forced-colors:active) { .army-backdrop { display:none; } }

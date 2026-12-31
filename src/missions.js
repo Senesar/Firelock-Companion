@@ -134,7 +134,8 @@ function initializeMissions() {
   const fields={}, status=control('mission-status'), transfer=control('mission-json');
   // Only discard packages generated from this draft. A pasted package
   // may be the player's only copy and is independent of subsequent edits.
-  let generated=false;
+  let generated=false,edited=false;
+  function editDraft() {edited=true;invalidateExport();}
   function invalidateExport() {
     if(!generated) return;
     transfer.value='';
@@ -166,7 +167,7 @@ function initializeMissions() {
     const wrapper=element('label','',label);
     const input=fields[key]=element('textarea');
     input.rows=['blue','gray'].includes(key)?5:2;
-    input.addEventListener('input',invalidateExport);
+    input.addEventListener('input',editDraft);
     if(key==='rounds') {
       input.inputMode='numeric';
       input.placeholder='1–999 rounds, blank or 0 for no limit';
@@ -189,7 +190,7 @@ function initializeMissions() {
           const force=draftForce(state.roster,state.caps,key,source.value);
           fields[key+'Cap'].value=force.cap;
           input.value=force.text;
-          invalidateExport();
+          editDraft();
           status.textContent=force.label+' copied into '+sideTitles[key]+' with a '+force.cap+' point limit.';
         } catch(error) {status.textContent=error.message;}
       });
@@ -197,7 +198,11 @@ function initializeMissions() {
       control('mission-fields').append(tools);
     }
   }
-  function fill(values) {
+  async function fill(values,importing=false) {
+    const pasted=!generated&&transfer.value.trim();
+    if((edited||(!importing&&pasted))&&!await confirmAction(
+      'Replace the draft and clear the package box? Unsaved changes will be lost.', 'Replace draft',true)) return;
+    edited=importing;
     for(const key of Object.keys(fields)) fields[key].value=String(values[key]??'');
     generated=false;
     transfer.value='';
@@ -207,7 +212,7 @@ function initializeMissions() {
   control('link-table').addEventListener('click',()=>{
     try {
       const m=validateMap(JSON.parse(readPreference(mapStorage)));
-      invalidateExport();
+      editDraft();
       fields.map.value=m.title+' / r'+m.revision;
       fields.board.value=m.width+' × '+m.height+' inches';
       status.textContent='Map reference copied. Share the map separately.';
@@ -230,7 +235,7 @@ function initializeMissions() {
   control('share-orders').addEventListener('change',invalidateExport);
   for(const action of ['save','export','import']) control(action+'-mission').addEventListener('click',()=>{
     try {
-      if(action==='import') return fill(customMission(JSON.parse(transfer.value)).custom);
+      if(action==='import') return fill(customMission(JSON.parse(transfer.value)).custom,true);
       const values=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value]));
       // Validate new edits here so older free-text briefing limits remain readable.
       const rounds=values.rounds.trim();
@@ -248,7 +253,7 @@ function initializeMissions() {
         throw Error('Another tab changed the scenarios. Export your draft before reloading. Nothing was overwritten.');
       const next=JSON.stringify([...saved,preset.custom]);
       const stored=readable&&savePreference(missionStore,next);
-      if(stored) original=next;
+      if(stored) {original=next;edited=false;}
       register(preset,stored);
       control('preset').value=preset.id;
       control('preset-side').value='both';

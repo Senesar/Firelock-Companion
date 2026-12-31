@@ -551,6 +551,11 @@ PROBE = """
       sessions.querySelector('details').open=true;
       for(let i=0;i<40&&!sessions.querySelector('textarea');i++) await new Promise(done=>setTimeout(done,25));
       assert(sessions.querySelector('textarea').value===summary.value,'saved recap differs');
+      const finishedSave=readPreference(libraryKey);
+      button(sessions,'Play again').click();
+      await decide('Play again',true);
+      assert(battle.board.round===1&&!battle.board.result&&!battle.past.length&&battle.orders.every(v=>!v)&&
+        battle.units.every(u=>!u.notes&&!u.lost&&!u.pins&&!u.revealed)&&readPreference(libraryKey)===finishedSave,'clean replay');
       // Use the restored slot so the normal backup rollback also cleans up this game.
       location.hash='#home';
       showView();
@@ -564,6 +569,30 @@ PROBE = """
       showView();
       control('complete').click();
       const arranged=state.pages;
+      {
+        const before=readStored(storageKey), saved=readPreference(battleKey);
+        writeStored('firelock.'+battleKey,JSON.stringify({...battle,table:'Other tab'}));
+        control('preset').value='hill9';
+        updatePresetDetails();
+        const starting=loadScenario('#assistant');
+        await decide('Replace army',true);
+        await decide('Replace game',true);
+        await starting;
+        assert(state.pages===arranged&&battle===previousTable&&readStored(storageKey)===before&&
+          state.loadedPreset==='hackensack'&&control('scenario-error').textContent.includes('Another tab'),'partial start');
+        writeStored('firelock.'+battleKey,saved);
+        control('edit-mission').click();
+        const input=control('mission-fields').querySelector('textarea'),paste=control('mission-json');
+        for(const field of [input,paste]) {field.value='Keep me';field.dispatchEvent(new Event('input'));}
+        control('edit-mission').click();
+        await decide('Replace draft',false);
+        assert(input.value==='Keep me'&&paste.value==='Keep me','draft cancellation');
+        control('preset').value='hackensack';
+        updatePresetDetails();
+        control('edit-mission').click();
+        await decide('Replace draft',true);
+        assert(!paste.value&&input.value!=='Keep me','replace draft');
+      }
       control('reprint').value='0/0';
       assert(selectedSheets()[0].slots.length===1,'single piece reprint');
       control('complete').click();
@@ -1128,6 +1157,10 @@ PROBE = """
       assert(unitIllustration(duck)===unitIllustration(commandDuck),'command variant uses vehicle');
       const sampleTile=inspected.tile, originalPrint=sampleTile.artUrl;
       const bundled=sampleTile.profile.illustrationUrl;
+      assert(armyBackground(sampleTile)===bundled&&armyBackground({})===catalog.find(t=>t.name==='Riflemen').profile.illustrationUrl,'Army backdrops');
+      const both=new Map([['blue:'+sampleTile.id,2],['gray:'+sampleTile.id,1]]);
+      assert(inventoryLines(both,{}).join().includes('unknown')&&inventoryLines(both,{[sampleTile.groupId]:0})[0].includes('3 short')&&
+        inventoryLines(both,{[sampleTile.groupId]:3})[0].includes('covered'),'shared collection');
       assert(bundled?.endsWith('.webp') && unitIllustration(sampleTile)===bundled &&
         unitIllustration(sampleTile,true)===bundled && bundled!==originalPrint,'built-in profile illustration');
       assert(new Set(catalog.map(t=>t.profile?.illustrationUrl).filter(Boolean)).size===304,'unique illustrations');

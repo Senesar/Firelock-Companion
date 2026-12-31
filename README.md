@@ -1,6 +1,6 @@
 # TACOM 198X
 
-Builder 11.0-rc3 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+Builder 11.1-dev uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -19,6 +19,8 @@ If you already have the pieces and do not need matching print IDs, choose **Star
 Remove any active filter with its × button. **Clear filters** appears when several filters are active. It preserves your roster, sheet layout and optional content settings. Each force shows its first warning beside its points. Open **Composition** for the full breakdown.
 
 Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Missing profiles need a manual cost and ability check. Tow estimates use the highest toughness facing, including its grade. Equal-rated aircraft take direct loads first to keep ground tractors available for chains. Check actual links in the private view. Scenario exceptions suppress standard faction and TACOM warnings.
+
+Under Army list, expand **Compare with collection** to review recorded quantities across both forces. A blank count is unknown. Enter zero for a known shortage. These counts are private and do not change points or print quantities. Reduced artwork hides decorative Army backgrounds.
 
 Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
 
@@ -71,6 +73,8 @@ Antipodes entries are labeled. During play, the table’s units determine whethe
 Search Rules Reference by name or phrase. Accents are optional. Unit reference pages include ammunition and weapon rules alongside related field notes for carrying infantry, hitching vehicles and special transport rules. Check the cited edition for exceptions.
 
 In Rules Reference, select a chart cell or enter S and T. Use physical dice in hit, confirmation and kill order. Skip automatic rolls. Select Fresh infantry squad only until the first kill. Enter variable strength separately for each hit and each Air-Filling miss. Reset volley clears all modifiers. Resolve different weapons and rear hits separately. The assistant covers common modifiers. Check the cited manual for special cases.
+
+A failed game replacement keeps the current army and sheet placement. Confirm before replacing edited drafts or clearing pasted scenario text.
 
 In Scenarios, copy a preset into the editor or enter one army per side. Automatic copy uses the matching side or the main force when it is the only force. Select a specific source to copy a different force and its point limit. Use 1–999 rounds, or leave the limit blank for open play. Put conditional endings in Objectives. Editing the draft clears its generated package. Save creates a new local entry. If another tab has changed the library, export the draft before reloading. A session-only draft needs to be saved again or exported before closing. Export to text creates a portable package for the same edition. Private notes are omitted unless selected. Local storage is shared by users of the same browser profile and is not encrypted. Maps are references to separate files. Start scenario loads the selected forces and opens the briefing.
 
@@ -184,6 +188,8 @@ The private edition backup includes all snapshots and their schedules. Export pr
 
 ### Reviewing a game
 
+Choose **Play again** on a finished snapshot for a fresh two-side game using the final roster, printed IDs, briefing and round limit. Review reserves and enter players and orders again. To preserve an exact custom starting setup, save a named snapshot before play and use **Open copy**.
+
 Record the result and save a named snapshot. In Session library, filter by Finished and select Review result to copy or download a text recap without loading the private save. Search matches a session name, scenario or player. Scores are recorded when leaving Objective and show the last 1,000 completed rounds. Older saves have no retrospective score records.
 
 During setup, open Private view and choose Transfer my roster. Select a teammate and confirm with a second press. All your pieces and private unit notes move together. Your seat and clock stay in place.
@@ -291,10 +297,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_0-rc3_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_0-rc3_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1-dev_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1-dev_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_0-rc3_Offline.html
+    node test.cjs check/Firelock_Builder_v11_1-dev_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

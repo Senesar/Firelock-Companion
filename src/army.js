@@ -328,10 +328,13 @@ function unitDetails(tile) {
     input.min = 0;
     input.max = maxQuantity;
     input.setAttribute('aria-label','Owned · '+identity);
-    input.value = collection.owned[id] || 0;
+    input.value = collection.owned[id] ?? '';
+    input.placeholder='?';
     input.onchange = () => {
-      input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
+      if(input.value==='') delete collection.owned[id];
+      else input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
       storeCollection();
+      renderInventory();
       if (!collection.owned[id] && control('collection').value === 'owned') removeFilteredCard();
     };
     owned.append(input);

@@ -7,6 +7,7 @@ function selectedPreset() {
 }
 
 function updatePresetDetails() {
+  control('scenario-error').textContent='';
   const choice = selectedPreset();
   updateCatalogChoice(control('preset'));
   control('load-preset').disabled = !choice;
