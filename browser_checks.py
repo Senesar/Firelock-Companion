@@ -538,6 +538,92 @@ PROBE = """
       sessions.querySelector('details').open=true;
       for(let i=0;i<40&&!sessions.querySelector('textarea');i++) await new Promise(done=>setTimeout(done,25));
       assert(sessions.querySelector('textarea').value===summary.value,'saved recap differs');
+      // Use the restored slot so the normal backup rollback also cleans up this game.
+      location.hash='#scenarios';
+      showView();
+      control('preset').value='hackensack';
+      control('preset-side').value='both';
+      control('preset').dispatchEvent(new Event('change'));
+      control('print-mission').click();
+      showView();
+      control('complete').click();
+      control('play-layout').click();
+      await decide('Replace table',true);
+      showView();
+      assert(battle.missionId==='hackensack'&&battle.limit===6,'paired scenario launch');
+      const key=makeKeyRows(state.pages).filter(row=>!row.tile.blind);
+      assert(key.length===19&&key.length===battle.units.length&&key.every((row,i)=>row.id===battle.units[i].key&&
+        row.tile.id===battle.units[i].id&&row.blindPosition&&row.blindPosition===battle.units[i].blindPosition),'printed blind mismatch');
+      battle.orders[0]='PRIVATE-CROSSING';
+      battle.units[0].notes='PRIVATE-UNIT';
+      passDevice(0);
+      button(dialog,'Show my orders').click();
+      assert(dialog.textContent.includes('PRIVATE-CROSSING'),'missing private order');
+      button(dialog,'Hide and return').click();
+      for(let round=1;round<=3;round++) playRound(round);
+      control('checkpoint').click();
+      advance();
+      await restoreCheckpoint(false);
+      assert(battle.board.round===4,'cancel replaced live game');
+      await restoreCheckpoint(true);
+      assert(battle.board.round===3&&battle.board.step===8,'checkpoint position');
+      sessionStorage.setItem('backup-probe','crossings');
+      location.reload();
+      return;
+    }
+    function advance() {
+      const next=control('session').querySelector('[data-table-action="advance"]');
+      assert(next&&!next.disabled,'phase advance unavailable');
+      next.click();
+    }
+    async function decide(label,accept) {
+      const dialog=control('decision');
+      assert(dialog.open&&control('accept').textContent===label,'expected '+label);
+      const closed=new Promise(done=>dialog.addEventListener('close',done,{once:true}));
+      dialog.querySelector(accept?'[value=yes]':'[value=no]').click();
+      await closed;
+    }
+    async function restoreCheckpoint(accept) {
+      control('play-controls').open=true;
+      control('restore-table').click();
+      await decide('Load save',accept);
+    }
+    function playRound(round) {
+      if(round>1) advance();
+      const panel=control('session');
+      assert(battle.board.round===round&&!battle.board.controlReport,'round reset '+round);
+      for(let step=round===1?0:2;step<8;step++) {
+        assert(battle.board.step===step,'phase '+round+'/'+step);
+        if(step===4) panel.querySelector('[data-table-action="pass"]').click();
+        advance();
+      }
+      const report=['Blue','Gray',round===6?'Blue':'None'];
+      controlSites.get('hackensack').forEach((site,i)=>{
+        const target=panel.querySelector('button[aria-label="'+site+' · '+report[i]+'"]');
+        assert(target,'missing crossing '+site);
+        target.click();
+      });
+      assert(battle.board.controlReport.join()===report.join(),'control '+round);
+    }
+    if(phase==='crossings') {
+      const panel=control('session');
+      assert(battle.board.round===3&&battle.board.controlReport.join()==='Blue,Gray,None'&&
+        battle.orders[0]==='PRIVATE-CROSSING'&&battle.units[0].notes==='PRIVATE-UNIT','reload checkpoint');
+      assert(!control('orders').open&&!panel.textContent.includes('PRIVATE-'),'private reload');
+      for(let round=4;round<=6;round++) playRound(round);
+      assert(panel.textContent.includes('Confirm Blue')&&!battle.board.result,'manual adjudication');
+      control('game-night').click();
+      [...panel.querySelectorAll('.night-team button')].find(b=>b.textContent==='+1 VP').click();
+      assert(!panel.textContent.includes('PRIVATE-'),'Game Night disclosure');
+      control('game-night').click();
+      const outcome=panel.querySelector('.round-review select');
+      outcome.value='BLUFOR victory';
+      outcome.dispatchEvent(new Event('change'));
+      panel.querySelector('.round-review button').click();
+      const recap=panel.querySelector('[aria-label="Public game summary"]').value;
+      assert(recap===publicRecap(parseBattle(readPreference(battleKey)))&&
+        ['Round 6','BLUFOR victory','BLUFOR 1 VP','Hauer Bridge · Blue','Rutger’s Isle · Gray','Cornfield shallows · Blue']
+          .every(line=>recap.includes(line))&&!recap.includes('PRIVATE-'),'saved public crossings');
       swapBackup();
       sessionStorage.setItem('backup-probe','recovered');
       location.reload();
@@ -1826,6 +1912,17 @@ PROBE = """
         assert(score(page)===expected,'offline '+action+' '+score(page));
       }
       const landscape=await resumeOffline(1024,768,'1,0');
+      // A failed update check and cancelled removal must preserve both the
+      // current game and the cached entry point used for the next launch.
+      const offline=landscape.contentDocument;
+      offline.getElementById('pack-check').click();
+      await waitFor(()=>offline.getElementById('pack-status').textContent.includes('Cannot check'),10,'offline update');
+      offline.getElementById('pack-remove').click();
+      const removal=offline.getElementById('decision');
+      assert(removal.open&&offline.getElementById('accept').textContent==='Remove cache','cache confirmation');
+      removal.querySelector('[value=no]').click();
+      await waitFor(()=>!removal.open,5,'cancel cache removal');
+      assert(score(offline)==='1,0'&&offline.getElementById('pack-badge').textContent==='Offline ready','cancel lost game or cache');
       historyAction(landscape,'undo','0,0');
       landscape.remove();
       const phone=await resumeOffline(390,844,'0,0');

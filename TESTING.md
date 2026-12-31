@@ -178,6 +178,10 @@ The simulated suite loads 10,000 pieces into a session, verifies unique IDs and 
 
 The automated fixture creates a paired print packet, transfers a piece to a teammate, advances six rounds and restores a round-three checkpoint. It checks command allocations, final control corrections, print key identity and private text exclusion. Browser probes cover edits immediately before a round change, undo and redo.
 
+In browser_checks.py both packages follow Scenarios → Load for printing → Prepare complete packet → Start with this layout. Compare all 19 unit IDs and paired blind positions. Pass the device, record crossings, save at round three, advance and cancel a restore before accepting it. Reload and verify private data survived without appearing in Play. At round six check Blue, Gray, Blue, record one BLUFOR VP independently, confirm victory and compare the public recap with the saved game.
+
+The hosted offline probe disconnects the server after repair. Between landscape and phone restarts it checks an unavailable update, cancels cache removal and exercises score undo and redo. This uses a service worker with simulated server failure. Device installation and actual connectivity changes remain manual.
+
 For the physical check, compare one unit and blind per faction with the printed key, pass the device between players, reload after an Objective Phase and compare the public summary against the recorded crossings. Record actual results separately.
 
 Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
