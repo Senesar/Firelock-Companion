@@ -46,7 +46,12 @@ function initializeSessions() {
   function render() {
     panel.replaceChildren();
     const shown=records.filter(item=>matchesSession(item,search.value,progress.value));
-    if(!shown.length&&records.length) panel.append(element('p','','No matching sessions.'));
+    control('session-filters').hidden=!records.length;
+    control('clear-session-filters').hidden=!records.length||(!search.value&&!progress.value);
+    if(!records.length) {
+      search.value=progress.value='';
+      panel.append(element('p','','No snapshots yet. Open a game, enter a session name and choose Save snapshot.'));
+    } else if(!shown.length) panel.append(element('p','','No matching sessions. Try another name or clear the filters.'));
     for(const archived of [false,true]) {
       const group=shown.filter(item=>item.archived===archived);
       if(!group.length) continue;
@@ -80,6 +85,10 @@ function initializeSessions() {
   }
   try {read();render();}
   catch {status.textContent='Library unavailable. Existing data preserved.';return;}
+  control('clear-session-filters').onclick=()=>{
+    search.value=progress.value='';
+    render();
+  };
   search.addEventListener('input',render);
   progress.addEventListener('change',render);
   control('save-session').addEventListener('click',()=>{

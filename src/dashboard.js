@@ -321,6 +321,7 @@ function showSession() {
   panel.replaceChildren();
   for(const id of ["checkpoint","export-table"]) control(id).disabled=!battle;
   control('battle-live').hidden=!battle;
+  control('save-session').disabled=!battle;
   control('assistant').classList.toggle('night-mode',Boolean(battle&&gameNight));
   control('game-night').textContent=gameNight?'Exit Game Night':'Game Night';
   control('game-night').setAttribute('aria-pressed',String(gameNight));
@@ -472,7 +473,17 @@ function installBattle(next) {
   showSession();
   control('battle-status').textContent='Table loaded. Clock paused.';
 }
+function updateCheckpointAvailability() {
+  const available=!!readPreference(checkpointKey);
+  control('restore-table').disabled=!available;
+  control('checkpoint-empty').hidden=available;
+}
+
 function initializeDashboard() {
+  updateCheckpointAvailability();
+  control('play-controls').addEventListener('toggle',()=>{
+    if(control('play-controls').open) updateCheckpointAvailability();
+  });
   control('play-controls').open=!battle;
   initializeSessions();
   initializeGameNight();
@@ -501,6 +512,7 @@ function initializeDashboard() {
   control('checkpoint').addEventListener('click',()=>{
     persistBattle();
     status.textContent=savePreference(checkpointKey,JSON.stringify(battle))?'Checkpoint saved.':'Checkpoint unavailable.';
+    updateCheckpointAvailability();
   });
   async function restore(raw) {
     try {
