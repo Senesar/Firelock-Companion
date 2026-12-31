@@ -1438,6 +1438,7 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 #print-canvas .placement-guide > summary,#print-setup summary {
   padding:.6rem .2rem; min-height:44px; font-size:1rem; letter-spacing:normal; text-transform:none;
 }
+.printing #print-setup { align-self:stretch; }
 #print-setup .sheet-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); margin:.5rem 0; }
 #print-setup :is(label,select,.sheet-helper) { font-size:var(--type-label); }
 #print-setup :is(.sheet-helper,.print-tools) { margin:.35rem 0; }
