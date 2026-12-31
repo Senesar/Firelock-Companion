@@ -1,5 +1,9 @@
 # Change history
 
+## UI review 10 · Keyboard navigation
+
+Enter keeps focus on the quantity you edited in Armies. In Print the sheet numbers use one Tab stop. Use arrows to change sheets, Home and End to reach the first and last sheets, and Tab to move to the pieces.
+
 ## UI review 10 · Army and Print
 
 Empty unit searches now offer a reset. Browse units takes you from an empty roster or sheet preview to catalogue search. Sheet navigation returns when you add units or undo removal.

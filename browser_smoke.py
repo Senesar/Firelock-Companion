@@ -81,6 +81,38 @@ def check_empty_print(page):
     expect(page.locator('#nav-print')).to_have_attribute('aria-current', 'page')
 
 
+def check_populated_panels(page):
+    page.set_viewport_size({'width': 320, 'height': 800})
+    page.evaluate("location.hash='builder'")
+    fields = page.locator('#catalog .quantity-input')
+    for index in range(12):
+        field = fields.nth(index)
+        field.fill('90' if index == 0 else '1')
+        field.press('Enter')
+        expect(field).to_be_focused()
+    page.locator('#pane-force').click()
+    last = page.locator('#roster-items .quantity-input').last
+    last.fill('2')
+    last.press('Enter')
+    expect(last).to_be_focused()
+    expect(last).to_be_in_viewport()
+    page.keyboard.press('Tab')
+    expect(page.locator('#roster-items .quantity .stepper:last-child').last).to_be_focused()
+    page.evaluate("location.hash='print'")
+    page.locator('#print-preview-tab').click()
+    strip = page.locator('#targets')
+    buttons = strip.locator('button')
+    expect(strip.locator('[tabindex="0"]')).to_have_count(1)
+    buttons.first.focus()
+    for key, target in [('End', buttons.last), ('Home', buttons.first), ('ArrowRight', buttons.nth(1))]:
+        page.keyboard.press(key)
+        expect(target).to_be_focused()
+        expect(target).to_have_attribute('aria-pressed', 'true')
+        expect(target).to_be_in_viewport(ratio=0.95)
+    page.keyboard.press('Tab')
+    expect(page.locator('#paper-preview .placed').first).to_be_focused()
+
+
 def smoke(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -115,6 +147,7 @@ def smoke(page):
                 if not label.evaluate("""e => e.scrollWidth <= e.clientWidth+2 &&
                     e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth+2"""):
                     raise ValueError('Reference toggle overflow')
+    check_populated_panels(page)
     if errors:
         raise RuntimeError(errors[:3])
 

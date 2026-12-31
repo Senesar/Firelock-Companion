@@ -1138,6 +1138,13 @@ PROBE = """
     renderSheet();
     control('print-preview-tab').click();
     checkPager('sheet');
+    const strip=control('targets');
+    assert(strip.querySelectorAll('[tabindex="0"]').length===1,'single sheet tab stop');
+    for(const [key,index] of [['End',state.pages.length-1],['Home',0],['ArrowRight',1],['ArrowLeft',0]]) {
+      strip.children[state.sheetPage].dispatchEvent(new KeyboardEvent('keydown',{key,cancelable:true}));
+      assert(state.sheetPage===index && document.activeElement===strip.children[index] &&
+        strip.children[index].tabIndex===0,'sheet keyboard navigation '+key);
+    }
     const placedButtons=()=>control('paper-preview').querySelectorAll('.placed');
     const firstSlot=state.pages[0].slots[0];
     const pressSheet=key=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey:true,cancelable:true}));
