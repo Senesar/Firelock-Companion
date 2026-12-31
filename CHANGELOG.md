@@ -1,5 +1,9 @@
 # Change history
 
+## UI review 10 · Army and Print
+
+Empty unit searches now offer a reset. Browse units takes you from an empty roster or sheet preview to catalogue search. Sheet navigation returns when you add units or undo removal.
+
 ## UI review 10 · Rule search
 
 Show all rules clears empty searches and filters. Removing a favorite keeps keyboard focus in the list or on Show all rules. Quick lookup keeps focused results clear of its heading and scrolls as one panel on narrow or short screens.

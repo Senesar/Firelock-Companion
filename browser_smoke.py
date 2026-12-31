@@ -53,6 +53,34 @@ def check_rules(page):
     expect(page.locator('#rule-filter')).to_have_value('All')
 
 
+def check_empty_army(page):
+    search = page.locator('#search')
+    search.fill('zzzz-no-such-unit')
+    page.locator('.catalog-empty button').press('Enter')
+    expect(search).to_be_focused()
+    expect(search).to_have_value('')
+    expect(page.locator('#catalog .unit-card').first).to_be_visible()
+    if page.locator('#pane-force').is_visible():
+        page.locator('#pane-force').click()
+    page.locator('.roster-empty button').press('Enter')
+    expect(search).to_be_focused()
+
+
+def check_empty_print(page):
+    page.locator('#print-preview-tab').click()
+    page.locator('#browse-units').press('Enter')
+    search = page.locator('#search')
+    expect(search).to_be_focused()
+    expect(search).to_be_in_viewport()
+    if not search.evaluate("""e => {
+        const r=e.getBoundingClientRect();
+        return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e;
+    }"""):
+        raise ValueError('Search obscured after leaving Print')
+    page.go_back()
+    expect(page.locator('#nav-print')).to_have_attribute('aria-current', 'page')
+
+
 def smoke(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -68,6 +96,10 @@ def smoke(page):
             print(width, scale, route, flush=True)
             page.evaluate('name => location.hash=name', route)
             expect(page.locator('#nav-'+route)).to_have_attribute('aria-current', 'page')
+            if route == 'builder':
+                check_empty_army(page)
+            if route == 'print':
+                check_empty_print(page)
             if route == 'reference':
                 check_rules(page)
                 check_lookup(page)

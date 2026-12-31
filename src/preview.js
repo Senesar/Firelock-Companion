@@ -285,6 +285,8 @@ function renderSheet() {
     [element('p', 'blank-paper', 'Choose units in Armies to preview a sheet.')];
   preview.replaceChildren(boundary, ...children);
   control('sheet-page').textContent = page ? `Sheet ${state.sheetPage + 1} of ${state.pages.length} · ${page.width > page.height ? 'Landscape' : 'Portrait'}` : 'No sheets';
+  control('browse-units').hidden=!!page;
+  control('sheet-prev').hidden=control('sheet-next').hidden=!page;
   control('sheet-prev').disabled = state.sheetPage === 0;
   control('sheet-next').disabled = state.sheetPage + 1 >= state.pages.length;
   control('repack').disabled = !page;

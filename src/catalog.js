@@ -148,6 +148,13 @@ function setQuantity(tile, side, input) {
   return count;
 }
 
+function browseUnits() {
+  if(control('unit-browser').hidden) control('build-army').click();
+  showArmyPane('units');
+  control('unit-browser').scrollTop=0;
+  control('search').focus();
+}
+
 function focusEmptyRoster() {
   if(!control('unit-browser').hidden) showArmyPane('units');
   control(control('unit-browser').hidden ? 'edit-army' : 'search').focus();
@@ -248,6 +255,16 @@ function updateCatalogChoice(select) {
   trigger.setAttribute('aria-label',({category:'Unit type',preset:'Scenario'}[select.id])+' · '+value);
 }
 
+function clearCatalogFilters() {
+  state.search='';
+  state.selectedFactions.clear();
+  control('faction-query').value=control('ability-query').value='';
+  for(const id of ['search','category','collection']) control(id).value='';
+  renderFactionFilters();
+  control('reset-tags').click();
+  control('search').focus();
+}
+
 function renderActiveFilters() {
   updateCatalogChoice(control('category'));
   const row=control('active-filters');
@@ -285,15 +302,7 @@ function renderActiveFilters() {
   if(state.search && !filterCount) chips.length=0;
   if(chips.length>1) {
     const clear=element('button','button small','Clear filters');
-    clear.onclick=()=>{
-      state.search='';
-      state.selectedFactions.clear();
-      control('faction-query').value=control('ability-query').value='';
-      for(const id of ['search','category','collection']) control(id).value='';
-      renderFactionFilters();
-      control('reset-tags').click();
-      control('search').focus();
-    };
+    clear.onclick=clearCatalogFilters;
     chips.push(clear);
   }
   row.replaceChildren(...chips);
@@ -315,7 +324,17 @@ function appendCatalogBatch(focusFirst=false,reset=false) {
     cards.push(renderCard(tile));
   }
   const grid=control('catalog');
-  if(reset) grid.replaceChildren(...(cards.length?cards:[element('p','empty catalog-empty','No units match these filters.')]));
+  if(reset && !cards.length) {
+    const empty=element('div','empty catalog-empty');
+    empty.append(element('p','','No units match these filters.'));
+    // Multiple filters already have a shared reset next to the chips.
+    if(control('active-filters').children.length<2) {
+      const resetButton=element('button','button',state.search?'Clear search':'Clear filters');
+      resetButton.onclick=clearCatalogFilters;
+      empty.append(resetButton);
+    }
+    grid.replaceChildren(empty);
+  } else if(reset) grid.replaceChildren(...cards);
   else grid.append(...cards);
   control('catalog-more').hidden=end>=matches.length;
   control('catalog-page').textContent=matches.length?end+' of '+matches.length+' units':'0 results';
@@ -431,7 +450,14 @@ function renderRoster() {
       section.append(row);
     }
   }
-  control('roster-items').replaceChildren(...(rows.length ? rows : [element('p', 'empty', 'Add standees from the catalog to start an army list.')]));
+  if(!rows.length) {
+    const empty=element('div','empty roster-empty');
+    const browse=element('button','button','Browse units');
+    browse.onclick=browseUnits;
+    empty.append(element('p','','Add units to start an army list.'),browse);
+    rows.push(empty);
+  }
+  control('roster-items').replaceChildren(...rows);
 }
 
 

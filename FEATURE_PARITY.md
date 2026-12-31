@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Army and Print recovery
+
+UI review 10 · G03, A06, A07, T01–T05 · D03, D05, D06. Check Clear search after a failed unit query. Browse units from the empty Force list or Print preview must reveal the catalogue and focus search. Back returns to Print. See browser_smoke.py for keyboard and visibility checks and browser_checks.py for last-unit removal and undo. Physical touch and screen readers remain open.
+
 ## Rule search recovery
 
 UI review 10 · G03, G07, R01 · D03, D04, D11. In Reference → Rules, clear a failed search and remove the last favorite. Check that focus moves to Show all rules and then to Search rules after activation. In Quick lookup choose Units, load More results and press Shift+Tab. The previous heading must be visible. Check Search and Escape restore focus. See browser_smoke.py and browser_checks.py for coverage. Physical touch and screen readers remain open.

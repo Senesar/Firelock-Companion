@@ -6,7 +6,8 @@
 
 - [Shared controls and Maps](FEATURE_PARITY.md#ui-review-10) cover hover feedback, checkbox focus and reference label wrapping. Integrated in [#149](https://github.com/Senesar/Firelock-Companion/pull/149).
 - [Rule search recovery](FEATURE_PARITY.md#rule-search-recovery) covers empty rules, favorite removal and Quick lookup scroll boundaries. Local Chromium passed at 320, 768 and 3440 px including enlarged text.
-- Next check empty states and sticky focus clearance in Army and Print. Check keyboard order and screen-reader labels on real devices.
+- [Army and Print recovery](FEATURE_PARITY.md#army-and-print-recovery) covers empty catalogues, rosters and sheet previews. Chromium checked search focus at phone, tablet and ultrawide widths.
+- Next check keyboard traversal in populated Army and Print panels and scrolling with long lists. Real-device and screen-reader review remains open.
 - Preserve the primary working area and touch targets. Reuse existing controls before adding components.
 - Keep army background artwork deferred. Physical device and print checks remain open. No production approval.
 
