@@ -4,9 +4,16 @@
 
 From a clean feature branch based on current origin/develop, use authenticated Git and GitHub CLI. Put the PR title and description in the latest commit subject and body. Run `python deliver.py --develop` for authorized integration or `python deliver.py --pr-only` for review. Neither command stages files. Existing open feature PRs retain their descriptions.
 
-Guide-only batches run docs checks. Known tooling changes run quick checks and policy tests. Application or unknown paths run standard checks with Chromium. PR verification remains independent. Delivery checks GitHub status and the PR base, head and mergeability before a SHA-guarded squash. It monitors the merged SHA, waiting for Pages only for app batches. The feature checkout stays in place. Start the next branch from freshly fetched develop.
+Guide-only batches run docs checks. Known tooling changes run quick checks and policy tests. Application changes run the incremental preview and selected Chromium checks. CSS alone skips local Node. Logic changes retain the integrated hosted Node suite, including layout and PDF tests. Shared and unknown paths run all routes. The PR release suite stays independent. PR verification remains independent. Delivery checks GitHub status and the PR base, head and mergeability before a SHA-guarded squash. It monitors the merged SHA, waiting for Pages only for app batches. The feature checkout stays in place. Start the next branch from freshly fetched develop.
 
 If checks fail inspect the reported run or local log, correct the cause and retry on the same feature branch. After a successful merge monitor its SHA instead of publishing again. If Git access fails use the GitHub connector to verify the base, publish only the committed changes, check the exact head and required checks, and merge only into develop with the expected head. Confirm integration and applicable deployment by merge SHA.
+
+## Efficiency tools
+
+- `python workspace_index.py dashboard.js game-night.js` refreshes check/index.json and prints only matching modules. The index links the queue, workspace responsibilities, coverage and sample test lines. Calls inferred from named functions are hints. Coverage comes from the explicit workspace map.
+- `python audit_ui.py` scans all workspace entry views in local Chromium. Limit with `--routes assistant scenarios` or run `--self-test` against artificial defects. The audit checks page width, control clipping, visible overlaps, target size, empty regions and text contrast on solid backgrounds. It saves check/ui-audit.json. Findings are advisory. Review intentional small targets, decorative space, gradients, hidden states and real-device touch separately. Delivery reuses its smoke browser for the audit.
+- Each successful integration appends a local check/efficiency.jsonl record with the PR, commits, scope, selected browser routes, Node selection, preview files reused and updated when built, and timings in seconds. Workflow times include queue delays. Elapsed delivery includes local verification and monitoring. These measurements do not measure model usage.
+- Pages push exclusions mirror the guide and tooling allowlist. Update both together. Manual dispatch remains available. Netlify skips only when the cached revision is available and the diff contains exclusively allowlisted paths. Hosting configuration changes exercise deployment. Use `python -m unittest test_efficiency` for selection and fallback checks.
 
 ## Choosing checks
 

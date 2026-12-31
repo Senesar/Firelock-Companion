@@ -1,5 +1,9 @@
 # Change history
 
+## Development efficiency · Workspace checks
+
+Delivery selects browser checks, audits rendered layouts, refreshes the development index and records local timings. Guide and test changes can skip site builds.
+
 ## Milestone delivery
 
 Added guarded develop delivery, automatic verification selection and a compact task index. Documentation and tooling batches skip the Pages wait.

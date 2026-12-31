@@ -207,7 +207,7 @@ def build(out, *, offline=False, preview=False):
             target.write_bytes(content)
             changed += 1
         print(f'Web preview updated {changed} files')
-        return
+        return dict(updated=changed, reused=len(files)+len(paths)-changed)
 
     with ZipFile(out / (base + '_Web.zip'), 'w') as archive:
         for name, data_file in files.items():

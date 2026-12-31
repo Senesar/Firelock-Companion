@@ -1,4 +1,5 @@
 """Watch one PR head or a develop push, without merging or deploying."""
+from datetime import datetime
 import argparse
 import json
 import re
@@ -18,6 +19,7 @@ def pr_head(number):
 
 
 def watch(pr, sha, *, pages=True):
+    durations = {}
     required = {'Build and verify'}
     if pr:
         current = pr_head(pr)
@@ -34,7 +36,7 @@ def watch(pr, sha, *, pages=True):
     while time.monotonic() < deadline:
         filters = ['--event', 'pull_request'] if pr else ['--event', 'push', '--branch', 'develop']
         runs = gh('run', 'list', '--commit', sha, *filters, '--json',
-                  'workflowName,status,conclusion,url,createdAt')
+                  'workflowName,status,conclusion,url,createdAt,updatedAt')
         latest = {r['workflowName']: r for r in sorted(runs, key=lambda r: r['createdAt'])}
         for name in sorted(required):
             run = latest.get(name)
@@ -43,11 +45,15 @@ def watch(pr, sha, *, pages=True):
             if run['conclusion'] != 'success':
                 raise SystemExit(f"{name} {run['conclusion']} {run['url']}")
             print('PASS', name, run['url'], flush=True)
+            if run.get('updatedAt'):
+                start, end = [datetime.fromisoformat(run[k].replace('Z', '+00:00'))
+                              for k in ('createdAt', 'updatedAt')]
+                durations[name] = (end-start).total_seconds()
             required.remove(name)
         if not required:
             if pr and pr_head(pr) != sha:
                 raise SystemExit('PR head changed, rerun checks')
-            return
+            return durations
         time.sleep(30)
     raise SystemExit('Timed out waiting for ' + ', '.join(sorted(required)))
 

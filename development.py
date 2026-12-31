@@ -52,14 +52,26 @@ def quick(base):
     print(f'Quick scan · {len(files)} changed paths · JS, Python and JSON syntax')
 
 
-def standard(browser):
+def preview(metrics=None):
     from prepare import restore
     from build import build
     restore()
     folder = CHECK / 'web'
-    build(folder, preview=True)
+    counts = build(folder, preview=True)
+    if metrics is not None:
+        metrics.update(counts)
+    return folder
+
+
+def standard(browser, routes=(), node_suite=True, metrics=None):
+    folder = preview(metrics)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        node = pool.submit(logged, 'hosted', ['node', 'test.cjs', str(folder / 'index.html')])
+        if node_suite:
+            node = pool.submit(logged, 'hosted', ['node', 'test.cjs', str(folder / 'index.html')])
         if browser:
-            logged('browser', [sys.executable, 'browser_smoke.py', str(folder)])
-        node.result()
+            logged('browser', [sys.executable, 'browser_smoke.py', str(folder), *routes])
+            findings = json.loads((CHECK / 'ui-audit.json').read_text())
+            if findings:
+                print(f'Review {len(findings)} UI observations in check/ui-audit.json')
+        if node_suite:
+            node.result()

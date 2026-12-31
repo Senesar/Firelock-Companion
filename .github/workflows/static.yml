@@ -3,6 +3,40 @@ name: Deploy Firelock Companion to Pages
 on:
   push:
     branches: ["main", "develop"]
+    paths-ignore:
+      - .github/workflows/verify.yml
+      - AGENTS.md
+      - ARCHITECTURE.md
+      - ARCHIVE_DESIGN_DECISIONS.md
+      - ARCHIVE_PROGRESS.md
+      - ARCHIVE_ROADMAP.md
+      - ARCHIVE_UI_REVIEW.md
+      - AUDIT.md
+      - CHANGELOG.md
+      - DESIGN_DECISIONS.md
+      - DESIGN_SYSTEM.md
+      - FEATURE_PARITY.md
+      - GAME_DATA.md
+      - PROGRESS.md
+      - README.md
+      - ROADMAP.md
+      - SCOPE.md
+      - TESTING.md
+      - UI_REVIEW.md
+      - audit_ui.py
+      - browser_checks.py
+      - browser_smoke.py
+      - ci_scope.py
+      - deliver.py
+      - development.py
+      - preview_scope.py
+      - test.cjs
+      - test_ci_scope.py
+      - test_deliver.py
+      - test_efficiency.py
+      - verify.py
+      - watch_ci.py
+      - workspace_index.py
   workflow_dispatch:
 
 permissions:
