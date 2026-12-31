@@ -58,9 +58,13 @@ Compared with #101 under local Node using 240 deterministic varied jobs across b
 
 The full-packet tests check exported standee and token page dimensions, physical piece counts and sizes, margins, clearance between strips, rotation and uniform marker rows in the layout model. This does not test printer scaling, artwork registration or the physical blade. See [test procedure](TESTING.md).
 
+## Builder 11.0-rc2
+
+RC2 includes [preparation #165](https://github.com/Senesar/Firelock-Companion/pull/165) and [live recovery #166](https://github.com/Senesar/Firelock-Companion/pull/166). Keep RC1 files separate. Check the candidate identity in Settings and compare the Web and Offline fingerprints. Run the [acceptance record](TESTING.md#rc2-acceptance-record) with a new player. Keep production on hold for physical evidence, outstanding source comparisons and owner approval.
+
 ## Builder 11.0-rc1
 
-The candidate resolves the previous ZIP naming conflict with the prefix `Firelock_Builder_v11_0-rc1_`. Settings fingerprints now include the builder version. Release verification compares both packages against data/game.json and checks matching fingerprints. Keep production on hold pending [physical acceptance](TESTING.md#rc1-acceptance-record), outstanding source checks and owner approval.
+The candidate resolves the previous ZIP naming conflict with the prefix `Firelock_Builder_v11_0-rc1_`. Settings fingerprints now include the builder version. Release verification compares both packages against data/game.json and checks matching fingerprints. Keep production on hold pending [physical acceptance](TESTING.md#rc2-acceptance-record), outstanding source checks and owner approval.
 
 ## Develop release review
 

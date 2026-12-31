@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.0-rc2
+
+RC2 includes the preparation, checkpoint, turn and offline changes below. Rules remain at 0.9.8. Use a private backup before testing. Keep physical results separate for each candidate.
+
 ## Live play and offline recovery
 
 Rapid repeated taps on Pass or Advance count once. A failed replacement preserves the current game. Offline downloads can pause and resume. The roster renders once at startup.

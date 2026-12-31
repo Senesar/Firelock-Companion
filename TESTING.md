@@ -186,18 +186,20 @@ For the physical check, compare one unit and blind per faction with the printed 
 
 Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
 
-## RC1 acceptance record
+## RC2 acceptance record
 
-Test Builder 11.0-rc1 with rules 0.9.8 in an isolated browser profile. Record the Settings fingerprint, date, tester and any failures. Keep private keys, saves and orders out of shared reports. Leave untested rows pending.
+Test Builder 11.0-rc2 with rules 0.9.8 in an isolated browser profile. Record the Settings fingerprint, date, tester and any failures. Keep private keys, saves and orders out of shared reports. Leave untested rows pending.
 
 | Check | Expected observation | Result and measurements |
 | --- | --- | --- |
+| First player | Start on Home. Open the Hackensack briefing, then check the page count and private pages before printing. | Pending |
+| Army review | Exceed the force cap and check the correction. Compare manual checks and optional roles. | Pending |
 | Letter and A4 | Actual size, 100 mm square on both axes. Record printer, driver, paper, scaling and X/Y offsets separately. | Pending |
 | Standees and markers | Measure 40 × 40 and 40 × 60 mm bases and 20 mm token boxes. Check straight cuts, folds and clipping. | Pending |
 | Avery 5160 | Hold the plain Letter proof against unused stock. Measure first and last row drift. | Pending |
-| Tablet | Record model, OS and browser. Install from development, save offline, disconnect, close and relaunch. Verify artwork, score, undo and redo. | Pending |
-| Hackensack | Match printed IDs on both sides. Pass the device, hide orders, restore round three and check round six against the public recap. | Pending |
-| Recovery | Restore a disposable Builder 10.0 backup, check armies and saved game, then switch to previous data. | Pending |
+| Tablet | Record model, OS and browser. Install from development, pause the download, resume to Offline ready, disconnect, close and relaunch. Verify artwork, score, undo and redo. | Pending |
+| Hackensack | Match printed IDs on both sides. Pass the device, hide orders, double-tap Advance and verify a single transition. Cancel checkpoint replacement, restore round three and check round six against the public recap. | Pending |
+| Recovery | Restore disposable backups from Builder 10.0 and RC1, check armies and saved game, then switch to previous data. | Pending |
 
 ## Physical verification pending
 
