@@ -1,5 +1,9 @@
 # Change history
 
+## After RC1 · First game and recovery
+
+Home offers a direct Hackensack briefing for both sides. Resuming a game keeps setup collapsed. Replacing the single checkpoint requires confirmation and checks for changes during the prompt. Save feedback appears beside the controls. The session library loads on demand and lists snapshots in batches of 20 per group.
+
 ## Builder 11.0-rc1
 
 The first 11.0 candidate includes the Army, Print, Play and recovery changes below. Package names and the Settings build fingerprint distinguish this candidate from Builder 10.0. Rules remain at 0.9.8. Existing storage keys and backup formats are unchanged.

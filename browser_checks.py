@@ -539,11 +539,14 @@ PROBE = """
       for(let i=0;i<40&&!sessions.querySelector('textarea');i++) await new Promise(done=>setTimeout(done,25));
       assert(sessions.querySelector('textarea').value===summary.value,'saved recap differs');
       // Use the restored slot so the normal backup rollback also cleans up this game.
-      location.hash='#scenarios';
+      location.hash='#home';
       showView();
-      control('preset').value='hackensack';
-      control('preset-side').value='both';
-      control('preset').dispatchEvent(new Event('change'));
+      const previousTable=battle, previousRoster=state.roster;
+      control('first-game').open=true;
+      control('first-scenario').click();
+      showView();
+      assert(location.hash==='#scenarios'&&control('preset').value==='hackensack'&&
+        control('preset-side').value==='both'&&battle===previousTable&&state.roster===previousRoster,'first game preview');
       control('print-mission').click();
       showView();
       control('complete').click();
@@ -568,7 +571,25 @@ PROBE = """
       button(dialog,'Hide and return').click();
       for(let round=1;round<=3;round++) playRound(round);
       control('checkpoint').click();
+      const roundThree=readPreference(checkpointKey);
+      assert(roundThree&&control('checkpoint').textContent==='Replace checkpoint','checkpoint feedback');
       advance();
+      control('checkpoint').click();
+      await decide('Replace checkpoint',false);
+      assert(readPreference(checkpointKey)===roundThree,'cancel lost checkpoint');
+      control('checkpoint').click();
+      const otherTab=JSON.stringify(battle);
+      writeStored('firelock.'+checkpointKey,otherTab);
+      await decide('Replace checkpoint',true);
+      assert(readPreference(checkpointKey)===otherTab&&control('checkpoint-status').textContent.includes('changed'),'concurrent checkpoint');
+      writeStored('firelock.'+checkpointKey,roundThree);
+      const write=Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};
+        control('checkpoint').click();
+        await decide('Replace checkpoint',true);
+        assert(readPreference(checkpointKey)===roundThree&&control('checkpoint-status').textContent.includes('failed'),'failed checkpoint');
+      } finally {Storage.prototype.setItem=write;}
       await restoreCheckpoint(false);
       assert(battle.board.round===4,'cancel replaced live game');
       await restoreCheckpoint(true);
@@ -616,6 +637,26 @@ PROBE = """
       assert(battle.board.round===3&&battle.board.controlReport.join()==='Blue,Gray,None'&&
         battle.orders[0]==='PRIVATE-CROSSING'&&battle.units[0].notes==='PRIVATE-UNIT','reload checkpoint');
       assert(!control('orders').open&&!panel.textContent.includes('PRIVATE-'),'private reload');
+      assert(!control('play-controls').open&&!control('saved-sessions').childElementCount,'defer hidden library');
+      const samples=JSON.parse(readPreference(libraryKey));
+      for(let i=0;i<21;i++) samples.push({name:'Batch '+i,archived:false,saved:i,game:newBattle(null,[])});
+      assert(savePreference(libraryKey,JSON.stringify(samples)),'seed library');
+      const libraryOpen=new Promise(done=>control('play-library').addEventListener('toggle',done,{once:true}));
+      control('play-library').open=true;
+      await libraryOpen;
+      const list=control('saved-sessions');
+      // Firefox can restore the Finished filter selected before reload.
+      if(!control('clear-session-filters').hidden) control('clear-session-filters').click();
+      const visibleRows=()=>list.querySelector('.session-rows')?.querySelectorAll('.battle-row').length;
+      assert(visibleRows()===20&&!list.textContent.includes('Final review'),'initial snapshot batch '+visibleRows());
+      list.querySelector('.session-rows > button').click();
+      assert(visibleRows()>20&&list.textContent.includes('Final review'),'expand snapshot batch');
+      for(const term of ['Batch','Final review']) {
+        control('session-search').value=term;
+        control('session-search').dispatchEvent(new Event('input'));
+      }
+      assert(visibleRows()===1&&list.textContent.includes('Final review'),'search beyond first batch');
+      control('play-library').open=false;
       for(let round=4;round<=6;round++) playRound(round);
       assert(panel.textContent.includes('Confirm Blue')&&!battle.board.result,'manual adjudication');
       control('game-night').click();

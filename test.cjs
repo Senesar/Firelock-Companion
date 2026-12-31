@@ -2483,7 +2483,11 @@ async function runTests() {
   assert(publicRecap(battle).includes("End of round 1"));
   assert.deepEqual(battle.elapsed, [2000, 0]);
   assert.equal(battle.board.round, 2);
-  control("checkpoint").click();
+  const replaceCheckpoint=control("checkpoint").click();
+  assert(control("decision").open);
+  control("decision").returnValue="yes";
+  control("decision").close();
+  await replaceCheckpoint;
   assert.deepEqual(parseBattle(readPreference(checkpointKey)), battle);
   assert.equal(clockText(3723000), "01:02:03");
   const oldGame = JSON.parse(JSON.stringify(battle));

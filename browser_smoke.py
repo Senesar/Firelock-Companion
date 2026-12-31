@@ -220,7 +220,7 @@ def smoke(page, routes):
     findings = []
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    action = page.locator('#home .button.primary').first
+    action = page.locator('#home-edit')
     for theme in ('light', 'dark', 'contrast'):
         page.evaluate('theme => document.documentElement.dataset.theme=theme', theme)
         action.hover()

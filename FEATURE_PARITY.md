@@ -1,5 +1,11 @@
 # TACOM 198X feature parity
 
+## First game and recovery
+
+Milestones 13–16 · H01, S01, P01, P04, P05, G07 · D02, D03, D05, D07, D09, D11. The Hackensack browser rehearsal starts at Home and checks that previewing both forces leaves the live game intact. Test checkpoint cancellation, competing writes and quota failure before restoring round three. After reload verify setup is collapsed, the library starts empty in the DOM, and expansion and search reach older snapshots. See browser_checks.py and test.cjs.
+
+A fresh Chromium walkthrough at 390 px found the guide below five panels, empty army actions and setup covering resumed play. With 100 synthetic saved games at 4× CPU slowdown, RC1 created 300 hidden session buttons on Home. Deferred loading creates none there. Page timings varied across runs. At 320 px, Play save controls fit light, dark and high contrast at 100% and 200% text. This was a developer walkthrough. Independent players, real tablets and printers remain untested.
+
 ## Builder 11.0 RC1
 
 G08 · D09, D11. Compare Settings across Web and Offline with the packaged builder, rules and fingerprint check in verify.py. Use the [acceptance record](TESTING.md#rc1-acceptance-record) for physical evidence.

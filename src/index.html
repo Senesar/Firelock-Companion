@@ -64,7 +64,7 @@
     <section class="panel home-army">
       <img id="home-art" alt="" hidden>
       <h2>Current army</h2><p id="resume"></p>
-      <div class="home-actions"><a class="button primary" href="#builder">Edit army</a><a class="button" href="#print">Print sheets</a></div>
+      <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" href="#print">Print sheets</a></div>
       <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
         <div class="toggles" id="recent-armies"></div>
       </details>
@@ -76,13 +76,14 @@
     <section class="panel"><h2>Reference</h2><p>Look up a rule or resolve a volley.</p><a class="button" href="#reference">Open field manual</a></section>
   </div>
   <details class="panel" id="first-game"><summary>First game · Skirmish on the Hackensack</summary>
+    <p>Set up a 72 × 48 inch table using the Scenario Compendium, pages 11–13.</p>
+    <button class="button primary" type="button" id="first-scenario">Review Hackensack · Both sides</button>
     <ol>
-      <li>In <a href="#scenarios">Scenarios</a>, choose Skirmish on the Hackensack, Both sides and Load for printing. Set up a 72 × 48 inch table using the Scenario Compendium, pages 11–13.</li>
+      <li>Choose Load for printing to prepare both armies. If you already have pieces and don’t need matching blind IDs, choose Start scenario instead.</li>
       <li>Choose Prepare complete packet before arranging pieces. Download the PDF and print at actual size. Keep each side’s key private.</li>
       <li>Choose Start with this layout to keep the printed blind IDs. Loading the scenario again repacks the sheets.</li>
       <li>Open Table and players. Choose Guided for setup or Advanced for private tracking. Use Hide and return before passing the device.</li>
     </ol>
-    <p>Already have pieces and no need to match printed IDs? Choose Start scenario in Scenarios.</p>
   </details>
 </main>
 <main class="shell page" id="settings" hidden><div class="reference-heading"><h1>Settings</h1><label class="rules-version">Rules <select id="version" aria-label="Game version"></select></label><span hidden id="builder-version">Build {{builder}}</span></div>
@@ -168,18 +169,20 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <section>
 <h2>New game</h2>
 <button class="button primary" id="new-table">Start from builder</button>
-<p>Use the current army list and printed blind assignments. A single unassigned army joins BLUFOR.</p>
+<p id="builder-hint"></p>
 <button class="button" id="empty-table">Start empty table</button>
 <p>Import each player’s army separately.</p>
 </section>
 <section>
 <h2>Checkpoints and files</h2>
-<p id="checkpoint-empty">No checkpoint available on this device.</p>
+<p id="checkpoint-empty">No checkpoint saved on this device.</p>
+<p id="checkpoint-present" hidden>One checkpoint saved. Use Session library to keep more than one copy.</p>
 <div class="play-save-actions">
 <button class="button" id="restore-table">Restore checkpoint</button>
 <button class="button" id="checkpoint">Save checkpoint</button>
 <button class="button" id="export-table">Export private save</button>
 </div>
+<p id="checkpoint-status" role="status"></p>
 <label>Import save <input type="file" accept=".json" id="load-table"></label>
 <p>Save files include private information for both sides. Share them only with the game runner.</p>
 </section>

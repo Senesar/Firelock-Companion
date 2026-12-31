@@ -118,6 +118,13 @@ if (state.loadedPreset) {
   control('preset').value = state.loadedPreset;
   control('preset-side').value = state.loadedSide;
 }
+control('first-scenario').addEventListener('click',()=>{
+  // Preview only. Loading forces still goes through the replacement prompts.
+  control('preset').value='hackensack';
+  control('preset-side').value='both';
+  updatePresetDetails();
+  location.hash='#scenarios';
+});
 control('preset').addEventListener('change', updatePresetDetails);
 control('preset-side').addEventListener('change', updatePresetDetails);
 updatePresetDetails();

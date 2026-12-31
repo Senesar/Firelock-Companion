@@ -53,6 +53,7 @@ function initializeSessions() {
       commit([...records,{name:title,saved:Date.now(),archived:false,game:snapshot}]);
     } catch(error) {status.textContent=error.message;}
   }
+  const batchSize=20;
   function render() {
     panel.replaceChildren();
     const shown=records.filter(item=>matchesSession(item,search.value,progress.value));
@@ -66,43 +67,72 @@ function initializeSessions() {
       const group=shown.filter(item=>item.archived===archived);
       if(!group.length) continue;
       panel.append(element('h3','',archived?'Archived':'Saved sessions'));
-      for(const item of group.slice().reverse()) {
-        const row=element('div','battle-row');
-        row.append(element('strong','',item.name+' · Round '+item.game.board.round+' · '+new Date(item.saved).toLocaleString()));
-        row.append(element('span','',item.game.title+' · '+(item.game.board.result||'In progress')));
-        if(item.game.board.result) {
-          const recap=element('details','unit-details');
-          recap.append(element('summary','','Review result'));
-          recap.addEventListener('toggle',()=>{
-            if(recap.open&&recap.children.length===1) recap.append(postgameSummary(item.game));
+      // Search the entire library, then mount only the newest matching
+      // entries. Append subsequent batches without closing open recaps.
+      let remaining=group.length;
+      const rows=element('div','session-rows');
+      panel.append(rows);
+      function appendBatch() {
+        const stop=Math.max(0,remaining-batchSize);
+        while(remaining>stop) rows.append(sessionRow(group[--remaining]));
+        if(remaining) {
+          const more=battleButton(rows,'Show '+Math.min(remaining,batchSize)+' more · '+remaining+' remaining',()=>{
+            more.remove();
+            appendBatch();
           });
-          row.append(recap);
         }
-        battleButton(row,'Open copy',async()=>{
-          if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', 'Open copy')) return;
-          const value=JSON.stringify(item.game);
-          if(!savePreference(battleKey,value)) {status.textContent='Cannot open. Current game retained.';return;}
-          installBattle(parseBattle(value));status.textContent='Opened '+item.name+' with clocks paused.';
-        });
-        battleButton(row,'Duplicate',()=>copy(item.game));
-        battleButton(row,archived?'Unarchive':'Archive',()=>commit(records.map(r=>r===item?{...r,archived:!archived}:r)));
-        if(archived) battleButton(row,'Delete',async()=>{
-          if(await confirmAction('Permanently remove '+item.name+' from this library?', 'Delete snapshot', true)) commit(records.filter(r=>r!==item));
-        });
-        panel.append(row);
       }
+      appendBatch();
     }
   }
-  try {read();render();}
-  catch {status.textContent='Library unavailable. Existing data preserved.';return;}
+  function sessionRow(item) {
+    const {archived}=item;
+    const row=element('div','battle-row');
+    row.append(element('strong','',item.name+' · Round '+item.game.board.round+' · '+new Date(item.saved).toLocaleString()));
+    row.append(element('span','',item.game.title+' · '+(item.game.board.result||'In progress')));
+    if(item.game.board.result) {
+      const recap=element('details','unit-details');
+      recap.append(element('summary','','Review result'));
+      recap.addEventListener('toggle',()=>{
+        if(recap.open&&recap.children.length===1) recap.append(postgameSummary(item.game));
+      });
+      row.append(recap);
+    }
+    battleButton(row,'Open copy',async()=>{
+      if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', 'Open copy')) return;
+      const value=JSON.stringify(item.game);
+      if(!savePreference(battleKey,value)) {status.textContent='Cannot open. Current game retained.';return;}
+      installBattle(parseBattle(value));status.textContent='Opened '+item.name+' with clocks paused.';
+    });
+    battleButton(row,'Duplicate',()=>copy(item.game));
+    battleButton(row,archived?'Unarchive':'Archive',()=>commit(records.map(r=>r===item?{...r,archived:!archived}:r)));
+    if(archived) battleButton(row,'Delete',async()=>{
+      if(await confirmAction('Permanently remove '+item.name+' from this library?', 'Delete snapshot', true)) commit(records.filter(r=>r!==item));
+    });
+    return row;
+  }
+  // Avoid parsing private snapshots and building hidden rows on every launch.
+  // Direct save actions must also work before the first toggle event.
+  function ensureLibrary() {
+    if(records) return true;
+    try {read();render();return true;}
+    catch {
+      status.textContent='Library unavailable. Existing data preserved. Export the current game from Game setup and saves.';
+      return false;
+    }
+  }
+  const library=control('play-library');
+  library.addEventListener('toggle',()=>{if(library.open) ensureLibrary();});
+  if(library.open) ensureLibrary();
   control('clear-session-filters').onclick=()=>{
     search.value=progress.value='';
-    render();
+    filter();
   };
-  search.addEventListener('input',render);
-  progress.addEventListener('change',render);
+  function filter() {if(records) render();else ensureLibrary();}
+  search.addEventListener('input',filter);
+  progress.addEventListener('change',filter);
   control('save-session').addEventListener('click',()=>{
     if(!battle) {status.textContent='Open a game first.';return;}
-    settleClock();copy(battle);
+    if(ensureLibrary()) {settleClock();copy(battle);}
   });
 }
