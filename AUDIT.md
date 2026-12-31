@@ -58,6 +58,10 @@ Compared with #101 under local Node using 240 deterministic varied jobs across b
 
 The full-packet tests check exported standee and token page dimensions, physical piece counts and sizes, margins, clearance between strips, rotation and uniform marker rows in the layout model. This does not test printer scaling, artwork registration or the physical blade. See [test procedure](TESTING.md).
 
+## Builder 11.1
+
+[Full RC1 regression](https://github.com/Senesar/Firelock-Companion/actions/runs/53051003727) covered the tree at 89eba1d3. The final version changes only the builder identity and documentation. Verify both package fingerprints against Settings and keep the previous production revision 25973093 available for rollback. Use the [physical checklist](TESTING.md#builder-111-rc1-acceptance) with the actual tested version. Previous positive feedback does not establish individual 11.1 measurements.
+
 ## Builder 11.1-rc1
 
 Milestones 33–37. A02–A04 remain open. Existing print and faction evidence supports advisory prompts only. The Bauza preset still uses Don, mixed Mandate remains an estimate and Sandpiper has no inferred capacity. Check nine table sizes and five supported Compendium layouts. Tabchak, Zarój, Manoel and Bauza require separate map sources. No diagrams were inferred.

@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.1
+
+Includes the 11.1 development and candidate changes below. The final build keeps RC1 gameplay and rules 0.9.8. Before upgrading, export a private edition backup in Settings. After restoring, check your army, active game and checkpoint. Use one tab per game.
+
 ## Builder 11.1-rc1
 
 Reference and briefings flag unresolved faction and scenario questions. Maps shows booklet support and waits for the image before export. Repeated profile lookups reuse rule links. The quick start covers upgrades, recovery and missing map images.

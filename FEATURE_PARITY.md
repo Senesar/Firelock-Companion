@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.1
+
+38–39 · G05, P01, T10 · D03, D07, D11. Settings identity, ZIP names, package parity and restore checks. See [release evidence](AUDIT.md#builder-111). Physical checks remain distinct from automated results.
+
 ## Builder 11.1-rc1
 
 33–37 · A03, P01, T10, G05 · D03, D07, D09, D11. Rules, Scenarios, Maps and Settings. Packaged tests cover advisory wording, original unit identity, nine map templates, output and dimension warnings. See [candidate review](AUDIT.md#builder-111-rc1).
