@@ -57,3 +57,19 @@ Hosted HTML increased from 1,575,366 to 1,577,208 bytes. Deferred base64 stayed 
 Compared with #101 under local Node using 240 deterministic varied jobs across both stocks, three orientations and three mixes. Serialized compact placements including IDs matched exactly. Median ms per 180-piece Letter auto job across nine alternating batches of eight runs were 2.01 → 0.68 for uniform pieces, 2.67 → 1.85 for mixed sizes, and 2.63 → 2.31 for mixed factions. These timings cover layout only. Real tablet performance remains unmeasured.
 
 The full-packet tests check exported standee and token page dimensions, physical piece counts and sizes, margins, clearance between strips, rotation and uniform marker rows in the layout model. This does not test printer scaling, artwork registration or the physical blade. See [test procedure](TESTING.md).
+
+## Develop release review
+
+Milestones 6–12 · rules 0.9.8 · comparison baseline 68b5298. Hold production for the owner. The automated release gate is the full regression job on the PR tree and verification on develop. Use [CI evidence](https://github.com/Senesar/Firelock-Companion/actions/workflows/verify.yml) for actual results.
+
+| Area | Review and regression coverage | Remaining evidence |
+| --- | --- | --- |
+| 6 · Armies | All 49 ordered faction pairs in standard and exception modes, cap rounding, free command slots, pair prices, special transports, tow loads and aircraft. Compare grouped allocation with prior behavior. | A03 and A04 remain advisory. Scenarios can override standard composition. |
+| 7 · Print | Preparing a complete packet with matching blinds enabled could keep a reprint active and omit paperwork. Exercise both paths in the Hackensack browser rehearsal. Check pairing, page ceilings, labels and both stock sizes in test.cjs. | Measure actual stock, folds and registration. Independent comparison of alternate art with original sheets remains open. |
+| 8 · Scenarios | Nine paired force fixtures, entry boundaries, control and victory fixtures, six-round Hackensack rehearsal. Check zero versus unreported road totals and explicit Manoel fields in public recaps. No private roster inference. | A02 remains open. Only Hackensack has a full six-round browser rehearsal. |
+| 9 · Reference | Four additional links use the cited transport exceptions in [game data](GAME_DATA.md#adjudication-and-follow-up). Check edition labels and expansion filtering. | No separate community errata or source manuals in this checkout. No new ruling inferred. |
+| 10 · Maps | Check dimensions for all nine templates, out-of-bounds points, measured roads and exclusion zones. Clip the Dowager radius to resized boards and count a ruler starting on a boundary. | Diagram-only entries require player measurements. Remaining official map files and a real simulator import are outstanding. |
+| 11 · Scale | Exercise 10,000 units, a named snapshot, overflow rejection and 500 terrain pieces. Archive and delete validate metadata after full validation at load. New copies and imports still parse games. | Browser quota varies. A serialized file fitting the import ceiling does not guarantee local storage space. |
+| 12 · Compatibility | Check legacy backup, interrupted restore, privacy, disconnected launch, prior checkpoint and both packages. Verify source ZIP rebuild, documentation links and recovery instructions. | [Physical checks](TESTING.md#physical-verification-pending), installed-device restart, group handoff and owner approval remain open. |
+
+Local Node comparison of analyzeForce against the baseline gave identical reports for 75 combinations of Steam Tractor, Field Gun and War Wagon counts. For 4,999 tractors and 5,001 guns, 25 calls per version gave median times of 3.16 ms before and 0.013 ms after. Synthetic grouped inputs isolate the calculation and exceed individual picker limits. Timings are informational.

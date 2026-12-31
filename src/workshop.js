@@ -192,6 +192,9 @@ function initializeWorkshop() {
     refreshExportButtons();
   };
   control('complete').onclick = () => {
+    // A previous reprint suppresses tokens, keys and briefings even when
+    // matching blinds are already present and no repack is needed.
+    control('reprint').value='';
     const needsBlinds = !checked('equal-blinds');
     for (const id of ['equal-blinds','auto-casualties','auto-wrecks','auto-pins','auto-special',
       'auto-ammo','include-key','print-roster','unit-reference','include-kill']) control(id).checked = true;

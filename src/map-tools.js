@@ -48,11 +48,18 @@ function sightCrossings(m,from,to) {
   for(const o of m.items) {
     const points=mapVertices(o);
     let first=polygonContains(points,from.x,from.y)?0:Infinity;
-    for(let i=0;i<points.length;i++) {
+    for(let i=0;i<points.length&&first!==0;i++) {
       const [x,y]=points[i], [a,b]=points[(i+1)%points.length];
       const ex=a-x,ey=b-y,det=dx*ey-dy*ex;
+      // A ruler starting along the boundary already touches the terrain,
+      // even if it stops before reaching either adjacent edge.
+      const cross=(x-from.x)*ey-(y-from.y)*ex;
+      if(Math.abs(cross)<1e-10&&(from.x-x)*(from.x-a)+(from.y-y)*(from.y-b)<=0) {
+        first=0;
+        break;
+      }
       if(Math.abs(det)<1e-10) continue;
-      const t=((x-from.x)*ey-(y-from.y)*ex)/det;
+      const t=cross/det;
       const u=((x-from.x)*dy-(y-from.y)*dx)/det;
       if(t>=0&&t<=1&&u>=0&&u<=1) first=Math.min(first,t);
     }

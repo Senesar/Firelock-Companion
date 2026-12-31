@@ -1,5 +1,9 @@
 # Change history
 
+## Army, packet and scenario review
+
+Complete packet clears a stale reprint selection. Public objective recaps retain recorded road and Pennant totals. Reference adds Denmother, Active Camouflage, Osuang-II and Kappa. Dowager entry guides clip to smaller tables and the map ruler counts contact at the start of a terrain edge. Large tow estimates use grouped counts. Session library edits avoid repeatedly parsing unchanged games. Existing save formats and printed IDs are unchanged.
+
 ## Game rehearsal and recovery checks
 
 Release checks now play Hackensack from a paired print layout through round six, restore a checkpoint after cancelling once, and check that private notes stay out of the public recap. The hosted check also tests an unavailable update and cancelled cache removal between offline launches.
