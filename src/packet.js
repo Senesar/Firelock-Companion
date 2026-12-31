@@ -249,7 +249,8 @@ function appendPaperwork(pdf, rows, paper, font, stamp, options, includeKey = fa
       table(title,['Qty','Unit','Faction','Cost'],[0,36,251,375],
         Array.from(groups.values(),([t,n])=>[String(n),t.name,t.faction,priceLabel(t)]),
         report.total+' / '+cap+' points · '+report.command+' TACOMs');
-      if(report.notes.length) section(title,report.notes.map(n=>[n,9]));
+      const notes=[...report.notes,...report.suggestions];
+      if(notes.length) section(title,notes.map(n=>[n,9]));
     }
     if (options.references) {
       const abilities=new Set([...groups.values()].flatMap(([tile])=>linkedRules(tile)));

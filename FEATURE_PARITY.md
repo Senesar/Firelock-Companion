@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Preparation before play
+
+Milestones 17–19 · H01, S01, A03, T10 · D03, D05, D06. Test mixed faction pairs, exception limits and actual page counts on both stocks. Review a complete Hackensack packet without moving any pieces.
+
 ## First game and recovery
 
 Milestones 13–16 · H01, S01, P01, P04, P05, G07 · D02, D03, D05, D07, D09, D11. The Hackensack browser rehearsal starts at Home and checks that previewing both forces leaves the live game intact. Test checkpoint cancellation, competing writes and quota failure before restoring round three. After reload verify setup is collapsed, the library starts empty in the DOM, and expansion and search reach older snapshots. See browser_checks.py and test.cjs.

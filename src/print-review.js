@@ -1,8 +1,9 @@
 // Report physical clearance after the same positive-right, positive-down
 // translation used by the PDF and cutter paths. This is not driver calibration.
-function reviewSheets(pages,options) {
+function reviewSheets(pages,options,issues) {
+  const notes=issues||new Set();
   let clearance=Infinity,overlaps=0,wrongSize=0;
-  const dimensions=new Map(),notes=new Set();
+  const dimensions=new Map();
   for(const page of pages) for(const slot of page.slots) {
     const {tile,w,h,rotated}=slot;
     const x=slot.x+options.dx*pointsPerMm,y=slot.y+options.dy*pointsPerMm;
@@ -21,7 +22,7 @@ function reviewSheets(pages,options) {
   if(clearance<0) notes.add('Printer offsets move artwork beyond the paper.');
   else if(clearance<3*pointsPerMm) notes.add('Less than 3 mm clearance. Check your printer margins.');
   return [...Array.from(dimensions,([size,n])=>n+' × '+size+' including blinds'),
-    ...(pages.length?['Closest cut to paper edge · '+(clearance/pointsPerMm).toFixed(2)+' mm']:[]),...notes];
+    ...(pages.length?['Closest cut to paper edge · '+(clearance/pointsPerMm).toFixed(2)+' mm']:[]),...(issues?[]:notes)];
 }
 
 // Use the exporter's actual pairing, including side and footprint, without
@@ -84,14 +85,23 @@ function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false
 function reviewPrintJob() {
   const status=control('print-review');
   try {
-    const options=workshopOptions(),pages=selectedSheets(),lines=reviewSheets(pages,options);
+    const issues=new Set();
+    const options=workshopOptions(),pages=selectedSheets(),lines=reviewSheets(pages,options,issues);
     const reprint=Boolean(control('reprint').value);
     const tokens=!reprint&&state.includeTokens&&!control('export-tokens').disabled?readTokenSettings():undefined;
     const rows=reprint?[]:makeKeyRows(pages);
     const plan=packetPagePlan(pages,options,state.paper,state.includeKey,tokens,state.includeKill,reprint,rows);
-    if(plan.total) lines.unshift('PDF · '+plan.total+(plan.total===1?' page':' pages'),...plan.ranges);
+    if(!plan.total) {status.textContent='No sheets to check. Add units in Armies or select tokens.';return;}
+    const header=['PDF · '+plan.total+(plan.total===1?' page':' pages')+' · '+state.paper.toUpperCase()+' · print at 100%'];
+    if(reprint) header.push('Reprint only · no keys, markers or briefing.');
+    if(plan.ranges.some(range=>range.includes('Private'))) header.push('Keep private pages separate by side.');
+    if(tokens?.tiles.length&&!tokens.stock.shape) header.push('Token paper · '+tokens.paper.toUpperCase());
     if(!reprint) {
-      if(pages.length&&(options.privateKey||state.includeKey||pages.some(page=>page.slots.some(s=>s.tile.blind==='faction'))))
+      for(const note of componentIssues) issues.add(note);
+      const unpaired=rows.filter(r=>!r.tile.blind&&!r.blindPosition).length;
+      if(unpaired) issues.add(unpaired+' without matching blinds. If needed, enable Add matching blinds before arranging sheets.');
+      if(!tokens&&suggestions.size) issues.add('Suggested markers are excluded. Check Add selected token sheets and marker quantities.');
+      if(pages.length)
         lines.push(...reviewBlindPairs(rows,options.privateKey||state.includeKey,state.includeKey));
       if(state.includeKey&&pages.length) {
         const count=rows.length;
@@ -104,9 +114,17 @@ function reviewPrintJob() {
           if(tiles.some(tile=>tile.base)) lines.push('Wrecks or emplacements scale to the labels. Choose plain paper for full size.');
         }
       }
-      if(options.privateKey||options.roster||state.includeKey) lines.push('Separate private keys and rosters before handing out sheets.');
+      if(pages.length>1&&!checked('condensed')) {
+        const pieces=pages.flatMap(page=>page.slots.map(slot=>slot.tile));
+        // An optional estimate must never move a placed piece or delay a large export.
+        if(pieces.length<=150) {
+          const saved=pages.length-PaperLayouts.arrange(pieces,state.paper,state.orientation,true).length;
+          if(saved>0) lines.push('Condensed saves '+saved+' standee sheet'+(saved===1?'':'s')+'. Repacking changes positions and may rotate pieces.');
+        }
+      }
     }
-    status.textContent=lines.join('\n')||'No sheets to check.';
+    header.push(issues.size?'Review before printing · '+issues.size:'No issues flagged by sheet checks.');
+    status.textContent=[...header,...issues,...plan.ranges,...lines].join('\n');
   } catch(error) {status.textContent=error.message;}
 }
 

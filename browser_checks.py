@@ -556,6 +556,11 @@ PROBE = """
       control('complete').click();
       assert(selectedSheets()===arranged&&state.includeTokens&&state.includeKey&&state.includeKill,
         'complete packet left reprint active or repacked blinds');
+      const keysBefore=JSON.stringify(makeKeyRows(arranged).map(r=>[r.id,r.position,r.blindPosition]));
+      control('review-job').click();
+      const review=control('print-review').textContent;
+      assert(review.includes('print at 100%')&&review.includes('Keep private pages')&&review.includes('19 matched')&&
+        keysBefore===JSON.stringify(makeKeyRows(state.pages).map(r=>[r.id,r.position,r.blindPosition])),'print readiness '+review.slice(0,120));
       control('play-layout').click();
       await decide('Replace table',true);
       showView();

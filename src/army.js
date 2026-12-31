@@ -37,6 +37,7 @@ function analyzeForce(entries, cap, exceptions = false) {
   let command = 0, total = 0, seats = 0, squadSeats = 0, squads = 0, teams = 0, ineligible = 0;
   const lineCosts = new Map();
   const costs = new Map(), factions = new Set(), tags = new Set(), warnings = [], notes = [];
+  const corrections=[], suggestions=[];
   const towRatings = [], loads = [];
   let wagons=0;
   for (const {tile,count} of groups.values()) {
@@ -110,16 +111,17 @@ function analyzeForce(entries, cap, exceptions = false) {
     command++;
     notes.push('One Sergeant at Arms acts as TACOM until another is present. FM 100-2-AP p. 23.');
   }
-  if (total > cap) warnings.push('Limit exceeded by ' + (total-cap) + ' pts.');
+  if (total > cap) corrections.push('Remove '+(total-cap)+' pts or check the agreed force limit.');
   if (groups.size && exceptions) notes.push('Scenario mode · faction and TACOM checks are off.');
   if (!exceptions && groups.size) {
-    if (factions.size > 1) warnings.push('Standard lists use one faction.');
-    if (command !== slots) warnings.push('TACOMs selected ' + command + ' of ' + slots + ' required.');
+    if (factions.size > 1) corrections.push('Keep one faction per force. Move opposing units to the other side.');
+    if (command !== slots) corrections.push((command<slots?'Add ':'Remove ')+Math.abs(slots-command)+
+      ' TACOM'+(Math.abs(slots-command)===1?'':'s')+' · '+command+' of '+slots+' slots filled.');
     if (costs.has('Scenario')) warnings.push('Check permission for scenario units.');
   }
   if (groups.size) {
     const missing = ['Anti-air','Anti-tank','Reconnaissance'].filter(tag => !tags.has(tag));
-    if (missing.length) notes.push('No matching role tags · ' + missing.join(', '));
+    if (missing.length) suggestions.push('No matching role tags · ' + missing.join(', '));
     if (!teams && !squads && !ineligible) notes.push('No identified infantry. Check objective requirements.');
     if (teams || squads || ineligible) {
       const fit = Math.min(squadSeats,squads);
@@ -152,7 +154,7 @@ function analyzeForce(entries, cap, exceptions = false) {
     }
     if (unmatched) notes.push(unmatched + ' towed units lack a matching direct Tow rating.');
   }
-  return { total, command, slots, costs, lineCosts, warnings, notes, transport };
+  return { total, command, slots, costs, lineCosts, warnings:[...corrections,...warnings], corrections, advice:warnings, notes, suggestions, transport };
 }
 
 function renderAnalysis(reports) {
@@ -196,15 +198,17 @@ function renderAnalysis(reports) {
         section.append(element('h4','','Transport if all embark'),capacity);
       }
       const groups=[
-        ['Checks', report.warnings, 'warning'],
-        ['Notes', report.notes.filter((_,i)=>i!==report.transport?.noteIndex), '']
+        ['Fix composition', report.corrections, 'checks'],
+        ['Verify manually', report.advice, 'manual'],
+        ['Rules and allowances', report.notes.filter((_,i)=>i!==report.transport?.noteIndex), 'notes'],
+        ['Optional roles', report.suggestions, 'optional']
       ];
       for(const [title,lines,style] of groups) {
         if(!lines.length) continue;
         const list=element('ul','composition-notes');
-        list.classList.add(title==='Checks'?'checks-list':'notes-list');
-        for(const line of lines) list.append(element('li',style,line));
-        section.append(element('h4',title==='Checks'?'checks-title':'notes-title',title),list);
+        list.classList.add(style+'-list');
+        for(const line of lines) list.append(element('li',style==='checks'||style==='manual'?'warning':'',line));
+        section.append(element('h4',style+'-title',title),list);
       }
     }
   }

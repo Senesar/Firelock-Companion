@@ -80,7 +80,7 @@
     <button class="button primary" type="button" id="first-scenario">Review Hackensack · Both sides</button>
     <ol>
       <li>Choose Load for printing to prepare both armies. If you already have pieces and don’t need matching blind IDs, choose Start scenario instead.</li>
-      <li>Choose Prepare complete packet before arranging pieces. Download the PDF and print at actual size. Keep each side’s key private.</li>
+      <li>In Print, open Setup and choose Prepare complete packet before moving pieces. Use Check sheets, then download the PDF and print at actual size. Keep each side’s key private.</li>
       <li>Choose Start with this layout to keep the printed blind IDs. Loading the scenario again repacks the sheets.</li>
       <li>Open Table and players. Choose Guided for setup or Advanced for private tracking. Use Hide and return before passing the device.</li>
     </ol>
@@ -378,8 +378,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <p class="preset-details" role="status" id="preset-details"></p>
 <div class="scenario-actions" id="scenario-actions" hidden>
 <button class="button" id="load-preset" type="button" disabled>Edit forces<small>Open in Army Builder</small></button>
-<button class="button" id="print-mission">Load for printing<small>Arrange fresh sheets and include the briefing</small></button>
-<button class="button primary" id="start-mission">Start scenario<small>Assign new blind IDs</small></button>
+<button class="button" id="print-mission">Load for printing<small>Prepare sheets and a briefing before play</small></button>
+<button class="button primary" id="start-mission">Start scenario<small>Play now with new blind IDs</small></button>
 <button class="button" id="map-scenario">Open map<small>View terrain and deployment</small></button>
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print → Sheets</a>.</p>
@@ -543,7 +543,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label>
         <button class="button small" id="repack" type="button" disabled>Repack</button>
       </div>
-      <label class="export-option"><input type="checkbox" id="condensed"> Condensed</label>
+      <label class="export-option"><input type="checkbox" id="condensed"> Condensed · repack for fewer sheets</label>
         <div class="toggles">
         <label class="export-option"><input type="checkbox" id="booklet-bases">Use booklet bases and repack</label>
         <label class="export-option"><input type="checkbox" id="equal-blinds">Add matching blinds</label>

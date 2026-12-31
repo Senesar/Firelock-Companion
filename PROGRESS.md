@@ -2,12 +2,9 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Stabilization after RC1
+## Active queue · Preparation before play
 
-- [Milestones 13–16](FEATURE_PARITY.md#first-game-and-recovery) cover the first-game path, safe checkpoint replacement, library loading and responsive save controls. The packaged RC1 at `a9e1240` predates these changes. Distinguish the development preview by its Settings fingerprint. RC2 remains separate.
-
-- [Milestones 6–12](AUDIT.md#develop-release-review) cover Army, Print, Scenarios, Reference, Maps, large saves and compatibility. See [Hackensack](FEATURE_PARITY.md#hackensack-and-recovery) for the end-to-end rehearsal.
-- Next · Complete the [RC1 acceptance record](TESTING.md#rc1-acceptance-record). Keep rules at 0.9.8. Compare outstanding source sheets, errata and remaining map files when supplied. Rehearse [physical checks](TESTING.md#hackensack-rehearsal) with printed blinds and a tablet. Keep unresolved rules advisory.
+- Next · Live game safeguards and offline resilience. Keep RC1 packages separate from the development preview.
 - Defer new keyboard navigation and Army background artwork. Physical devices, assistive technology and print remain unverified. No production approval.
 
 ## Delivery and evidence

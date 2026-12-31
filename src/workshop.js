@@ -1,5 +1,6 @@
 // Generated pieces are a print layer. They never enter army budgets or saved lists.
 const suggestions = new Map();
+const componentIssues = new Set();
 const adjustedTokens = new Set();
 const matchingBlind = new Map(catalog.filter(t => t.blind === 'faction')
   .map(t => [t.faction + '/' + t.base, t]));
@@ -96,11 +97,13 @@ function tokenQuantity(id) {
 }
 
 function rebuildComponents(pieces) {
-  const missing = new Set();
+  const missing = componentIssues;
+  missing.clear();
+  let bookletNote='';
   if(checked('booklet-bases')) {
     pieces=pieces.map(bookletStandee);
     const count=pieces.filter(t=>t.originalBase).length;
-    if(count) missing.add(count+' booklet bases · fold guides included');
+    if(count) bookletNote=' · '+count+' booklet bases · fold guides included';
   }
   const enabled = Object.fromEntries(markerTypes.map(name => [name,checked('auto-' + name)]));
   const next = recommendMarkers(pieces,enabled,missing);
@@ -109,7 +112,7 @@ function rebuildComponents(pieces) {
   for (const [id,n] of next) suggestions.set(id,n);
   if (changed) renderTokenCatalog();
   const output = checked('equal-blinds') ? completeBlinds(pieces,missing) : pieces;
-  control('component-note').textContent = [output.length-pieces.length + ' automatic blinds', ...missing].join(' · ');
+  control('component-note').textContent = [output.length-pieces.length + ' automatic blinds', ...missing].join(' · ')+bookletNote;
   const hidden = [...next.keys()].filter(id => expansion.includes(factionTokens.find(t => t.id === id)?.faction));
   if (hidden.length && !state.expanded) control('component-note').textContent += ' · Enable Antipodes to review expansion tokens.';
   control('instructions').disabled = !state.loadedPreset;
@@ -204,7 +207,7 @@ function initializeWorkshop() {
       state.includeTokens = control('include-tokens').checked = true;
       repackRoster();
     } else refresh();
-    message('Packet prepared. Check the private pages and token quantities before downloading.');
+    message('Packet prepared. Choose Check sheets to review paper, markers and private pages before downloading.');
   };
   control('tokens').addEventListener('change',updateEstimate);
   control('reprint').onchange = updateEstimate;
