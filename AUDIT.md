@@ -60,7 +60,13 @@ The full-packet tests check exported standee and token page dimensions, physical
 
 ## Develop release review
 
-Milestones 6–12 · rules 0.9.8 · comparison baseline 68b5298. Hold production for the owner. The automated release gate is the full regression job on the PR tree and verification on develop. Use [CI evidence](https://github.com/Senesar/Firelock-Companion/actions/workflows/verify.yml) for actual results.
+**Decision · Hold production.** The software passed automated verification on develop. Physical acceptance, source checks and release naming remain open. No production promotion was requested.
+
+**Candidate** · [PR #161](https://github.com/Senesar/Firelock-Companion/pull/161), develop `ffe4835`, rules 0.9.8. The tested PR head `f2344de` and merge have identical Git tree `d70c7ec8`. Comparison baseline for milestones 6–12 was `68b5298`.
+
+**Verification** · [Full regression](https://github.com/Senesar/Firelock-Companion/actions/runs/52968904655), [develop verification](https://github.com/Senesar/Firelock-Companion/actions/runs/52969381523) and [development deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/52969381592) passed. The release job requires Chrome and Firefox on both Web and Offline, matching package contents and a reproducible build from the Source archive. Local hosted tests covered 630 entries and nine scenarios. The eight-workspace Chromium audit returned zero findings. These results apply to the candidate above. The subsequent guide edits correct the Play and backup labels.
+
+**Packaging risk** · The candidate is 71 commits ahead of main `2597309` and both builds identify as Builder 10.0. Web, Offline and Source ZIP filenames would collide if placed in the same directory. Assign a distinct approved builder version and rerun the release suite on that final tree before distribution. Keep rules IDs independent of package naming.
 
 | Area | Review and regression coverage | Remaining evidence |
 | --- | --- | --- |
