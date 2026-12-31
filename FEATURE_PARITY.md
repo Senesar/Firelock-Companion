@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Active Play and Game Night
+
+Milestone 1 · UI review 10 · P01–P03, P06, G07 · D05, D07, D11. Check long names and public score totals in Play. Use Display for individual clocks. Check the private handoff names the recipient, reveals only that seat’s orders and clears on return. Game Night stays public. Use the first action to advance setup or pass in alternating phases. Exercise objective review, scoring, undo and redo. See check_live_play in browser_smoke.py for 320–1024 px and 200% text and browser_checks.py for both packages. Physical group handoff, fullscreen and wake lock remain device checks.
+
 ## Play and Scenarios layout
 
 UI review 10 · P04–P05, S01, G07 · D02, D05, D07. Select and clear a scenario to check force controls and action wrapping. In Play check an empty library, save a checkpoint, filter snapshots and clear filters. See browser_smoke.py for 80-character names and 200% text and browser_checks.py for packaged checks. Physical touch remains open.

@@ -1,5 +1,9 @@
 # Change history
 
+## Active Play and Game Night
+
+The primary turn action comes first. Long names and turn orders expand on demand. The clock shows its state and active time, with individual times under Display when player clocks are enabled. Play shows both scores in the turn header and keeps Hide and return at the top of private orders. Game Night shows public objective control during supported round reviews. Score changes show updated totals and edits to objective and reinforcement notes immediately enable Undo.
+
 ## Development efficiency · Workspace checks
 
 Delivery selects browser checks, audits rendered layouts, refreshes the development index and records local timings. Guide and test changes can skip site builds.

@@ -155,6 +155,64 @@ def check_play_setup(page):
     expect(library).to_contain_text('A' * 80)
 
 
+def check_live_play(page):
+    # Disposable table. Use different private markers to catch accidental disclosure.
+    page.evaluate("""() => {
+      const table=newBattle(null,[]);
+      table.names=['LongName'.repeat(10),'Other player'];
+      table.orders=['BLUE-PRIVATE','GRAY-PRIVATE'];
+      table.clocks=true;
+      table.board.step=4;
+      table.board.objectives='Objective '.repeat(60);
+      installBattle(table);
+    }""")
+    session = page.locator('#session')
+    def action(name):
+        return session.locator(f'[data-table-action="{name}"]')
+    def layout():
+        for width, height, scale in [(320, 568, 100), (320, 800, 200), (768, 1024, 200), (1024, 768, 100)]:
+            page.set_viewport_size(dict(width=width, height=height))
+            page.evaluate('s=>{document.documentElement.style.fontSize=s+"%";window.scrollTo(0,0)}', scale)
+            expect(session.locator('.phase-actions > .button').first).to_have_attribute('data-table-action', 'pass')
+            if not session.evaluate("""e=>document.documentElement.scrollWidth<=innerWidth+2 &&
+                e.scrollWidth<=e.clientWidth+2 && [...e.querySelectorAll('.phase-actions button,.night-points button,.night-utility button')]
+                .every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+2)"""):
+                raise ValueError(f'Live table overflow or small action at {width}, {scale}%')
+            action('pass').scroll_into_view_if_needed()
+            expect(action('pass')).to_be_in_viewport(ratio=.95)
+    layout()
+    page.locator('#table-display summary').click()
+    expect(page.locator('#seat-times')).to_contain_text('Other player')
+    page.locator('#table-display summary').click()
+    expect(page.locator('#elapsed')).not_to_contain_text('LongName')
+    session.locator('.phase-tools button').first.click()
+    orders = page.locator('#orders')
+    expect(orders).not_to_contain_text('BLUE-PRIVATE')
+    orders.locator('.reveal-orders').click()
+    expect(orders).to_contain_text('BLUE-PRIVATE')
+    expect(orders).not_to_contain_text('GRAY-PRIVATE')
+    orders.evaluate('e=>e.scrollTop=e.scrollHeight')
+    expect(orders.locator('.hide-orders')).to_be_in_viewport()
+    orders.locator('.hide-orders').click()
+    expect(orders).to_be_empty()
+    page.locator('#game-night').click()
+    layout()
+    expect(session.locator('.phase-tools')).to_have_count(0)
+    expect(session).not_to_contain_text('PRIVATE')
+    action('clock').click()
+    expect(page.locator('#elapsed')).to_contain_text('Running')
+    action('clock').click()
+    expect(page.locator('#elapsed')).to_contain_text('Paused')
+    action('pass').click()
+    expect(session.locator('.night-player')).to_contain_text('Other player')
+    action('night-1-1').click()
+    expect(session.locator('.action-receipt')).to_contain_text('GRAYFOR 1 VP')
+    action('undo').click()
+    expect(session.locator('.night-team strong').last).to_have_text('0')
+    action('redo').click()
+    expect(session.locator('.night-team strong').last).to_have_text('1')
+
+
 def smoke(page, routes):
     from audit_ui import inspect, report
     findings = []
@@ -198,6 +256,7 @@ def smoke(page, routes):
         check_populated_panels(page)
     if 'assistant' in routes:
         check_play_setup(page)
+        check_live_play(page)
     report(findings)
     if errors:
         raise RuntimeError(errors[:3])

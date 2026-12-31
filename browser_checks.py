@@ -235,7 +235,9 @@ PROBE = """
       addPlayer(commandTest,0,'Second Blue');
       commandTest.board.step=2;
       installBattle(commandTest);
+      assert(panel.querySelector('.phase-actions').firstElementChild.dataset.tableAction==='advance','initiative action priority');
       button(panel,'Next phase · Support').click();
+      assert(panel.querySelector('.phase-actions').firstElementChild.dataset.tableAction==='pass','support action priority');
       button(panel,'Undo').focus();
       button(panel,'Undo').click();
       assert(document.activeElement===button(panel,'Redo'),'empty undo focus');
@@ -452,6 +454,7 @@ PROBE = """
       control('teach-game').click();
       assert(panel.querySelectorAll('.night-team').length===2,'score per team');
       assert(!panel.textContent.includes('Private test')&&!button(panel,'Private view'),'public scoreboard');
+      assert(!panel.querySelector('.phase-tools')&&!panel.querySelector('.private-return'),'public scoreboard tools');
       assert(panel.querySelector('.teach-question'),'teaching prompt');
       const tableTools=control('table-rules');
       const oldHash=location.hash;
@@ -478,6 +481,7 @@ PROBE = """
       assert(displayTimer===null&&checkpointTimer===null,'idle timers');
       clock.click();
       assert(checkpointTimer!==null&&clock.textContent==='Pause','running checkpoint');
+      assert(control('elapsed').textContent.startsWith('Running'),'running clock label');
       const checkpoint=checkpointTimer;
       control('assistant').hidden=true;
       syncBattleTimers();
@@ -487,6 +491,7 @@ PROBE = """
       assert(document.hidden||displayTimer!==null,'resume display');
       clock.click();
       assert(displayTimer===null&&checkpointTimer===null&&clock.isConnected,'pause without redraw');
+      assert(control('elapsed').textContent.startsWith('Paused'),'paused clock label');
       const phaseBefore=battle.board.step;
       handoff().focus();
       handoff().click();
@@ -514,6 +519,7 @@ PROBE = """
       assert(battle.board.scores.join()==='1,1','night score');
       originalPoint.click();
       assert(originalPoint===nightPoint()&&battle.board.scores[1]===2,'increment live score');
+      assert(panel.querySelector('.action-receipt').textContent.includes('GRAYFOR 2 VP'),'score receipt');
       assert(panel.querySelectorAll('.night-team strong')[1].getAttribute('aria-label')==='GRAYFOR 2 VP','accessible score');
       button(panel,'Undo').click();
       assert(battle.board.scores[1]===1,'undo in-place scoring');
