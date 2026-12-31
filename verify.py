@@ -130,10 +130,14 @@ def verify_rebuild(folder, prefix):
         print(f'Reproducible {name} {original}')
 
 
-def package_digests(entry, hosted):
+def package_digests(entry, hosted, game):
     """Compare actual shipped bytes across the two packaging formats."""
     html = entry.read_bytes()
-    result = {}
+    identity = f"TACOM 198X {game['builder']} · Rules {game['version']} · Build ".encode()
+    build = re.search(rb'<p id="build-info">' + re.escape(identity) + rb'([a-f0-9]{12})</p>', html)
+    if not build:
+        raise ValueError(f'Unexpected builder or rules version in {entry.name}')
+    result = {'build-info': build[1]}
     for match in re.finditer(rb'<script type="application/octet-stream" id="([^"]+)">(.*?)</script>', html, re.S):
         name = match[1].decode('ascii')
         if name in result:
@@ -167,7 +171,8 @@ def verify(release=False):
     check(sys.executable, 'prepare.py')
     check(sys.executable, 'build.py')
     check_artwork()
-    version = json.loads((ROOT / 'data/game.json').read_text('utf8'))['builder']
+    game = json.loads((ROOT / 'data/game.json').read_text('utf8'))
+    version = game['builder']
     prefix = 'Firelock_Builder_v' + version.replace('.', '_')
     web = None
     for variant in ('Web', 'Offline', 'Source'):
@@ -182,7 +187,7 @@ def verify(release=False):
                 verify_rebuild(Path(folder), prefix)
                 continue
             entry = 'index.html' if variant == 'Web' else name + '.html'
-            packaged = package_digests(Path(folder) / entry, variant == 'Web')
+            packaged = package_digests(Path(folder) / entry, variant == 'Web', game)
             if variant == 'Web':
                 web = packaged
             else:
