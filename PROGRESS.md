@@ -2,10 +2,10 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Release review
+## Active queue · Builder 11.0-rc1
 
 - [Milestones 6–12](AUDIT.md#develop-release-review) cover Army, Print, Scenarios, Reference, Maps, large saves and compatibility. See [Hackensack](FEATURE_PARITY.md#hackensack-and-recovery) for the end-to-end rehearsal.
-- Next · Confirm a distinct package version before release. Compare outstanding source sheets, errata and remaining map files when supplied. Rehearse [physical checks](TESTING.md#hackensack-rehearsal) with printed blinds and a tablet. Keep unresolved rules advisory.
+- Next · Complete the [RC1 acceptance record](TESTING.md#rc1-acceptance-record). Keep rules at 0.9.8. Compare outstanding source sheets, errata and remaining map files when supplied. Rehearse [physical checks](TESTING.md#hackensack-rehearsal) with printed blinds and a tablet. Keep unresolved rules advisory.
 - Defer new keyboard navigation and Army background artwork. Physical devices, assistive technology and print remain unverified. No production approval.
 
 ## Delivery and evidence

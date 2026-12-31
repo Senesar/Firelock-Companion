@@ -176,7 +176,7 @@ def build(out, *, offline=False, preview=False):
                   scripts=modules+'\n'.join(f'<script>\n{s}\n</script>' for s in scripts))
     template = (SRC / 'index.html').read_text('utf8')
     # Identify the same sources in both packages without requiring a Git checkout.
-    fields['fingerprint'] = hashlib.sha256((template+fields['styles']+fields['scripts']+payload).encode()).hexdigest()[:12]
+    fields['fingerprint'] = hashlib.sha256((game['builder']+template+fields['styles']+fields['scripts']+payload).encode()).hexdigest()[:12]
 
     def render(assets, hosted=False):
         fields['revision'] = 'OFFLINE_BUILD_ID' if hosted else ''

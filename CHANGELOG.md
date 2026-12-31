@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.0-rc1
+
+The first 11.0 candidate includes the Army, Print, Play and recovery changes below. Package names and the Settings build fingerprint distinguish this candidate from Builder 10.0. Rules remain at 0.9.8. Existing storage keys and backup formats are unchanged.
+
 ## Army, packet and scenario review
 
 Complete packet clears a stale reprint selection. Public objective recaps retain recorded road and Pennant totals. Reference adds Denmother, Active Camouflage, Osuang-II and Kappa. Dowager entry guides clip to smaller tables and the map ruler counts contact at the start of a terrain edge. Large tow estimates use grouped counts. Session library edits avoid repeatedly parsing unchanged games. Existing save formats and printed IDs are unchanged.

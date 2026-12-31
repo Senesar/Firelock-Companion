@@ -58,6 +58,10 @@ Compared with #101 under local Node using 240 deterministic varied jobs across b
 
 The full-packet tests check exported standee and token page dimensions, physical piece counts and sizes, margins, clearance between strips, rotation and uniform marker rows in the layout model. This does not test printer scaling, artwork registration or the physical blade. See [test procedure](TESTING.md).
 
+## Builder 11.0-rc1
+
+The candidate resolves the previous ZIP naming conflict with the prefix `Firelock_Builder_v11_0-rc1_`. Settings fingerprints now include the builder version. Release verification compares both packages against data/game.json and checks matching fingerprints. Keep production on hold pending [physical acceptance](TESTING.md#rc1-acceptance-record), outstanding source checks and owner approval.
+
 ## Develop release review
 
 **Decision · Hold production.** The software passed automated verification on develop. Physical acceptance, source checks and release naming remain open. No production promotion was requested.

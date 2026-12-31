@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.0 RC1
+
+G08 · D09, D11. Compare Settings across Web and Offline with the packaged builder, rules and fingerprint check in verify.py. Use the [acceptance record](TESTING.md#rc1-acceptance-record) for physical evidence.
+
 ## Army through release review
 
 Milestones 6–12 · A03, T10, S01, P04–P05, R01, M05–M06, G08 · D03, D06–D09, D11. See [release review](AUDIT.md#develop-release-review) for coverage, limits and open decisions. Recheck Print → Prepare complete packet after a reprint, Play → Review result, Reference → Rules and Maps → Check deployment entry.

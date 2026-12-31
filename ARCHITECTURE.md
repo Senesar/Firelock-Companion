@@ -4,7 +4,7 @@ The hosted and standalone print path uses `src/packet.js`, `src/pdf.js` and `src
 
 See [TACOM 198X decisions](DESIGN_DECISIONS.md) before changing application identity, navigation, saved data or cache paths.
 
-Builder 10.0 uses a shared source tree for the hosted and standalone applications. prepare.py restores baseline JPEGs from small immutable archives in art/. build.py consumes assets/ and combines data, HTML, CSS, ordered browser scripts and the local PDF dependency. The hosted build adds a manifest, service worker and optional offline pack. The standalone HTML embeds its artwork. The source ZIP includes expanded art and runs independently of repository tooling.
+The builder uses a shared source tree for the hosted and standalone applications. prepare.py restores baseline JPEGs from small immutable archives in art/. build.py consumes assets/ and combines data, HTML, CSS, ordered browser scripts and the local PDF dependency. The hosted build adds a manifest, service worker and optional offline pack. The standalone HTML embeds its artwork. The source ZIP includes expanded art and runs independently of repository tooling.
 
 ## Current responsibilities
 
