@@ -192,7 +192,7 @@ function rosterHandoff(dialog,table,owner,teammates) {
     }
     const next={...table,units:table.units.map(u=>u.team===owner?{...u,team:to.i}:u)};
     settleClock();
-    if(!savePreference(battleKey,JSON.stringify(next))) {
+    if(!storeTable(next)) {
       prompt.textContent='Could not save. No pieces moved.';
       pending=null;
       return;

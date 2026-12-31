@@ -173,7 +173,7 @@ function initializeBackups() {
       ' for '+game.version+' and reload? The current saved data will be available under Settings. Unsaved edits will close.', importing ? 'Restore backup' : 'Switch data')) return;
     try {
       if(!canWriteHere()) throw Error('Another tab restored data. Reload first.');
-      if(battle&&!saveLocation.damaged) {settleClock();writeStored('firelock.'+battleKey,JSON.stringify(battle));}
+      if(battle&&!saveLocation.damaged) {if(!persistBattle()) throw Error('Could not save the current table. Check Play before restoring.');}
       if(importing) stageBackup(pending); else swapBackup();
       location.reload();
     } catch(error) {errorMessage(error);}

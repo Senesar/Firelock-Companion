@@ -32,7 +32,7 @@ function syncBattleTimers() {
     clearInterval(displayTimer);
     displayTimer=null;
   }
-  if(running&&checkpointTimer===null) checkpointTimer=setInterval(persistBattle,30000);
+  if(running&&checkpointTimer===null) checkpointTimer=setInterval(()=>persistBattle(true),30000);
   if(!running&&checkpointTimer!==null) {
     clearInterval(checkpointTimer);
     checkpointTimer=null;
@@ -534,8 +534,8 @@ function showSession() {
 function installBattle(next, requireSave=false) {
   // Keep a running game and its private state intact if the replacement
   // cannot be stored. A fresh table can still start in memory-only mode.
-  const saved=savePreference(battleKey,JSON.stringify(next),false);
-  if(!saved&&(battle||requireSave)) {
+  const saved=storeTable(next);
+  if(!saved&&(battle||requireSave||!control('table-conflict').hidden)) {
     control('battle-status').textContent=battle
       ?'Could not save the replacement. Current game kept. Export a private save and check storage.'
       :'Could not open the snapshot. Check storage and retry.';
@@ -573,9 +573,9 @@ function initializeDashboard() {
   control('retry-table').addEventListener('click',()=>{
     status.textContent=persistBattle()?'Table saved.':'Save failed. Export a private save.';
   });
-  const saved=readPreference(battleKey);
+  const saved=tableBase=readPreference(battleKey);
   if(saved) {
-    try {battle=parseBattle(saved);}
+    try {battle=parseBattle(saved); tableSnapshot=JSON.stringify(battle);}
     catch {status.textContent='Saved table could not be restored.';}
   }
   control('play-controls').open=!battle;
@@ -645,7 +645,7 @@ function initializeDashboard() {
   });
   control('orders').addEventListener('close',()=>{if(!control('orders').open) control('orders').replaceChildren();});
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden) {hideOrders(); if(battle) persistBattle();}
+    if(document.hidden) {hideOrders(); if(battle) persistBattle(true);}
     else if(!control('assistant').hidden) tickBattle();
     syncBattleTimers();
   });
@@ -655,7 +655,7 @@ function initializeDashboard() {
       event.returnValue=true;
     }
   });
-  window.addEventListener('pagehide',()=>{hideOrders(); if(battle) persistBattle();});
+  window.addEventListener('pagehide',()=>{hideOrders(); if(battle) persistBattle(true);});
   const full=control('table-full');
   full.hidden=!document.fullscreenEnabled;
   full.addEventListener('click',async()=>{

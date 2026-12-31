@@ -41,10 +41,26 @@ function settleClock(now=Date.now()) {
   battle.elapsed[battle.board.active]+=Math.max(0,now-runningSince);
   runningSince=now;
 }
-function persistBattle() {
+// Keep the original bytes for conflict detection, even if parsing upgraded a legacy save.
+let tableBase=null, tableSnapshot=null;
+function storeTable(next, idle=false) {
+  const raw=JSON.stringify(next);
+  if(idle&&raw===tableSnapshot) return true;
+  try {
+    if(!canWriteHere()||readStored('firelock.'+battleKey)!==tableBase) {
+      control('table-conflict').hidden=false;
+      return false;
+    }
+    writeStored('firelock.'+battleKey,raw);
+  } catch {return false;}
+  tableBase=tableSnapshot=raw;
+  control('table-conflict').hidden=true;
+  return true;
+}
+function persistBattle(idle=false) {
   settleClock();
   // Keep the warning separate from transient phase and action feedback.
-  const saved=savePreference(battleKey,JSON.stringify(battle),false);
+  const saved=storeTable(battle,idle===true);
   control('table-unsaved').hidden=saved;
   return saved;
 }

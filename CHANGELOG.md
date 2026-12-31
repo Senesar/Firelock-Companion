@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.0-rc3
+
+Play checks for a changed save before writing. An idle tab no longer rewrites the game on exit. Export conflicting edits privately before reloading. Rules remain at 0.9.8.
+
 ## Builder 11.0-rc2
 
 RC2 includes the preparation, checkpoint, turn and offline changes below. Rules remain at 0.9.8. Use a private backup before testing. Keep physical results separate for each candidate.

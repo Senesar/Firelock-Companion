@@ -95,6 +95,14 @@ PROBE = """
       const objectiveNotes=[...panel.querySelectorAll('label')].find(el=>el.textContent.startsWith('Objective ownership')).querySelector('input');
       objectiveNotes.value='Verify east crossing';
       const priorTable=readPreference(battleKey);
+      const newer=JSON.stringify({...battle,table:'Other tab'});
+      writeStored('firelock.'+battleKey,newer);
+      window.dispatchEvent(new Event('pagehide'));
+      assert(readPreference(battleKey)===newer,'stale pagehide');
+      assert(!installBattle(newBattle(null,[]))&&!control('table-conflict').hidden,'stale replacement');
+      assert(!persistBattle()&&readPreference(battleKey)===newer,'stale save');
+      writeStored('firelock.'+battleKey,priorTable);
+      assert(persistBattle()&&control('table-conflict').hidden,'save retry after conflict');
       const originalWrite=Storage.prototype.setItem;
       try {
         Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};
@@ -1361,6 +1369,8 @@ PROBE = """
       await dismissed;
       assert(current===battle,'cancel kept active game');
       battle=prior;
+      tableBase=savedTable;
+      tableSnapshot=prior?JSON.stringify(prior):null;
       if(savedTable===null) localStorage.removeItem(storageKey);
       else localStorage.setItem(storageKey,savedTable);
       renderHome();
