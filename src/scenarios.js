@@ -11,6 +11,8 @@ function updatePresetDetails() {
   updateCatalogChoice(control('preset'));
   control('load-preset').disabled = !choice;
   control('preset-side').disabled = !choice;
+  control('force-choice').hidden=control('scenario-actions').hidden=!choice;
+  control('scenario-layout-hint').hidden=!choice||!state.pages.length;
   const details = control('preset-details');
   control('map-scenario').disabled=!choice||!missionGuides[choice.preset.id];
   const briefing=control('mission-summary');
@@ -18,7 +20,7 @@ function updatePresetDetails() {
   briefing.scrollTop=0;
   for(const id of ['print-mission','start-mission','edit-mission']) control(id).disabled=!choice;
   if (!choice) {
-    details.textContent = 'Select both sides or prepare one force.';
+    details.textContent = 'Choose a scenario to review the briefing and prepare one or both forces.';
     return;
   }
   const count = choice.forces.reduce((sum, force) => sum + Object.values(force.units).reduce((n, qty) => n + qty, 0), 0);

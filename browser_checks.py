@@ -286,6 +286,11 @@ PROBE = """
       const sessions=control('saved-sessions');
       control('session-name').value='Mid-fire';
       control('save-session').click();
+      control('session-search').value='zzzz-no-game';
+      control('session-search').dispatchEvent(new Event('input'));
+      assert(!sessions.querySelector('button')&&!control('clear-session-filters').hidden,'empty session search');
+      control('clear-session-filters').click();
+      assert(sessions.textContent.includes('Mid-fire')&&control('clear-session-filters').hidden,'recover sessions');
       control('session-name').value='Copy';
       button(sessions,'Duplicate').click();
       button(sessions,'Archive').click();
@@ -1540,6 +1545,7 @@ PROBE = """
       }
       go('assistant');
       assert(byId('play-controls').open && byId('new-table').offsetWidth && byId('restore-table').offsetWidth,'Play entry actions');
+      assert(byId('restore-table').disabled && !byId('checkpoint-empty').hidden,'no checkpoint available');
       assert(!byId('checkpoint').offsetWidth && !byId('session').offsetHeight,'no empty table controls');
       byId('empty-table').click();
       assert(!byId('play-controls').open && byId('session').offsetHeight,'active game takes priority');
@@ -1702,6 +1708,7 @@ PROBE = """
             for(const value of ['both','blue','gray']) {
               side.value=value;
               side.dispatchEvent(new view.Event('change'));
+              assert(byId('scenario-actions').offsetHeight && byId('force-choice').offsetHeight,'scenario actions visible');
               const summary=byId('preset-details');
               const title=summary.querySelector('.scenario-title').textContent;
               const option=preset.selectedOptions[0].textContent;

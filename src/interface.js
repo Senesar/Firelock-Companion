@@ -84,7 +84,7 @@ function showView() {
   root.tabIndex=-1;
   root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
-  if(view==='scenarios') control('scenario-layout-hint').hidden=!state.pages.length;
+  if(view==='scenarios') control('scenario-layout-hint').hidden=!selectedPreset()||!state.pages.length;
   if(view!=='assistant') hideOrders();
   if(view!=='reference'&&!control('table-rules').open) {
     // Reference lists are rebuilt on entry. Release cards and their handlers.
@@ -103,7 +103,7 @@ function showView() {
       link.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
   }
-  if(view==='assistant') showSession();
+  if(view==='assistant') { updateCheckpointAvailability(); showSession(); }
   else syncBattleTimers();
   if(view==='builder') showBuilderTool('army');
   if(view==='print') showBuilderTool(hash==='tokens'?'tokens':'sheets');

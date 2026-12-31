@@ -8,7 +8,8 @@
 - [Rule search recovery](FEATURE_PARITY.md#rule-search-recovery) covers empty rules, favorite removal and Quick lookup scroll boundaries. Local Chromium passed at 320, 768 and 3440 px including enlarged text.
 - [Army and Print recovery](FEATURE_PARITY.md#army-and-print-recovery) covers empty catalogues, rosters and sheet previews. Chromium checked search focus at phone, tablet and ultrawide widths.
 - [Populated panel navigation](FEATURE_PARITY.md#populated-panel-navigation) covers Enter in quantity fields and the sheet toolbar. Local Chromium exercised 12 roster rows and multiple sheets at 320 px.
-- Next check keyboard order and scrolling in Play and Scenarios. Real-device, screen-reader and physical print checks remain open.
+- [Play and Scenarios](FEATURE_PARITY.md#play-and-scenarios-layout) cover setup, session filters, checkpoint availability and responsive scenario actions. Further keyboard navigation work is deferred by request.
+- Next review active Play layouts, long turn summaries and mobile scrolling. Real-device, screen-reader and physical print checks remain open.
 - Preserve the primary working area and touch targets. Reuse existing controls before adding components.
 - Keep army background artwork deferred. Physical device and print checks remain open. No production approval.
 

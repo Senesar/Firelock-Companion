@@ -113,6 +113,48 @@ def check_populated_panels(page):
     expect(page.locator('#paper-preview .placed').first).to_be_focused()
 
 
+def check_scenario_layout(page):
+    actions = page.locator('#scenario-actions')
+    expect(actions).to_be_hidden()
+    preset = page.locator('#preset')
+    for index in (1, 0):
+        preset.evaluate("""(e,index)=>{
+            e.selectedIndex=index;
+            e.dispatchEvent(new Event('change'));
+        }""", index)
+        if index:
+            expect(actions).to_be_visible()
+            if not actions.evaluate("""e=>[...e.children].every(button =>
+                    button.offsetHeight>=48 && button.scrollWidth<=button.clientWidth+2)"""):
+                raise ValueError('Scenario action label overflow')
+    expect(actions).to_be_hidden()
+
+
+def check_play_setup(page):
+    page.evaluate("location.hash='assistant'")
+    expect(page.locator('#restore-table')).to_be_disabled()
+    page.locator('#play-library > summary').click()
+    expect(page.locator('#saved-sessions')).to_contain_text('No snapshots')
+    page.locator('#empty-table').click()
+    page.locator('#play-controls > summary').click()
+    page.locator('#checkpoint').click()
+    expect(page.locator('#restore-table')).to_be_enabled()
+    page.locator('#play-library > summary').click()
+    page.locator('#session-name').fill('A' * 80)
+    page.locator('#save-session').click()
+    library = page.locator('#saved-sessions')
+    expect(library).to_contain_text('A' * 80)
+    for width, scale in [(320, 100), (320, 200), (768, 200)]:
+        page.set_viewport_size({'width': width, 'height': 800})
+        page.evaluate('v=>document.documentElement.style.fontSize=v+"%"', scale)
+        if not library.evaluate('e=>e.scrollWidth<=e.clientWidth+2'):
+            raise ValueError(f'Session overflow at {width}, {scale}%')
+    page.locator('#session-progress').select_option('finished')
+    expect(library).to_contain_text('No matching sessions')
+    page.locator('#clear-session-filters').click()
+    expect(library).to_contain_text('A' * 80)
+
+
 def smoke(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -130,6 +172,8 @@ def smoke(page):
             expect(page.locator('#nav-'+route)).to_have_attribute('aria-current', 'page')
             if route == 'builder':
                 check_empty_army(page)
+            if route == 'scenarios':
+                check_scenario_layout(page)
             if route == 'print':
                 check_empty_print(page)
             if route == 'reference':
@@ -148,6 +192,7 @@ def smoke(page):
                     e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth+2"""):
                     raise ValueError('Reference toggle overflow')
     check_populated_panels(page)
+    check_play_setup(page)
     if errors:
         raise RuntimeError(errors[:3])
 

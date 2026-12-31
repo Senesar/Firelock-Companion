@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Play and Scenarios layout
+
+UI review 10 · P04–P05, S01, G07 · D02, D05, D07. Select and clear a scenario to check force controls and action wrapping. In Play check an empty library, save a checkpoint, filter snapshots and clear filters. See browser_smoke.py for 80-character names and 200% text and browser_checks.py for packaged checks. Physical touch remains open.
+
 ## Populated panel navigation
 
 UI review 10 · G07, A06, A07, T01–T05 · D05, D06, D11. In Armies commit a quantity with Enter and tab to the next control. In Print use arrows, Home and End to select sheets and Tab to reach the first piece. See browser_smoke.py for long-list visibility and browser_checks.py for packaged keyboard checks. Physical keyboards and screen readers remain open.
