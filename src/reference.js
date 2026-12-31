@@ -54,6 +54,7 @@ function renderRules() {
   const filter=control('rule-filter').value;
   const names=filter==='Recent' ? ruleHistory('recent') : filter==='Favorites' ? favorites : Object.keys(details.rules);
   output.replaceChildren();
+  output.scrollTop=0;
   for(const name of names) {
     const [page,body]=details.rules[name];
     if(!expanded&&expansionRule(page)) continue;
@@ -65,7 +66,12 @@ function renderRules() {
       const next=favorites.includes(name)?favorites.filter(n=>n!==name):[name,...favorites];
       savePreference(game.version+'.favorites',JSON.stringify(next));
       favorites=ruleHistory('favorites');
-      if(filter==='Favorites') renderRules();
+      if(filter==='Favorites') {
+        const index=Array.from(output.children).indexOf(item);
+        renderRules();
+        const nextItem=output.children[index] || output.lastElementChild;
+        (nextItem?.querySelector('summary') || control('rule-reset')).focus();
+      }
       else star.textContent=favorites.includes(name)?'Remove favorite':'Save favorite';
     });
     item.append(ruleHeading(ruleTitle(name),ruleSource(page)),element('p','',body),star);
@@ -76,9 +82,11 @@ function renderRules() {
     item.open=search===foldLookup(name);
   }
   const count=output.children.length;
+  control('rule-reset').hidden=!!count || (!search && filter==='All');
   control('rule-count').textContent=count ? count+(count===1?' rule':' rules') :
     search?'No matching rules. Try fewer words.':
-    filter==='Favorites'?'Open a rule and choose Save favorite.':'No recent rules.';
+    filter==='Favorites'?'No favorites to show. Open a rule and choose Save favorite.':
+    filter==='Recent'?'No recent rules to show. Open a rule to add it here.':'No rules available.';
 }
 
 let builderProfilesVisible=false;

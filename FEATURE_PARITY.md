@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Rule search recovery
+
+UI review 10 · G03, G07, R01 · D03, D04, D11. In Reference → Rules, clear a failed search and remove the last favorite. Check that focus moves to Show all rules and then to Search rules after activation. In Quick lookup choose Units, load More results and press Shift+Tab. The previous heading must be visible. Check Search and Escape restore focus. See browser_smoke.py and browser_checks.py for coverage. Physical touch and screen readers remain open.
+
 ## UI review 10
 
 G03, G07, H01 and Maps M01–M08 · D02, D05, D11. Chromium showed blue-gray navigation hover and an amber primary action in dark mode. Preserve theme colours and underline primary actions on hover and checkbox labels on keyboard focus. In Maps open Reference image or PDF and tab to Show reference. At 320 px with 200% text the label must wrap within the panel and retain a 44 px target. See [browser checks](browser_checks.py) for hover surface contrast and label bounds. Physical touch and assistive technology remain open.

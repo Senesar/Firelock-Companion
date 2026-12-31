@@ -63,7 +63,7 @@ function initializeQuickFind() {
     if(moveFocus&&shown>start) results.children[start].querySelector('summary').focus();
   }
   function search() {
-    dialog.scrollTop=0;
+    dialog.scrollTop=control('find-body').scrollTop=0;
     matches=findPublicEntries(query.value,category.value,usesAntipodes(),state.showScenario);
     shown=0;
     results.replaceChildren();
@@ -85,8 +85,8 @@ function initializeQuickFind() {
     query.focus();
   };
   control('find-refine').onclick=()=>{
-    dialog.scrollTop=0;
-    query.focus({preventScroll:true});
+    dialog.scrollTop=control('find-body').scrollTop=0;
+    query.focus();
     query.select();
   };
   query.oninput=category.onchange=search;

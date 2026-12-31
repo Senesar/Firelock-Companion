@@ -13,6 +13,46 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_lookup(page):
+    page.locator('#find-open').click()
+    page.locator('#find-kind').select_option('Units')
+    page.locator('#find-more').click()
+    result = page.locator('#find-results summary').nth(20)
+    expect(result).to_be_focused()
+    page.keyboard.press('Shift+Tab')
+    previous = page.locator('#find-results summary').nth(19)
+    expect(previous).to_be_focused()
+    if not previous.evaluate("""e => {
+        const box=e.getBoundingClientRect();
+        return e.contains(document.elementFromPoint(box.x+10, box.y+10));
+    }"""):
+        raise ValueError('Focused lookup heading obscured')
+    page.locator('#find-refine').click()
+    expect(page.locator('#find-text')).to_be_focused()
+    expect(page.locator('#find-text')).to_be_in_viewport()
+    page.keyboard.press('Escape')
+    expect(page.locator('#find-open')).to_be_focused()
+
+
+def check_rules(page):
+    page.locator('#ref-manual').click()
+    query = page.locator('#lookup')
+    query.fill('zzzz-no-such-rule')
+    reset = page.locator('#rule-reset')
+    reset.click()
+    expect(query).to_be_focused()
+    expect(query).to_have_value('')
+    page.locator('#results summary').first.click()
+    page.locator('#results details[open] button').first.click()
+    page.locator('#rule-filter').select_option('Favorites')
+    page.locator('#results summary').first.click()
+    page.locator('#results details[open] button').first.click()
+    expect(reset).to_be_focused()
+    page.keyboard.press('Enter')
+    expect(query).to_be_focused()
+    expect(page.locator('#rule-filter')).to_have_value('All')
+
+
 def smoke(page):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -28,6 +68,9 @@ def smoke(page):
             print(width, scale, route, flush=True)
             page.evaluate('name => location.hash=name', route)
             expect(page.locator('#nav-'+route)).to_have_attribute('aria-current', 'page')
+            if route == 'reference':
+                check_rules(page)
+                check_lookup(page)
             if route == 'maps':
                 page.locator('#map-reference').evaluate('e => e.open=true')
                 toggle = page.locator('#trace-visible')

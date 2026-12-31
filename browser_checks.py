@@ -1675,6 +1675,13 @@ PROBE = """
             byId('chart-apply').click();
             assert(byId('volley').offsetWidth && !byId('chart').offsetWidth,'chart to volley');
             byId('ref-manual').click();
+            const query=byId('lookup'),reset=byId('rule-reset');
+            query.value='zzzz-no-such-rule';
+            query.dispatchEvent(new view.Event('input'));
+            assert(!reset.hidden&&!byId('results').childElementCount,'empty manual '+width);
+            reset.click();
+            assert(reset.hidden&&query.value===''&&doc.activeElement===query&&
+              byId('results').childElementCount,'manual search recovery '+width);
           }
           if(route==='scenarios') {
             const preset=byId('preset'),side=byId('preset-side');
