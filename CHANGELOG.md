@@ -1,5 +1,9 @@
 # Change history
 
+## Preparation before play
+
+Composition separates corrections, manual checks, allowances and optional roles. Check sheets highlights missing components, print size, private pages and potential savings from repacking.
+
 ## After RC1 · First game and recovery
 
 Home offers a direct Hackensack briefing for both sides. Resuming a game keeps setup collapsed. Replacing the single checkpoint requires confirmation and checks for changes during the prompt. Save feedback appears beside the controls. The session library loads on demand and lists snapshots in batches of 20 per group.

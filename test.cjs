@@ -199,10 +199,14 @@ async function runTests() {
   assert.equal(representatives.length,7);
   for(const a of representatives) for(const b of representatives) {
     const entries=[[a,1],[b,1]];
-    const mixed=report=>report.warnings.includes("Standard lists use one faction.");
+    const mixed=report=>report.corrections.some(line=>line.includes("one faction"));
     assert.equal(mixed(analyzeForce(entries,100)),a.faction!==b.faction);
     assert(!mixed(analyzeForce(entries,100,true)));
   }
+  const over=analyzeForce([[named("CONSTITUTION RIFLES"),43]],100,true);
+  assert.equal(over.total,110);
+  assert.deepEqual(over.corrections,["Remove 10 pts or check the agreed force limit."]);
+  assert(over.suggestions.length);
   const nodes = named("Node Team");
   const captain = named("DISTRICT CAPTAIN");
   for (const cap of [100, 101, 150, 200, 300, 400, 500]) {
@@ -547,7 +551,7 @@ async function runTests() {
       );
       const tags = profile.tags;
       const missing =
-        report.notes.find((n) => n.startsWith("No matching role tags")) || "";
+        report.suggestions.find((n) => n.startsWith("No matching role tags")) || "";
       for (const tag of ["Anti-air", "Anti-tank", "Reconnaissance"])
         assert.equal(
           missing.includes(tag),
