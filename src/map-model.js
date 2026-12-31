@@ -48,12 +48,15 @@ function mapSize(m) {
   return {w:m.width+2*m.margin,h:m.height+2*(m.margin+m.zone),left:m.margin,top:m.margin+m.zone};
 }
 // Whitelist projected data. A public SVG or PDF must never embed private layers in metadata.
+function visibleTerrain(item,side) {
+  return item.side==='Public'||item.side===side;
+}
 function mapVariant(m,side) {
   const clean=blankMap();
   for(const k of Object.keys(clean)) if(k!=='items') clean[k]=m[k];
   if(m.markFrom) clean.markFrom=m.markFrom;
   if(m.scenario) clean.scenario=m.scenario;
-  clean.items=m.items.filter(o=>o.side==='Public'||o.side===side).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices,group})=>
+  clean.items=m.items.filter(o=>visibleTerrain(o,side)).map(({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,vertices,group})=>
     ({type,x,y,w,d,h,angle,opacity,oval,locked,label,side,...(vertices?{vertices}:{}),...(group?{group}:{})}));
   return clean;
 }

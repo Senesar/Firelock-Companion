@@ -166,11 +166,16 @@ async function downloadProof(ids) {
   } catch(error) {status.textContent=error.message;}
 }
 
-function mapOutputReview(m,format,side) {
+function mapOutputReview(m,format,side,attached=false) {
   const {w,h}=mapSize(m);
   const size=n=>Number(n.toFixed(3));
-  if(format==='Project') return 'Private project · includes all layers.';
-  const lines=[side+' · '+mapVariant(m,side).items.length+' visible terrain pieces'];
+  if(format==='Project') return 'Private project · includes all layers. Reattach local images after opening.';
+  const count=m.items.reduce((n,item)=>n+Number(visibleTerrain(item,side)),0);
+  const lines=[side+' · '+count+' visible terrain pieces'];
+  if(m.scenario&&format!=='Legend') {
+    lines.push(attached?'Booklet image included':'No booklet image');
+    if(!publishedSize(m)) lines.push('Custom table size · recheck deployment distances');
+  }
   if(format==='Letter'||format==='A4') {
     const plan=tilePlan(m,format);
     lines.push(plan.cols+' columns × '+plan.rows+' rows · '+plan.cols*plan.rows+' sheets · '+(plan.pw>plan.ph?'landscape':'portrait'));

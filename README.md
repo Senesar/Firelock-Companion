@@ -1,8 +1,14 @@
 # TACOM 198X
 
-Builder 11.1-dev uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+Builder 11.1-rc1 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+
+## Trying Builder 11.1
+
+Back up the current edition under Settings. Open the candidate in a separate browser profile and check **11.1-rc1** in Settings. If a second tab reports a changed game, export local edits privately before reloading. If an offline install shows an older build, reconnect and check for updates. Keep the previous backup until the roster, active game and checkpoint have been verified.
+
+For a first game follow the steps below. Returning players can compare collection shortages under Army list, find a replacement in Print by sheet/cutout and save a finished game for replay. Advanced private filters cover pins, activation, casualties and transport links.
 
 ## First game on the Hackensack
 
@@ -106,7 +112,9 @@ Select Protection only for the eligible dice in one activation. For Active, ente
 
 Open Private view and reveal orders. Select the original 0.9.8 Scenario Compendium or, for Bauza, Group Demo Packet under Open original handout. Only the chosen side’s page is displayed. Closing Private view removes it. The exact PDF edition is checked locally to avoid displaying an unrelated page.
 
-For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select Open scenario table, choose Buildable or Canonical, then load the original Compendium. Choose the playable half for Ghent. Map backgrounds are raster images at about 38 pixels per tabletop inch. Added terrain remains editable. Plotter, tiled, SVG and PNG exports include the background. Reattach it after loading a project or reimporting a map. Other scenarios can use the separate tracing tools.
+For Hackensack, Hill 9, Dowager, Ghent or Hunting the Beast select **Open map**, choose Buildable or Canonical, then load the original Compendium. Choose the playable half for Ghent. Map backgrounds are raster images at about 38 pixels per tabletop inch. Added terrain remains editable. Plotter, tiled, SVG and PNG exports include the background. Reattach it after loading a project or reimporting a map. Tabchak, Zarój, Manoel and Bauza start with blank tables at published dimensions. Use the original diagrams for terrain and deployment. Tracing overlays are excluded from exports. If the output review says **No booklet image**, check the dimensions and load the supported PDF before printing.
+
+For Bauza agree on Don versus Reunión before setup. The list uses Don. The 28-page Group Demo Packet identifies Xinete’s aircraft as Reunión on page 22. For Sandpiper agree on rider capacity before play. The printed airborne permission gives no numerical limit.
 
 <a id="game-assistant"></a>
 
@@ -305,10 +313,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_1-dev_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_1-dev_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1-rc1_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1-rc1_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_1-dev_Offline.html
+    node test.cjs check/Firelock_Builder_v11_1-rc1_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

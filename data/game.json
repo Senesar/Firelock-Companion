@@ -1,6 +1,6 @@
 {
   "version": "0.9.8",
-  "builder": "11.1-dev",
+  "builder": "11.1-rc1",
   "rulesets": {
     "0.9.8": {
       "prefix": "",

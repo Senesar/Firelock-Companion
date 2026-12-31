@@ -186,6 +186,17 @@ For the physical check, compare one unit and blind per faction with the printed 
 
 Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
 
+## Builder 11.1 RC1 acceptance
+
+Check Builder 11.1-rc1 and rules 0.9.8 in Settings. Record the fingerprint, browser, device, date and results. Use disposable data. Repeat the physical checks below for this candidate and leave untested rows pending.
+
+| Check | Expected observation | Result |
+| --- | --- | --- |
+| Army and reprint | Compare both forces, filter shortages and select a cutout by its printed position. Verify piece identity and size. | Pending |
+| Shared tablet | Filter private casualties, hide, pass and check for disclosure. Save a finished snapshot and start a clean replay with matching keys. | Pending |
+| Map | Check a Ghent half with the original Compendium, a blank scenario, tiled seams and PNG scale in Tabletop Simulator. | Pending |
+| Upgrade | Restore a disposable 11.0-rc3 backup. Check roster, game and checkpoint, then switch back. | Pending |
+
 ## RC3 acceptance record
 
 Earlier printing and gameplay worked in initial use. Candidate-specific physical checks remain pending.

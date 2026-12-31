@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.1-rc1
+
+33–37 · A03, P01, T10, G05 · D03, D07, D09, D11. Rules, Scenarios, Maps and Settings. Packaged tests cover advisory wording, original unit identity, nine map templates, output and dimension warnings. See [candidate review](AUDIT.md#builder-111-rc1).
+
 ## Builder 11.1-dev
 
 28–32 · G08, A03, A06, P01, P04, T10 · D02, D03, D07, D09, D11. [Workflow review](UI_REVIEW.md). Browser fixtures exercise collection gaps, private status filters, snapshot preparation, pasted package protection, reprint identity and blind privacy.

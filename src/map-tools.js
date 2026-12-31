@@ -68,6 +68,15 @@ function sightCrossings(m,from,to) {
   return hits.sort((a,b)=>a.distance-b.distance);
 }
 
+function publishedSize(m) {
+  return missionGuides[m.scenario]?.[0]===m.width+' × '+m.height;
+}
+function scenarioMapHelp(id) {
+  const plates=mapPlates[id];
+  if(!plates) return 'Blank table only. Use the published diagram to place terrain and verify deployment. A tracing reference stays out of exports.';
+  return 'Booklet map · Buildable p. '+plates[0][0]+' or Canonical p. '+plates[1][0]+
+    (id==='ghent'?' · select the playable half':'')+'. Attach the original Compendium PDF to include the image.';
+}
 function scenarioTable(preset) {
   const guide=missionGuides[preset.id];
   if(!guide) throw Error('Select a published scenario for a table template.');
