@@ -9,7 +9,17 @@ function initializeChoiceSearch() {
 
   function readOptions(select) {
     return Array.from(select.options).filter(option=>!option.matches(':disabled,[hidden],optgroup[hidden] option')).map(option=>{
-      const label=option.label;
+      let label=option.label;
+      const scenario=select.id==='preset' && byPreset.get(option.value);
+      if(scenario) {
+        // Search public metadata only. Private orders stay out of the picker.
+        const size=scenario.custom?'Custom':missionGuides[scenario.id]?.[0];
+        const rounds=scenario.custom?.rounds||battleLimits[scenario.id];
+        const summary=[size,rounds && rounds+' rounds'].filter(Boolean).join(' · ');
+        const terrain=scenario.custom?'':missionGuides[scenario.id]?.[2]||'';
+        const key=[label,summary,size?.replace(' × ','x'),terrain,scenario.blue.name,scenario.gray.name].join(' ').toLocaleLowerCase();
+        return {option,label:label+' · '+summary,section:size,key};
+      }
       let section=option.closest('optgroup')?.label || '';
       if(!section && select.id==='saved-armies' && label.includes(' / ')) section=label.split(' / ')[0];
       if(!section && select.id==='reprint' && label.includes(' · ')) section=label.split(' · ')[0];
@@ -145,6 +155,7 @@ function initializeChoiceSearch() {
       rows=readOptions(select);
       group=query.value='';
       control('choice-heading').textContent='Search '+name;
+      if(id==='preset') control('choice-heading').textContent='Find a scenario by title, table size, force or terrain';
       filter();
       openWorkspaceDialog(dialog);
       query.focus();

@@ -559,6 +559,9 @@ PROBE = """
       control('session-progress').value='finished';
       control('session-progress').dispatchEvent(new Event('change'));
       assert(sessions.textContent.includes('Final review')&&!sessions.textContent.includes('Mid-fire'),'game progress filter');
+      assert(control('session-count').textContent.includes('0 in progress'),'filtered history totals');
+      control('session-order').value='old';
+      control('session-order').dispatchEvent(new Event('change'));
       sessions.querySelector('details').open=true;
       for(let i=0;i<40&&!sessions.querySelector('textarea');i++) await new Promise(done=>setTimeout(done,25));
       assert(sessions.querySelector('textarea').value===summary.value,'saved recap differs');
@@ -709,7 +712,7 @@ PROBE = """
       assert(!control('orders').open&&!panel.textContent.includes('PRIVATE-'),'private reload');
       assert(!control('play-controls').open&&!control('saved-sessions').childElementCount,'defer hidden library');
       const samples=JSON.parse(readPreference(libraryKey));
-      for(let i=0;i<21;i++) samples.push({name:'Batch '+i,archived:false,saved:i,game:newBattle(null,[])});
+      for(let i=0;i<21;i++) samples.push({name:'Batch '+i,archived:false,saved:Date.now()+i+1,game:newBattle(null,[])});
       assert(savePreference(libraryKey,JSON.stringify(samples)),'seed library');
       const libraryOpen=new Promise(done=>control('play-library').addEventListener('toggle',done,{once:true}));
       control('play-library').open=true;
@@ -719,6 +722,10 @@ PROBE = """
       if(!control('clear-session-filters').hidden) control('clear-session-filters').click();
       const visibleRows=()=>list.querySelector('.session-rows')?.querySelectorAll('.battle-row').length;
       assert(visibleRows()===20&&!list.textContent.includes('Final review'),'initial snapshot batch '+visibleRows());
+      control('session-order').value='old';
+      control('session-order').dispatchEvent(new Event('change'));
+      assert(list.textContent.includes('Final review')&&!list.textContent.includes('Batch 20'),'oldest snapshot batch');
+      control('clear-session-filters').click();
       list.querySelector('.session-rows > button').click();
       assert(visibleRows()>20&&list.textContent.includes('Final review'),'expand snapshot batch');
       for(const term of ['Batch','Final review']) {
@@ -943,6 +950,11 @@ PROBE = """
       const type=value=>{query.value=value;query.dispatchEvent(new Event('input'));};
       const key=value=>query.dispatchEvent(new KeyboardEvent('keydown',{key:value,cancelable:true}));
       assert(!select.offsetHeight&&trigger.offsetHeight&&trigger.textContent==='Sample sheet 0','one type picker');
+      control('preset-search-options').click();
+      type('72x48 river');
+      assert(list.children.length===1&&list.textContent.includes('72 × 48'),'scenario terrain and dimensions');
+      dialog.close();
+      await new Promise(done=>setTimeout(done,30));
       trigger.focus();
       trigger.click();
       assert(dialog.open && document.activeElement===query && list.children.length===30,'choice initial batch');

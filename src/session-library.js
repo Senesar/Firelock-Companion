@@ -29,6 +29,7 @@ function initializeSessions() {
   const panel=control('saved-sessions'),status=control('library-status');
   const name=control('session-name');
   const search=control('session-search'),progress=control('session-progress');
+  const order=control('session-order'), count=control('session-count');
   let raw,records;
   function read() {
     raw=readStored('firelock.'+libraryKey);
@@ -57,17 +58,22 @@ function initializeSessions() {
   function render() {
     panel.replaceChildren();
     const shown=records.filter(item=>matchesSession(item,search.value,progress.value));
-    control('session-filters').hidden=!records.length;
-    control('clear-session-filters').hidden=!records.length||(!search.value&&!progress.value);
+    // Each record is a snapshot. Several may describe the same game.
+    const finished=shown.filter(item=>item.game.board.result).length;
+    count.hidden=control('session-filters').hidden=!records.length;
+    count.textContent=shown.length+' of '+records.length+' snapshots · '+finished+' finished · '+(shown.length-finished)+' in progress · '+shown.filter(item=>item.archived).length+' archived';
+    shown.sort((a,b)=>a.saved-b.saved);
+    if(order.value==='old') shown.reverse();
+    control('clear-session-filters').hidden=!records.length||(!search.value&&!progress.value&&!order.value);
     if(!records.length) {
-      search.value=progress.value='';
+      search.value=progress.value=order.value='';
       panel.append(element('p','','No snapshots yet. Open a game, enter a session name and choose Save snapshot.'));
     } else if(!shown.length) panel.append(element('p','','No matching sessions. Try another name or clear the filters.'));
     for(const archived of [false,true]) {
       const group=shown.filter(item=>item.archived===archived);
       if(!group.length) continue;
       panel.append(element('h3','',archived?'Archived':'Saved sessions'));
-      // Search the entire library, then mount only the newest matching
+      // Search the entire library, then mount only the first matching
       // entries. Append subsequent batches without closing open recaps.
       let remaining=group.length;
       const rows=element('div','session-rows');
@@ -136,11 +142,12 @@ function initializeSessions() {
   library.addEventListener('toggle',()=>{if(library.open) ensureLibrary();});
   if(library.open) ensureLibrary();
   control('clear-session-filters').onclick=()=>{
-    search.value=progress.value='';
+    search.value=progress.value=order.value='';
     filter();
   };
   function filter() {if(records) render();else ensureLibrary();}
   search.addEventListener('input',filter);
+  order.addEventListener('change',filter);
   progress.addEventListener('change',filter);
   control('save-session').addEventListener('click',()=>{
     if(!battle) {status.textContent='Open a game first.';return;}

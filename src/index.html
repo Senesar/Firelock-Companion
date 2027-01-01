@@ -198,7 +198,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="battle-row"><label>Session name <input id="session-name" maxlength="80"></label>
 <button class="button" id="save-session">Save snapshot</button></div>
 <div class="battle-row" id="session-filters"><label>Find a session <input id="session-search" type="search" placeholder="Name, scenario or player"></label>
-<label>Progress <select id="session-progress"><option value="">All games</option><option value="finished">Finished</option><option value="open">In progress</option></select></label></div>
+<label>Progress <select id="session-progress"><option value="">All games</option><option value="finished">Finished</option><option value="open">In progress</option></select></label>
+<label>Saved date <select id="session-order"><option value="">Newest first</option><option value="old">Oldest first</option></select></label></div>
+<p id="session-count" role="status" hidden></p>
 <button class="button" id="clear-session-filters" hidden>Clear filters</button>
 <p id="library-status" role="status"></p><div id="saved-sessions"></div></details></main>
 <main class="shell page" id="reference" hidden data-tool="manual"><div class="reference-heading"><h1>Reference</h1>

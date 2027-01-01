@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## History and discovery
+
+46–47 · P05, S01 · D03, D07, D09. Play library counts matching snapshots and orders each group by saved date. Scenario picker groups by table and searches published terrain. Browser checks cover filtered totals and combined dimensions and terrain. Physical review pending.
+
 ## Saved army readiness
 
 44–45 · A04, A06 · D02, D03, D09. Library uses the active army’s inventory calculation on demand. Browser checks cover two revisions, a known shortage, covered counts, draft preservation through sorting and empty search. Physical tablet review pending.
@@ -158,7 +162,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | P02 | Play | Teaching, shared scoreboard, clocks, wake lock, speech, fullscreen · `game-night` | game-night, dashboard, players | Score, pass and undo after cached restart. Check unsupported device fallbacks and turn privacy |
 | P03 | Play | At-table manual, volley and chart · `close-table-rules` | dashboard, reference | Return to the same game. Hide private orders, side profiles and secret IDs |
 | P04 | Play | Open or selected forces, checkpoints and file transfer · `empty-table` | session, session-library | Cancel replacement, export, reload and check round, order and undo stacks |
-| P05 | Play | Named game library, progress filters and revisions · `session-name` | session-library | Save two sessions, filter, reopen one and leave the other intact |
+| [P05](#history-and-discovery) | Play | Named game library, progress filters and revisions · `session-name` | session-library | Save two sessions, filter, reopen one and leave the other intact |
 | R01 | Reference | Return path, rule search, favorites, history and linked profiles · `return-table` | reference | Open from Play and return. Verify rule source and expansion scope |
 | R02 | Reference | Volley inputs, physical and digital resolution · `clear-volley` | combat | Repeat a fixed physical roll, reset and exercise expansion roll order |
 | R03 | Reference | Kill table, modifiers, cursor and download · `chart-strength` | combat, reference | Compare known strength and toughness cases and confirm download works offline |
@@ -171,7 +175,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | M06 | Maps | History, grid, measurements, brush, trace, vertices and positioning · `map-undo` | map-editor, map-tools | Place by touch and coordinates, cancel trace, undo and redo |
 | M07 | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
 | M08 | Maps | Output review, revisions, restore, import and exports · `map-format` | map-output, map-import | Compare actual-scale, tiled and digital formats. Import a prior project and restore its checkpoint |
-| S01 | Home / Armies / Print / Play / Maps | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
+| [S01](#history-and-discovery) | Home / Armies / Print / Play / Maps | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
 | S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders |
 | A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views |
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
