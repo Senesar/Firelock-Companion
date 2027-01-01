@@ -2,13 +2,12 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.1
+## Active queue · Builder 11.1.1-dev
 
-- 11.1 release preparation · Preserve the verified RC1 application code. Verify the final build identity before promotion. Review [candidate evidence](AUDIT.md#builder-111-rc1) and record [acceptance](TESTING.md#builder-111-rc1-acceptance) separately from earlier builds.
-- Keep archived RC3 separate. Initial physical feedback is positive. See [RC3 acceptance](TESTING.md#rc3-acceptance-record). Record defects against the Settings fingerprint. Compare outstanding errata, source sheets and map files when supplied. Keep unresolved rules advisory.
-- Defer new keyboard navigation. Verify new Army, scenario and replay workflows on physical devices. Assistive technology remains pending. Production promotion requires separate owner authorization.
+- [Builder 11.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1) shipped at 45738b75, fingerprint 225b0bf82134. The owner accepted the remaining physical checks as limitations. Keep future changes on develop unless separately authorized.
+- Phase IV · Scenario detachment, release housekeeping and PR verification recovery. See [maintenance evidence](FEATURE_PARITY.md#phase-iv). Next consider collection and saved army work in response to player feedback.
+- Keep [A02–A04](AUDIT.md) advisory and four missing map sources pending. Physical tablet, printer, assistive technology and map checks remain open. Defer new keyboard navigation.
 
 ## Delivery and evidence
 
-- Use [milestone delivery](TESTING.md#milestone-delivery) with automatic route selection, UI auditing and [efficiency reporting](TESTING.md#efficiency-tools). Review the next application batch before adding more tooling. Latest locally confirmed develop SHA is in `check/verified-develop` after delivery. On a fresh checkout consult [successful develop runs](https://github.com/Senesar/Firelock-Companion/actions/workflows/verify.yml?query=branch%3Adevelop+is%3Asuccess). Compare to the fetched SHA before assuming verification.
-- Last verified app batch · [Live play and offline recovery #166](https://github.com/Senesar/Firelock-Companion/pull/166) at `82141b2e`. See [feature evidence](FEATURE_PARITY.md) for completed work and [roadmap](ROADMAP.md) for backlog. Replace this queue once per milestone. Keep historical detail out of the index.
+Use [milestone delivery](TESTING.md#milestone-delivery). Compare `check/verified-develop` with the fetched revision or consult [develop runs](https://github.com/Senesar/Firelock-Companion/actions/workflows/verify.yml?query=branch%3Adevelop+is%3Asuccess). Keep [efficiency measurements](TESTING.md#efficiency-tools) local and record evidence once.

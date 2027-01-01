@@ -1,6 +1,8 @@
 # TACOM 198X
 
-Builder 11.1 uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+[Download stable Builder 11.1 for offline play](https://github.com/Senesar/Firelock-Companion/releases/download/v11.1/Firelock_Builder_v11_1_Offline.zip).
+
+Builder 11.1.1-dev uses Firelock 198X rules 0.9.8. Test the [development preview](https://senesar.github.io/Firelock-Companion/development/) and check the builder and rules in Settings. The [stable web app](https://senesar.github.io/Firelock-Companion/) remains available. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -21,6 +23,10 @@ For a first game follow the steps below. Returning players can compare collectio
 If you already have the pieces and do not need matching print IDs, choose **Start scenario** directly in Scenarios.
 
 ## Building an army
+
+Choose **Clear scenario** beside the army list or in **Force settings** to continue with a custom army. This clears the preview and removes the scenario briefing from future prints and games. It keeps units, sides, limits and current sheet positions. Standard faction and TACOM checks resume. Re-enable custom exceptions if needed. Existing games and saved revisions stay unchanged.
+
+In Scenarios, **Clear preview** closes only the selected briefing. **Clear army** removes the pieces as well and asks for confirmation.
 
 Remove any active filter with its × button. **Clear filters** appears when several filters are active. It preserves your roster, sheet layout and optional content settings. Each force shows its first warning beside its points. Open **Composition** for the full breakdown.
 
@@ -313,10 +319,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_1_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_1_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1_1-dev_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_1_1-dev_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_1_Offline.html
+    node test.cjs check/Firelock_Builder_v11_1_1-dev_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

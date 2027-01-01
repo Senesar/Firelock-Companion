@@ -741,6 +741,21 @@ PROBE = """
       assert(recap===publicRecap(parseBattle(readPreference(battleKey)))&&
         ['Round 6','BLUFOR victory','BLUFOR 1 VP','Hauer Bridge · Blue','Rutger’s Isle · Gray','Cornfield shallows · Blue']
           .every(line=>recap.includes(line))&&!recap.includes('PRIVATE-'),'saved public crossings');
+      {
+        const pages=state.pages, before=armySnapshot(), gameSave=readPreference(battleKey);
+        const keys=()=>JSON.stringify(makeKeyRows(state.pages).map(r=>[r.id,r.position,r.blindPosition]));
+        const printed=keys();
+        control('clear-preview').click();
+        assert(!selectedPreset()&&state.loadedPreset==='hackensack'&&!control('clear-scenario').hidden,'preview only');
+        control('clear-scenario').click();
+        const saved=JSON.parse(readStored(storageKey));
+        assert(!saved.loadedPreset&&!saved.exceptions&&saved.loadedSide==='both'&&
+          JSON.stringify(saved.roster)===JSON.stringify(before.roster)&&JSON.stringify(saved.caps)===JSON.stringify(before.caps),'detached roster');
+        assert(!armySnapshot().preset&&!workshopOptions().instructions&&control('instructions').disabled&&
+          state.pages===pages&&keys()===printed&&control('clear-scenario').hidden,'detached print layout');
+        assert(state.pages.every(p=>p.slots.every(({tile})=>!tile.force||tile.force.label===sideTitles[tile.force.side])),'stale force labels');
+        assert(battle.missionId==='hackensack'&&readPreference(battleKey)===gameSave,'detach changed game');
+      }
       swapBackup();
       sessionStorage.setItem('backup-probe','recovered');
       location.reload();

@@ -38,6 +38,25 @@ class DeliveryTests(unittest.TestCase):
             with self.subTest(key=key), patch.dict(item, {key: value}), self.assertRaises(SystemExit):
                 validate()
 
+    @patch('deliver.time.sleep')
+    @patch('deliver.gh')
+    def test_pr_propagation(self, gh, sleep):
+        def response(sha, base='base'):
+            remote = dict(full_name=deliver.REPO)
+            return dict(state='open', draft=False, head=dict(ref='feature/a', sha=sha, repo=remote),
+                        base=dict(ref='develop', sha=base, repo=remote))
+        args = ('url', 'feature/a', 'new', 'base', 'old')
+        gh.side_effect = [response('old'), response('new')]
+        deliver.check_pushed_pr(*args)
+        sleep.assert_called_once_with(1)
+        for stale in [response('other'), response('old', 'changed')]:
+            gh.side_effect = [stale]
+            with self.assertRaises(SystemExit):
+                deliver.check_pushed_pr(*args)
+        gh.side_effect = [response('old')]*4
+        with self.assertRaises(SystemExit):
+            deliver.check_pushed_pr(*args)
+
     @patch('watch_ci.gh')
     def test_monitor(self, gh):
         success = dict(workflowName='Build and verify', createdAt='now', status='completed',
