@@ -2,12 +2,13 @@
 
 ## After Builder 11.1
 
-- 40–43 · [Maintenance and feedback](FEATURE_PARITY.md#phase-iv). Production remains on [11.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1).
+- 40–43 · [Maintenance and feedback](FEATURE_PARITY.md#phase-iv).
 - 44–45 · [Saved army readiness and sorting](FEATURE_PARITY.md#saved-army-readiness).
 - 46–47 · [History and discovery](FEATURE_PARITY.md#history-and-discovery).
 - 48–49 · [Reusable setups and saved maps](FEATURE_PARITY.md#map-preparation).
 - 50–51 · [Reference and tablet workspaces](FEATURE_PARITY.md#workspace-layout).
-- 52–55 · [Performance, compatibility and release review](FEATURE_PARITY.md#development-readiness). Production approval remains separate.
+- 52–55 · [Performance, compatibility and release review](FEATURE_PARITY.md#development-readiness).
+- 56–59 · [Builder 11.1.1 release](FEATURE_PARITY.md#builder-1111-release). Review actual player workflows before planning 11.2.
 
 ## TACOM 198X v11.0 migration
 

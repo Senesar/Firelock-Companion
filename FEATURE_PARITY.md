@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Builder 11.1.1 release
+
+56–59 · G06, G08 · D09, D11. [RC1 regression](https://github.com/Senesar/Firelock-Companion/actions/runs/53197701524) and sample 11.1 backup restoration passed. No reported issue required a runtime change. Verify Settings, package identity, backup rollback and release checks on the final revision. The owner approved production and accepted the pending [physical and assistive checks](TESTING.md#builder-1111-rc1-acceptance) as known limitations. Retain 45738b75 and the original backups for rollback.
+
 ## Builder 11.1.1 RC1
 
 G08 · D09, D11. [Candidate acceptance](TESTING.md#builder-1111-rc1-acceptance) covers version identity, upgrade, physical output, shared play and offline use. The feature baseline is 28e1a17d.
