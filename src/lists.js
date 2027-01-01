@@ -129,21 +129,53 @@ function initializeLists() {
     feedback.textContent = 'Saved lists unavailable. Use text or JSON export.';
   }
 
+  const sort=control('army-sort'), preview=control('saved-inventory');
+  function reviewSaved() {
+    if (!preview.open || preview.hidden) return;
+    const total=control('saved-total'), lines=control('saved-gaps');
+    try {
+      const revision=lists[selected.value].history[revisions.value];
+      showInventory(validateArmy(revision.army).roster,total,lines,true);
+    } catch {
+      total.textContent='Cannot check this revision. Select another saved army or revision.';
+      lines.replaceChildren();
+    }
+  }
+  preview.addEventListener('toggle',reviewSaved);
+  preview.addEventListener('inventorychange',reviewSaved);
+  revisions.onchange=reviewSaved;
   function showHistory() {
     const list = selected.value===''?null:lists[Number(selected.value)];
     revisions.replaceChildren(...(list?.history || []).map((item,i) => new Option(
       new Date(item.date).toLocaleString(),String(i))));
     revisions.value = '0';
+    preview.hidden=!list;
+    reviewSaved();
   }
-  function refresh(index) {
+  function updateOptions(index) {
     // Preserve original indices through filters. A blank selection must
     // never resolve to index zero for load, move or delete.
     const query=search.value.trim().toLowerCase();
     const matches=lists.map((item,i)=>({i,label:[item.folder,item.name].filter(Boolean).join(' / ')}))
       .filter(row=>row.label.toLowerCase().includes(query));
+    const order=sort.value;
+    if (['name','folder','date'].includes(order)) {
+      matches.sort((a,b)=>{
+        const left=lists[a.i],right=lists[b.i];
+        if(order==='date') return right.history[0]?.date-left.history[0]?.date;
+        const byFolder=order==='folder' && (left.folder||'').localeCompare(right.folder||'');
+        return byFolder || left.name.localeCompare(right.name);
+      });
+    }
     selected.replaceChildren(...matches.map(row=>new Option(row.label,String(row.i))));
     if(!matches.some(row=>row.i===index)) index=matches[0]?.i;
     selected.value=index===undefined?'':String(index);
+    return {index,matches};
+  }
+  // Sorting changes only the options, preserving revision and unsaved fields.
+  sort.onchange=()=>updateOptions(Number(selected.value));
+  function refresh(target) {
+    const {index,matches}=updateOptions(target);
     name.value=lists[index]?.name||'';
     folder.value=lists[index]?.folder||'';
     control('folder-options').replaceChildren(...[...new Set(lists.map(l=>l.folder).filter(Boolean))]

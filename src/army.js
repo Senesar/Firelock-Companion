@@ -335,6 +335,7 @@ function unitDetails(tile) {
       else input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
       storeCollection();
       renderInventory();
+      control('saved-inventory').dispatchEvent(new Event('inventorychange'));
       if (!collection.owned[id] && control('collection').value === 'owned') removeFilteredCard();
     };
     owned.append(input);
