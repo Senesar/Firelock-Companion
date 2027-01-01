@@ -1714,7 +1714,9 @@ PROBE = """
       const picture=await fetch(paths.find(path=>path.endsWith('.jpg')),{cache:'no-store'});
       assert(picture.ok&&picture.status===200,'cached artwork');
       const frame=document.createElement('iframe');
-      frame.style.border='0';
+      // The parent is now the full-height Army workspace. Keep this test
+      // viewport on screen so Chromium delivers ResizeObserver callbacks.
+      frame.style.cssText='position:fixed;top:0;left:0;border:0;z-index:100';
       const loaded=new Promise(resolve=>frame.onload=resolve);
       frame.src='./index.html#settings';
       document.body.append(frame);
@@ -2129,6 +2131,7 @@ PROBE = """
 
       async function resumeOffline(width,height,expected) {
         const next=document.createElement('iframe');
+        next.style.cssText=frame.style.cssText;
         next.style.width=width+'px';
         next.style.height=height+'px';
         next.src='./index.html#assistant';
