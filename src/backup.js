@@ -99,10 +99,11 @@ async function decodeBackup(raw) {
 function backupSummary(data) {
   const r=data.records;
   const count=Object.values(r.roster.roster).reduce((sum,n)=>sum+n,0);
+  const paired=(r.workshop||[]).filter(entry=>entry.army).length;
   const revisions=(r.armies||[]).reduce((sum,a)=>sum+a.history.length,0);
   return [new Date(data.created).toLocaleString(),'Rules '+data.version,count+' roster pieces',
     (r.armies?.length||0)+' armies ('+revisions+' revisions)',(r.scenarios?.length||0)+' custom scenarios',
-    (r.workshop?.length||0)+' workshop entries',r.map?'Map saved':'No map',r.game?'Game saved':'No game',(r.sessions?.length||0)+' named sessions',(r.printers?.length||0)+' printer profiles'].join(' · ');
+    (r.workshop?.length||0)+' workshop entries · Maps with armies '+paired,r.map?'Map saved':'No map',r.game?'Game saved':'No game',(r.sessions?.length||0)+' named sessions',(r.printers?.length||0)+' printer profiles'].join(' · ');
 }
 
 function stageBackup(data,location=saveLocation,store=localStorage) {

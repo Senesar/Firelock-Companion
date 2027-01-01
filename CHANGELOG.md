@@ -2,6 +2,14 @@
 
 ## Builder 11.1.1-dev
 
+52 · Sort snapshots once per library change and reuse the verified HTML buffer during offline installation.
+
+53 · Verify partial downloads on resume and check paired map backups alongside older map copies.
+
+54 · Show the number of maps paired with armies during backup review. Clarify standalone offline use and recovery.
+
+55 · Document development readiness, recovery and remaining physical checks.
+
 50 · Reduce page margins and place rule filters beside results on larger screens.
 
 51 · Access fullscreen directly during Play and use Fit width to inspect a print sheet without changing its output.

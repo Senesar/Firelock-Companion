@@ -1,5 +1,20 @@
 # UI review index
 
+## Builder 11.1.1-dev
+
+### Development review · 52–55
+
+- Play · With 2,000 synthetic snapshots and five searches in alternating date orders, median time for 100 filter changes fell from 58.0 to 20.1 ms across seven local Node runs against 5a6ca497. Matching IDs and counts agreed. This isolates filtering and grouping, excluding initial indexing, rendering and storage. Keep the 20-row batches and separate archived group.
+- Settings · A paused first download can leave assets without an index. Keep browser download controls hidden per the [current decisions](DESIGN_DECISIONS.md#current-decisions--2026-12-30). Test resume and removal internally after reopening. Verify existing assets before committing the index, including on resume. Use the verified HTML buffer once. Keep offline files separate from saved games.
+- Recovery · Check the number of maps with armies before restoring a private backup. Keep map-only copies valid and reject missing scenario links. Keep schema 1 and rules 0.9.8.
+- Layout · Run the eight-route audit and desktop and tablet browser fixtures. Check the rule search beside results, Play controls, fit-width sheets, map zoom and touch placement. The earlier 1024 × 900 Reference check moved the first result from y=386 to y=158.
+
+### Release decision
+
+Keep production on Builder 11.1. Review the exact development revision and CI results before selecting a release. Record real tablet handoff, assistive technology, printer and map scale evidence or explicitly accept outstanding limitations for the selected build. Four map sources and A02–A04 remain open. Keep private orders, saves and source manuals out of release files.
+
+For a separately authorized release, freeze the version, run full release verification on the versioned build and confirm Web, Offline and Source packages share the intended revision. Back up local data before updating. Keep the [11.1 release](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1) available for rollback and retain the original backup for older clients. Verify hosted startup and offline reload after publication.
+
 ## Builder 11.1 · Milestones 28–32
 
 Workflow review in order of impact. These observations come from the application and scripted checks. In-person review remains open.

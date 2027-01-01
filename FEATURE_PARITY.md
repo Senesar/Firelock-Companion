@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Development readiness
+
+52–55 · P05, G06, G08 · D05, D09, D11. [Review and release checklist](UI_REVIEW.md#builder-1111-dev). Tests cover the fixed legacy backup, mixed map-only and paired entries, invalid scenario links, snapshot order, pause, corrupted partial downloads, repair and disconnected reload. The full regression and route audit are the automated gates. Physical checks remain separate.
+
 ## Workspace layout
 
 50–51 · R01, R03, P02, T01 · D05, D07, D11. Reference places search beside the rules on wider screens. Play exposes fullscreen directly where supported. Print checks exercise Fit width and return to whole-sheet preview without replacing pages. Check all routes for overflow at phone, tablet and desktop sizes. Physical device checks pending.
@@ -164,13 +168,13 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | G04 | Global | Confirmation dialog · `accept` | interface | Cancel replacement and confirm original selection is intact |
 | H01 | Home | First game guide, resume, recent armies, map and table · `home-game-link` | interface | Resume each from a populated store, then repeat with no saves |
 | G05 | Settings | Install, cache, repair and update · `pack-save` | offline, sw, assets | Disconnect after saving, reopen, recover missing artwork and update without deleting saves |
-| G06 | Settings | Local export, integrity, staging and undo · `backup-export` | backup, storage | Restore the v10 fixture, reject bad or stale writes and undo a restore |
+| [G06](#development-readiness) | Settings | Local export, integrity, staging and undo · `backup-export` | backup, storage | Restore the v10 fixture, reject bad or stale writes and undo a restore |
 | G07 | Settings | Appearance, scale, motion and fullscreen · `theme` | interface | Reload all legacy preferences including 115 and 130 percent and check keyboard access |
 | P01 | Play | Failed writes and rescue · `retry-table` | session, dashboard | Simulate quota failure, rescue a file, retry, reopen the last valid table |
 | [P02](#workspace-layout) | Play | Teaching, shared scoreboard, clocks, wake lock, speech, fullscreen · `game-night` | game-night, dashboard, players | Score, pass and undo after cached restart. Check unsupported device fallbacks and turn privacy |
 | P03 | Play | At-table manual, volley and chart · `close-table-rules` | dashboard, reference | Return to the same game. Hide private orders, side profiles and secret IDs |
 | P04 | Play | Open or selected forces, checkpoints and file transfer · `empty-table` | session, session-library | Cancel replacement, export, reload and check round, order and undo stacks |
-| [P05](#history-and-discovery) | Play | Named game library, progress filters and revisions · `session-name` | session-library | Save two sessions, filter, reopen one and leave the other intact |
+| [P05](#history-and-discovery) | Play | Named game library, [filtering](#development-readiness) and revisions · `session-name` | session-library | Save two sessions, filter, reopen one and leave the other intact |
 | [R01](#workspace-layout) | Reference | Return path, rule search, favorites, history and linked profiles · `return-table` | reference | Open from Play and return. Verify rule source and expansion scope |
 | R02 | Reference | Volley inputs, physical and digital resolution · `clear-volley` | combat | Repeat a fixed physical roll, reset and exercise expansion roll order |
 | [R03](#workspace-layout) | Reference | Kill table, modifiers, cursor and download · `chart-strength` | combat, reference | Compare known strength and toughness cases and confirm download works offline |
@@ -204,7 +208,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | P07 | Play | Command economy · `session` | command, force-rules | Allocate and spend by player. Check living leaders, fallback, reserves and command undo |
 | P08 | Play | Unit state and transport · `session` | logistics, session | Track loss, pins, ammo, blind reveal, embark, desant and tow. Reject cyclic links and cross-seat edits |
 | P09 | Play | Mission events · `session` | objectives, reinforcements, fire-schedule | Resolve reserves, tripwires, scheduled fire, control and objectives. Test mission isolation across history |
-| G08 | Both packages | Data, cache and artwork | assets, offline, sw | Compare hosted and standalone content. Verify edition selection, lazy loading, cache repair and update bytes |
+| [G08](#development-readiness) | Both packages | Data, cache and artwork | assets, offline, sw | Compare hosted and standalone content. Verify edition selection, lazy loading, cache repair and update bytes |
 | T10 | Print | Mixed placement and physical IDs · `paper-preview` | layout, preview, pdf | Verify folds, rotation, manual moves, blind pairings, side privacy and labels against actual output |
 
 ## Regression baseline

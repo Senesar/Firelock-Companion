@@ -3237,8 +3237,17 @@ async function runTests() {
   assert(example.records.game.orders[0]);
   assert(example.records.gameCheckpoint);
   assert(example.records.map);
+  example.records.workshop = [
+    {kind:"Project",name:"Map only",map:example.records.map},
+    {kind:"Project",name:"Paired",map:example.records.map,army:example.records.armies[0].history[0].army},
+  ];
   const encoded = await encodeBackup(example);
   const restored = await decodeBackup(encoded);
+  assert.deepEqual(restored.records.workshop,example.records.workshop);
+  assert(backupSummary(restored).includes("2 workshop entries · Maps with armies 1"));
+  const pairedSetup=restored.records.workshop[1];
+  assert.throws(()=>checkBackup({...restored,records:{...restored.records,
+    workshop:[{...pairedSetup,army:{...pairedSetup.army,preset:"custom-999999"}}]}}));
   assert.equal(restored.records.sessions[0].name, "First save");
   assert.equal(restored.records.game.orders[0], "Hidden orders");
   assert.equal(restored.records.armies[0].history[0].army.preset, "custom-0");
