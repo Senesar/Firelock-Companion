@@ -119,12 +119,12 @@
 <p>Installing a shortcut and saving artwork are separate steps. Browser storage can be cleared. Export important games and maps before clearing site data.</p>
 </section>
 <section class="panel backup-panel"><h2>Backup and recovery</h2>
-<p>Back up this edition’s armies, scenarios, game and map checkpoints, collection, bookmarks, printer profiles and settings.</p>
+<p>Save this edition’s armies, scenarios, games, maps and paired setups before switching browsers or opening the standalone HTML. The backup also includes your collection, bookmarks, printer profiles and settings.</p>
 <p class="backup-warning"><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads are excluded.</p>
 <button class="button primary" id="backup-export">Download private backup</button>
 <h3>Restore a backup</h3>
 <label>Choose a backup to check <input type="file" id="backup-file" accept=".json,application/json"></label>
-<p id="backup-status" role="status"></p>
+<p id="backup-status" role="status" aria-atomic="true"></p>
 <button class="button" id="backup-restore" disabled>Restore and reload</button>
 <button class="button" id="backup-undo" hidden>Switch to previous data</button>
 </section></div>

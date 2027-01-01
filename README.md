@@ -286,13 +286,13 @@ Choose **Trace polygon**. Enter X from the west and Y from the north in the curr
 
 ### Hosted offline access
 
-Open Settings and choose **Save for offline use** while connected. Keep the tab open until the header shows **Offline ready**. Retry interrupted downloads in the same browser profile to reuse verified artwork. If a saved image or the PDF reader fails, connect and choose **Repair download**. The app verifies stored artwork and reader files locally and fetches replacements for missing or damaged ones. Keep the tab open until **Offline ready** appears. Installation is optional. Browsers with an install prompt show **Install app**. Other browsers may provide an installation command in their menus.
+For offline play, use the **Offline ZIP** linked at the top of this guide. Extract it and open the standalone HTML in a browser. Before leaving, disconnect and reopen the file to check that it works. Check the builder version in Settings. The stable download is 11.1 and does not include development-only features.
 
-Use **Pause download** to interrupt a save or repair. **Resume download** verifies cached assets and fetches missing or damaged files. If you reopen the site and see **Incomplete**, resume or choose **Remove offline files** to free space. Saved armies, games and maps remain in the browser. Wait for **Offline ready** before disconnecting. If storage fills, back up important data before freeing space.
+Saved data belongs to the browser and location where you created it. Transfer it with a private backup using the steps below. Use matching builds for new features such as maps paired with armies. Keep your original backup.
 
-The service worker handles only this directory’s app page, icons, manifest, artwork and PDF reader files. Save updates when convenient. The current table stays open until you reload. Browser storage can be evicted, so keep the standalone HTML for venues with unreliable connections. Removing the offline download leaves local projects intact. Clearing browser site data removes both.
+The hosted site retains compatibility with previously cached files. Browser download controls are hidden. A shortcut does not guarantee offline access. Clearing site data can remove local projects and cached files.
 
-The hosted site requires a secure origin or localhost. Serve sw.js as JavaScript and allow same-origin workers and Cache Storage. Deploy the complete Web ZIP together. PDF map and booklet imports load their reader on first use. Save for offline use includes it. For an offline installation from before this change, remove the old offline download in Settings while connected, close the app, reopen it and save again. Every deployment must include version.json, pack.json and the web manifest. The standalone HTML does not register a service worker.
+For hosting, deploy the complete Web ZIP over HTTPS or localhost, including sw.js served as JavaScript, version.json, pack.json and the web manifest. Allow same-origin workers and Cache Storage. The hosted PDF reader loads on demand. The standalone HTML includes it and does not register a service worker.
 
 ### Backup and recovery
 

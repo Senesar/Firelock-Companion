@@ -6,7 +6,7 @@
 
 53 · Verify partial downloads on resume and check paired map backups alongside older map copies.
 
-54 · Resume or remove incomplete downloads in Settings. Check how many maps include armies before restoring.
+54 · Show the number of maps paired with armies during backup review. Clarify standalone offline use and recovery.
 
 55 · Document development readiness, recovery and remaining physical checks.
 

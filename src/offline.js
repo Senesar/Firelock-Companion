@@ -171,7 +171,7 @@ async function initializeOffline() {
     try {
       const pack=await fetchPack(false,transfer.signal);
       // A partial download may have assets but no committed index.
-      const repair=!remove.hidden;
+      const repair=Boolean(await cache.match(url('index.html')));
       await savePack(cache,pack,url,(n,total)=>{
         if(n%10!==0&&n!==total) return;
         progress.max=total;
