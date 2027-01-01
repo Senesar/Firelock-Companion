@@ -1,8 +1,12 @@
 # TACOM 198X feature parity
 
+## Builder 11.1.1 RC1
+
+G08 · D09, D11. [Candidate acceptance](TESTING.md#builder-1111-rc1-acceptance) covers version identity, upgrade, physical output, shared play and offline use. The feature baseline is 28e1a17d.
+
 ## Development readiness
 
-52–55 · P05, G06, G08 · D05, D09, D11. [Review and release checklist](UI_REVIEW.md#builder-1111-dev). Tests cover the fixed legacy backup, mixed map-only and paired entries, invalid scenario links, snapshot order, pause, corrupted partial downloads, repair and disconnected reload. The full regression and route audit are the automated gates. Physical checks remain separate.
+52–55 · P05, G06, G08 · D05, D09, D11. [Review and release checklist](UI_REVIEW.md#builder-1111-rc1). Tests cover the fixed legacy backup, mixed map-only and paired entries, invalid scenario links, snapshot order, pause, corrupted partial downloads, repair and disconnected reload. The full regression and route audit are the automated gates. Physical checks remain separate.
 
 ## Workspace layout
 

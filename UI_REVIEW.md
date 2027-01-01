@@ -1,6 +1,6 @@
 # UI review index
 
-## Builder 11.1.1-dev
+## Builder 11.1.1-rc1
 
 ### Development review · 52–55
 
@@ -11,7 +11,7 @@
 
 ### Release decision
 
-Keep production on Builder 11.1. Review the exact development revision and CI results before selecting a release. Record real tablet handoff, assistive technology, printer and map scale evidence or explicitly accept outstanding limitations for the selected build. Four map sources and A02–A04 remain open. Keep private orders, saves and source manuals out of release files.
+Keep production on Builder 11.1. Use [RC1 acceptance](TESTING.md#builder-1111-rc1-acceptance) to review the frozen feature set and record the tested build. Record real tablet handoff, assistive technology, printer and map scale evidence or explicitly accept outstanding limitations for the selected build. Four map sources and A02–A04 remain open. Keep private orders, saves and source manuals out of release files.
 
 For a separately authorized release, freeze the version, run full release verification on the versioned build and confirm Web, Offline and Source packages share the intended revision. Back up local data before updating. Keep the [11.1 release](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1) available for rollback and retain the original backup for older clients. Verify hosted startup and offline reload after publication.
 

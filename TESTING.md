@@ -186,6 +186,21 @@ For the physical check, compare one unit and blind per faction with the printed 
 
 Check per-packet page ceilings and profile heading counts and bounds on both stock sizes. Restore tests interrupt writes through the slot switch and reject malformed games and checkpoints without changing the active data.
 
+## Builder 11.1.1 RC1 acceptance
+
+Use a disposable profile, synthetic data and the same candidate for Web and Offline. Check Settings for Builder 11.1.1-rc1, rules 0.9.8 and matching fingerprints. Record the device, browser, date and outcome with no private orders or player data.
+
+| Check | Expected observation |
+| --- | --- |
+| Upgrade | Restore a private test backup from 11.1. Check both sides, orders, scores and checkpoint. Switch to previous data and verify the original table. |
+| Army and Print | Load Hackensack. Save two revisions. Check shortages, sorting and clearing the scenario without moving pieces. Toggle Fit width and compare the printed IDs. |
+| Physical print | Print at 100% on matching stock. Measure both calibration axes, cut a standee and a token, and check one blind per side against its private key. |
+| Play and Reference | Pass the tablet with orders hidden, check rule search and assistive reading, resume a game and filter saved results by date. |
+| Maps | Save a map with its army, cancel opening both, then restore both. Pan and zoom without moving terrain. Compare tiled seams and printed dimensions. |
+| Offline | Reopen the extracted standalone HTML disconnected. Check a unit portrait, the rule list, saved setups and PDF generation. |
+
+Physical and assistive checks remain pending. Record candidate findings before any separate production decision.
+
 ## Builder 11.1 RC1 acceptance
 
 Check Builder 11.1-rc1 and rules 0.9.8 in Settings. Record the fingerprint, browser, device, date and results. Use disposable data. Repeat the physical checks below for this candidate and leave untested rows pending.
