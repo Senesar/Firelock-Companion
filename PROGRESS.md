@@ -2,7 +2,7 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.1.1-rc1
+## Active queue · Builder 11.1.1
 
 - [Builder 11.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1) shipped at 45738b75, fingerprint 225b0bf82134. The owner accepted the remaining physical checks as limitations. Keep future changes on develop unless separately authorized.
 - Phase IV · Scenario detachment, release housekeeping and PR verification recovery. See [maintenance evidence](FEATURE_PARITY.md#phase-iv).
@@ -10,7 +10,8 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 - [46–47](FEATURE_PARITY.md#history-and-discovery) · Snapshot history and scenario search.
 - [48–49](FEATURE_PARITY.md#map-preparation) · Paired setups and map sizing.
 - [50–51](FEATURE_PARITY.md#workspace-layout) · Reference layout, live table controls and print preview.
-- [52–55](FEATURE_PARITY.md#development-readiness) · Development readiness review. Feature freeze at 28e1a17d. Only acceptance fixes during [RC1 testing](TESTING.md#builder-1111-rc1-acceptance). Keep on develop pending separate approval.
+- [52–55](FEATURE_PARITY.md#development-readiness) · Development readiness review. [RC1 testing](TESTING.md#builder-1111-rc1-acceptance).
+- [56–59](FEATURE_PARITY.md#builder-1111-release) · 11.1.1 production authorized. Review player feedback before committing to 11.2. Future work stays on develop.
 - Keep [A02–A04](AUDIT.md) advisory and four missing map sources pending. Physical tablet, printer, assistive technology and map checks remain open. Defer new keyboard navigation.
 
 ## Delivery and evidence
