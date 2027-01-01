@@ -1,5 +1,11 @@
 # TACOM 198X roadmap
 
+## Builder 11.2 · Prepare for game night
+
+- [60 · Focus the main workspaces](FEATURE_PARITY.md#game-night-preparation) on preparing armies, checking the collection, printing and playing.
+- Next evaluate returning to an unfinished army, choosing pieces to pack or print, and preserving printed IDs from preparation to play.
+- Future backlog · Map editing and campaign management. Keep existing private projects recoverable. No campaign features are planned for this cycle.
+
 ## After Builder 11.1
 
 - 40–43 · [Maintenance and feedback](FEATURE_PARITY.md#phase-iv).

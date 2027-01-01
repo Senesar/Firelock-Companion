@@ -4,14 +4,14 @@ import json
 import re
 from development import ROOT, CHECK
 
-ROUTES = 'home builder scenarios print assistant reference maps settings'.split()
+ROUTES = 'home builder scenarios print assistant reference settings'.split()
 # This is a coverage policy. Inferred function calls are lookup hints only.
 GROUPS = {
     'builder print': 'army army-qr catalog lists unit-record',
     'print builder': 'layout preview print-review packet cutting pdf token-picker token-print workshop',
     'assistant scenarios': 'game-night session-library guided-setup dashboard',
-    'scenarios assistant maps builder print': 'scenarios missions',
-    'maps': 'map-editor map-tools map-output map-vector map-import map-model book-pages',
+    'scenarios assistant builder print': 'scenarios missions',
+    'scenarios': 'map-editor map-tools map-output map-vector map-import map-model book-pages',
     'reference assistant': 'reference combat quick-find',
 }
 COVERAGE = {f'src/{name}.js': routes.split() for routes, names in GROUPS.items() for name in names.split()}

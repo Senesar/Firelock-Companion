@@ -139,6 +139,7 @@ function initializeChoiceSearch() {
   for(const id of ['preset','category','saved-armies','revisions','printer','reprint',
     'token-stock','token-faction','ready-label-stock','ready-label-page','work-list','map-layers','boundary-point','entry-choice']) {
     const select=control(id);
+    if(select.closest('#maps')) continue;
     const label=select.labels[0];
     const field=select.closest('label')||select;
     const trigger=element('button','button choice-open','Search');

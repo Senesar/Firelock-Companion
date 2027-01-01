@@ -247,18 +247,11 @@ def smoke(page, routes):
             if route == 'reference':
                 check_rules(page)
                 check_lookup(page)
-            if route == 'maps':
-                page.locator('#map-reference').evaluate('e => e.open=true')
-                toggle = page.locator('#trace-visible')
-                toggle.focus()
-                page.keyboard.press('Shift+Tab')
-                page.keyboard.press('Tab')
-                expect(toggle).to_be_focused()
-                label = toggle.locator('..')
-                expect(label).to_have_css('text-decoration-line', 'underline')
-                if not label.evaluate("""e => e.scrollWidth <= e.clientWidth+2 &&
-                    e.offsetHeight>=44 && e.getBoundingClientRect().right<=innerWidth+2"""):
-                    raise ValueError('Reference toggle overflow')
+    if 'builder' in routes:
+        page.evaluate("location.hash='maps'")
+        expect(page.locator('#nav-builder')).to_have_attribute('aria-current', 'page')
+        expect(page.locator('#maps')).to_be_hidden()
+        expect(page.locator('#route-picker option[value=maps],a[href="#maps"]')).to_have_count(0)
     if 'builder' in routes or 'print' in routes:
         check_populated_panels(page)
     if 'assistant' in routes:

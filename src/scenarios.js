@@ -60,7 +60,6 @@ function updatePresetDetails() {
   control('force-choice').hidden=control('scenario-actions').hidden=!choice;
   control('scenario-layout-hint').hidden=!choice||!state.pages.length;
   const details = control('preset-details');
-  control('map-scenario').disabled=!choice||!missionGuides[choice.preset.id];
   const briefing=control('mission-summary');
   showMission(briefing,choice);
   briefing.scrollTop=0;
@@ -77,7 +76,7 @@ function updatePresetDetails() {
   const rounds=Number(choice.preset.custom?.rounds||battleLimits[choice.preset.id]||0);
   totals.textContent+=rounds?' · '+rounds+(rounds===1?' round':' rounds'):' · Check ending conditions in briefing';
   details.replaceChildren(title,totals);
-  if(!choice.preset.custom) details.append(element('span','scenario-note',scenarioMapHelp(choice.preset.id)));
+  if(!choice.preset.custom) details.append(element('span','scenario-note','Table · '+missionGuides[choice.preset.id][0]+' inches'));
   for (const force of choice.forces) {
     const label = force.side === 'blue' ? 'BLUFOR' : 'GRAYFOR';
     details.append(element('span','scenario-force',label+' · '+Object.values(force.units).reduce((n,q)=>n+q,0)+' pieces · '+force.points+' pts'));

@@ -17,6 +17,10 @@
 | D10 | Use MekBay for the overall workflow, D&D Beyond for scannable results and filters, Quartermaster for mobile hierarchy, PatternFly for grouped tree selection and searchable comboboxes for long lists. Support progressive loading from local data without an online dependency. Carry NASA-inspired hierarchy, spacing and color into PDF design, with field-manual page references. | Reference direction reviewed. Implementation pending. |
 | D09 | Preserve hosted and standalone builds, offline use, backups, stable IDs and prior saves. No new runtime service or UI framework needed for these concepts. | Accepted direction |
 
+## 2027-01-01 · Game night preparation
+
+D03 update for 11.2 development. Keep Home, Armies, Scenarios, Print, Play and Reference. Settings and Find remain utilities. The owner deferred map editing and campaign management. Retain map data in private backups and published table references in scenario briefings. Old map bookmarks open Armies. This supersedes the earlier seven-destination layout.
+
 ## Current decisions · 2026-12-30
 
 - The permanent navigation row includes TACOM 198X and Scenarios. This supersedes title auto-hide. Preserve the selected workspace and avoid motion that displaces controls.

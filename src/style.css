@@ -944,7 +944,7 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
 .routes a:active, #home .button:active { box-shadow:inset 0 2px 5px #0004; }
 @media (min-width:44rem) {
   #home .desk { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #home .desk .resume-table ~ section:last-child { grid-column:1/-1; }
+  #home .desk #home-table:not(.resume-table) { grid-column:1/-1; }
   #home .home-actions { max-width:22rem; }
   #home .desk :is(.home-army,.resume-table) {
     display:grid; grid-template-columns:minmax(0,1fr) minmax(15rem,36%); column-gap:1rem;
@@ -954,6 +954,10 @@ dialog { max-height:90dvh; overflow:auto; overscroll-behavior:contain; overflow-
     grid-area:1/2/3/3; justify-self:end; align-self:center; margin:0;
   }
   #home-library { grid-column:1/-1; }
+@media(min-width:60rem) {
+  #home .desk:not(:has(.resume-table)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #home .desk #home-table:not(.resume-table) { grid-column:auto; }
+}
 }
 
 #library-panel .library-group { border-top:1px solid var(--line); padding-block:.25rem; }
@@ -1243,6 +1247,7 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 @container (max-width:20rem) {
   #scenarios .scenario-actions { grid-template-columns:minmax(0,1fr); }
 }
+#scenarios #start-mission { grid-column:1/-1; }
 #scenarios .scenario-actions button { padding:.7rem; overflow-wrap:anywhere; min-height:48px; }
 #scenarios .scenario-actions small { display:none; }
 #scenarios .mission-editor { margin-top:.75rem; padding-block:.25rem; }

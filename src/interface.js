@@ -1,5 +1,5 @@
 // Keep one mounted roster and preview so navigation preserves hand-placed pieces.
-const workspaces = ['home','builder','scenarios','print','assistant','reference','maps'];
+const workspaces = ['home','builder','scenarios','print','assistant','reference'];
 const routes = [...workspaces,'settings'];
 
 // Show only public session information on the shared home screen.
@@ -35,12 +35,6 @@ function renderHome() {
     state.pages.length?'Use the current sheet layout to keep its unit and blind IDs. Check them against any printed keys.':
       'New here? Review Hackensack in First game, or set up an empty table.';
   control('home-game-link').textContent=board?(board.result?'Review result':'Return to table'):'Set up a game';
-  let map;
-  try {map=validateMap(JSON.parse(readPreference(mapStorage)));} catch { /* No readable saved table. */ }
-  control('home-map').textContent=map?
-    map.title+' · Revision '+map.revision+' · '+map.width+' × '+map.height+' in':
-    'Create a battlefield or open a map file.';
-  control('home-map-link').textContent=map?'Resume map':'Open editor';
 }
 
 // Print shares the builder's mounted region. Give it the active workspace
@@ -81,6 +75,8 @@ function showBuilderTool(tool) {
     showPrintPane(typeof matchMedia==='function' && matchMedia('(min-width:56rem)').matches?'setup':'preview');
 }
 function showView() {
+  // Retired map bookmarks return to the user's force without changing saves.
+  if(location.hash==='#maps') history.replaceState(history.state,'','#builder');
   const hash = location.hash.slice(1);
   // Preserve original links, including the direct sheet focus target.
   const view = ['sheet-panel','tokens'].includes(hash)?'print':

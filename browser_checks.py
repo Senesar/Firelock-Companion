@@ -859,7 +859,7 @@ PROBE = """
     await visitWorkspace('#builder');
     assert(document.querySelector('.brand').textContent.trim()==='TACOM 198X','shell name');
     assert([...document.querySelectorAll('.destinations a')].map(link=>link.textContent).join('|')===
-      'Home|Armies|Scenarios|Print|Play|Reference|Maps','seven destinations');
+      'Home|Armies|Scenarios|Print|Play|Reference','six destinations');
     control('pane-units').click();
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
@@ -1497,9 +1497,14 @@ PROBE = """
     state.sheetPage=oldIndex;
     refreshReprints();
     renderSheet();
-    location.hash = '#maps';
-    showView();
-    assert(!document.getElementById('maps').hidden,'routing');
+    await visitWorkspace('#maps');
+    assert(location.hash==='#builder'&&control('maps').hidden&&!control('builder').hidden&&
+      !document.querySelector('a[href="#maps"],#route-picker option[value=maps]')&&
+      !control('terrain-tools').childElementCount&&control('link-table').hidden,'deferred map routing');
+    // Mount the editor only inside this regression fixture for legacy saves.
+    initializeMaps();
+    control('builder').hidden=true;
+    control('maps').hidden=false;
     control('map-format').value='Letter';
     control('map-format').dispatchEvent(new Event('change'));
     assert(control('map-output-review').textContent.includes('56 sheets'),'map print review');
@@ -1670,6 +1675,8 @@ PROBE = """
     assert(readTerrain().items[0].x===drawn.x+delta&&control('map-position').hidden,'undo nudge');
     control('map-undo').click();
     control('map-undo').click();
+    control('maps').hidden=true;
+    showView();
     if(location.protocol==='http:') {
       const waitFor=async(test,seconds,label)=>{
         for(let n=0;n<seconds*10;n++) {
@@ -1707,7 +1714,9 @@ PROBE = """
       const picture=await fetch(paths.find(path=>path.endsWith('.jpg')),{cache:'no-store'});
       assert(picture.ok&&picture.status===200,'cached artwork');
       const frame=document.createElement('iframe');
-      frame.style.border='0';
+      // The parent is now the full-height Army workspace. Keep this test
+      // viewport on screen so Chromium delivers ResizeObserver callbacks.
+      frame.style.cssText='position:fixed;top:0;left:0;border:0;z-index:100';
       const loaded=new Promise(resolve=>frame.onload=resolve);
       frame.src='./index.html#settings';
       document.body.append(frame);
@@ -1725,6 +1734,12 @@ PROBE = """
         assert((await view.rendererBytes(name)).length>10000,'cached decoder '+name);
       const byId=id=>doc.getElementById(id);
       const go=route=>{view.location.hash='#'+route;view.showView();};
+      // Exercise the dormant editor separately from public routes.
+      function showMapFixture() {
+        doc.querySelector('main:not([hidden])').hidden=true;
+        byId('maps').hidden=false;
+        byId('maps').setAttribute('aria-label','Maps');
+      }
       const failures=[];
       const brand=doc.querySelector('.routes .brand');
       assert(brand.offsetHeight>0&&!doc.querySelector('.title-slot'),'inline permanent brand');
@@ -1857,7 +1872,7 @@ PROBE = """
         frame.style.width=width+'px';
         frame.style.height=height+'px';
         doc.documentElement.style.fontSize=scale+'%';
-        for(const route of ['home','builder','print','tokens','scenarios','maps','reference','assistant','settings']) {
+        for(const route of ['home','builder','print','tokens','scenarios','reference','assistant','settings']) {
           go(route==='tokens'?'builder':route);
           if(route==='tokens') byId('build-tokens').click();
           const root=doc.documentElement;
@@ -1928,27 +1943,6 @@ PROBE = """
               panel.open=false;
             }
             byId('game-night').click();
-          }
-          if(route==='maps') {
-            const reference=byId('map-reference');
-            reference.open=true;
-            const toggle=byId('trace-visible').parentElement;
-            const checkToggle=()=>{
-              const box=toggle.getBoundingClientRect();
-              assert(box.height>=44 && box.left>=0 && box.right<=width+2 &&
-                toggle.scrollWidth<=toggle.clientWidth+2,'reference toggle '+width+' '+root.style.fontSize);
-            };
-            checkToggle();
-            if(width===320) {
-              root.style.fontSize='200%';
-              checkToggle();
-              root.style.fontSize=scale+'%';
-            }
-            assert(byId('trace-page').offsetHeight<=byId('trace-angle').offsetHeight+2,'map field alignment');
-            reference.open=false;
-            byId('map-files').open=true;
-            assert(byId('map-export').offsetHeight>=44,'map export reachable');
-            byId('map-files').open=false;
           }
           if(route==='settings') {
             assert(!byId('pack-panel').offsetWidth && byId('backup-export').offsetWidth,'backup without cache UI');
@@ -2073,7 +2067,34 @@ PROBE = """
         }
       }
       assert(!failures.length,'layout or controls '+[...new Set(failures)].join(', '));
-      go('maps');
+      view.initializeMaps();
+      showMapFixture();
+      for(const width of [320,768,1440]) {
+        frame.style.width=width+'px';
+        const root=doc.documentElement, scale=100;
+        root.style.fontSize='100%';
+        const reference=byId('map-reference');
+        reference.open=true;
+        const toggle=byId('trace-visible').parentElement;
+        const checkToggle=()=>{
+          const box=toggle.getBoundingClientRect();
+          assert(box.height>=44 && box.left>=0 && box.right<=width+2 &&
+            toggle.scrollWidth<=toggle.clientWidth+2,'reference toggle '+width+' '+root.style.fontSize);
+        };
+        checkToggle();
+        if(width===320) {
+          root.style.fontSize='200%';
+          checkToggle();
+          root.style.fontSize=scale+'%';
+        }
+        assert(byId('trace-page').offsetHeight<=byId('trace-angle').offsetHeight+2,'map field alignment');
+        reference.open=false;
+        byId('map-files').open=true;
+        assert(byId('map-export').offsetHeight>=44,'map export reachable');
+        byId('map-files').open=false;
+        auditControls('deferred map',width,scale);
+      }
+      assert(!failures.length,'deferred map controls '+failures.join(', '));
       byId('map-brush').click();
       const preview=byId('map-preview');
       await preview.decode();
@@ -2092,6 +2113,7 @@ PROBE = """
         clientX:bounds.left+bounds.width/2,clientY:bounds.top+bounds.height/2,bubbles:true}));
       assert(JSON.parse(readPreference(mapStorage)).items.length===1,'touch stamp');
       byId('map-undo').click();
+      byId('maps').hidden=true;
 
       // Exercise the real offline save path across independent documents.
       // The test server stays disconnected through both subsequent launches.
@@ -2109,6 +2131,7 @@ PROBE = """
 
       async function resumeOffline(width,height,expected) {
         const next=document.createElement('iframe');
+        next.style.cssText=frame.style.cssText;
         next.style.width=width+'px';
         next.style.height=height+'px';
         next.src='./index.html#assistant';

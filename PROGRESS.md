@@ -2,7 +2,12 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.1.1
+## Active queue · Builder 11.2-dev
+
+- [60 · Game night preparation](FEATURE_PARITY.md#game-night-preparation). Prioritize army selection, collection checks, printing and starting with the printed IDs. Map editing and campaign management are deferred. Work on develop only.
+- [Builder 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) shipped at 9ca37e19. Preserve private backups and the stable release.
+
+## Previous work
 
 - [Builder 11.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1) shipped at 45738b75, fingerprint 225b0bf82134. The owner accepted the remaining physical checks as limitations. Keep future changes on develop unless separately authorized.
 - Phase IV · Scenario detachment, release housekeeping and PR verification recovery. See [maintenance evidence](FEATURE_PARITY.md#phase-iv).
