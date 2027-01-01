@@ -54,7 +54,7 @@ function checkBackup(data) {
     }
   }
   for(const key of ['map','mapCheckpoint']) if(key in records) validateMap(records[key]);
-  if('workshop' in records) validateWorkshop(records.workshop);
+  if('workshop' in records) validateWorkshop(records.workshop,available);
   if('sessions' in records) validateSessions(records.sessions);
   for(const key of ['game','gameCheckpoint']) if(key in records) parseBattle(JSON.stringify(records[key]));
   for(const key of ['favorites','recent']) if(key in records)

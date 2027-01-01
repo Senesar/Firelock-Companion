@@ -1576,6 +1576,22 @@ PROBE = """
     control('map-new').click();
     control('map-use').click();
     assert(JSON.parse(readPreference(mapStorage)).items.length===3,'open map copy');
+    {
+      const before=state.roster, previousArmy=armySnapshot();
+      state.roster=new Map([['FED_INF_PLT-1',2]]);
+      control('work-name').value='Ready table';
+      control('map-save-setup').click();
+      assert(!control('map-open-setup').hidden,'paired map missing');
+      state.roster=before;
+      control('map-new').click();
+      control('map-open-setup').click();
+      await decide('Open map and army',false);
+      assert(state.roster===before&&!JSON.parse(readPreference(mapStorage)).items.length,'setup cancel');
+      control('map-open-setup').click();
+      await decide('Open map and army',true);
+      assert(state.roster.get('FED_INF_PLT-1')===2&&JSON.parse(readPreference(mapStorage)).items.length===3,'restore paired map');
+      applyArmyRecord(validateArmy(previousArmy));
+    }
     const scenarioFile=new DataTransfer();
     scenarioFile.items.add(new File([JSON.stringify(scenarioTable(byPreset.get('hackensack')))],'entry.json'));
     control('map-file').files=scenarioFile.files;
@@ -2051,6 +2067,16 @@ PROBE = """
       byId('map-brush').click();
       const preview=byId('map-preview');
       await preview.decode();
+      const width=preview.getBoundingClientRect().width;
+      const zoom=byId('map-zoom');
+      zoom.value='200';
+      zoom.dispatchEvent(new view.Event('change'));
+      assert(preview.getBoundingClientRect().width>1.9*width&&byId('map-viewport').scrollWidth>width,'zoomed table');
+      byId('map-pan').click();
+      assert(view.getComputedStyle(preview).pointerEvents==='none','pan protects terrain');
+      byId('map-pan').click();
+      zoom.value='100';
+      zoom.dispatchEvent(new view.Event('change'));
       const bounds=preview.getBoundingClientRect();
       preview.dispatchEvent(new view.PointerEvent('pointerdown',{pointerType:'touch',
         clientX:bounds.left+bounds.width/2,clientY:bounds.top+bounds.height/2,bubbles:true}));
