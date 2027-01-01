@@ -712,7 +712,7 @@ PROBE = """
       assert(!control('orders').open&&!panel.textContent.includes('PRIVATE-'),'private reload');
       assert(!control('play-controls').open&&!control('saved-sessions').childElementCount,'defer hidden library');
       const samples=JSON.parse(readPreference(libraryKey));
-      for(let i=0;i<21;i++) samples.push({name:'Batch '+i,archived:false,saved:i,game:newBattle(null,[])});
+      for(let i=0;i<21;i++) samples.push({name:'Batch '+i,archived:false,saved:Date.now()+i+1,game:newBattle(null,[])});
       assert(savePreference(libraryKey,JSON.stringify(samples)),'seed library');
       const libraryOpen=new Promise(done=>control('play-library').addEventListener('toggle',done,{once:true}));
       control('play-library').open=true;
@@ -722,6 +722,10 @@ PROBE = """
       if(!control('clear-session-filters').hidden) control('clear-session-filters').click();
       const visibleRows=()=>list.querySelector('.session-rows')?.querySelectorAll('.battle-row').length;
       assert(visibleRows()===20&&!list.textContent.includes('Final review'),'initial snapshot batch '+visibleRows());
+      control('session-order').value='old';
+      control('session-order').dispatchEvent(new Event('change'));
+      assert(list.textContent.includes('Final review')&&!list.textContent.includes('Batch 20'),'oldest snapshot batch');
+      control('clear-session-filters').click();
       list.querySelector('.session-rows > button').click();
       assert(visibleRows()>20&&list.textContent.includes('Final review'),'expand snapshot batch');
       for(const term of ['Batch','Final review']) {
