@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.2-dev
+
+60 · Focus on game night. Hide the map editor, remove its shortcuts and open Armies for old map bookmarks. Preserve saved maps and paired setups in backups. Scenario briefs retain physical table dimensions and source pages.
+
 ## Builder 11.1.1
 
 56–59 · Release on rules 0.9.8. The owner accepted unverified printer registration, tablet handoff, assistive technology and map scale as known limitations. No application changes since RC1. The three rules questions and four missing map sources remain open.

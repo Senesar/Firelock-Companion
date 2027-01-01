@@ -2,9 +2,15 @@
 
 [Download stable Builder 11.1.1 for offline play](https://github.com/Senesar/Firelock-Companion/releases/download/v11.1.1/Firelock_Builder_v11_1_1_Offline.zip).
 
-Builder 11.1.1 uses Firelock 198X rules 0.9.8. Open the [stable web app](https://senesar.github.io/Firelock-Companion/) and check the builder and rules in Settings. Use the [development preview](https://senesar.github.io/Firelock-Companion/development/) for testing. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+Builder 11.2-dev uses Firelock 198X rules 0.9.8. Open the [stable web app](https://senesar.github.io/Firelock-Companion/) and check the builder and rules in Settings. Use the [development preview](https://senesar.github.io/Firelock-Companion/development/) for testing. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
-[Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Maps](#maps) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+[Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
+
+## Prepare for game night
+
+Start in **Armies** to build or reopen a force, or choose **Scenarios** for a published roster. Check the collection before printing. In **Print**, review sheets and choose **Start with this layout** to keep the printed IDs. Return to an active game from Home.
+
+Map editing and campaign management are deferred in development. Existing maps and paired setups stay in private backups. To open them, use Builder 11.1.1 in a separate profile with a copy of your backup.
 
 ## Upgrading to Builder 11.1.1
 
@@ -228,60 +234,6 @@ After a score or turn change, focus stays on the action you used. When Undo or R
 
 <a id="map-workshop"></a>
 
-## Maps
-
-Select terrain to see its center beside the map. West, East, North and South move the selection by one snap interval, or ⅛ inch when snapping is off. Each tap moves the entire same-layer group and can be undone. Locked pieces prevent group movement. Choose **Edit selection** for detailed changes or **Back to map** to return.
-
-Choose table dimensions in inches or millimeters. Coordinates start at the top left of the playable area. Add an oval or rectangle, move it by dragging or editing the center coordinates, and set its height using the permitted values. FM 1-8X Appendix D supplies height and cover. Colors are illustrative. Check structure footprints and scenario deployment restrictions at the table.
-
-Print plotter PDFs at 100%. The default 72 × 48 inch play area requires 74 × 50 inches of paper including margins. Extra deployment depth extends both ends. Letter and A4 choose the orientation with fewer tiles. Trim at registration marks and match the quarter-inch overlap. Verify the one-inch bar before assembling.
-
-Save Project JSON to preserve both sides. SVG and PDF embed the visible map data for reimport. Opening one reconstructs the embedded project, so outside graphical edits are ignored. PNG exports just the playable field, capped at 8192 pixels per side and 32 megapixels. Keep a project file for editing. The browser retains one working map and one revision checkpoint per edition.
-
-### Tracing and conversion
-
-Under Maps, open Trace a reference or convert a PDF. Load a page, SVG, PNG, JPEG or WebP. Select the page and adjust rotation, zoom, opacity and offsets. The image stays local and is excluded from project and print files. Use a known distance to set scale. Pick a terrain type, choose Trace polygon, tap the outline and finish. Use a small snap interval or zero for fine detail. A trace accepts 3–256 points. Select Legend to print a separate Letter terrain key for visible layers.
-
-Save vector SVG preserves supported PDF paths at the page’s physical size. For pages using unsupported operators such as text or images, Save raster SVG embeds a rendered PNG. Inspect the result before printing, especially for unusual fonts and large scans. Imported references do not become editable terrain automatically.
-
-### Scenario tables and editing tools
-
-In Scenarios, choose a published preset and create a blank table to load its playable dimensions and page reference. Load the indicated map separately as a tracing reference. The custom scenario editor can copy the saved table name, revision and size into a draft. Share the actual map separately.
-
-Stamp terrain repeats the current settings at each tap. The grid shows snap intervals, skipping lines when very dense. Give pieces the same group name and visibility to move them together. Select a member as the alignment anchor. A locked member or out-of-bounds destination prevents the entire move. Red highlights the selection and blue outlines other group members. Neither appears in exports.
-
-Drag the sight ruler to list visible terrain crossed, height and entry distance from the starting point. Use the rules to resolve visibility. The ruler uses drawn boundaries, including polygon approximations for ovals.
-
-### Editable vector terrain
-
-Load an SVG or a supported vector PDF page in the tracing panel. Set rotation, zoom and offsets first. Automatic matching uses the Workshop palette. For other maps, select a source fill and a terrain class. Each import adds a single undoable batch to the currently selected visibility layer. Assign building heights after import. Check the result against the source, especially when it uses CSS, clipping, masks or nonstandard aspect ratios.
-
-Conversion handles filled rectangles, polygons, circles, ellipses and simple closed paths. Curves become sampled polygons. Open paths, compound paths, rounded rectangles, unsupported shapes and pieces extending outside the board require manual tracing. The reference overlay remains separate.
-
-### Checking scenario entry points
-
-Create a blank table from Scenarios and open Check deployment entry. Enter the group's initial point in inches from the top left. Published edges and distance limits are checked before movement. Diagram-only placements, unit footprints, reserves and special exceptions remain manual. The scenario association survives renaming, saving and reopening the project. Existing unlinked maps remain unlinked.
-
-### Saved maps and terrain stamps
-
-Use **Fit width** to fill the available space or **Fit table** to see the whole battlefield. On wide screens **Full width** moves the inspector below the map. **Terrain tools** jumps to the inspector. Zoom up to 300% and switch on **Pan** to scroll without editing. Switch Pan off to edit again. Preview zoom leaves print scale unchanged.
-
-Under **Maps and stamps**, choose **Save map with army** to keep the current force and applied map together in a named private setup. **Open map and army** replaces both after confirmation and repacks the sheets. Map undo only affects the map. To keep the current army, use **Open map or place stamp** instead. The backup summary lists the number of maps with armies. Setups travel in full backups and exclude temporary scenario links, printed IDs, active games and reference files.
-
-Apply edits first, then open Maps and stamps. Save a named copy for each version you want to keep. Autosave updates the working map only. Opening a copy starts in Public view. Backups include saved copies and all private layers. Reference images stay separate.
-
-Select a piece and save a stamp to reuse its geometry and terrain settings. Set center X and Y before placing it on the visible layer. Use Stamp terrain for repeated placement. To reshape a traced piece, select an unlocked polygon, expand Edit polygon points and move, insert or remove a point. Undo reverses individual edits.
-
-For a published scenario table, open Check deployment entry and turn on the entry guide. Tap near an edge to snap the point to it. Pink guides stay in the editor. To print red ticks, choose the edge and distance in Table size and print guides and apply dimensions.
-
-### Measured deployment guides
-
-Open **Check deployment entry** on a scenario map. Use the marked road or river limits from your table. Enter inches from the west for horizontal edges or from the north for the west edge. Tabchak uses the selected Gray entry point to show a 28-inch exclusion for Blue group 1. Verify the nearest point of the structure. The guide stays out of exports.
-
-### Drawing a polygon by measurement
-
-Choose **Trace polygon**. Enter X from the west and Y from the north in the current table units, then select **Add point**. Typed positions bypass the snap grid. Tap the map to mix in snapped points. **Finish polygon** joins the last point to the first.
-
 ## Storage and backups
 
 ### Hosted offline access
@@ -327,10 +279,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_1_1_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_1_1_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_2-dev_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_2-dev_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_1_1_Offline.html
+    node test.cjs check/Firelock_Builder_v11_2-dev_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

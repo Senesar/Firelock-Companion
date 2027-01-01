@@ -35,7 +35,6 @@
     <a id="nav-print" href="#print">Print</a>
     <a id="nav-assistant" href="#assistant">Play</a>
     <a id="nav-reference" href="#reference">Reference</a>
-    <a id="nav-maps" href="#maps">Maps</a>
   </div>
   <div class="workspace-utilities" role="group" aria-label="Tools">
     <a id="nav-settings" href="#settings">Settings</a>
@@ -72,7 +71,6 @@
     <section class="panel" id="home-table"><h2>Play</h2><p id="home-game"></p><a class="button primary" id="home-game-link" href="#assistant">Open table</a>
       <button type="button" class="button" id="home-layout" hidden>Start with this layout</button>
     </section>
-    <section class="panel"><h2>Maps</h2><p id="home-map"></p><a class="button" id="home-map-link" href="#maps">Open editor</a></section>
     <section class="panel"><h2>Scenarios</h2><p>Review the briefing and choose your forces.</p><a class="button" href="#scenarios">Choose scenario</a></section>
 
     <section class="panel"><h2>Reference</h2><p>Look up a rule or resolve a volley.</p><a class="button" href="#reference">Open field manual</a></section>
@@ -119,7 +117,7 @@
 <p>Installing a shortcut and saving artwork are separate steps. Browser storage can be cleared. Export important games and maps before clearing site data.</p>
 </section>
 <section class="panel backup-panel"><h2>Backup and recovery</h2>
-<p>Save this edition’s armies, scenarios, games, maps and paired setups before switching browsers or opening the standalone HTML. The backup also includes your collection, bookmarks, printer profiles and settings.</p>
+<p>Save your armies, scenarios and games before switching browsers or opening the standalone HTML. Backups include your collection, bookmarks, printer profiles, settings and previously saved maps and setups.</p>
 <p class="backup-warning"><strong>Private file.</strong> Includes both sides’ orders and hidden units. Save drafts first. Temporary print layouts, reference images and offline downloads are excluded.</p>
 <button class="button primary" id="backup-export">Download private backup</button>
 <h3>Restore a backup</h3>
@@ -244,6 +242,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div></div>
 <section class="panel" id="profiles"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print → Sheets to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
+<!-- Deferred editor. Keep its controls isolated from active workspaces. -->
+<button class="button" id="map-scenario" hidden>Open map</button>
 <div class="map-heading"><h1>Maps</h1>
 <label>Zoom <select id="map-zoom"><option value="100">Fit width</option><option value="table">Fit table</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select></label>
 <label class="export-option"><input type="checkbox" id="map-pan">Pan</label>
@@ -395,7 +395,6 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button class="button" id="load-preset" type="button" disabled>Edit forces<small>Open in Army Builder</small></button>
 <button class="button" id="print-mission">Load for printing<small>Prepare sheets and a briefing before play</small></button>
 <button class="button primary" id="start-mission">Start scenario<small>Play now with new blind IDs</small></button>
-<button class="button" id="map-scenario">Open map<small>Start a blank table at the published size</small></button>
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print → Sheets</a>.</p>
 <button type="button" class="button" id="clear-preview" hidden>Clear preview</button>
@@ -403,7 +402,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <section class="panel mission-editor"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
-<button class="button" id="link-table">Use current map name and dimensions</button>
+<button class="button" id="link-table" hidden>Use current map name and dimensions</button>
 <div id="mission-fields"></div>
 <button id="save-mission" class="button primary">Save as new scenario</button>
 <label class="export-option"><input type="checkbox" id="share-orders">Include private orders in export</label>

@@ -2894,6 +2894,8 @@ async function runTests() {
   assert.equal(publicTable.items[0].group, "Woods");
   control("preset").value = "hackensack";
   control("preset-side").value = "both";
+  // Exercise deferred map compatibility without mounting the editor at startup.
+  initializeMaps();
   await control("map-scenario").click();
   assert.equal(location.hash, "#maps");
   assert.equal(JSON.parse(readPreference(mapStorage)).width, 72);

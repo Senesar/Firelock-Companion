@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Game night preparation
+
+60 · G03, H01, S01, M01–M08 · D03, D05, D09. Six primary destinations. Test old map bookmarks, desktop and compact navigation, scenario selection, private backups and isolated legacy editor fixtures. Map rows below describe retained compatibility, outside active navigation.
+
 ## Builder 11.1.1 release
 
 56–59 · G06, G08 · D09, D11. [RC1 regression](https://github.com/Senesar/Firelock-Companion/actions/runs/53197701524) and sample 11.1 backup restoration passed. No reported issue required a runtime change. Verify Settings, package identity, backup rollback and release checks on the final revision. The owner approved production and accepted the pending [physical and assistive checks](TESTING.md#builder-1111-rc1-acceptance) as known limitations. Retain 45738b75 and the original backups for rollback.
@@ -158,10 +162,10 @@ V11-02 · 2026-12-29 · Inventory of [v10 source at 7dc820c](https://github.com/
 
 ## Routes and consolidation
 
-- Retain #home, #builder, #print, #sheet-panel, #scenarios, #assistant, #reference, #maps and #settings. Exercise links, picker, back and forward, no hash and an unknown hash. The current fallback opens the builder. #print and #sheet-panel select sheets. Tokens are a builder tab.
+- Retain #home, #builder, #print, #sheet-panel, #scenarios, #assistant, #reference and #settings. Redirect #maps to #builder. Exercise links, picker, back and forward, no hash and an unknown hash. The current fallback opens the builder. #print and #sheet-panel select sheets. Tokens are a builder tab.
 - Home resumes existing objects. Armies owns force selection and Print consumes the same roster and placement IDs. No second editable army model. Keep the scenario route as a launch point even when actions appear in several destinations.
 - Play owns the active game and private information. Reference owns shared rules data. Reuse public lookups inside Play without navigating away or showing the current army to opponents. Settings, offline access and recovery remain global utilities.
-- Combine duplicate entry paths only after replacement tests pass. Existing map editing stays available while new work prioritizes preparation and printing. Retain all ten links without IDs (including the brand link) and the cancel button in the confirmation dialog.
+- Combine duplicate entry paths only after replacement tests pass. Keep the brand link and the cancel button in the confirmation dialog.
 
 ## Feature checks
 
@@ -172,9 +176,9 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | G01 | Shell | Skip navigation, storage indicator, rules version · `skip-workspace` | interface, startup | Switch routing and edition with keyboard, reload and retain old deep links |
 | A01 | Armies | QR dialog · `army-qr-close` | army-qr | Close with keyboard and recover focus |
 | G02 | Global | Public lookup, category refinement and paging · `find-refine` | quick-find | Search and reset from every destination. Private names and inactive expansion content stay absent |
-| G03 | Shell | Compact picker and route links · `route-picker` | interface | Check hash navigation, back, forward, active label, overflow and sticky focus clearance |
+| [G03](#game-night-preparation) | Shell | Compact picker and route links · `route-picker` | interface | Check hash navigation, back, forward, active label, overflow and sticky focus clearance |
 | G04 | Global | Confirmation dialog · `accept` | interface | Cancel replacement and confirm original selection is intact |
-| H01 | Home | First game guide, resume, recent armies, map and table · `home-game-link` | interface | Resume each from a populated store, then repeat with no saves |
+| [H01](#game-night-preparation) | Home | First game guide, resume, recent armies and table · `home-game-link` | interface | Resume each from a populated store, then repeat with no saves |
 | G05 | Settings | Install, cache, repair and update · `pack-save` | offline, sw, assets | Disconnect after saving, reopen, recover missing artwork and update without deleting saves |
 | [G06](#development-readiness) | Settings | Local export, integrity, staging and undo · `backup-export` | backup, storage | Restore the v10 fixture, reject bad or stale writes and undo a restore |
 | G07 | Settings | Appearance, scale, motion and fullscreen · `theme` | interface | Reload all legacy preferences including 115 and 130 percent and check keyboard access |
@@ -195,7 +199,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | [M06](#map-preparation) | Maps | History, grid, measurements, brush, trace, vertices and positioning · `map-undo` | map-editor, map-tools | Place by touch and coordinates, cancel trace, undo and redo |
 | [M07](#map-preparation) | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
 | M08 | Maps | Output review, revisions, restore, import and exports · `map-format` | map-output, map-import | Compare actual-scale, tiled and digital formats. Import a prior project and restore its checkpoint |
-| [S01](#history-and-discovery) | Home / Armies / Print / Play / Maps | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
+| [S01](#history-and-discovery) | Home / Armies / Print / Play | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
 | S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders |
 | A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views |
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |

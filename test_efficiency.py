@@ -12,7 +12,7 @@ class EfficiencyTests(unittest.TestCase):
     def test_selection(self):
         self.assertEqual(plan({'src/style.css'}), (ROUTES, False))
         self.assertEqual(plan({'src/dashboard.js'}), (['scenarios', 'assistant'], True))
-        self.assertEqual(plan({'src/map-editor.js'}), (['maps'], True))
+        self.assertEqual(plan({'src/map-editor.js'}), (['scenarios'], True))
         self.assertEqual(plan({'src/catalog.js'}), (['builder', 'print'], True))
         for shared in ('src/interface.js', 'unknown', 'src/style.css'):
             self.assertEqual(plan({'src/catalog.js', shared}), (ROUTES, True))
