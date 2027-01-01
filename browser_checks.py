@@ -1684,12 +1684,14 @@ PROBE = """
       control('pack-stop').click();
       await waitFor(()=>!control('pack-save').disabled,10,'pause offline save');
       assert(control('pack-stop').hidden&&control('pack-save').textContent==='Resume download','pause feedback');
-      control('pack-save').click();
-      await waitFor(()=>!control('pack-save').disabled,180,'offline save');
-      assert(control('pack-progress').hidden,'download completion');
-      assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
       const paths=JSON.parse(control('pack-files').textContent);
       const cache=await caches.open('firelock-pack:'+new URL('./',location.href).href);
+      await cache.put(paths[0],new Response('partial'));
+      control('pack-save').click();
+      await waitFor(()=>!control('pack-save').disabled,180,'offline save');
+      assert((await fileDigest(await (await cache.match(paths[0])).arrayBuffer())).startsWith(paths[0].slice(7,31)),'resume verified incomplete cache');
+      assert(control('pack-progress').hidden,'download completion');
+      assert(control('pack-badge').textContent==='Offline ready',control('pack-status').textContent);
       assert((await cache.keys()).length>=paths.length+4,'incomplete cache');
       // A stale entry can exist even though the file count is correct.
       // Exercise the real worker, then prove the repaired decoder works offline.

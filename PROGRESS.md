@@ -9,7 +9,8 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 - [44–45](FEATURE_PARITY.md#saved-army-readiness) · Check saved revisions against the collection and sort the library.
 - [46–47](FEATURE_PARITY.md#history-and-discovery) · Snapshot history and scenario search.
 - [48–49](FEATURE_PARITY.md#map-preparation) · Paired setups and map sizing.
-- [50–51](FEATURE_PARITY.md#workspace-layout) · Reference layout, live table controls and print preview. Next review performance and compatibility (52–53).
+- [50–51](FEATURE_PARITY.md#workspace-layout) · Reference layout, live table controls and print preview.
+- [52–55](FEATURE_PARITY.md#development-readiness) · Development readiness review. Keep 11.1.1-dev on develop pending candidate selection, physical review and separate production approval.
 - Keep [A02–A04](AUDIT.md) advisory and four missing map sources pending. Physical tablet, printer, assistive technology and map checks remain open. Defer new keyboard navigation.
 
 ## Delivery and evidence

@@ -25,15 +25,25 @@ function matchesSession(item,query,progress) {
   return !term||[item.name,game.title,...game.names].some(value=>value.toLowerCase().includes(term));
 }
 
+// Sort a view once per library change. Keep the original storage order and
+// game objects intact so actions still target the selected snapshot.
+function sessionTimeline(records) {
+  return records.slice().sort((a,b)=>a.saved-b.saved);
+}
+
 function initializeSessions() {
   const panel=control('saved-sessions'),status=control('library-status');
   const name=control('session-name');
   const search=control('session-search'),progress=control('session-progress');
   const order=control('session-order'), count=control('session-count');
-  let raw,records;
+  let raw,records,timeline;
+  function setRecords(next) {
+    timeline=sessionTimeline(next);
+    records=next;
+  }
   function read() {
     raw=readStored('firelock.'+libraryKey);
-    records=validateSessions(JSON.parse(raw??'[]'));
+    setRecords(validateSessions(JSON.parse(raw??'[]')));
   }
   function commit(next) {
     try {
@@ -43,7 +53,7 @@ function initializeSessions() {
       validateSessionHeaders(next);
       const value=JSON.stringify(next);
       if(!savePreference(libraryKey,value)) throw Error('Save failed. Existing sessions retained.');
-      raw=value;records=next;name.value='';render();status.textContent='Library saved.';
+      raw=value;setRecords(next);name.value='';render();status.textContent='Library saved.';
     } catch(error) {status.textContent=error.message;}
   }
   function copy(game) {
@@ -57,20 +67,24 @@ function initializeSessions() {
   const batchSize=20;
   function render() {
     panel.replaceChildren();
-    const shown=records.filter(item=>matchesSession(item,search.value,progress.value));
-    // Each record is a snapshot. Several may describe the same game.
-    const finished=shown.filter(item=>item.game.board.result).length;
+    const active=[], archivedRows=[];
+    let finished=0;
+    for(const item of timeline) {
+      if(!matchesSession(item,search.value,progress.value)) continue;
+      (item.archived?archivedRows:active).push(item);
+      if(item.game.board.result) finished++;
+    }
+    const shown=active.length+archivedRows.length;
     count.hidden=control('session-filters').hidden=!records.length;
-    count.textContent=shown.length+' of '+records.length+' snapshots · '+finished+' finished · '+(shown.length-finished)+' in progress · '+shown.filter(item=>item.archived).length+' archived';
-    shown.sort((a,b)=>a.saved-b.saved);
-    if(order.value==='old') shown.reverse();
+    count.textContent=shown+' of '+records.length+' snapshots · '+finished+' finished · '+(shown-finished)+' in progress · '+archivedRows.length+' archived';
     control('clear-session-filters').hidden=!records.length||(!search.value&&!progress.value&&!order.value);
     if(!records.length) {
       search.value=progress.value=order.value='';
       panel.append(element('p','','No snapshots yet. Open a game, enter a session name and choose Save snapshot.'));
-    } else if(!shown.length) panel.append(element('p','','No matching sessions. Try another name or clear the filters.'));
+    } else if(!shown) panel.append(element('p','','No matching sessions. Try another name or clear the filters.'));
     for(const archived of [false,true]) {
-      const group=shown.filter(item=>item.archived===archived);
+      const group=archived?archivedRows:active;
+      if(order.value==='old') group.reverse();
       if(!group.length) continue;
       panel.append(element('h3','',archived?'Archived':'Saved sessions'));
       // Search the entire library, then mount only the first matching

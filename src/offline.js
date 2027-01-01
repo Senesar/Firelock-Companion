@@ -20,7 +20,9 @@ async function fetchPack(summary=false,signal) {
 const installAssets=['manifest.webmanifest','field-192.png','field-512.png'];
 async function savePack(cache,pack,url,progress,verifyExisting=false,signal) {
   const index=await fetch(url('index.html'),{cache:'no-store',signal});
-  if(!index.ok||await fileDigest(await index.clone().arrayBuffer())!==pack.sha256)
+  // Publish the exact bytes verified here, without buffering a second stream.
+  const body=index.ok?await index.arrayBuffer():null;
+  if(!body||await fileDigest(body)!==pack.sha256)
     throw Error('The hosted page changed. Check for updates and retry.');
   const existing=new Set((await cache.keys()).map(r=>r.url));
   const pending=pack.paths.filter(path=>verifyExisting||!existing.has(url(path)));
@@ -68,7 +70,6 @@ async function savePack(cache,pack,url,progress,verifyExisting=false,signal) {
   const headers=new Headers(index.headers);
   for(const name of ['content-encoding','content-length','vary']) headers.delete(name);
   headers.set('X-Firelock-Revision',pack.revision);
-  const body=await index.arrayBuffer();
   if(signal?.aborted) throw new DOMException('Download paused.','AbortError');
   await cache.put(url('index.html'),new Response(body,{headers}));
 }
@@ -119,6 +120,12 @@ async function initializeOffline() {
     const ready=Boolean(revision)&&[...JSON.parse(control('pack-files').textContent),...installAssets].every(path=>keys.has(url(path)));
     displayState(ready);
     say(ready?'This browser has the complete download.':('Save the page and artwork before disconnecting. '+meta.dataset.size+' MB.'));
+    if(!ready&&keys.size) {
+      badge.textContent='Incomplete';
+      save.textContent='Resume download';
+      remove.hidden=false;
+      say('Offline files are incomplete. Resume to verify saved files or remove them to free space.');
+    }
     if(ready&&navigator.onLine) await checkRelease(true);
   }
   async function checkRelease(silent=false) {
@@ -163,18 +170,20 @@ async function initializeOffline() {
     say('Checking files…');
     try {
       const pack=await fetchPack(false,transfer.signal);
-      const repair=Boolean(await cache.match(url('index.html')));
+      // A partial download may have assets but no committed index.
+      const repair=!remove.hidden;
       await savePack(cache,pack,url,(n,total)=>{
         if(n%10!==0&&n!==total) return;
         progress.max=total;
         progress.value=n;
         say((repair?'Checking ':'Saving ')+n+' of '+total+' files…');
-      },repair,transfer.signal);
+      },true,transfer.signal);
       displayState(true);
       reload.hidden=pack.revision===meta.content;
       say(reload.hidden?'Download complete. You can close and reopen the page offline.':'Update saved. Reload after play to switch builds.');
     } catch(error) {
       const paused=transfer.signal.aborted;
+      remove.hidden=!(await cache.keys().catch(()=>[])).length;
       badge.textContent=paused?'Paused':'Check download';
       save.textContent=paused?'Resume download':'Retry download';
       const reason=error.name==='QuotaExceededError'?'Storage full. Back up games and free space before retrying.':error.message;
