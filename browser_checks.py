@@ -559,6 +559,9 @@ PROBE = """
       control('session-progress').value='finished';
       control('session-progress').dispatchEvent(new Event('change'));
       assert(sessions.textContent.includes('Final review')&&!sessions.textContent.includes('Mid-fire'),'game progress filter');
+      assert(control('session-count').textContent.includes('0 in progress'),'filtered history totals');
+      control('session-order').value='old';
+      control('session-order').dispatchEvent(new Event('change'));
       sessions.querySelector('details').open=true;
       for(let i=0;i<40&&!sessions.querySelector('textarea');i++) await new Promise(done=>setTimeout(done,25));
       assert(sessions.querySelector('textarea').value===summary.value,'saved recap differs');
@@ -943,6 +946,11 @@ PROBE = """
       const type=value=>{query.value=value;query.dispatchEvent(new Event('input'));};
       const key=value=>query.dispatchEvent(new KeyboardEvent('keydown',{key:value,cancelable:true}));
       assert(!select.offsetHeight&&trigger.offsetHeight&&trigger.textContent==='Sample sheet 0','one type picker');
+      control('preset-search-options').click();
+      type('72x48 river');
+      assert(list.children.length===1&&list.textContent.includes('72 × 48'),'scenario terrain and dimensions');
+      dialog.close();
+      await new Promise(done=>setTimeout(done,30));
       trigger.focus();
       trigger.click();
       assert(dialog.open && document.activeElement===query && list.children.length===30,'choice initial batch');

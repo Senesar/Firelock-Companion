@@ -94,6 +94,8 @@ In Rules Reference, select a chart cell or enter S and T. Use physical dice in h
 
 A failed game replacement keeps the current army and sheet placement. Confirm before replacing edited drafts or clearing pasted scenario text.
 
+Search scenarios by title, force name, table dimensions (for example 72x48) or published terrain notes. Choose a table size to narrow results. In Play, sort saved snapshots by date within active and archived groups. Counts reflect matching snapshots, including multiple saves of the same game.
+
 In Scenarios, copy a preset into the editor or enter one army per side. Automatic copy uses the matching side or the main force when it is the only force. Select a specific source to copy a different force and its point limit. Use 1–999 rounds, or leave the limit blank for open play. Put conditional endings in Objectives. Editing the draft clears its generated package. Save creates a new local entry. If another tab has changed the library, export the draft before reloading. A session-only draft needs to be saved again or exported before closing. Export to text creates a portable package for the same edition. Private notes are omitted unless selected. Local storage is shared by users of the same browser profile and is not encrypted. Maps are references to separate files. Start scenario loads the selected forces and opens the briefing.
 
 ### Tap to move
