@@ -42,7 +42,11 @@ Under **Library**, sort by army name, folder or latest save. Choose a saved army
 
 The collection review puts the largest shortages first. Select **Only shortages and unknown counts** to hide groups already covered.
 
-Under Army list, expand **Compare with collection** to review recorded quantities across both forces. A blank count is unknown. Enter zero for a known shortage. These counts are private and do not change points or print quantities. Reduced artwork hides decorative Army backgrounds.
+Use **Army list → Manage army → Sort each force** to order the rows by category, unit name, points or quantity. Sorting leaves sheet positions and printed IDs alone.
+
+Expand **Collection and packing list** to review recorded quantities across both forces. A blank count is unknown. Enter zero for a known shortage. These counts are private and do not change points or print quantities. Reduced artwork hides decorative Army backgrounds.
+
+Check off a unit group when you have packed the quantities shown for both sides. Changing a group’s quantity, side or variant clears its check. **Download list** saves the full private checklist, even when only shortages are visible. Blinds, proxies and tokens need a separate check. Packing marks are local to this browser and excluded from backups and saved revisions. Use **Reset checks** before packing for another night.
 
 Open Profile & collection to compare two units, mark favorites or record owned counts. Tactical tags and categories are search aids, not official classifications. Check the cited manual for restrictions. Hama and New Constitution use supplied unofficial 0.9.7 material.
 

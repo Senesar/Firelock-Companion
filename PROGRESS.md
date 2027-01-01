@@ -4,6 +4,7 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 
 ## Active queue · Builder 11.2-dev
 
+- [61–62 · Force sorting and packing](FEATURE_PARITY.md#army-packing). Next address printed ID continuity (63), setup (64) and handoffs (65).
 - [60 · Game night preparation](FEATURE_PARITY.md#game-night-preparation). Prioritize army selection, collection checks, printing and starting with the printed IDs. Map editing and campaign management are deferred. Work on develop only.
 - [Builder 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) shipped at 9ca37e19. Preserve private backups and the stable release.
 

@@ -306,3 +306,11 @@ function initializeInterface() {
   });
   showView();
 }
+
+function downloadTextFile(filename,text) {
+  const link=element('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  link.download=filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}

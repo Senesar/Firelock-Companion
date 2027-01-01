@@ -1236,6 +1236,13 @@ PROBE = """
       const bundled=sampleTile.profile.illustrationUrl;
       assert(armyBackground(sampleTile)===bundled&&armyBackground({})===catalog.find(t=>t.name==='Riflemen').profile.illustrationUrl,'Army backdrops');
       const both=new Map([['blue:'+sampleTile.id,2],['gray:'+sampleTile.id,1]]);
+      const shared=inventoryReview(both,{[sampleTile.groupId]:2})[0];
+      assert(shared.short===1&&shared.count===3&&shared.line.includes('BLUFOR × 2 · GRAYFOR × 1'),'packing split');
+      const reversed=new Map([...both].reverse());
+      assert(inventoryReview(reversed,{})[0].key===shared.key,'order changed packing');
+      reversed.set('blue:'+sampleTile.id,1);
+      reversed.set('gray:'+sampleTile.id,2);
+      assert(inventoryReview(reversed,{})[0].key!==shared.key,'changed allocation kept packing');
       assert(inventoryReview(both,{})[0].unknown&&inventoryReview(both,{[sampleTile.groupId]:0})[0].short===3&&
         inventoryReview(both,{[sampleTile.groupId]:3})[0].line.includes('covered'),'shared collection');
       assert(bundled?.endsWith('.webp') && unitIllustration(sampleTile)===bundled &&

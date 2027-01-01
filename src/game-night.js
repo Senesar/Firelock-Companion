@@ -183,11 +183,7 @@ function postgameSummary(table) {
     }
   });
   battleButton(box,'Download summary',()=>{
-    const link=element('a');
-    link.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
-    link.download='Firelock-Result-'+new Date().toISOString().replace(/[.:]/g,'-')+'.txt';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    downloadTextFile('Firelock-Result-'+new Date().toISOString().replace(/[.:]/g,'-')+'.txt',text);
   });
   box.append(status);
   return box;
