@@ -1411,6 +1411,14 @@ PROBE = """
     renderSheet();
     control('print-preview-tab').click();
     checkPager('sheet');
+    {
+      const paper=control('paper-preview'), frame=control('preview-area'), pages=state.pages;
+      const initial=paper.offsetWidth;
+      control('sheet-width').click();
+      assert(paper.offsetWidth>=initial&&paper.offsetWidth>=frame.clientWidth-40&&state.pages===pages,'sheet width preview');
+      control('sheet-width').click();
+      assert(paper.offsetWidth===initial,'restore sheet fit');
+    }
     const strip=control('targets');
     assert(strip.querySelectorAll('[tabindex="0"]').length===1,'single sheet tab stop');
     for(const [key,index] of [['End',state.pages.length-1],['Home',0],['ArrowRight',1],['ArrowLeft',0]]) {

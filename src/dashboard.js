@@ -690,6 +690,9 @@ function initializeDashboard() {
   window.addEventListener('pagehide',()=>{hideOrders(); if(battle) persistBattle(true);});
   const full=control('table-full');
   full.hidden=!document.fullscreenEnabled;
+  document.addEventListener('fullscreenchange',()=>{
+    full.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';
+  });
   full.addEventListener('click',async()=>{
     try {
       if(document.fullscreenElement) await document.exitFullscreen();

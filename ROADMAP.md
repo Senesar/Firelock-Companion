@@ -6,7 +6,8 @@
 - 44–45 · [Saved army readiness and sorting](FEATURE_PARITY.md#saved-army-readiness).
 - 46–47 · [History and discovery](FEATURE_PARITY.md#history-and-discovery).
 - 48–49 · [Reusable setups and saved maps](FEATURE_PARITY.md#map-preparation).
-- 50–55 · Refine references and tablet use, verify performance and compatibility, then prepare a separately approved release.
+- 50–51 · [Reference and tablet workspaces](FEATURE_PARITY.md#workspace-layout).
+- 52–55 · Verify performance and compatibility, then prepare a separately approved release.
 
 ## TACOM 198X v11.0 migration
 

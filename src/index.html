@@ -146,8 +146,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button type="button" class="button" id="game-night" aria-pressed="false">Game Night</button>
 <button type="button" class="button" id="teach-game" aria-pressed="false">Teaching</button>
 <button type="button" class="button" id="night-rules" aria-haspopup="dialog">Rules &amp; dice</button>
+<button type="button" class="button" id="table-full">Fullscreen</button>
 <strong id="elapsed"></strong>
-<details class="display-options" id="table-display"><summary>Display</summary><div class="battle-row"><button class="button" id="table-full">Toggle fullscreen</button>
+<details class="display-options" id="table-display"><summary>Display</summary><div class="battle-row">
 <button class="button" id="keep-awake">Keep awake</button>
 <label class="export-option"><input type="checkbox" id="announce">Announce phases</label></div><p id="seat-times" hidden></p></details></div>
 </div>
@@ -213,11 +214,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button type="button" class="button" id="ref-profiles" aria-controls="profiles" aria-pressed="false">Army</button>
 </div>
 <div id="reference-dock"><div id="reference-tools">
-<section class="panel" id="manual"><h2>Field manual</h2>
+<section class="panel" id="manual"><div class="rule-controls"><h2>Field manual</h2>
 <div class="army-fields"><label>Search rules <input type="search" id="lookup" placeholder="Ability, term or page"></label>
 <label>Show <select id="rule-filter"><option>All</option><option>Favorites</option><option>Recent</option></select></label></div>
 <p>Selected FM 1-8X summaries and clarifications. No separate errata loaded.</p>
-<p id="rule-count" role="status"></p><button class="button" id="rule-reset" hidden>Show all rules</button><div id="results"></div></section>
+<p id="rule-count" role="status"></p><button class="button" id="rule-reset" hidden>Show all rules</button></div><div id="results"></div></section>
 <section class="panel" id="volley"><h2>Resolve a volley</h2>
 <p>Use one weapon and target per roll. Check arc, range and target eligibility first. Enter the applicable strength, facing toughness and moving or stationary accuracy. Separate rear hits from indirect fire. See FM 1-8X pp. 36–40, 49, 76–81 and 88.</p>
 <p>Second strength applies at half range. For Shaped Charge it applies only against infantry unless desanting. Fresh squad and desanting both imply infantry. For variable strength, resolve each hit separately and roll strength for Air-Filling misses too.</p>
@@ -552,6 +553,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <div id="paper-preview" role="group" aria-label="Print sheet preview" class="paper"></div>
       </div>
         <div class="placement-tools">
+        <label class="export-option"><input type="checkbox" id="sheet-width" aria-controls="preview-area">Fit width</label>
         <label class="export-option"><input type="checkbox" id="tap-move">Tap to move</label>
         <button class="button" id="placement-undo" disabled>Undo move</button>
         <button class="button" id="placement-redo" disabled>Redo move</button>
