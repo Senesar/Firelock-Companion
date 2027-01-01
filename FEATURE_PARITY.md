@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Workspace layout
+
+50–51 · R01, R03, P02, T01 · D05, D07, D11. Reference places search beside the rules on wider screens. Play exposes fullscreen directly where supported. Print checks exercise Fit width and return to whole-sheet preview without replacing pages. Check all routes for overflow at phone, tablet and desktop sizes. Physical device checks pending.
+
 ## Map preparation
 
 48–49 · M01, M06, M07, A04 · D03, D09, D11. Maps and stamps keeps an optional army beside a project, outside public map output. The browser probes cover cancellation, paired restore, zoom, pan protection and touch placement. Physical device and output scale checks remain pending.
@@ -163,13 +167,13 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | G06 | Settings | Local export, integrity, staging and undo · `backup-export` | backup, storage | Restore the v10 fixture, reject bad or stale writes and undo a restore |
 | G07 | Settings | Appearance, scale, motion and fullscreen · `theme` | interface | Reload all legacy preferences including 115 and 130 percent and check keyboard access |
 | P01 | Play | Failed writes and rescue · `retry-table` | session, dashboard | Simulate quota failure, rescue a file, retry, reopen the last valid table |
-| P02 | Play | Teaching, shared scoreboard, clocks, wake lock, speech, fullscreen · `game-night` | game-night, dashboard, players | Score, pass and undo after cached restart. Check unsupported device fallbacks and turn privacy |
+| [P02](#workspace-layout) | Play | Teaching, shared scoreboard, clocks, wake lock, speech, fullscreen · `game-night` | game-night, dashboard, players | Score, pass and undo after cached restart. Check unsupported device fallbacks and turn privacy |
 | P03 | Play | At-table manual, volley and chart · `close-table-rules` | dashboard, reference | Return to the same game. Hide private orders, side profiles and secret IDs |
 | P04 | Play | Open or selected forces, checkpoints and file transfer · `empty-table` | session, session-library | Cancel replacement, export, reload and check round, order and undo stacks |
 | [P05](#history-and-discovery) | Play | Named game library, progress filters and revisions · `session-name` | session-library | Save two sessions, filter, reopen one and leave the other intact |
-| R01 | Reference | Return path, rule search, favorites, history and linked profiles · `return-table` | reference | Open from Play and return. Verify rule source and expansion scope |
+| [R01](#workspace-layout) | Reference | Return path, rule search, favorites, history and linked profiles · `return-table` | reference | Open from Play and return. Verify rule source and expansion scope |
 | R02 | Reference | Volley inputs, physical and digital resolution · `clear-volley` | combat | Repeat a fixed physical roll, reset and exercise expansion roll order |
-| R03 | Reference | Kill table, modifiers, cursor and download · `chart-strength` | combat, reference | Compare known strength and toughness cases and confirm download works offline |
+| [R03](#workspace-layout) | Reference | Kill table, modifiers, cursor and download · `chart-strength` | combat, reference | Compare known strength and toughness cases and confirm download works offline |
 | R04 | Reference | Current army cards and weapon search · `profile-search` | reference, force-rules | Inspect weapon text and return without exposing the private army through public lookup |
 | [M01](#map-preparation) | Maps | Projects, stamps and reuse · `work-name` | map-tools, map-model | Save, apply and remove a named copy, checking project isolation |
 | M02 | Maps | Dimensions, margin, deployment marks and new board · `map-apply` | map-model, map-editor | Start a 72 × 48 table, resize and verify physical coordinates |
@@ -186,7 +190,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | [A04](#saved-army-readiness) | Armies | [Map setups](#map-preparation) ·  Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
 | [A06](#saved-army-readiness) | Armies | Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
-| T01 | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |
+| [T01](#workspace-layout) | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |
 | T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
 | T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |
 | T04 | Print | Profiles, ink, offsets, numbering, registration and calibration · `printer` | workshop, cutting | Save and reload settings. Measure physical marks on both stocks |

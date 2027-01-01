@@ -296,7 +296,7 @@ function renderSheet() {
     display = state.orientation === 'portrait' ? { width: w, height: h } : { width: h, height: w };
   }
   preview.style.aspectRatio = `${display.width} / ${display.height}`;
-  preview.style.width = `min(100%, calc(var(--sheet-height, 350px) * ${display.width / display.height}))`;
+  preview.style.width = `var(--preview-width, min(100%, calc(var(--sheet-height, 350px) * ${display.width / display.height})))`;
   const boundary = element('div', 'print-boundary');
   positionOnSheet(boundary, display, PaperLayouts.margin, PaperLayouts.margin,
     display.width - 2 * PaperLayouts.margin, display.height - PaperLayouts.margin - PaperLayouts.bottomMargin);

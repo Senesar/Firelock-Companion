@@ -2,6 +2,10 @@
 
 ## Builder 11.1.1-dev
 
+50 · Reduce page margins and place rule filters beside results on larger screens.
+
+51 · Access fullscreen directly during Play and use Fit width to inspect a print sheet without changing its output.
+
 48 · Save a private army with a map and reopen both together.
 
 49 · Give Maps more room, move the preview above the editing controls and add zoom, pan and full width.
