@@ -63,6 +63,10 @@ function parseArmy(text) {
 
 async function replaceArmy(record) {
   if (state.roster.size && !await confirmAction('Replace the current list with this army?', 'Replace army')) return;
+  applyArmyRecord(record);
+}
+
+function applyArmyRecord(record) {
   resetArmyRecord(record.roster.size?'force':'units');
   Object.assign(state, {roster:record.roster,caps:record.caps,exceptions:record.exceptions,
     loadedPreset:record.preset,loadedSide:'both',catalogSide:record.side,sheetPage:0});

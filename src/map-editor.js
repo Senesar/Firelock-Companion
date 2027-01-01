@@ -87,6 +87,7 @@ function initializeMaps() {
       fields.side.value=side();
       fields.locked.value='Free';
     }
+    adjustView();
     deploymentPanel(m);
     referenceControls(m);
     background.sync();
@@ -132,7 +133,7 @@ function initializeMaps() {
   }
   function on(key,fn) {
     control('map-'+key).addEventListener('click',async()=>{
-      if(tracing&&['apply','new','revision','restore','scenario','convert','use','add','edit','copy','delete','group','move-point','insert-point','remove-point'].includes(key))
+      if(tracing&&['apply','new','revision','restore','scenario','convert','use','open-setup','add','edit','copy','delete','group','move-point','insert-point','remove-point'].includes(key))
         return say('Finish or cancel the polygon first.');
       try {await fn();} catch(error) {say(error.message);}
     });
@@ -160,22 +161,52 @@ function initializeMaps() {
     showPoint();
   });
 
+  const viewport=control('map-viewport'), zoom=control('map-zoom'), pan=control('map-pan');
+  function adjustView() {
+    const size=mapSize(m);
+    control('map-stack').style.width=zoom.value==='table'?('min(100%, '+(68*size.w/size.h)+'dvh)'):zoom.value+'%';
+    viewport.classList.toggle('zoomed',Number(zoom.value)>100);
+    viewport.classList.toggle('panning',pan.checked);
+  }
+  zoom.addEventListener('change',adjustView);
+  pan.addEventListener('change',adjustView);
+  // On touch, native scrolling takes over while editing is suspended.
+  // Mouse users can also drag the zoomed viewport without moving terrain.
+  let grip;
+  viewport.addEventListener('pointerdown',event=>{
+    if(!pan.checked||event.pointerType!=='mouse'||event.button!==0) return;
+    grip=[viewport.scrollLeft+event.clientX,viewport.scrollTop+event.clientY];
+    viewport.setPointerCapture(event.pointerId);
+  });
+  viewport.addEventListener('pointermove',event=>{
+    if(grip) viewport.scrollTo(grip[0]-event.clientX,grip[1]-event.clientY);
+  });
+  viewport.addEventListener('lostpointercapture',()=>{grip=null;});
+  on('wide',()=>{
+    const wide=control('maps').classList.toggle('wide');
+    control('map-wide').setAttribute('aria-pressed',String(wide));
+  });
+  on('tools-link',()=>fields.type.focus());
   // Snapshots are separate from autosave. Write the whole collection before
   // changing the menu so quota errors leave the previous selection intact.
   const keyName=mapStorage+'.workshop', list=control('work-list'), notice=control('work-status');
   let stored=readPreference(keyName), entries=[], pendingDelete=null;
+  function selectCopy() {
+    pendingDelete=null;
+    control('map-open-setup').hidden=!entries[list.value]?.army;
+  }
   function refreshList(index) {
     list.replaceChildren();
-    entries.forEach((e,i)=>list.add(new Option(e.kind+' · '+e.name,i)));
+    entries.forEach((e,i)=>list.add(new Option((e.army?'Map + army':e.kind)+' · '+e.name,i)));
     list.value=String(index);
-    pendingDelete=null;
+    selectCopy();
     control('map-use').disabled=control('map-forget').disabled=!entries.length;
   }
   try {
     entries=validateWorkshop(JSON.parse(stored??'[]'));
     refreshList(0);
   } catch {stored=undefined;notice.textContent='Saved copies could not be read. Restore a backup.';}
-  list.addEventListener('change',()=>{pendingDelete=null;notice.textContent='';});
+  list.addEventListener('change',()=>{selectCopy();notice.textContent='';});
   function writeEntries(next) {
     const data=JSON.stringify(validateWorkshop(next));
     if(readPreference(keyName)!==stored) throw Error('Saved copies changed in another tab. Reload first.');
@@ -184,7 +215,7 @@ function initializeMaps() {
     entries=next;
     refreshList(entries.length-1);
   }
-  for(const action of ['save-project','save-stamp','use','forget']) on(action,()=>{
+  for(const action of ['save-project','save-setup','save-stamp','use','open-setup','forget']) on(action,async()=>{
     try {
       const i=Number(list.value), entry=entries[i];
       if(action==='forget') {
@@ -198,7 +229,12 @@ function initializeMaps() {
         return;
       }
       pendingDelete=null;
-      if(action==='use') {
+      if(action==='use'||action==='open-setup') {
+        if(action==='open-setup') {
+          const army=validateArmy(entry.army);
+          if(!await confirmAction('Replace the working map and army with '+entry.name+'? Sheets will be repacked. Map undo restores only the map.', 'Open map and army')) return;
+          applyArmyRecord(army);
+        }
         if(entry.kind==='Project') {
           fields.view.value='Public';
           control('trace-visible').checked=false;
@@ -216,8 +252,13 @@ function initializeMaps() {
       if(entries.some(e=>e.name.toLowerCase()===name.toLowerCase())) throw Error('Choose a different name for this copy.');
       const o=m.items[selected];
       if(action==='save-stamp'&&!o) throw Error('Select terrain first.');
-      writeEntries([...entries,action==='save-project'?{kind:'Project',name,map:m}:
-        {kind:'Stamp',name,piece:terrainStamp(o,o.x,o.y,'Public')}]);
+      const copy=action==='save-stamp'?{kind:'Stamp',name,piece:terrainStamp(o,o.x,o.y,'Public')}:
+        {kind:'Project',name,map:m};
+      if(action==='save-setup') {
+        if(!state.roster.size) throw Error('Build an army first or choose Save map copy.');
+        copy.army=armySnapshot();
+      }
+      writeEntries([...entries,copy]);
       control('work-name').value='';
       notice.textContent='Saved '+name+'.';
     } catch(error) {notice.textContent=error.message;}
@@ -370,8 +411,8 @@ function initializeMaps() {
   });
   on('inspect',()=>fields.type.focus());
   on('return',()=>{
-    control('map-mode').focus({preventScroll:true});
-    control('map-mode').scrollIntoView({block:'start'});
+    zoom.focus({preventScroll:true});
+    control('maps').scrollIntoView({block:'start'});
   });
 
   function traceControls() {

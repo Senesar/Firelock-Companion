@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Map preparation
+
+48–49 · M01, M06, M07, A04 · D03, D09, D11. Maps and stamps keeps an optional army beside a project, outside public map output. The browser probes cover cancellation, paired restore, zoom, pan protection and touch placement. Physical device and output scale checks remain pending.
+
 ## History and discovery
 
 46–47 · P05, S01 · D03, D07, D09. Play library counts matching snapshots and orders each group by saved date. Scenario picker groups by table and searches published terrain. Browser checks cover filtered totals and combined dimensions and terrain. Physical review pending.
@@ -167,19 +171,19 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | R02 | Reference | Volley inputs, physical and digital resolution · `clear-volley` | combat | Repeat a fixed physical roll, reset and exercise expansion roll order |
 | R03 | Reference | Kill table, modifiers, cursor and download · `chart-strength` | combat, reference | Compare known strength and toughness cases and confirm download works offline |
 | R04 | Reference | Current army cards and weapon search · `profile-search` | reference, force-rules | Inspect weapon text and return without exposing the private army through public lookup |
-| M01 | Maps | Projects, stamps and reuse · `work-name` | map-tools, map-model | Save, apply and remove a named copy, checking project isolation |
+| [M01](#map-preparation) | Maps | Projects, stamps and reuse · `work-name` | map-tools, map-model | Save, apply and remove a named copy, checking project isolation |
 | M02 | Maps | Dimensions, margin, deployment marks and new board · `map-apply` | map-model, map-editor | Start a 72 × 48 table, resize and verify physical coordinates |
 | M03 | Maps | Book page layout, halves and clearing · `plate-layout` | book-pages | Select a permitted input, assemble halves and clear the result |
 | M04 | Maps | Image/PDF trace, page, positioning, opacity, vector conversion · `trace-file` | map-import, map-vector | Run offline PDF decoding and check angle, coordinates, licence and removal |
 | M05 | Maps | Scenario entry guides and measurements · `entry-choice` | deployment | Check both edges, a valid entry and a rejected entry |
-| M06 | Maps | History, grid, measurements, brush, trace, vertices and positioning · `map-undo` | map-editor, map-tools | Place by touch and coordinates, cancel trace, undo and redo |
-| M07 | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
+| [M06](#map-preparation) | Maps | History, grid, measurements, brush, trace, vertices and positioning · `map-undo` | map-editor, map-tools | Place by touch and coordinates, cancel trace, undo and redo |
+| [M07](#map-preparation) | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
 | M08 | Maps | Output review, revisions, restore, import and exports · `map-format` | map-output, map-import | Compare actual-scale, tiled and digital formats. Import a prior project and restore its checkpoint |
 | [S01](#history-and-discovery) | Home / Armies / Print / Play / Maps | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
 | S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders |
 | A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views |
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
-| [A04](#saved-army-readiness) | Armies | Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
+| [A04](#saved-army-readiness) | Armies | [Map setups](#map-preparation) ·  Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
 | [A06](#saved-army-readiness) | Armies | Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
 | T01 | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |

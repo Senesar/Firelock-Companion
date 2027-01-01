@@ -2,6 +2,10 @@
 
 ## Builder 11.1.1-dev
 
+48 · Save a private army with a map and reopen both together.
+
+49 · Give Maps more room, move the preview above the editing controls and add zoom, pan and full width.
+
 46 · Inspect matching snapshot totals and change saved date order in Play.
 
 47 · Find scenarios by table size, force and published terrain notes.

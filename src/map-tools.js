@@ -135,11 +135,15 @@ function terrainStamp(piece,x,y,side) {
   return {type,h,w,d,angle,opacity,oval,vertices,x,y,side,label:'',group:'',locked:false};
 }
 
-function validateWorkshop(entries) {
+function validateWorkshop(entries,available=byPreset) {
   if(!Array.isArray(entries)) throw Error('Invalid workshop library.');
   for(const entry of entries) {
     if(typeof entry?.name!=='string'||!entry.name.trim()||entry.name.length>80)
       throw Error('Use a name of 1–80 characters.');
+    if('army' in entry) {
+      if(entry.kind!=='Project') throw Error('Only maps can include armies.');
+      validateArmy(entry.army,available);
+    }
     if(entry.kind==='Project') validateMap(entry.map);
     else if(entry.kind==='Stamp' && entry.piece)
       validateMap({...blankMap(),width:144,height:144,items:[entry.piece]});

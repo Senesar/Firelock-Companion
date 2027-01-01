@@ -264,7 +264,11 @@ Create a blank table from Scenarios and open Check deployment entry. Enter the g
 
 ### Saved maps and terrain stamps
 
-Apply edits first, then open Saved maps and terrain stamps. Save a named copy for each version you want to keep. Autosave updates the working map only. Opening a copy starts in Public view. Backups include saved copies and all private layers. Reference images stay separate.
+Use **Fit width** to fill the available space or **Fit table** to see the whole battlefield. On wide screens **Full width** moves the inspector below the map. **Terrain tools** jumps to the inspector. Zoom up to 300% and switch on **Pan** to scroll without editing. Switch Pan off to edit again. Preview zoom leaves print scale unchanged.
+
+Under **Maps and stamps**, choose **Save map with army** to keep the current force and applied map together in a named private setup. **Open map and army** replaces both after confirmation and repacks the sheets. Map undo only affects the map. To keep the current army, use **Open map or place stamp** instead. Setups travel in full backups and exclude temporary scenario links, printed IDs, active games and reference files.
+
+Apply edits first, then open Maps and stamps. Save a named copy for each version you want to keep. Autosave updates the working map only. Opening a copy starts in Public view. Backups include saved copies and all private layers. Reference images stay separate.
 
 Select a piece and save a stamp to reuse its geometry and terrain settings. Set center X and Y before placing it on the visible layer. Use Stamp terrain for repeated placement. To reshape a traced piece, select an unlocked polygon, expand Edit polygon points and move, insert or remove a point. Undo reverses individual edits.
 

@@ -243,16 +243,23 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div></div>
 <section class="panel" id="profiles"><h2>Current army</h2><label id="profile-filter">Filter profiles and weapons <input id="profile-search" type="search"></label><p>Choose Unit references in Print → Sheets to print profiles and related rules.</p><div id="army-cards"></div></section></main>
 <main class="shell page" id="maps" hidden>
-<h1>Maps</h1>
+<div class="map-heading"><h1>Maps</h1>
+<label>Zoom <select id="map-zoom"><option value="100">Fit width</option><option value="table">Fit table</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select></label>
+<label class="export-option"><input type="checkbox" id="map-pan">Pan</label>
+<button class="button" id="map-wide" aria-pressed="false">Full width</button>
+<button class="button" id="map-tools-link">Terrain tools</button></div>
 <div class="map-dock">
 <details name="map-tools" class="panel"><summary>Maps and stamps</summary>
 <p>Save a named copy of the current map, including private layers, or save the selected terrain without labels or groups. Copies stay in this browser and travel in TACOM 198X backups.</p>
 <label>Name <input id="work-name" maxlength="80"></label>
 <button class="button" id="map-save-project">Save map copy</button>
+<button class="button" id="map-save-setup">Save map with army</button>
 <button class="button" id="map-save-stamp">Save terrain stamp</button>
+<p>Save map with army keeps a private copy of the current army and map together. Opening both repacks sheets. Printed IDs, active games and reference files stay separate.</p>
 <p>Open a map in Public view or place a stamp at the terrain center X and Y on the visible layer. Undo reverses either action.</p>
 <label>Saved copies <select id="work-list"></select></label>
 <button class="button" id="map-use">Open map or place stamp</button>
+<button class="button" id="map-open-setup" hidden>Open map and army</button>
 <button class="button" id="map-forget">Delete saved copy</button>
 <p role="status" id="work-status"></p>
 </details>
@@ -303,6 +310,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div>
 <div class="map-work">
 <section class="panel">
+<div id="map-viewport"><div class="trace-stack" id="map-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
+<img alt="" id="trace-image" hidden><span id="map-live-line" hidden></span></div></div>
 <p id="map-guide"></p><details id="deployment-panel" hidden><summary>Check deployment entry</summary>
 <p>Check a single point before movement. Measure in inches from the upper left. Unit footprints and special rules require manual review.</p>
 <label>Group <select id="entry-choice"></select></label>
@@ -345,8 +354,6 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     <button class="button" id="map-north">North</button><button class="button" id="map-south">South</button>
   </div>
 </div>
-<div class="trace-stack"><img id="map-preview" draggable="false" alt="Table preview. Select and edit pieces with the terrain controls.">
-<img alt="" id="trace-image" hidden><span id="map-live-line" hidden></span></div>
 <p id="map-message" role="status"></p>
 
 </section>
