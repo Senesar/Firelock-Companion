@@ -1,6 +1,8 @@
 # Change history
 
-## Builder 11.1.1-dev
+## Builder 11.1.1-rc1
+
+RC1 freezes milestones 40–55 for acceptance on rules 0.9.8. Production remains on Builder 11.1.
 
 52 · Sort snapshots once per library change and reuse the verified HTML buffer during offline installation.
 
