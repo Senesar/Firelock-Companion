@@ -125,6 +125,16 @@ control('first-scenario').addEventListener('click',()=>{
   updatePresetDetails();
   location.hash='#scenarios';
 });
+control('clear-preview').addEventListener('click',()=>{
+  clearScenarioPreview();
+  const trigger=control('preset-search-options');
+  (trigger&&!trigger.hidden?trigger:control('preset')).focus();
+});
+control('clear-scenario').addEventListener('click',detachScenario);
+control('detach-scenario').addEventListener('click',()=>{
+  detachScenario();
+  control('army-side').focus();
+});
 control('preset').addEventListener('change', updatePresetDetails);
 control('preset-side').addEventListener('change', updatePresetDetails);
 updatePresetDetails();
@@ -158,6 +168,7 @@ async function loadScenario(destination) {
   state.exceptions = true;
   state.caps = validCaps({blue:preset.blue.cap ?? preset.blue.points, gray:preset.gray.cap ?? preset.gray.points});
   state.loadedPreset = preset.id;
+  syncScenarioActions();
   state.loadedSide = side;
   state.catalogSide = forces[0].side;
   renderForceControl();
@@ -177,6 +188,7 @@ control('clear-roster').addEventListener('click', async () => {
   state.roster.clear();
   state.exceptions = false;
   state.loadedPreset = state.loadedSide = state.catalogSide = '';
+  clearScenarioPreview();
   renderForceControl();
   repackRoster();
   renderRoster();

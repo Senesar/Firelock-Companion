@@ -388,6 +388,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button class="button" id="map-scenario">Open map<small>Start a blank table at the published size</small></button>
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print → Sheets</a>.</p>
+<button type="button" class="button" id="clear-preview" hidden>Clear preview</button>
 </div><p id="scenario-error" role="alert"></p><div id="mission-summary"></div></section>
 <section class="panel mission-editor"><details><summary>Custom scenario editor</summary>
 <p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
@@ -418,6 +419,11 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     <details name="army-toolbar" id="force-options">
       <summary>Force<span class="tool-long"> settings<span id="force-context"></span></span></summary><div class="army-flyout">
       <div id="force-detail"></div>
+      <div id="scenario-link" hidden>
+        <p id="army-scenario-name"></p>
+        <button class="button" type="button" id="detach-scenario">Clear scenario</button>
+        <small>Keep pieces, sides, point limits and sheet positions. Restore standard composition checks. Games and saved revisions stay unchanged.</small>
+      </div>
       <div class="army-fields">
       <label>Editing<select id="army-side"><option value="">Main force</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select></label>
       <label>Force limit<input type="number" min="1" max="99999" id="cap" step="1"></label>
@@ -622,6 +628,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
           <button class="button small" id="quantity-undo" type="button" aria-label="Undo quantity" disabled title="Undo quantity"><span>Undo</span></button>
           <button class="button small" id="quantity-redo" type="button" aria-label="Redo quantity" disabled title="Redo quantity"><span>Redo</span></button>
           <a class="button small" href="#scenarios">Scenarios</a>
+          <button class="button small" type="button" id="clear-scenario" hidden>Clear scenario</button>
         </div>
         <p id="quantity-result" role="status" aria-atomic="true"></p>
         <details id="inventory-review" class="unit-details" hidden>

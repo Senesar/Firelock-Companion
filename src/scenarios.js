@@ -6,7 +6,52 @@ function selectedPreset() {
   return { preset, side, forces };
 }
 
+function syncScenarioActions() {
+  const loaded=byPreset.get(state.loadedPreset);
+  const preview=Boolean(control('preset').value);
+  control('clear-preview').hidden=!preview;
+  control('clear-scenario').hidden=!loaded&&!preview;
+  control('scenario-link').hidden=!loaded;
+  control('army-scenario-name').textContent=loaded?.title||'';
+}
+
+function clearScenarioPreview() {
+  control('preset').value='';
+  control('preset-side').value='both';
+  updatePresetDetails();
+}
+
+function detachScenario() {
+  clearScenarioPreview();
+  if(!state.loadedPreset) {
+    control('quantity-result').textContent='Scenario preview cleared. Army unchanged.';
+    return;
+  }
+  state.loadedPreset='';
+  // Side-prefixed roster keys must remain valid after reloading a custom list.
+  state.loadedSide='both';
+  state.exceptions=false;
+  // Placement undo shares tile objects. A saved quantity edit has its own pages.
+  for(const pages of [state.pages,quantityEdit?.saved.pages]) {
+    for(const page of pages||[]) for(const {tile} of page.slots) {
+      if(tile.force) tile.force.label=sideLabel(tile.force.side);
+    }
+  }
+  syncScenarioActions();
+  renderForceControl();
+  renderRoster();
+  renderCatalog();
+  control('instructions').checked=false;
+  control('instructions').disabled=true;
+  updateEstimate();
+  const feedback=saveState()?'Scenario cleared. Army kept. Standard checks on.':
+    'Scenario cleared in memory only. Export your army before leaving.';
+  control('quantity-result').textContent=feedback;
+  message(feedback);
+}
+
 function updatePresetDetails() {
+  syncScenarioActions();
   control('scenario-error').textContent='';
   const choice = selectedPreset();
   updateCatalogChoice(control('preset'));

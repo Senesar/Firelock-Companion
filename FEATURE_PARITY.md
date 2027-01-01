@@ -1,5 +1,11 @@
 # TACOM 198X feature parity
 
+## Phase IV
+
+40–43 · G05, A03, A06, P01, T10 · D03, D07, D09, D11. Army and Force settings clear the scenario while keeping both sides, point limits and print geometry. Browser checks distinguish preview from roster, check saved data and paired IDs, and preserve the active game. The source review found no new material to resolve [A02–A04 or the four missing maps](AUDIT.md). Earlier physical feedback is positive. Candidate-specific device and measurement checks remain unverified.
+
+Gridline’s focused checks, browser reuse, parallel tests and PR cancellation already have TACOM equivalents. PRs 168, 169, 171 and 172 took 17–43 seconds locally and 309–368 seconds end to end. PR 170 needed manual continuation after stale GitHub metadata. Delivery now waits only for the known previous revision, with offline tests for timeout, changed base and changed head. Durations measure workflow time, not token use.
+
 ## Builder 11.1
 
 38–39 · G05, P01, T10 · D03, D07, D11. Settings identity, ZIP names, package parity and restore checks. See [release evidence](AUDIT.md#builder-111). Physical checks remain distinct from automated results.

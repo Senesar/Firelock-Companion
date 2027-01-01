@@ -49,6 +49,17 @@ def validate_pr(pr, branch, head, base, ready=False):
         require(pr['mergeable_state'] == 'clean', 'PR blocked or checks incomplete')
 
 
+def check_pushed_pr(endpoint, branch, head, base, previous=None):
+    # GitHub can briefly report the prior PR head after a successful push.
+    # Wait only for that exact revision. Reject unrelated changes immediately.
+    for delay in (1, 2, 4, 0):
+        pr = gh('api', endpoint)
+        if not delay or not previous or previous == head or pr['head']['sha'] != previous:
+            return validate_pr(pr, branch, head, base)
+        validate_pr(pr, branch, previous, base)
+        time.sleep(delay)
+
+
 def clean_head():
     branch = git('branch', '--show-current')
     require(branch.startswith('feature/'), 'Use a feature/* branch')
@@ -116,7 +127,7 @@ def deliver(merge):
         number = url.split('/')[-1]
     endpoint = f'repos/{REPO}/pulls/{number}'
     print(f'https://github.com/{REPO}/pull/{number}', flush=True)
-    validate_pr(gh('api', endpoint), branch, head, base)
+    check_pushed_pr(endpoint, branch, head, base, prior['head']['sha'] if prs else None)
     metrics['pr'] = number
     metrics['pr_seconds'] = watch(number, head)
     output('gh', 'pr', 'checks', number, '--watch', '--interval', '20', '--fail-fast')

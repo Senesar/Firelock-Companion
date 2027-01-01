@@ -1,17 +1,19 @@
 # TACOM 198X roadmap
 
+## After Builder 11.1
+
+- 40–43 · [Maintenance and feedback](FEATURE_PARITY.md#phase-iv). Production remains on [11.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1).
+- 44–45 · Evaluate collection readiness and army organization against current shortage and revision tools.
+- 46–49 · Consider local game history, scenario discovery, reusable preparation packages and saved maps.
+- 50–55 · Refine references and tablet use, verify performance and compatibility, then prepare a separately approved release.
+
 ## TACOM 198X v11.0 migration
 
-The web build leads. Keep the standalone package equivalent. Preserve stable IDs, backups, source attribution, ruleset boundaries, public and private views, print scale and existing routes.
-
-1. Finish the [UI polish review](DESIGN_SYSTEM.md) across workspaces. Reuse shared controls. Verify device behavior before visual sign-off.
-2. Review live Play separately, including turn handoff, objectives, combat, orders, recovery and undo. Entry and save controls have shipped to develop.
-3. Review print and map accuracy on physical output. Map work stays focused on preparing existing images for gameplay.
-4. Link the offline download when a verified GitHub release exists. Keep production promotion separate.
+Completed through the [11.1 release](CHANGELOG.md#builder-111). Keep stable IDs, private handoff and print scale across hosted and offline builds.
 
 ## Tablet workflow review
 
-Rehearse Hackensack from army selection through printing, private handoff and recovery. Use [test procedures](TESTING.md) and the [earlier findings](ARCHIVE_ROADMAP.md#tablet-workflow-review). Revisit the cropped army background only after owner review.
+Rehearse Hackensack from army selection through printing, private handoff and recovery. Use [test procedures](TESTING.md) and the [earlier findings](ARCHIVE_ROADMAP.md#tablet-workflow-review). Check reduced artwork alongside the shipped Army backgrounds.
 
 ## Open checks
 

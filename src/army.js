@@ -218,7 +218,7 @@ function renderAnalysis(reports) {
     for(const {costs,report} of tables)
       costs.append(element('dt','',type),element('dd','',(report.costs.get(type)||0)+' pts'));
   }
-  control('force-context').textContent=state.exceptions?' · Exceptions on':'';
+  control('force-context').textContent=(state.loadedPreset?' · Scenario':'')+(state.exceptions?' · Exceptions on':'');
   control('breakdown').replaceChildren(...totals);
   control('force-detail').textContent=totals.filter(item=>item.className!=='compact-budget').map(item=>item.textContent).join('\n');
   control('warnings').replaceChildren(...messages);

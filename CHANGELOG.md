@@ -1,5 +1,9 @@
 # Change history
 
+## Builder 11.1.1-dev
+
+Clear a scenario from Army without deleting pieces or rearranging sheets. Clear preview in Scenarios leaves a loaded army attached. Clearing the whole army also resets the scenario selector.
+
 ## Builder 11.1
 
 Includes the 11.1 development and candidate changes below. The final build keeps RC1 gameplay and rules 0.9.8. Before upgrading, export a private edition backup in Settings. After restoring, check your army, active game and checkpoint. Use one tab per game.
