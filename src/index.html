@@ -647,14 +647,28 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         </div>
         <p id="quantity-result" role="status" aria-atomic="true"></p>
         <details id="inventory-review" class="unit-details" hidden>
-          <summary>Compare with collection</summary>
+          <summary>Collection and packing list</summary>
           <p id="inventory-total" role="status"></p>
           <label class="export-option"><input id="inventory-gaps" type="checkbox"> Only shortages and unknown counts</label>
-          <p>All forces combined. Record Owned under Profile &amp; collection. Blank means unknown. Counts do not affect points or printing.</p>
+          <p>Both sides share owned counts. Check each group once packed. Blinds, proxies and tokens are separate.</p>
+          <p id="packing-progress" role="status"></p>
+          <div class="packing-actions">
+            <button type="button" class="button" id="packing-download">Download list</button>
+            <button type="button" class="button" id="packing-reset">Reset checks</button>
+          </div>
+          <small>Private list. Checks stay in this browser. Downloads include both forces.</small>
           <ul id="inventory-lines"></ul>
         </details>
         <div id="roster-items"></div>
         <details class="roster-management"><summary>Manage army</summary>
+          <label>Sort each force
+            <select id="force-sort">
+              <option value="category">Category</option>
+              <option value="name">Unit name</option>
+              <option value="points">Highest points</option>
+              <option value="quantity">Most pieces</option>
+            </select>
+          </label>
           <button class="button small" id="clear-roster" type="button" disabled>Clear army</button>
         </details>
       </div>

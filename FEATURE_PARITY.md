@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Army packing
+
+61–62 · A06, A07 · D03, D05, D09. Army list → Manage army sorts the view. Collection and packing list combines shared stock with exact side requirements. Browser checks exercise compact sorting, check and reset, shared shortages and changed allocations. Test on physical devices remains pending.
+
 ## Game night preparation
 
 60 · G03, H01, S01, M01–M08 · D03, D05, D09. Six primary destinations. Test old map bookmarks, desktop and compact navigation, scenario selection, private backups and isolated legacy editor fixtures. Map rows below describe retained compatibility, outside active navigation.
@@ -205,7 +209,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
 | [A04](#saved-army-readiness) | Armies | [Map setups](#map-preparation) ·  Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
-| [A06](#saved-army-readiness) | Armies | Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
+| [A06](#saved-army-readiness) | Armies | [Packing](#army-packing) ·  Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
 | [T01](#workspace-layout) | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |
 | T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
 | T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |
@@ -213,7 +217,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs |
 | T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history |
 | T07 | Print | Key, labels, kill table and token inclusion · `include-key` | pdf, packet | Toggle options and verify preview ranges equal exported pages |
-| A07 | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs |
+| [A07](#army-packing) | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs |
 | T08 | Print | Separate downloads, marker categories, faction, size, stock and first position · `export-kill` | token-picker, token-print | Verify faction-specific blinds and straight uniform marker strips |
 | T09 | Print | Custom label dimensions, pitch, margins and ready-made sheets · `custom-paper` | token-print, workshop | Prove first and last positions and reject impossible dimensions |
 | P06 | Play | Table setup and handoff · `session` | guided-setup, players, dashboard | Run six rounds of Hackensack, change initiative and pass among three players. Hide orders and retain phase after undo |

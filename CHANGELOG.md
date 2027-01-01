@@ -2,6 +2,10 @@
 
 ## Builder 11.2-dev
 
+61 · Sort units within each force without repacking sheets.
+
+62 · Check off packed unit groups, see shared shortages by side and download a private checklist.
+
 60 · Focus on game night. Hide the map editor, remove its shortcuts and open Armies for old map bookmarks. Preserve saved maps and paired setups in backups. Scenario briefs retain physical table dimensions and source pages.
 
 ## Builder 11.1.1

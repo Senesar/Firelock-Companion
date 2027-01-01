@@ -399,36 +399,103 @@ function rosterPortrait(tile,style) {
   return image;
 }
 
+// One physical collection supplies all forces. Keep side allocations and
+// exact variant counts so a changed requirement cannot inherit a checkmark.
 function inventoryReview(roster,owned) {
   const groups=new Map();
   for(const [key,n] of roster) {
-    const {tile}=rosterEntry(key);
+    const {tile,side}=rosterEntry(key);
     if(tile.blind||tile.proxy) continue;
-    const entry=groups.get(tile.groupId)??{tile,count:0};
+    const entry=groups.get(tile.groupId)??{tile,count:0,sides:new Map(),pieces:[]};
     entry.count+=n;
+    entry.sides.set(side,(entry.sides.get(side)||0)+n);
+    entry.pieces.push([key,n]);
     groups.set(tile.groupId,entry);
   }
-  return [...groups.values()].map(({tile,count})=>{
+  return [...groups.values()].map(({tile,count,sides,pieces})=>{
     const have=owned[tile.groupId];
-    const gap=have===undefined?'unknown':have<count?(count-have)+' short':'covered';
     const short=have===undefined?0:Math.max(0,count-have);
-    return {short,unknown:have===undefined,line:tile.name+' · '+tile.faction+' · '+count+' needed · '+(have===undefined?'':have+' owned · ')+gap};
+    const split=['','blue','gray'].filter(side=>sides.has(side))
+      .map(side=>(sideTitles[side]||'Main force')+' × '+sides.get(side)).join(' · ');
+    const stock=have===undefined?'Owned unknown':have+' owned · '+(short?short+' short':'covered');
+    const line=tile.name+' · '+tile.faction+' · '+count+' needed · '+split+' · '+stock;
+    return {short,unknown:have===undefined,line,count,key:JSON.stringify(pieces.sort())};
   }).sort((a,b)=>b.short-a.short||Number(b.unknown)-Number(a.unknown));
+}
+
+const packingKey='packing.'+game.version;
+function readPacking() {
+  try {
+    const saved=JSON.parse(readPreference(packingKey));
+    if(Array.isArray(saved)) return new Set(saved);
+  } catch { /* Discard unreadable local marks, never change the roster. */ }
+  return new Set();
+}
+const packed=readPacking();
+function storePacking() {
+  savePreference(packingKey,JSON.stringify([...packed]));
+}
+function packingProgress(rows) {
+  let total=0,done=0;
+  for(const row of rows) {
+    total+=row.count;
+    if(packed.has(row.key)) done+=row.count;
+  }
+  control('packing-progress').textContent=done+' of '+total+' pieces packed';
+  control('packing-reset').disabled=!done;
+  control('packing-download').disabled=!total;
 }
 function renderInventory() {
   const panel=control('inventory-review');
   panel.hidden=!state.roster.size;
+  if(!panel.open&&!packed.size) return;
+  const rows=inventoryReview(state.roster,collection.owned);
+  if(packed.size) {
+    const keys=new Set(rows.map(row=>row.key)), before=packed.size;
+    for(const key of packed) if(!keys.has(key)) packed.delete(key);
+    if(before!==packed.size) storePacking();
+  }
   if(!panel.open) return;
-  showInventory(state.roster,control('inventory-total'),control('inventory-lines'),control('inventory-gaps').checked);
+  packingProgress(rows);
+  showInventory(rows,control('inventory-total'),control('inventory-lines'),control('inventory-gaps').checked,true);
 }
-function showInventory(roster,total,list,gaps) {
-  const rows=inventoryReview(roster,collection.owned);
+function shortageSummary(rows) {
   const missing=rows.reduce((sum,row)=>sum+row.short,0);
   const unknown=rows.filter(row=>row.unknown).length;
-  total.textContent='Known shortage · '+missing+' pieces · '+unknown+' groups unrecorded';
-  const lines=rows.filter(row=>!gaps||row.short||row.unknown).map(row=>element('li','',row.line));
+  return 'Known shortage · '+missing+' pieces · '+unknown+' groups unrecorded';
+}
+function showInventory(rows,total,list,gaps,packing=false) {
+  total.textContent=shortageSummary(rows);
+  const lines=rows.filter(row=>!gaps||row.short||row.unknown).map(row=>{
+    if(!packing) return element('li','',row.line);
+    const item=element('li'),label=element('label'),box=element('input');
+    box.type='checkbox';
+    box.checked=packed.has(row.key);
+    box.onchange=()=>{
+      if(box.checked) packed.add(row.key);
+      else packed.delete(row.key);
+      storePacking();
+      packingProgress(rows);
+    };
+    label.append(box,element('span','',row.line));
+    item.append(label);
+    return item;
+  });
   list.replaceChildren(...(lines.length?lines:[element('li','',rows.length?'All recorded needs covered.':'No collectible units.')]));
 }
+control('packing-reset').onclick=()=>{
+  packed.clear();
+  storePacking();
+  renderInventory();
+};
+control('packing-download').onclick=()=>{
+  const rows=inventoryReview(state.roster,collection.owned);
+  const text=['TACOM 198X · Private army packing list',shortageSummary(rows),
+    'Check blinds, proxies and tokens separately.','',
+    ...rows.map(row=>(packed.has(row.key)?'[x] ':'[ ] ')+row.line)].join('\n');
+  downloadTextFile('TACOM-packing-list.txt',text);
+};
+control('force-sort').onchange=()=>renderRoster();
 control('inventory-gaps').addEventListener('change',renderInventory);
 control('inventory-review').addEventListener('toggle',renderInventory);
 
@@ -462,8 +529,19 @@ function renderRoster() {
     .map(section=>section.dataset.force));
   // Keep the order stable when a user inspects the opposite side.
   for(const [side,report] of reports) {
-    const units=[...representatives.values()].filter(item=>item.side===side)
-      .sort((a,b)=>compareCategory(a.tile,b.tile));
+    // Only sort the view. Reordering state.roster could change printed IDs.
+    const order=control('force-sort').value;
+    const units=[...representatives.values()].filter(item=>item.side===side);
+    for(const unit of units) {
+      unit.count=groupQuantity(unit.tile,side);
+      unit.points=report.lineCosts.get(unit.tile.groupId)||0;
+    }
+    units.sort((a,b)=>{
+      if(order==='name') return a.tile.name.localeCompare(b.tile.name);
+      if(order==='points') return b.points-a.points;
+      if(order==='quantity') return b.count-a.count;
+      return compareCategory(a.tile,b.tile);
+    });
     if(!units.length) continue;
     const cap=state.caps[side||'main'];
     const balance=cap-report.total;
@@ -477,7 +555,7 @@ function renderRoster() {
     meter.style.setProperty('--spent',Math.min(100,100*report.total/cap)+'%');
     header.append(element('h3','',sideLabel(side)),element('strong','',report.total+' / '+cap+' pts'),
       meter,element('span','',Math.abs(balance)+(balance<0?' over limit':' remaining')));
-    const count=units.reduce((sum,{tile})=>sum+groupQuantity(tile,side),0);
+    const count=units.reduce((sum,unit)=>sum+unit.count,0);
     const names=[...new Set(units.map(({tile})=>tile.faction))];
     header.append(element('span','force-identity',names.join(', ')+' · '+count+(count===1?' unit':' units')));
     const emblem=units.find(({tile})=>tile.category==='Command' && tile.profile?.illustrationUrl)
@@ -485,17 +563,16 @@ function renderRoster() {
     header.append(rosterPortrait((emblem||units[0]).tile,'force-art'));
     section.append(header);
     rows.push(section);
-    for(const {tile} of units) {
+    for(const {tile,count:quantity,points:line} of units) {
       const row = element('div', 'roster-row');
       row.append(rosterPortrait(tile,'army-backdrop'));
       row.dataset.group = tile.groupId;
       row.dataset.side = side;
       const desc = element('div', 'roster-description');
       if(!tile.proxy) desc.append(rosterPortrait(tile,'roster-art'));
-      const line=report.lineCosts.get(tile.groupId)||0;
       desc.append(recordLink(tile,side,'force'),element('small','',tile.faction+' · '+tile.category));
       const subtotal=element('strong','roster-subtotal',line+' pts');
-      if(groupQuantity(tile,side)>1 || tile.profile?.extraPrice || tile.profile?.pairPrice)
+      if(quantity>1 || tile.profile?.extraPrice || tile.profile?.pairPrice)
         desc.append(element('small','roster-rate',priceLabel(tile)));
       if (tile.scenario) desc.append(element('span', 'scenario-badge', 'Scenario unit'));
       row.append(desc,subtotal,quantityControl(tile,side,true));

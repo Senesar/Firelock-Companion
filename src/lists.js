@@ -139,7 +139,7 @@ function initializeLists() {
     const total=control('saved-total'), lines=control('saved-gaps');
     try {
       const revision=lists[selected.value].history[revisions.value];
-      showInventory(validateArmy(revision.army).roster,total,lines,true);
+      showInventory(inventoryReview(validateArmy(revision.army).roster,collection.owned),total,lines,true);
     } catch {
       total.textContent='Cannot check this revision. Select another saved army or revision.';
       lines.replaceChildren();
