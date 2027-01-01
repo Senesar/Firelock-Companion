@@ -419,13 +419,15 @@ function renderInventory() {
   const panel=control('inventory-review');
   panel.hidden=!state.roster.size;
   if(!panel.open) return;
-  const rows=inventoryReview(state.roster,collection.owned);
+  showInventory(state.roster,control('inventory-total'),control('inventory-lines'),control('inventory-gaps').checked);
+}
+function showInventory(roster,total,list,gaps) {
+  const rows=inventoryReview(roster,collection.owned);
   const missing=rows.reduce((sum,row)=>sum+row.short,0);
   const unknown=rows.filter(row=>row.unknown).length;
-  control('inventory-total').textContent='Known shortage · '+missing+' pieces · '+unknown+' groups unrecorded';
-  const gaps=control('inventory-gaps').checked;
+  total.textContent='Known shortage · '+missing+' pieces · '+unknown+' groups unrecorded';
   const lines=rows.filter(row=>!gaps||row.short||row.unknown).map(row=>element('li','',row.line));
-  control('inventory-lines').replaceChildren(...(lines.length?lines:[element('li','',rows.length?'All recorded needs covered.':'No collectible units.')]));
+  list.replaceChildren(...(lines.length?lines:[element('li','',rows.length?'All recorded needs covered.':'No collectible units.')]));
 }
 control('inventory-gaps').addEventListener('change',renderInventory);
 control('inventory-review').addEventListener('toggle',renderInventory);

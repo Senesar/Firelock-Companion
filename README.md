@@ -32,6 +32,8 @@ Remove any active filter with its × button. **Clear filters** appears when seve
 
 Choose Main force, BLUFOR or GRAYFOR before adding pieces. Each has its own point cap. Quantities are physical pieces, so enter two Constitution Rifles teams to print both for five points. Command slots are based on the selected cap. Composition checks never block printing. Missing profiles need a manual cost and ability check. Tow estimates use the highest toughness facing, including its grade. Equal-rated aircraft take direct loads first to keep ground tractors available for chains. Check actual links in the private view. Scenario exceptions suppress standard faction and TACOM warnings.
 
+Under **Library**, sort by army name, folder or latest save. Choose a saved army and revision, then expand **Check collection for selected revision** to see shortages and unrecorded counts without loading it. Sorting keeps your selected revision and draft fields.
+
 The collection review puts the largest shortages first. Select **Only shortages and unknown counts** to hide groups already covered.
 
 Under Army list, expand **Compare with collection** to review recorded quantities across both forces. A blank count is unknown. Enter zero for a known shortage. These counts are private and do not change points or print quantities. Reduced artwork hides decorative Army backgrounds.

@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Saved army readiness
+
+44–45 · A04, A06 · D02, D03, D09. Library uses the active army’s inventory calculation on demand. Browser checks cover two revisions, a known shortage, covered counts, draft preservation through sorting and empty search. Physical tablet review pending.
+
 ## Phase IV
 
 40–43 · G05, A03, A06, P01, T10 · D03, D07, D09, D11. Army and Force settings clear the scenario while keeping both sides, point limits and print geometry. Browser checks distinguish preview from roster, check saved data and paired IDs, and preserve the active game. The source review found no new material to resolve [A02–A04 or the four missing maps](AUDIT.md). Earlier physical feedback is positive. Candidate-specific device and measurement checks remain unverified.
@@ -171,9 +175,9 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders |
 | A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views |
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
-| A04 | Armies | Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
+| [A04](#saved-army-readiness) | Armies | Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
-| A06 | Armies | Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
+| [A06](#saved-army-readiness) | Armies | Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection |
 | T01 | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |
 | T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
 | T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |

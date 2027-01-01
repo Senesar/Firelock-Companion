@@ -434,8 +434,13 @@ Latest changes are only in memory. Keep this page open and use Export private sa
     <div id="breakdown" role="status" aria-atomic="true"></div>
     <details name="army-toolbar" id="advice"><summary id="advice-summary">Composition</summary><div class="army-flyout"><small>FM 1-8X §4-1 and Appendix A · Estimates exclude desants, tow chains and special assignments.</small><div id="warnings"></div></div></details>
     <details name="army-toolbar" id="library-panel"><summary>Library</summary><div class="army-flyout"><h2>Save, load or share</h2>
-      <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
+      <div class="army-fields"><label>Find army or folder<input id="army-search" type="search"></label><label>Sort by<select id="army-sort"><option value="stored">Library order</option><option value="name">Army name</option><option value="folder">Folder, then name</option><option value="date">Latest save</option></select></label><label>Saved armies<select id="saved-armies"></select></label><label>Revision<select id="revisions"></select></label></div>
       <p id="army-matches" role="status"></p>
+      <details id="saved-inventory" class="unit-details" hidden>
+        <summary>Check collection for selected revision</summary>
+        <p id="saved-total" role="status"></p>
+        <ul id="saved-gaps"></ul>
+      </details>
       <small>Compare revision shows changes from the selected save to your current army without loading it.</small>
       <div class="army-fields"><label>Army name<input id="army-name" maxlength="80"></label><button class="button primary" id="save-army">Save revision</button></div>
       <div class="toggles"><button class="button" id="load-army">Load revision</button><button class="button" id="compare-revision" type="button" aria-haspopup="dialog">Compare revision</button></div>

@@ -781,6 +781,33 @@ PROBE = """
     assert(!armyQRText(legacyArmy).includes('custom-99'),'device-specific QR link');
     const originalRoster=state.roster;
     state.roster=new Map([['FED_INF_PLT-1',2]]);
+    {
+      const saved=control('saved-armies'), rev=control('revisions'), preview=control('saved-inventory');
+      const owned=collection.owned, group=rosterEntry('FED_INF_PLT-1').tile.groupId;
+      collection.owned={[group]:1};
+      control('army-name').value='Zulu';
+      control('save-army').click();
+      state.roster=new Map([['FED_INF_PLT-1',1]]);
+      control('save-army').click();
+      preview.open=true;
+      rev.onchange();
+      assert(control('saved-gaps').textContent.includes('covered'),'covered revision');
+      rev.value='1';
+      rev.onchange();
+      assert(control('saved-gaps').textContent.includes('1 short')&&state.roster.get('FED_INF_PLT-1')===1,'saved shortage changed draft');
+      control('army-name').value='Draft';
+      control('army-sort').value='name';
+      control('army-sort').onchange();
+      assert(saved.selectedIndex>0&&saved.value==='0'&&rev.value==='1'&&control('army-name').value==='Draft','sort lost selection');
+      control('army-search').value='no_such_folder_999';
+      control('army-search').oninput();
+      assert(preview.hidden,'stale saved shortage');
+      preview.open=false;
+      collection.owned=owned;
+      control('army-search').value='';
+      control('army-search').oninput();
+      state.roster=new Map([['FED_INF_PLT-1',2]]);
+    }
     control('army-qr').click();
     const qrDialog=control('army-qr-dialog'),qrCanvas=control('army-qr-image');
     assert(qrDialog.open&&qrCanvas.width>300,'QR display');

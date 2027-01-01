@@ -2,6 +2,10 @@
 
 ## Builder 11.1.1-dev
 
+44 · Check collection shortages for a saved revision without loading it.
+
+45 · Sort saved armies by name, folder or latest save while keeping the selected revision.
+
 Clear a scenario from Army without deleting pieces or rearranging sheets. Clear preview in Scenarios leaves a loaded army attached. Clearing the whole army also resets the scenario selector.
 
 ## Builder 11.1
