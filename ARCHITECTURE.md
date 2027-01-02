@@ -12,7 +12,7 @@ The builder uses a shared source tree for the hosted and standalone applications
 
 | Boundary | Finding and priority | Verification |
 | --- | --- | --- |
-| Army → Print | High. The cap handler in `src/army.js` updates the roster while the mounted review survives navigation. Centralize review invalidation for cap, composition exceptions, stock and packing changes. Avoid repacking just to clear a report. | [Reproduction](UI_REVIEW.md#rc1-workflow-review). Compare IDs, positions and undo state before and after. |
+| Army → Print | RC2 uses `invalidatePrintReview` to clear stale results when cap, exceptions, inventory, packing or printer settings change. Avoid repacking just to clear a report. | [Reproduction](UI_REVIEW.md#rc1-workflow-review). Compare IDs, positions and undo state before and after. |
 | Draft → roster | Medium. `src/missions.js` parses text, serializes quantity edits and parses again. Keep `parseArmy` and `analyzeForce` authoritative. Profile large drafts before introducing another representation. | Round trip copied forces, alternate IDs, mixed-side rejection and capped quantities. |
 | Layout → PDF → Play | Preserve `makeKeyRows` as the pairing source. Reprints use the full job stamp from `refreshReprints`. A prepared snapshot retains identifiers and orders, while the editable layout remains transient. | Compare single replacements and restored copies with the original packet. Never expose private orders in shared summaries. |
 | Recovery | Hidden map navigation still has stored data dependencies. Keep backup validators and stable IDs independent of route visibility. | Restore in an isolated profile. Check old armies, maps and prepared sessions before changing schemas. |

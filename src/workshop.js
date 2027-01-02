@@ -136,7 +136,7 @@ function workshopOptions() {
 }
 
 function updateEstimate(selectedCount) {
-  control('print-review').textContent='';
+  invalidatePrintReview();
   const target = control('sheet-estimate');
   try {
     if (control('reprint').value) {
@@ -239,6 +239,10 @@ function initializeWorkshop() {
   control('proof-tokens').onclick=()=>downloadProof(false);
   control('calibrate').onclick = () => downloadPdf('calibration');
   control('svg').onclick = downloadCutTemplate;
+  for(const id of ['offset-x','offset-y']) {
+    control(id).addEventListener('input',invalidatePrintReview);
+    control(id).addEventListener('change',invalidatePrintReview);
+  }
   const select = control('printer');
   let printers = [];
   try {
@@ -248,6 +252,7 @@ function initializeWorkshop() {
   const populate = () => select.replaceChildren(new Option('Default',''),...printers.map(p => new Option(p.name,p.name)));
   populate();
   select.onchange = () => {
+    invalidatePrintReview();
     const p = printers.find(item => item.name === select.value);
     control('offset-x').value = p?.dx || 0;
     control('offset-y').value = p?.dy || 0;

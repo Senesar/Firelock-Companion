@@ -4,7 +4,7 @@
 
 **For play** use the [stable web app](https://senesar.github.io/Firelock-Companion/) or the 11.1.1 offline download above. Extract the ZIP and open the HTML file.
 
-**For RC1 testing** open [Builder 11.2-rc1](https://senesar.github.io/Firelock-Companion/development/) and confirm the version in Settings. This guide describes RC1 with Firelock 198X rules 0.9.8. The visual force editor, game night check and prepared games require 11.2. Back up private data first. Use a separate browser profile for testing because both web addresses share an origin.
+**For RC2 testing** open [Builder 11.2-rc2](https://senesar.github.io/Firelock-Companion/development/) and confirm the version in Settings. This guide describes RC2 with Firelock 198X rules 0.9.8. The visual force editor, game night check and prepared games require 11.2. Back up private data first. Use a separate browser profile for testing because both web addresses share an origin.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -222,7 +222,7 @@ In Scenarios, open Custom scenario editor. Search each force by name or faction,
 
 In Armies, narrow a search to one result for a direct Add button. In a two-sided game, switch the editing side beside search. In Print, use Condensed before manual placement. Repacking may rotate pieces and changes sheet positions.
 
-Home → Game night check opens a private report for the current selection. It compares the armies to the linked scenario, counts packed pieces with recorded stock requirements, shows missing suggested markers and checks the PDF. After changing a limit, choose **Refresh checks** to replace any earlier totals. Check the side and limit before downloading. A reprint only checks the chosen replacement. The app cannot confirm physical supplies or printing.
+Home → Game night check opens a private report for the current selection. It compares the armies to the linked scenario, counts packed pieces with recorded stock requirements, shows missing suggested markers and checks the PDF. Changes to force limits, exceptions, stock, packing or printer offsets clear the report. Choose **Refresh checks** to see updated totals. Check the side and limit before downloading. A reprint only checks the chosen replacement. The app cannot confirm physical supplies or printing.
 
 ### Session library
 
@@ -295,10 +295,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_2-rc1_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_2-rc1_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_2-rc2_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_2-rc2_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_2-rc1_Offline.html
+    node test.cjs check/Firelock_Builder_v11_2-rc2_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

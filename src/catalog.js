@@ -100,7 +100,7 @@ function restoreQuantity(redo) {
   rosterComponents(); // Refresh suggested markers without moving restored pieces.
   state.pages=saved.pages;
   state.sheetPage=saved.index;
-  control('print-review').textContent='';
+  invalidatePrintReview();
   refreshReprints();
   renderSheet();
   renderRoster();
@@ -441,7 +441,7 @@ function readPacking() {
 }
 const packed=readPacking();
 function storePacking() {
-  control('print-review').textContent='';
+  invalidatePrintReview();
   savePreference(packingKey,JSON.stringify([...packed]));
 }
 function packingProgress(rows) {

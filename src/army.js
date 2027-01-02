@@ -338,6 +338,7 @@ function unitDetails(tile) {
     input.onchange = () => {
       if(input.value==='') delete collection.owned[id];
       else input.value = collection.owned[id] = Math.min(maxQuantity,Math.max(0,Math.floor(Number(input.value)||0)));
+      invalidatePrintReview();
       storeCollection();
       renderInventory();
       control('saved-inventory').dispatchEvent(new Event('inventorychange'));
@@ -442,13 +443,17 @@ function initializeArmy() {
   control('cap').onchange = () => {
     const key = state.catalogSide || 'main';
     const amount = Number(control('cap').value);
-    if (Number.isInteger(amount) && amount > 0 && amount <= 99999) state.caps[key] = amount;
+    if (Number.isInteger(amount) && amount > 0 && amount <= 99999 && amount!==state.caps[key]) {
+      state.caps[key] = amount;
+      invalidatePrintReview();
+    }
     control('cap').value = state.caps[key];
     renderRoster();
     saveState();
   };
   control('exceptions').onchange = () => {
     state.exceptions = control('exceptions').checked;
+    invalidatePrintReview();
     renderAnalysis();
     saveState();
   };
