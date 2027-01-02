@@ -1,5 +1,15 @@
 # UI review index
 
+## RC1 workflow review
+
+80 · Reviewed develop 1ce53ff2. Reused the [release suite](https://github.com/Senesar/Firelock-Companion/actions/runs/53232678664), [merged verification](https://github.com/Senesar/Firelock-Companion/actions/runs/53232965963) and [Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/53232965973). No runtime changes in this review.
+
+**High priority for 81 · stale force budget.** Load both sides of Ghent for printing. Check sheets, then change the BLUFOR cap in Armies from 100 to 80. Return directly to Print. The open report still displayed 100/100. Refresh checks showed 100/80 and the over-limit warning. Until corrected, refresh after edits. Require the old figure to disappear or update without manual intervention. Exercise Home, direct Print, other side, changed stock and exceptions. Preserve the existing placement and undo history.
+
+**Rehearsal passed.** In local Chromium at 1024 × 768, Home → First game → Hackensack → Load for printing → Prepare complete packet reported two 100-point forces, 19 paired blinds, 61 markers and 19 Letter pages. Downloaded the PDF. Saved a named setup, reloaded and started it from Play. Compared all 19 unit keys and blind locations to the original in-memory job. A synthetic private order disappeared when passing to seat 2. The comparison did not read IDs back from printed paper.
+
+**Remaining evidence.** Earlier CI covers checkpoint and save recovery. The rehearsal used a simulated viewport and did not test physical play, loss of device power or assistive technology. See [the release queue](ROADMAP.md#open-checks). Hold the release decision for 81–82.
+
 ## Builder 11.2-rc1
 
 Development candidate only. [Scope and checks](FEATURE_PARITY.md#game-night-review). Keep rules 0.9.8, existing saves and the stable deployment. No production tag or promotion.

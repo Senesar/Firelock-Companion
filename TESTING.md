@@ -8,6 +8,12 @@ Guide-only batches run docs checks. Known tooling changes run quick checks and p
 
 If checks fail inspect the reported run or local log, correct the cause and retry on the same feature branch. After a successful merge monitor its SHA instead of publishing again. If Git access fails use the GitHub connector to verify the base, publish only the committed changes, check the exact head and required checks, and merge only into develop with the expected head. Confirm integration and applicable deployment by merge SHA.
 
+## RC1 efficiency review
+
+79 · Before this batch the local delivery ledger contained 26 completed records. The last ten application records had medians of 36.53 seconds locally and 356.91 seconds end to end, 2,072 files reused and three updated. The sole guide record took 0.82 seconds locally and 105.18 seconds overall. The samples differ in scope. Completed records omit failed attempts. Times and reuse measure engineering work, not ChatGPT tokens, billing or a percentage saving.
+
+Keep the guide allowlist and exact-tree CI safeguards. For the next batch, compare like-for-like medians, count retries separately and note any repeated builds of unchanged content. Reuse the hosted preview for a narrow reproduction. Retrieve only the failing job and relevant lines. Avoid repeating the full suite locally when the identical candidate receives the mandatory CI release suite.
+
 ## Efficiency tools
 
 - `python workspace_index.py dashboard.js game-night.js` refreshes check/index.json and prints only matching modules. The index links the queue, workspace responsibilities, coverage and sample test lines. Calls inferred from named functions are hints. Coverage comes from the explicit workspace map.
@@ -20,7 +26,7 @@ If checks fail inspect the reported run or local log, correct the cause and retr
 - Documentation edits · Run `python verify.py --docs` in a checkout. It checks required guides, README headings and local file links.
 - Run `python verify.py --quick` for guide links and changed Python, JS and JSON syntax, including staged and untracked files. The comparison defaults to local develop. Use `--base HEAD` for working changes only. HTML and CSS need browser review.
 - Run `python verify.py --standard` for quick checks plus validated artwork, an incremental hosted build and the hosted Node suite. Reuse `check/web` locally only. Old unreferenced files can remain there. Release archives never use this directory.
-- Add `--browser` to standard for concurrent Chromium checks of primary hover, route changes and Maps keyboard focus and wrapping at 320–3440 px. Requires Python Playwright and Chromium or Chrome. Install with `python -m pip install playwright` and, if needed, `python -m playwright install chromium`.
+- Add `--browser` to standard for concurrent Chromium checks of primary hover, route changes and wrapping at 320–3440 px. Requires Python Playwright and Chromium or Chrome. Install with `python -m pip install playwright` and, if needed, `python -m playwright install chromium`.
 - Node and smoke logs stay in `check/*.log`. Read the failure excerpt first. Full verification still tests standalone and source rebuilds. PDF.js downloads are cached in `.pdfjs` and checksum-verified every build.
 - With authenticated GitHub CLI, run `python watch_ci.py --pr NUMBER` for the open develop PR verification workflow. Confirm all required checks and merge only with the matching head SHA. Then use `python watch_ci.py --develop FULL_SHA` once for integration and Pages. Neither command changes GitHub.
 
@@ -37,7 +43,7 @@ Search these names in src/ and use the last column as search terms in browser_ch
 | Scenarios | scenarios, guided-setup | D03 | scenarios |
 | Print | layout, packet, print-review | D06 | checkPages, checkStrips |
 | Play | session, command, game-night | D07 | assistant, session |
-| Maps | map-editor, map-tools, map-output | D08 | trace-visible, map-export |
+| Maps (deferred) | map-editor, map-tools, map-output | D08 | trace-visible, map-export |
 | Reference | reference, quick-find | D04 | reference, find-results |
 | Settings and saves | backup, storage, offline | D11 | theme-choices, backup-export |
 
@@ -68,7 +74,7 @@ Check ratings 3, 5, 9 and 18, including duplicates. Select booklet bases and com
 
 ## Print pairing and fold checks
 
-Use Check selection with unmatched opposing forces and a spare faction blind. Confirm the review shows counts only. Check the unit sticker for both side and faction, then measure the two 40 mm faces and equal end tabs at actual size.
+Use Print → Check sheets or Refresh checks with unmatched opposing forces and a spare faction blind. Confirm the review shows counts only. Check the unit sticker for both side and faction, then measure the two 40 mm faces and equal end tabs at actual size.
 
 ## Exterior transport and towing
 

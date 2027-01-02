@@ -49,6 +49,10 @@ Target WCAG 2.2 AA. Check normal text at 4.5 to 1 and large text and meaningful 
 - Keep decorative images behind legible surfaces and out of accessibility announcements. Offer reduced artwork and reduced motion. Preserve contrast, focus, text scaling and low glare from 320 to 3440 px. Reserve the artwork area during loading.
 - Continue with anchored help, optional image enlargement, related ammunition, local feedback and reversible actions. Keep destructive tools separate. Review Army and the other workspaces on devices before sign-off. Keep the Play and production approvals separate.
 
+## RC1 acceptance
+
+Home offers Print sheets for an empty selection and Game night check for existing sheets. Keep both cases usable at 320 CSS pixels. The draft force columns stack on narrow screens. Keep quantity controls reachable and totals legible with long names. Check the setup panel beside the sheet on wide displays and the single-pane switch on phones. Clear obsolete review text after inputs change. [Observed results](UI_REVIEW.md#rc1-workflow-review) distinguish current behavior from these criteria.
+
 ## Cross-page review
 
 

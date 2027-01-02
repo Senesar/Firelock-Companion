@@ -2,6 +2,20 @@
 
 ## Builder 11.2-rc1
 
+For players, 11.2 brings visual scenario forces, a packing and print check, matched blind IDs and named setups that can be opened later in Play. Map editing and campaigns are deferred. [Known RC1 issue and workaround](UI_REVIEW.md#rc1-workflow-review).
+
+80 · Rehearse Hackensack and document stale readiness totals.
+
+79 · Record the delivery efficiency baseline.
+
+78 · Review state ownership and recovery risks.
+
+77 · Prioritize corrections and release checks.
+
+76 · Separate stable instructions from the candidate guide and archive earlier checklists.
+
+75 · Reconcile the feature inventory with active and deferred scope.
+
 74 · Prepare the development candidate for release review.
 
 73 · Defer draft choices and reuse catalogue, force and marker calculations.
