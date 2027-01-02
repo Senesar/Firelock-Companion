@@ -2,18 +2,46 @@
 const workspaces = ['home','builder','scenarios','print','assistant','reference'];
 const routes = [...workspaces,'settings'];
 
+// Decorative plates are independent of printable pieces and saved unit IDs.
+function displayScene(id,name) {
+  const node=control(id+'-art');
+  const scene=library.scenes[name];
+  const prefs=document.documentElement.dataset;
+  if(!scene||prefs.reduceArt==='true'||prefs.theme==='contrast'||window.matchMedia?.('(forced-colors: active)').matches) {
+    node.hidden=true;
+    return;
+  }
+  const url=((id==='formation'&&window.devicePixelRatio<=1)||window.matchMedia?.('(max-width: 30rem)').matches)?scene.thumbUrl:scene.artUrl;
+  node.style.objectPosition='50% '+scene.focus+'%';
+  node.hidden=false;
+  if(node.dataset.asset===url) return;
+  node.dataset.asset=url;
+  node.onerror=()=>{node.hidden=true; delete node.dataset.asset;};
+  node.src=assetSource(url);
+}
+
+function refreshScenes(view) {
+  if(view==='home') displayScene('home','home');
+  if(view==='scenarios') {
+    displayScene('scenario',control('preset').value==='dowager'?'dowager':'missions');
+    if(control('draft-editor').open) displayScene('draft','orders');
+  }
+  if(view==='builder') {
+    const sides=new Set();
+    for(const key of state.roster.keys()) {
+      const {tile,side}=rosterEntry(key);
+      if(side===state.catalogSide&&!tile.blind) sides.add(tile.faction);
+      if(sides.size>1) break;
+    }
+    const group=sides.size?sides:state.selectedFactions;
+    displayScene('formation',group.size===1?[...group][0]:group.size?'':'assembly');
+    control('formation-art').classList.toggle('assembled',state.roster.size>0);
+  }
+}
 // Show only public session information on the shared home screen.
 function renderHome() {
   // Never derive a shared Home illustration from a player's saved force.
   const art=control('home-art');
-  if(!art.src) {
-    const publicUnit=catalog.find(tile=>!tile.antipodes&&!tile.scenario&&!tile.proxy&&tile.name.includes('Tusker-K'));
-    if(publicUnit) {
-      art.onerror=()=>{art.hidden=true;};
-      art.src=assetSource(unitIllustration(publicUnit,true));
-      art.hidden=false;
-    }
-  }
   const board=battle?.board;
   const active=Boolean(board&&!board.result);
   const card=control('home-table');
@@ -21,6 +49,8 @@ function renderHome() {
   // DOM order should agree with the first visible action for keyboard users.
   const desk=card.parentElement;
   if(desk) {
+    const lead=active?card:control('resume').parentElement;
+    if(art.parentElement!==lead) lead.prepend(art);
     const guide=control('first-game');
     if(!board&&!state.roster.size) desk.before(guide);
     else desk.after(guide);
@@ -28,6 +58,10 @@ function renderHome() {
     else control('resume').parentElement.after(card);
   }
   control('home-edit').textContent=state.roster.size?'Edit army':'Build an army';
+  const prepared=Boolean(state.pages.length);
+  control('home-edit').classList.toggle('primary',!prepared&&!active);
+  control('home-print').classList.toggle('primary',prepared&&!active);
+  control('home-game-link').classList.toggle('primary',active);
   control('home-print').href=state.pages.length?'#ready':'#print';
   control('home-print').textContent=state.pages.length?'Game night check':'Print sheets';
   control('home-layout').hidden=Boolean(board)||!state.pages.length;
@@ -89,6 +123,7 @@ function showView() {
   root.tabIndex=-1;
   root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
+  refreshScenes(view);
   if(view==='scenarios') control('scenario-layout-hint').hidden=!selectedPreset()||!state.pages.length;
   if(view!=='assistant') hideOrders();
   if(view!=='reference'&&!control('table-rules').open) {
@@ -176,6 +211,7 @@ function applyAppearance() {
   root.dataset.theme = control('theme').value;
   root.style.fontSize = control('scale').value + '%';
   root.dataset.reduceArt=String(control('reduce-art').checked);
+  refreshScenes(control('route-picker').value);
   root.dataset.reduced = String(control('motion').checked);
   for(const id of ['theme','scale']) {
     for(const button of control(id+'-choices').children) {
@@ -214,6 +250,8 @@ function trackNavigationHeight() {
 }
 
 function initializeInterface() {
+  control('draft-editor').addEventListener('toggle',()=>refreshScenes(control('route-picker').value));
+  if(typeof matchMedia==='function') matchMedia('(max-width: 30rem)').addEventListener('change',()=>refreshScenes(control('route-picker').value));
   trackNavigationHeight();
   for(const name of ['preview','setup','roster'])
     control('print-'+name+'-tab').onclick=()=>showPrintPane(name);

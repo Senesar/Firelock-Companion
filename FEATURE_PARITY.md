@@ -24,6 +24,8 @@ Campaign management has no active feature row. See [priorities](ROADMAP.md#open-
 
 ## Game night review
 
+88–91 · H01, A01–A07, S01–S02 · D02, D09. [Artwork checks and remaining gaps](UI_REVIEW.md#illustrated-workspaces).
+
 67–74 · D03–D07, D09, D11. Scenarios → Custom scenario editor, Armies → search, Home → Game night check and Print → Check sheets. Draft browser fixtures cover matching quantities and cap changes. Print fixtures cover pairing, packing, markers and preset matching. Node checks strip bounds and PDFs. [Release review and remaining checks](UI_REVIEW.md#builder-112-rc1).
 
 ## Prepared games

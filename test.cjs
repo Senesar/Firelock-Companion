@@ -3051,7 +3051,10 @@ async function runTests() {
     );
     assert.deepEqual(pack.paths, JSON.parse(control("pack-files").textContent));
     assert.equal(pack.paths.filter((p) => p.endsWith(".jpg")).length, 1760);
-    assert.equal(pack.paths.filter((p) => p.endsWith(".webp")).length, 304);
+    const plates = new Set(Object.values(library.scenes).flatMap(s => [s.artUrl, s.thumbUrl]));
+    assert.equal(plates.size, 18);
+    for (const asset of plates) assert(pack.paths.includes(asset), asset);
+    assert.equal(pack.paths.filter(p => p.endsWith(".webp") && !plates.has(p)).length, 304);
     const deferred = pack.paths.filter((p) => !/\.(jpg|webp)$/.test(p));
     assert.equal(deferred.length, 4);
     const removed = deferred.reduce(

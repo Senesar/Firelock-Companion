@@ -1,0 +1,65 @@
+{
+  "home": {
+    "source": "FM 1-8X",
+    "page": 5,
+    "focus": 35,
+    "artUrl": "assets/dbf5b6db636f0d4fd851e33c.webp",
+    "thumbUrl": "assets/76d504874762b81f53e25049.webp"
+  },
+  "assembly": {
+    "source": "FM 1-8X",
+    "page": 10,
+    "focus": 37,
+    "artUrl": "assets/505e81906230817a0e9d39df.webp",
+    "thumbUrl": "assets/c4d3f0ddd9fd61d30199e687.webp"
+  },
+  "missions": {
+    "source": "FM 1-8X",
+    "page": 30,
+    "focus": 45,
+    "artUrl": "assets/53bf83b30c6604e346da05c8.webp",
+    "thumbUrl": "assets/c9323d9c5a5a27c789875090.webp"
+  },
+  "orders": {
+    "source": "FM 1-8X",
+    "page": 70,
+    "focus": 43,
+    "artUrl": "assets/9ebbaf6274d049e1f0b69d5b.webp",
+    "thumbUrl": "assets/9861b8b7171159b7b63b6153.webp"
+  },
+  "dowager": {
+    "source": "FM 1-8X-2",
+    "page": 27,
+    "focus": 55,
+    "artUrl": "assets/9e04adde18d68ab4cdbc023f.webp",
+    "thumbUrl": "assets/3add3e0476ec112d5b933298.webp"
+  },
+  "Federal": {
+    "source": "FM 100-1",
+    "page": 22,
+    "focus": 56,
+    "artUrl": "assets/e33389cd164aebbad08e11b3.webp",
+    "thumbUrl": "assets/174ba6f4b52349a1165c917a.webp"
+  },
+  "Ebon Forest": {
+    "source": "FM 100-2",
+    "page": 50,
+    "focus": 60,
+    "artUrl": "assets/6a51a863d9b9dd8f4dabca44.webp",
+    "thumbUrl": "assets/b0c7f66cc321fe40266fe18c.webp"
+  },
+  "Rygolic Host": {
+    "source": "FM 100-3",
+    "page": 35,
+    "focus": 52,
+    "artUrl": "assets/9ce29be1280dad22cdd7fd97.webp",
+    "thumbUrl": "assets/678b0f8f3c3237a5eed9333c.webp"
+  },
+  "Santagria": {
+    "source": "FM 100-4",
+    "page": 50,
+    "focus": 61,
+    "artUrl": "assets/2c4290b29b49e87a8fb5ae40.webp",
+    "thumbUrl": "assets/fa88271a0b1162f66c2a2884.webp"
+  }
+}
