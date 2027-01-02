@@ -405,6 +405,7 @@ function roundReview(panel,table,act) {
 }
 
 function showSession() {
+  showTurnScene();
   syncBattleTimers();
   const panel=control('session');
   control('table-feedback').textContent='';
@@ -455,8 +456,11 @@ function showSession() {
     'Private view · Record calls and withdrawals before Fire.':
     'Private view · Check due attacks. Pass turn advances the next player’s timers. Resolve all attacks before Maneuver.'));
   if(!b.result&&b.step===8) roundReview(panel,battle,act);
-  tableActions(panel,b,next,act);
-  panel.append(banner);
+  const commands=element('div','turn-actions');
+  tableActions(commands,b,next,act);
+  const desk=element('div','turn-desk');
+  desk.append(commands,banner);
+  panel.append(desk);
   if(teaching&&!b.result) panel.append(teachPhase(battle));
   if(b.result) {
     const summary=postgameSummary(battle);

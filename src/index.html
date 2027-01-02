@@ -31,8 +31,8 @@
   <div class="destinations">
     <a id="nav-home" href="#home">Home</a>
     <a id="nav-builder" href="#builder">Armies</a>
-    <a id="nav-scenarios" href="#scenarios">Scenarios</a>
     <a id="nav-print" href="#print">Print</a>
+    <a id="nav-scenarios" href="#scenarios">Scenarios</a>
     <a id="nav-assistant" href="#assistant">Play</a>
     <a id="nav-reference" href="#reference">Reference</a>
   </div>
@@ -60,6 +60,7 @@
 <main class="shell page" id="home" hidden>
   <img id="home-art" class="scene" alt="" decoding="async" hidden>
   <h1 class="sr-only">Home</h1>
+  <div class="home-content">
   <div class="desk">
     <section class="panel home-army">
       <h2>Current army</h2><p id="resume"></p>
@@ -85,6 +86,7 @@
       <li>Open Table and players. Choose Guided for setup or Advanced for private tracking. Use Hide and return before passing the device.</li>
     </ol>
   </details>
+  </div>
 </main>
 <main class="shell page" id="settings" hidden><div class="reference-heading"><h1>Settings</h1><label class="rules-version">Rules <select id="version" aria-label="Game version"></select></label><span hidden id="builder-version">Build {{builder}}</span></div>
 <div class="settings-grid">
@@ -130,6 +132,7 @@
 <p class="credits">TACOM 198X is an unofficial tool for Firelock 198X.</p>
 </main>
 <main class="shell page" id="assistant" hidden>
+<img id="turn-art" class="scene" alt="" decoding="async" hidden>
 <div class="play-heading"><h1>Play</h1>
 <button type="button" id="show-prepared" class="button" aria-controls="play-library">Prepared games</button>
 <a href="#scenarios" class="button">Scenarios</a>

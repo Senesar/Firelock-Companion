@@ -61,6 +61,12 @@ Reviewed local Chromium on RC2 at 1440 × 900 and 390 × 844. The catalogue step
 
 **Sourcing order.** Review approved covers, full-page plates, chapter openers, half-page landscapes, faction introductions, scenario illustrations and diagrams. Record candidates using the [artwork specification](DESIGN_SYSTEM.md#display-artwork). Fill genuine gaps in order with Battlefield, Assembly Area, Briefing, Command Post, Quartermaster, Field Manual, Handoff and After Action. Then assess seven formation scenes. Do not enlarge small portraits into full-page artwork.
 
+### Workspace fit
+
+94–97 follow-up · Home, scenario setup, Play, Reference, Settings and the shared army and printing workspace fill the area below navigation. The document stays fixed. Use local scrolling for long material. Very small or zoomed layouts allow overflow within the active workspace to keep all controls reachable. Focus remains on the active main region without drawing a frame around it.
+
+Chromium at 1481 × 1281, 1440 × 820 and 375 × 812 checked all seven routes. No document overflow. Filtering the manual preserved its panel height. Hackensack changed from Federal to Ebon Forest on pass. Use only published scenario composition for turn scenes. Never infer private forces or orders. Mixed and open play use generic art. Print and Armies share state and stay adjacent for direct access to sheets and reprints. Physical tablet and printer checks remain open.
+
 ### Illustrated workspaces
 
 **88–91 revision · Immersive backgrounds with functional foregrounds.** The public Home scene stays behind the action column. Scenario setup uses the right side of the page. Opening a briefing or draft subdues the image. Roster artwork fades below the unit controls. Chromium checks compared control rectangles with decoration visible and hidden at 1440 × 900, 820 × 1024 and 375 × 812 across Home, Armies, scenario selection and Dowager. All 12 comparisons matched without horizontal overflow. Physical devices remain unverified.

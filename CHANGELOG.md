@@ -2,6 +2,8 @@
 
 ## Builder 11.3-dev
 
+94–97 follow-up · Fit workspaces to the viewport, align actions, keep the manual stable during search and illustrate public scenario turns in Play.
+
 88–91 revision · Move decorative scenes behind Home, Armies and Scenarios. Keep roster space and control positions stable with artwork on or off.
 
 91 · Illustrate scenario setup, Ambush on the Dowager and the draft editor.

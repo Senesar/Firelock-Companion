@@ -1,5 +1,5 @@
 // Keep one mounted roster and preview so navigation preserves hand-placed pieces.
-const workspaces = ['home','builder','scenarios','print','assistant','reference'];
+const workspaces = ['home','builder','print','scenarios','assistant','reference'];
 const routes = [...workspaces,'settings'];
 
 // Decorative plates are independent of printable pieces and saved unit IDs.
@@ -20,7 +20,21 @@ function displayScene(id,name) {
   node.src=assetSource(url);
 }
 
+// Only published scenario lists are public. Never inspect a player's private units.
+function showTurnScene() {
+  if(control('route-picker').value!=='assistant') return;
+  const preset=battle&&presets.find(item=>item.id===battle.missionId);
+  let scene='assembly';
+  if(preset&&!battle.board.result) {
+    const side=playerSide(battle,battle.board.active)===0?'blue':'gray';
+    const factions=new Set(Object.keys(preset[side].units).map(id=>byId.get(id)?.faction));
+    if(factions.size===1) scene=[...factions][0];
+  }
+  displayScene('turn',scene);
+}
+
 function refreshScenes(view) {
+  if(view==='assistant') showTurnScene();
   if(view==='home') displayScene('home','home');
   if(view==='scenarios') {
     const mission=control('preset').value==='dowager'?'dowager':'missions';
@@ -120,7 +134,7 @@ function showView() {
   root.tabIndex=-1;
   root.setAttribute('aria-label',control('nav-'+view).textContent);
   if(view==='home') renderHome();
-  refreshScenes(view);
+  if(view!=='assistant') refreshScenes(view); // showSession refreshes the public turn.
   if(view==='scenarios') control('scenario-layout-hint').hidden=!selectedPreset()||!state.pages.length;
   if(view!=='assistant') hideOrders();
   if(view!=='reference'&&!control('table-rules').open) {

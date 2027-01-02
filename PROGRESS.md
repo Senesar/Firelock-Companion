@@ -6,6 +6,7 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 
 - [83–87 · Interaction foundations](UI_REVIEW.md#builder-113-design-review) started on the [11.2 RC2 baseline](https://github.com/Senesar/Firelock-Companion/tree/5da3747a0c52f01c199dfe08257362b0966ccdd2). Public asset inventory complete. See the [booklet source and local review path](GAME_DATA.md#booklet-library). All 11 booklets reviewed. Check repeat-edit timings on target hardware.
 - [88–91 · Illustrated workspaces](UI_REVIEW.md#illustrated-workspaces) revised after feedback. Keep artwork behind controls.
+- [Workspace fit and public turn artwork](UI_REVIEW.md#workspace-fit) covers the viewport, Play and Reference revisions in 94–97.
 - Next follow [11.3 batches](ROADMAP.md#builder-113). Apply the approved background treatment to subsequent workspaces where appropriate. Keep print output unchanged.
 - [81–82 · RC2 review](UI_REVIEW.md#builder-112-rc2). Hold promotion pending physical and shared-device evidence or explicit acceptance of limitations. No production approval. [Production 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) remains at 9ca37e19.
 - Record device, measurements and results against [open checks](ROADMAP.md#open-checks). Keep map editing and campaigns deferred.
