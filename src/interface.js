@@ -28,8 +28,8 @@ function renderHome() {
     else control('resume').parentElement.after(card);
   }
   control('home-edit').textContent=state.roster.size?'Edit army':'Build an army';
-  control('home-ready').hidden=!state.pages.length;
-  control('home-print').textContent=state.pages.length?'Review sheets':'Print sheets';
+  control('home-print').href=state.pages.length?'#ready':'#print';
+  control('home-print').textContent=state.pages.length?'Game night check':'Print sheets';
   control('home-layout').hidden=Boolean(board)||!state.pages.length;
   control('home-game').textContent=board?
     [battle.title,'Round '+board.round,battleSteps[board.step][0],board.result?'Finished':runningSince===null?'Paused':'In play'].join(' · '):

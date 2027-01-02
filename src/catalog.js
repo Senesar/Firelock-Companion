@@ -441,6 +441,7 @@ function readPacking() {
 }
 const packed=readPacking();
 function storePacking() {
+  control('print-review').textContent='';
   savePreference(packingKey,JSON.stringify([...packed]));
 }
 function packingProgress(rows) {

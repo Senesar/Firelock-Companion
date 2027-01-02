@@ -221,7 +221,7 @@ function initializeMissions() {
       function choices() {
         const terms=search.value.toLowerCase().trim().split(/\s+/);
         const tiles=unitChoices().filter(t=>terms.every(word=>t.searchText.includes(word)));
-        picker.replaceChildren(...tiles.map(t=>new Option(t.name+' · '+t.faction+' · '+priceLabel(t),t.id)));
+        picker.replaceChildren(...tiles.map(t=>new Option(t.name+' · '+t.faction+' · '+priceLabel(t)+' · '+t.sheet,t.id)));
         add.disabled=!tiles.length;
         if(!tiles.length) picker.add(new Option('No matches',''));
       }
