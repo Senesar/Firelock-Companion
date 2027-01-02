@@ -1,6 +1,22 @@
 # Change history
 
-## Builder 11.2-dev
+## Builder 11.2-rc1
+
+74 · Prepare the development candidate for release review.
+
+73 · Defer draft choices and reuse catalogue, force and marker calculations.
+
+72 · Adjust narrow-screen draft controls and print review spacing.
+
+71 · Open the current job check from Home and refresh it inside Print.
+
+70 · Review packing, points, pairs, markers, briefing and table needs together.
+
+69 · Try more compact rows and report unit and blind counts per sheet.
+
+68 · Add unique search results directly, switch sides and show compact balances.
+
+67 · Build both scenario forces by name with artwork, steppers and live points.
 
 66 · Enlarge sheet previews, align short final rows, match scenario blinds by default and group the editor by task and team.
 

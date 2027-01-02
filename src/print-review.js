@@ -82,6 +82,52 @@ function packetPagePlan(pages,options,paper,includeKey,tokens,kill,reprint=false
   return {total,ranges};
 }
 
+// A private, on-demand review of the full job. Do not expose names on Home
+// or count a replacement sheet as a complete game.
+function gameNightChecklist(rows,options,tokens) {
+  const lines=['Game night check'];
+  const forces=new Map();
+  for(const [key,n] of state.roster) {
+    const {tile,side}=rosterEntry(key);
+    if(!forces.has(side)) forces.set(side,[]);
+    forces.get(side).push([tile,n]);
+  }
+  for(const [side,entries] of forces) {
+    const cap=state.caps[side||'main'];
+    const report=analyzeForce(entries,cap,state.exceptions);
+    lines.push((sideTitles[side]||'Army')+' · '+report.total+'/'+cap+' pts'+
+      (report.total>cap?' · over limit':'')+(report.corrections.length?' · review army checks':''));
+  }
+  const inventory=inventoryReview(state.roster,collection.owned);
+  let done=0,needed=0,short=0,unknown=0;
+  for(const row of inventory) {
+    needed+=row.count;
+    if(packed.has(row.key)) done+=row.count;
+    short+=row.short;
+    if(row.unknown) unknown++;
+  }
+  lines.push('Packing · '+done+'/'+needed+' tracked pieces packed'+(short?' · '+short+' short':'')+
+    (unknown?' · '+unknown+' groups with unknown stock':''));
+  const units=rows.filter(row=>!row.tile.blind);
+  lines.push('Pieces · '+units.length+' units · '+units.filter(row=>row.blindPosition).length+' paired blinds');
+  let missing=0;
+  for(const [id,n] of suggestions) missing+=Math.max(0,n-(tokens?tokenQuantity(id):0));
+  lines.push('Markers · '+(tokens?.tiles.length||0)+' included'+(missing?' · '+missing+' suggested markers missing':' · check supplies'));
+  const preset=byPreset.get(state.loadedPreset);
+  if(preset) {
+    const changed=['blue','gray'].filter(side=>{
+      const expected=Object.entries(preset[side].units);
+      return expected.length!==forces.get(side)?.length ||
+        expected.some(([id,n])=>state.roster.get(rosterKey(id,side))!==n);
+    });
+    lines.push('Scenario · '+(options.instructions?'briefing included':'bring briefing separately')+
+      (changed.length?' · check '+changed.map(side=>sideTitles[side]).join(' and ')+' against scenario':' · both forces match'));
+    lines.push('Table · '+(preset.custom?.board|| (missionGuides[preset.id]?.[0] ? missionGuides[preset.id][0]+' inches':'confirm size and terrain')));
+  } else lines.push('Open game · agree on terrain, deployment and victory conditions.');
+  lines.push('Save the prepared game before repacking. Bring dice and a ruler.');
+  return lines;
+}
+
 function reviewPrintJob() {
   const status=control('print-review');
   try {
@@ -97,6 +143,7 @@ function reviewPrintJob() {
     if(plan.ranges.some(range=>range.includes('Private'))) header.push('Keep private pages separate by side.');
     if(tokens?.tiles.length&&!tokens.stock.shape) header.push('Token paper · '+tokens.paper.toUpperCase());
     if(!reprint) {
+      if(pages.length) header.push(...gameNightChecklist(rows,options,tokens));
       for(const note of componentIssues) issues.add(note);
       const unpaired=rows.filter(r=>!r.tile.blind&&!r.blindPosition).length;
       if(unpaired) issues.add(unpaired+' without matching blinds. If needed, enable Add matching blinds before arranging sheets.');

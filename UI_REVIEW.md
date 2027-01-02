@@ -1,5 +1,15 @@
 # UI review index
 
+## Builder 11.2-rc1
+
+Development candidate only. [Scope and checks](FEATURE_PARITY.md#game-night-review). Keep rules 0.9.8, existing saves and the stable deployment. No production tag or promotion.
+
+- Chromium spot checks at 375 CSS pixels kept the draft within the viewport. Ghent reported two 100-point armies and 15 pairs. The empty 320 px Home fixture exposed a redundant hidden action, now folded into the existing Print link.
+- Compared 160 synthetic condensed jobs with develop 0004f522 on A4 and Letter. All pieces fit, total paper use was unchanged and summed distinct right and bottom edge coordinates fell by 11. This metric does not measure physical cuts.
+- Verify search, quantity edits, limit feedback, independent sides and scenario text import. Compare the roster to the briefing and check partial forces.
+- Verify sheet bounds and aligned strips, matching IDs through single-piece reprints, backups, prepared copies, private handoff and interrupted recovery. Keep the latest PR release suite and merged build as the automated record. Compare web and offline packages and rebuild the source archive.
+- Physical checks outstanding for this candidate. Print at actual size, measure bases, cut mixed rows, fold paired tabs, check marker counts, then start a saved game on a tablet and pass between seats. Check assistive technology, actual browser restart and offline use on target hardware. Earlier release exceptions do not apply.
+
 ## Builder 11.1.1-rc1
 
 ### Development review · 52–55

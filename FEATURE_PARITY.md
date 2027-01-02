@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Game night review
+
+67–74 · D03–D07, D09, D11. Scenarios → Custom scenario editor, Armies → search, Home → Game night check and Print → Check sheets. Draft browser fixtures cover matching quantities and cap changes. Print fixtures cover pairing, packing, markers and preset matching. Node checks strip bounds and PDFs. [Release review and remaining checks](UI_REVIEW.md#builder-112-rc1).
+
 ## Prepared games
 
 63–66 · D03, D06, D07, D09. Print → Setup saves full printed IDs and blind positions for Play → Prepared games. Scenarios groups draft fields and shows unit artwork. Browser checks cover paired reprint IDs, save isolation, reload, cancellation and private handoff. Physical print and tablet checks pending.
@@ -208,8 +212,8 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | [M07](#map-preparation) | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
 | M08 | Maps | Output review, revisions, restore, import and exports · `map-format` | map-output, map-import | Compare actual-scale, tiled and digital formats. Import a prior project and restore its checkpoint |
 | [S01](#history-and-discovery) | Home / Armies / Print / Play | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
-| S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders · [Prepared games](#prepared-games) |
-| A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views · [Prepared games](#prepared-games) |
+| S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders · [Prepared games](#prepared-games) · [RC1](#game-night-review) |
+| A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views · [Prepared games](#prepared-games) · [RC1](#game-night-review) |
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
 | [A04](#saved-army-readiness) | Armies | [Map setups](#map-preparation) ·  Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
@@ -218,8 +222,8 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
 | T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |
 | T04 | Print | Profiles, ink, offsets, numbering, registration and calibration · `printer` | workshop, cutting | Save and reload settings. Measure physical marks on both stocks |
-| T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs · [Prepared games](#prepared-games) |
-| T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history · [Prepared games](#prepared-games) |
+| T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs · [Prepared games](#prepared-games) · [RC1](#game-night-review) |
+| T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history · [Prepared games](#prepared-games) · [RC1](#game-night-review) |
 | T07 | Print | Key, labels, kill table and token inclusion · `include-key` | pdf, packet | Toggle options and verify preview ranges equal exported pages |
 | [A07](#army-packing) | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs |
 | T08 | Print | Separate downloads, marker categories, faction, size, stock and first position · `export-kill` | token-picker, token-print | Verify faction-specific blinds and straight uniform marker strips |
@@ -254,7 +258,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | G02, R01, P03 | Rule search and reading | [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · Page and title search, favorite continuity and citations. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52629056121). | Touch review pending |
 | A04, S01 | Saved armies and scenario selection | [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · Empty search, revision selection and force summaries. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52623639397). | Touch review pending |
 | H01, G01–G03 | Home and navigation | [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · Action bounds, library count and resume priority. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697). | Physical touch review |
-| A06 | Unit record | [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) · equipment order, aircraft stats and image fit. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958). | Visual review of packaged artwork on devices |
+| A06 | Unit record | [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) · equipment order, aircraft stats and image fit. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958). | Visual review of packaged artwork on devices · [RC1](#game-night-review) |
 | A06, G03 | Catalogue controls | [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) · filter state, search and navigation spacing. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52598487786) | Visual review on touch devices |
 | A03, A06, A07 | Roster layout | [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) · force grouping, item prices and changed-row feedback. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52591292957) | Physical screen review |
 | A03, A06, A07 | Army interface | [PR 120](https://github.com/Senesar/Firelock-Companion/pull/120) · budget, compact rows, equipment and next-addition feedback. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52588163859). | Visual review on phone, tablet and desktop |

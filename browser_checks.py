@@ -628,7 +628,7 @@ PROBE = """
       const keysBefore=JSON.stringify(makeKeyRows(arranged).map(r=>[r.id,r.position,r.blindPosition]));
       control('review-job').click();
       const review=control('print-review').textContent;
-      assert(review.includes('print at 100%')&&review.includes('Keep private pages')&&review.includes('19 matched')&&
+      assert(review.includes('Packing ·')&&review.includes('both forces match')&&review.includes('Markers ·')&&review.includes('print at 100%')&&review.includes('Keep private pages')&&review.includes('19 matched')&&
         keysBefore===JSON.stringify(makeKeyRows(state.pages).map(r=>[r.id,r.position,r.blindPosition])),'print readiness '+review.slice(0,120));
       {
         const live=battle,checkpoint=readPreference(checkpointKey),active=readPreference(battleKey);
@@ -1049,6 +1049,13 @@ PROBE = """
       const draftField=name=>[...control('mission-fields').querySelectorAll('label')].find(l=>l.textContent===name).querySelector('textarea');
       control('copy-force-blue').click();
       assert(draftField('BLUFOR list').value.startsWith('1 FED_INF_PLT-1')&&draftField('BLUFOR point limit').value==='220','mixed force copy');
+      const draft=control('mission-fields').querySelectorAll('.draft-list')[0];
+      const draftRow=draft.querySelector('.draft-unit');
+      draftRow.querySelectorAll('button')[1].click();
+      assert(draftField('BLUFOR list').value.startsWith('2 FED_INF_PLT-1')&&
+        control('mission-fields').querySelector('.draft-total').textContent.includes('/ 220 pts'),'visual draft add');
+      draft.querySelector('button').click();
+      assert(draftField('BLUFOR list').value.startsWith('1 FED_INF_PLT-1'),'visual draft remove');
       draftField('GRAYFOR list').value='Existing draft';
       control('copy-force-gray').click();
       assert(draftField('GRAYFOR list').value==='Existing draft','missing source erased draft');

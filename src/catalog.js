@@ -355,18 +355,26 @@ function renderCatalog() {
   const tokens = state.search.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = [];
   for (const [, options] of groups) {
-    const visible = options.filter(tile => {
+    const visible = options.find(tile => {
       if (!matchesArmyFilter(tile) || !visibleInCatalog(tile)) return false;
       const text = tile.searchText;
       return tokens.every(token => text.includes(token));
     });
-    if (visible.length) matches.push(visible[0]);
+    if (visible) matches.push(visible);
   }
   matches.sort(compareCategory);
   control('filter-done').textContent=matches.length
     ? 'Show '+matches.length+(matches.length===1?' unit':' units') : 'Return to search';
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   state.catalogPage = Math.min(state.catalogPage, pages - 1);
+  const quick=control('quick-unit');
+  quick.hidden=!tokens.length||matches.length!==1;
+  quick.onclick=null;
+  if(!quick.hidden) {
+    const tile=matches[0],side=state.catalogSide;
+    quick.textContent='Add '+tile.name+' · '+priceLabel(tile);
+    quick.onclick=()=>setQuantity(tile,side,groupQuantity(tile,side)+1);
+  }
   catalogMatches=matches;
   appendCatalogBatch(false,true);
   // Preview the first result until the user makes an explicit choice.
@@ -433,6 +441,7 @@ function readPacking() {
 }
 const packed=readPacking();
 function storePacking() {
+  control('print-review').textContent='';
   savePreference(packingKey,JSON.stringify([...packed]));
 }
 function packingProgress(rows) {
