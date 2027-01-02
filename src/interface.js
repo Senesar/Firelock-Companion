@@ -12,7 +12,7 @@ function displayScene(id,name) {
     return;
   }
   const url=((id==='formation'&&window.devicePixelRatio<=1)||window.matchMedia?.('(max-width: 30rem)').matches)?scene.thumbUrl:scene.artUrl;
-  node.style.objectPosition='50% '+scene.focus+'%';
+  node.style.setProperty('--focus',scene.focus+'%');
   node.hidden=false;
   if(node.dataset.asset===url) return;
   node.dataset.asset=url;
@@ -23,8 +23,8 @@ function displayScene(id,name) {
 function refreshScenes(view) {
   if(view==='home') displayScene('home','home');
   if(view==='scenarios') {
-    displayScene('scenario',control('preset').value==='dowager'?'dowager':'missions');
-    if(control('draft-editor').open) displayScene('draft','orders');
+    const mission=control('preset').value==='dowager'?'dowager':'missions';
+    displayScene('scenario',control('draft-editor').open?'orders':mission);
   }
   if(view==='builder') {
     const sides=new Set();
@@ -41,7 +41,6 @@ function refreshScenes(view) {
 // Show only public session information on the shared home screen.
 function renderHome() {
   // Never derive a shared Home illustration from a player's saved force.
-  const art=control('home-art');
   const board=battle?.board;
   const active=Boolean(board&&!board.result);
   const card=control('home-table');
@@ -49,8 +48,6 @@ function renderHome() {
   // DOM order should agree with the first visible action for keyboard users.
   const desk=card.parentElement;
   if(desk) {
-    const lead=active?card:control('resume').parentElement;
-    if(art.parentElement!==lead) lead.prepend(art);
     const guide=control('first-game');
     if(!board&&!state.roster.size) desk.before(guide);
     else desk.after(guide);

@@ -2,6 +2,8 @@
 
 ## Builder 11.3-dev
 
+88–91 revision · Move decorative scenes behind Home, Armies and Scenarios. Keep roster space and control positions stable with artwork on or off.
+
 91 · Illustrate scenario setup, Ambush on the Dowager and the draft editor.
 
 90 · Match formation plates to the edited army and preserve roster space.
