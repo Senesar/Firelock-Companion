@@ -58,10 +58,10 @@
 <dialog id="decision" aria-labelledby="question"><form method="dialog"><h2 id="question"></h2>
 <button class="button" value="no" autofocus>Cancel</button> <button id="accept" class="button primary" value="yes">Continue</button></form></dialog>
 <main class="shell page" id="home" hidden>
+  <img id="home-art" class="scene" alt="" decoding="async" hidden>
   <h1 class="sr-only">Home</h1>
   <div class="desk">
     <section class="panel home-army">
-      <img id="home-art" class="scene" alt="" decoding="async" hidden>
       <h2>Current army</h2><p id="resume"></p>
       <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" id="home-print" href="#print">Print sheets</a></div>
       <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
@@ -383,7 +383,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </section></div>
 </main>
 
-<main class="shell page" id="scenarios" hidden><h1>Scenarios</h1><section class="panel scenario-desk"><div class="mission-setup"><div class="roster-actions">
+<main class="shell page" id="scenarios" hidden><img id="scenario-art" class="scene" alt="" decoding="async" hidden>
+  <h1>Scenarios</h1><section class="panel scenario-desk"><div class="mission-setup"><div class="roster-actions">
           <div class="preset-field"><label for="preset">Scenario</label><select id="preset"><option value="">Choose a scenario</option></select></div>
           <label class="preset-field" id="force-choice" hidden>Force
             <select id="preset-side" disabled><option value="both">Both sides</option><option value="blue">BLUFOR</option><option value="gray">GRAYFOR</option></select>
@@ -399,10 +400,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Keep printed IDs with <a href="#print">Start with this layout</a> in Print.</p>
 <button type="button" class="button" id="clear-preview" hidden>Clear preview</button>
-<img id="scenario-art" class="scene" alt="" decoding="async" hidden>
 </div><p id="scenario-error" role="alert"></p><div id="mission-summary"></div></section>
 <section class="panel mission-editor"><details id="draft-editor"><summary>Custom scenario editor</summary>
-<img id="draft-art" class="scene" alt="" decoding="async" hidden>
 <p>Start with a scenario or build both forces below. Saving creates a new version on this device.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
 <button class="button" id="link-table" hidden>Use current map name and dimensions</button>

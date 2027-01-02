@@ -250,6 +250,22 @@ def smoke(page, routes):
             print(width, scale, route, flush=True)
             page.evaluate('name => location.hash=name', route)
             expect(page.locator('#nav-'+route)).to_have_attribute('aria-current', 'page')
+            if route in ('home', 'builder', 'scenarios'):
+                assert page.evaluate("""route => {
+                  const root = document.documentElement;
+                  const saved = root.dataset.reduceArt;
+                  const panel = document.getElementById(route);
+                  const measure = () => JSON.stringify([...panel.querySelectorAll('button,a,input,select,summary')]
+                    .map(el => el.getBoundingClientRect()));
+                  try {
+                    root.dataset.reduceArt = 'false';
+                    const before = measure();
+                    root.dataset.reduceArt = 'true';
+                    return before === measure() && !panel.querySelector('.scene').getClientRects().length;
+                  } finally {
+                    root.dataset.reduceArt = saved;
+                  }
+                }""", route), f'Art moved controls on {route} at {width}/{scale}'
             inspect(page, route, width, scale, findings)
             if route == 'builder':
                 check_empty_army(page)

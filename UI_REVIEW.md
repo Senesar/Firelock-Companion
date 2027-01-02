@@ -63,20 +63,22 @@ Reviewed local Chromium on RC2 at 1440 × 900 and 390 × 844. The catalogue step
 
 ### Illustrated workspaces
 
+**88–91 revision · Immersive backgrounds with functional foregrounds.** The public Home scene stays behind the action column. Scenario setup uses the right side of the page. Opening a briefing or draft subdues the image. Roster artwork fades below the unit controls. Chromium checks compared control rectangles with decoration visible and hidden at 1440 × 900, 820 × 1024 and 375 × 812 across Home, Armies, scenario selection and Dowager. All 12 comparisons matched without horizontal overflow. Physical devices remain unverified.
+
 88–91 · [Scene manifest](data/scenes.json) · 9 plates, 18 WebPs, 3.24 MB combined. Each entry gives the PDF page, vertical focus percentage, full image and 480 px alternative. The owner approved publication in web and standalone builds. The app loads the active scene from the same hashed asset set in both packages.
 
 | Destination | Source and PDF page | Composition |
 | --- | --- | --- |
-| Home | Core 5 | Smoke and tanks beside the current action. Stack below controls on phones. Use the same public plate for active games. |
-| Army list | Core 10 | Infantry fills the empty roster. Shorten the plate after an addition to preserve editing space. |
+| Home | Core 5 | Smoke and tanks fade behind the current action. Reduce opacity on phones. Use the same public plate for active games. |
+| Army list | Core 10 | Infantry watermark behind the empty roster. Fade after the first addition. |
 | Federal, Ebon Forest | FM 100-1 p. 22, FM 100-2 p. 50 | Vehicle formation and winter patrol. Keep the troops in the lower center. |
 | Rygolic Host, Santagria | FM 100-3 p. 35, FM 100-4 p. 50 | Center the gun and the advancing column respectively. |
-| Scenario selection, draft | Core 30, 70 | Rocket scene beside setup, sight detail inside the open editor. |
+| Scenario selection, draft | Core 30, 70 | Rocket background at setup, quiet sight background behind the open editor. |
 | Ambush on the Dowager | Scenario Compendium 27, printed T/C-8 | Use the night scene only for this mission. Edition number unconfirmed. |
 
 The four official army books and Core show 0.9.8. Hama, New Constitution and Overseas Operations show 0.9.7 inside the 0.9.8 folder. Sinh Lam Ta shows 0.9.8. Mixed and unsupported formations use a plain surface. No substitution of unit portraits. Commission expansion formations before adding them. Print geometry stays independent.
 
-Chromium review at 1440 × 900, 820 × 1024 and 375 × 812 covered all three destinations. The compact army view keeps the plate with the Force pane. Verified four faction switches, Dowager, draft opening and reduced artwork. The responsive browser audit found no layout issues. Physical devices and subjective crop approval remain open.
+Chromium review at 1440 × 900, 820 × 1024 and 375 × 812 covered all three destinations. The compact army view keeps the plate with the Force pane. Verified four faction switches, Dowager, draft opening and reduced artwork. The responsive browser audit found no layout issues. The background revision above supersedes the initial crops.
 
 ## Builder 11.2-rc2
 

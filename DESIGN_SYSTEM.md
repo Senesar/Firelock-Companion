@@ -4,6 +4,8 @@ Approved direction · 2026-12-29 · D02–D07, D09–D11. This is the implementa
 
 ## Display artwork
 
+**Immersive backgrounds with functional foregrounds.** Decoration consumes no layout space. Fade a single scene into the page away from text. Quiet it behind active work and on phones. Keep complete unit portraits for identification. Removing scenes must preserve control geometry.
+
 11.3 · [Screen assignments and gaps](UI_REVIEW.md#artwork-inventory). Use the discipline of the NASA Graphics Standards Manual for grids and captions, period field manuals for technical plates and understated painted battlefield scenes for atmosphere. Keep controls as live text on legible surfaces.
 
 | Class | Use | Master and composition |

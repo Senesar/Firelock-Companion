@@ -2,6 +2,8 @@
 
 ## Decision register
 
+**2027-01-02 · 88–91 revision, D02 and D09.** The inline plates displaced roster controls and cropped subjects as content changed. Use one masked background per workspace. Keep the foreground independent of art availability and user preferences.
+
 **2027-01-01 · 11.3 development, D02, D05, D06, D09, D11.** Use approved scenes to establish place and portraits to identify units. This supersedes decorative unit backdrops and the Riflemen fallback. Until approved scenes are available, prefer a quiet contour field. Keep the existing Home illustration for the Home review in 89. Preserve the catalogue and record fallback to the actual printable unit thumbnail. Changes to display art must leave print assets and privacy boundaries intact.
 
 

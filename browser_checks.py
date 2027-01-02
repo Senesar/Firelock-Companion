@@ -2085,7 +2085,7 @@ PROBE = """
           if(route==='home') {
             const homeArt=byId('home-art');
             await homeArt.decode();
-            assert(homeArt.naturalWidth>=480&&view.getComputedStyle(homeArt).objectFit==='cover','home artwork');
+            assert(homeArt.naturalWidth>=480&&view.getComputedStyle(homeArt).position==='absolute','home artwork');
             const library=byId('home-library');
             const saved=byId('recent-armies').childElementCount;
             assert(library.hidden===(saved===0)&&Number(byId('home-count').textContent)===saved,'saved army count');
