@@ -752,7 +752,7 @@ PROBE = """
       assert(visibleRows()===1&&list.textContent.includes('Friday setup'),'prepared filter');
       const setup=samples.find(item=>item.name==='Friday setup').game;
       assert(setup.units.every((u,i)=>u.key===battle.units[i].key&&u.blindPosition===battle.units[i].blindPosition),'prepared IDs');
-      button(list,'Start prepared game').click();
+      [...list.querySelectorAll('button')].find(b=>b.textContent==='Start prepared game').click();
       await decide('Start prepared game',false);
       assert(battle.board.round===3,'cancel prepared game');
       control('clear-session-filters').click();
