@@ -94,7 +94,7 @@ Use booklet base sizes repacks the sheets for ten Antipodes profiles with explic
 
 ### Keyboard placement
 
-In Print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
+In Print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check sheets** again after editing.
 
 ## Rules and scenarios
 
