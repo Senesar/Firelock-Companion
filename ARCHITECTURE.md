@@ -6,6 +6,19 @@ See [TACOM 198X decisions](DESIGN_DECISIONS.md) before changing application iden
 
 The builder uses a shared source tree for the hosted and standalone applications. prepare.py restores baseline JPEGs from small immutable archives in art/. build.py consumes assets/ and combines data, HTML, CSS, ordered browser scripts and the local PDF dependency. The hosted build adds a manifest, service worker and optional offline pack. The standalone HTML embeds its artwork. The source ZIP includes expanded art and runs independently of repository tooling.
 
+## RC1 maintenance review
+
+78 · Trace the current job through these ownership boundaries before changing the model.
+
+| Boundary | Finding and priority | Verification |
+| --- | --- | --- |
+| Army → Print | High. The cap handler in `src/army.js` updates the roster while the mounted review survives navigation. Centralize review invalidation for cap, composition exceptions, stock and packing changes. Avoid repacking just to clear a report. | [Reproduction](UI_REVIEW.md#rc1-workflow-review). Compare IDs, positions and undo state before and after. |
+| Draft → roster | Medium. `src/missions.js` parses text, serializes quantity edits and parses again. Keep `parseArmy` and `analyzeForce` authoritative. Profile large drafts before introducing another representation. | Round trip copied forces, alternate IDs, mixed-side rejection and capped quantities. |
+| Layout → PDF → Play | Preserve `makeKeyRows` as the pairing source. Reprints use the full job stamp from `refreshReprints`. A prepared snapshot retains identifiers and orders, while the editable layout remains transient. | Compare single replacements and restored copies with the original packet. Never expose private orders in shared summaries. |
+| Recovery | Hidden map navigation still has stored data dependencies. Keep backup validators and stable IDs independent of route visibility. | Restore in an isolated profile. Check old armies, maps and prepared sessions before changing schemas. |
+
+No broad rewrite is justified by this review. Investigate measured slow paths separately from the correctness fix.
+
 ## Current responsibilities
 
 - src/roster.js normalizes data and restores selections. catalog.js and scenarios.js handle filtering and scenario choices. startup.js binds the controls.
@@ -38,6 +51,8 @@ The first generation uses the historical localStorage keys. The edition pointer 
 The first two player indices retain the original Blue and Gray assignments. Optional teams maps each player index to a side. The existing unit.team field indexes the owning player. Scores and orders remain two-element arrays indexed by side. Each board snapshot may carry an initiative permutation. Older two-player records infer it from first. Validate the live board, history and redo stack together.
 
 ## Map Workshop
+
+Deferred in 11.2. The following describes retained internals.
 
 map-model.js validates dimensions and layer visibility in physical inches. map-editor.js converts display units and coordinates edits. map-tools.js handles groups and polygon edits. map-import.js and map-vector.js convert supported paths. deployment.js adds temporary measurement guides. map-output.js generates printable PDFs and image exports. Public exports filter terrain before serialization. Project files retain private layers.
 

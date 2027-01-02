@@ -2,7 +2,9 @@
 
 [Download stable Builder 11.1.1 for offline play](https://github.com/Senesar/Firelock-Companion/releases/download/v11.1.1/Firelock_Builder_v11_1_1_Offline.zip).
 
-Builder 11.2-rc1 uses Firelock 198X rules 0.9.8. Open the [stable web app](https://senesar.github.io/Firelock-Companion/) and check the builder and rules in Settings. Use the [development preview](https://senesar.github.io/Firelock-Companion/development/) for testing. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+**For play** use the [stable web app](https://senesar.github.io/Firelock-Companion/) or the 11.1.1 offline download above. Extract the ZIP and open the HTML file.
+
+**For RC1 testing** open [Builder 11.2-rc1](https://senesar.github.io/Firelock-Companion/development/) and confirm the version in Settings. This guide describes RC1 with Firelock 198X rules 0.9.8. The visual force editor, game night check and prepared games require 11.2. Back up private data first. Use a separate browser profile for testing because both web addresses share an origin.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -12,7 +14,7 @@ Start in **Armies** to build or reopen a force, or choose **Scenarios** for a pu
 
 Map editing and campaign management are deferred in development. Existing maps and paired setups stay in private backups. To open them, use Builder 11.1.1 in a separate profile with a copy of your backup.
 
-## Upgrading to Builder 11.1.1
+## Stable release only · Upgrading to Builder 11.1.1
 
 Back up the current edition under Settings. Open Builder 11.1.1 in a separate browser profile for restore testing and check **11.1.1** in Settings. If a second tab reports a changed game, export local edits privately before reloading. If an offline install shows an older build, reconnect and check for updates. Keep the previous backup until the roster, active game and checkpoint have been verified.
 
@@ -22,8 +24,8 @@ For a first game follow the steps below. Returning players can compare collectio
 
 1. On Home, expand **First game** and choose **Review Hackensack · Both sides**. This opens the briefing without replacing your army or table. Choose **Load for printing** when ready. The battlefield is 72 × 48 inches. See the Scenario Compendium, pages 11–13, for setup.
 2. In **Print → Sheets**, choose **Prepare complete packet** before adjusting placement. Check the blind counts and label stock, then **Download PDF**. Print at actual size. Separate both sides’ private keys.
-3. Choose **Start with this layout** in Print → Sheets. You can also use **Start from builder** under **Game setup and saves** in Play. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
-4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Use **Hide and return** before passing the device.
+3. For later play, name the setup in **Print → Setup** and choose **Save for game night**. Open it from **Play → Prepared games**. To play now, choose **Start with this layout** in Print → Sheets. You can also use **Start from builder** under **Game setup and saves** in Play. This keeps the sheet and cutout IDs you just printed. Loading the preset again repacks the pieces.
+4. Under **Table and players**, choose **Guided** for setup or **Advanced** for private tracking. Check each side’s first blind against its printed key. Choose **Hide and pass** for the next seat and confirm the reveal prompt is visible before handing over the device.
 5. Use **Save checkpoint** before a break. **Export private save** creates a separate recovery file for the game runner. Check the crossings at the end of each round and review the result by round six.
 
 If you already have the pieces and do not need matching print IDs, choose **Start scenario** directly in Scenarios.
@@ -82,7 +84,7 @@ Print the calibration square first. Adjust printer offsets in millimeters, then 
 
 ### Checking print alignment
 
-Select **Check sheets** beside Download PDF, or open **Print checks and label alignment** and select **Check selection** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
+Select **Check sheets** beside Download PDF, or open **Game night check and label alignment** and select **Refresh checks** after moving pieces or changing printer offsets. Print a numbered proof on plain paper at 100% and hold it against the label stock. The proof respects the first unused label. Maps show sheet count and orientation for tiled PDFs.
 
 ### Booklet base sizes
 
@@ -92,7 +94,7 @@ Use booklet base sizes repacks the sheets for ten Antipodes profiles with explic
 
 ### Keyboard placement
 
-In Print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check selection** again after editing.
+In Print → Sheets, tab to a standee. Arrow keys move it in small steps. Hold Shift for larger steps. Shift + Page Up or Shift + Page Down moves the selected copy to an adjacent sheet using the same placement rules as dropping on a page number. This can move other pieces. Run **Check sheets** again after editing.
 
 ## Rules and scenarios
 
@@ -166,7 +168,7 @@ At the next round, control selections, Fire turn counters and tripwire checks re
 
 ### Shared screens
 
-Use the workspace selector on narrow screens. Home links back to the current game and saved map. In Rules Reference during a game, select Show builder list before searching profiles. Returning to Rules Reference hides the list again. Keep the device with the game runner when viewing private information.
+Use the workspace selector on narrow screens. Home links back to the current game and army. In Rules Reference during a game, select Show builder list before searching profiles. Returning to Rules Reference hides the list again. Keep the device with the game runner when viewing private information.
 
 **Passing the tablet** — Select Hide and return before handing the device to another player. The button stays at the top of long private rosters.
 
@@ -214,13 +216,13 @@ In Advanced mode, filter private pieces by Ready, Spent, Pinned, Casualties or T
 
 Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit name or sheet / cutout position. New games built from paired sheets use the unit ID printed on the blind. Older saves keep their original entries. In Advanced mode, edit **Blind ID** to match a physical label. Duplicate warnings apply to your own pieces.
 
-### Prepare for game night
+### Check the current selection
 
 In Scenarios, open Custom scenario editor. Search each force by name or faction, add a unit, then use + and − to adjust quantities. Edit list as text accepts pasted armies. Check both totals before saving. Scenario exceptions permit agreed overages.
 
 In Armies, narrow a search to one result for a direct Add button. In a two-sided game, switch the editing side beside search. In Print, use Condensed before manual placement. Repacking may rotate pieces and changes sheet positions.
 
-Home → Game night check opens a private report for the current selection. It compares the armies to the linked scenario, counts packed pieces with recorded stock requirements, shows missing suggested markers and checks the PDF. Refresh after edits. A reprint only checks the chosen replacement. The app cannot confirm physical supplies or printing.
+Home → Game night check opens a private report for the current selection. It compares the armies to the linked scenario, counts packed pieces with recorded stock requirements, shows missing suggested markers and checks the PDF. After changing a limit, choose **Refresh checks** to replace any earlier totals. Check the side and limit before downloading. A reprint only checks the chosen replacement. The app cannot confirm physical supplies or printing.
 
 ### Session library
 
@@ -254,7 +256,7 @@ After a score or turn change, focus stays on the action you used. When Undo or R
 
 For offline play, use the **Offline ZIP** linked at the top of this guide. Extract it and open the standalone HTML in a browser. Before leaving, disconnect and reopen the file to check that it works. Check the builder version in Settings. The stable download is Builder 11.1.1.
 
-Saved data belongs to the browser and location where you created it. Transfer it with a private backup using the steps below. Use matching builds for new features such as maps paired with armies. Keep your original backup.
+Saved data belongs to the browser and location where you created it. Transfer it with a private backup using the steps below. Use matching builds when restoring prepared games. Keep paired map data in the private backup. Keep your original backup.
 
 The hosted site retains compatibility with previously cached files. Browser download controls are hidden. A shortcut does not guarantee offline access. Clearing site data can remove local projects and cached files.
 

@@ -1,5 +1,19 @@
 # TACOM 198X feature parity
 
+## RC1 inventory
+
+75 · The [feature table](#feature-checks) contains 49 unique IDs. The 41 in current scope include shared services. Eight retained map rows are deferred. These counts describe scope, not independent passes. The static entry index is a lookup aid.
+
+| IDs | Current use | Outstanding evidence |
+| --- | --- | --- |
+| G01–G08, H01 | Navigation, Home, settings, distribution, backups | Real offline restart, recovery and assistive technology |
+| A01–A07, S01–S02 | Army management, packing, published and editable scenarios | [Limit change](UI_REVIEW.md#rc1-workflow-review), unusual faction cases |
+| T01–T10 | Sheets, marker stock, PDFs, private IDs and replacements | Physical scale, folds and label alignment |
+| P01–P09, R01–R04 | Live table, saved games, handoff and reference | Complete shared-device game and rules follow-up |
+| M01–M08 | Retained for recovery, hidden from navigation | Check backup preservation and #maps redirect only in this cycle |
+
+Campaign management has no active feature row. See [priorities](ROADMAP.md#open-checks) and [RC1 automation](UI_REVIEW.md#rc1-workflow-review).
+
 ## Game night review
 
 67–74 · D03–D07, D09, D11. Scenarios → Custom scenario editor, Armies → search, Home → Game night check and Print → Check sheets. Draft browser fixtures cover matching quantities and cap changes. Print fixtures cover pairing, packing, markers and preset matching. Node checks strip bounds and PDFs. [Release review and remaining checks](UI_REVIEW.md#builder-112-rc1).
@@ -174,7 +188,7 @@ V11-02 · 2026-12-29 · Inventory of [v10 source at 7dc820c](https://github.com/
 
 ## Routes and consolidation
 
-- Retain #home, #builder, #print, #sheet-panel, #scenarios, #assistant, #reference and #settings. Redirect #maps to #builder. Exercise links, picker, back and forward, no hash and an unknown hash. The current fallback opens the builder. #print and #sheet-panel select sheets. Tokens are a builder tab.
+- Retain #home, #builder, #print, #sheet-panel, #scenarios, #assistant, #reference and #settings. Open #ready for the current print review. Redirect #maps to #builder. Exercise links, picker, back and forward, no hash and an unknown hash. The current fallback opens the builder. #print and #sheet-panel select sheets. Tokens are a builder tab.
 - Home resumes existing objects. Armies owns force selection and Print consumes the same roster and placement IDs. No second editable army model. Keep the scenario route as a launch point even when actions appear in several destinations.
 - Play owns the active game and private information. Reference owns shared rules data. Reuse public lookups inside Play without navigating away or showing the current army to opponents. Settings, offline access and recovery remain global utilities.
 - Combine duplicate entry paths only after replacement tests pass. Keep the brand link and the cancel button in the confirmation dialog.

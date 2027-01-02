@@ -4,13 +4,13 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 
 ## Active queue · Builder 11.2-rc1
 
-- [67–74 · Game night and candidate review](UI_REVIEW.md#builder-112-rc1). Development only. Next record physical and shared-device findings before a release decision.
-- [63–66 · Prepared games and scenario printing](FEATURE_PARITY.md#prepared-games). Next verify physical cutting and shared-device play.
-- [61–62 · Force sorting and packing](FEATURE_PARITY.md#army-packing).
-- [60 · Game night preparation](FEATURE_PARITY.md#game-night-preparation). Prioritize army selection, collection checks, printing and starting with the printed IDs. Map editing and campaign management are deferred. Work on develop only.
-- [Builder 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) shipped at 9ca37e19. Preserve private backups and the stable release.
+- [75–80 review](UI_REVIEW.md#rc1-workflow-review) complete against develop 1ce53ff2. [Production 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) stays at 9ca37e19.
+- **81** Fix stale point limits in Print after army edits. Check related inputs and protect sheet IDs. See the [reproduction](UI_REVIEW.md#rc1-workflow-review).
+- **82** Assess the corrected candidate against the [release checks](ROADMAP.md#open-checks). No production approval. Maps and campaigns remain deferred.
 
 ## Previous work
+
+- [60–74 · Army preparation through RC1](ROADMAP.md#builder-112--prepare-for-game-night).
 
 - [Builder 11.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1) shipped at 45738b75, fingerprint 225b0bf82134. The owner accepted the remaining physical checks as limitations. Keep future changes on develop unless separately authorized.
 - Phase IV · Scenario detachment, release housekeeping and PR verification recovery. See [maintenance evidence](FEATURE_PARITY.md#phase-iv).
@@ -19,7 +19,7 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 - [48–49](FEATURE_PARITY.md#map-preparation) · Paired setups and map sizing.
 - [50–51](FEATURE_PARITY.md#workspace-layout) · Reference layout, live table controls and print preview.
 - [52–55](FEATURE_PARITY.md#development-readiness) · Development readiness review. [RC1 testing](TESTING.md#builder-1111-rc1-acceptance).
-- [56–59](FEATURE_PARITY.md#builder-1111-release) · 11.1.1 production authorized. Review player feedback before committing to 11.2. Future work stays on develop.
+- [56–59](FEATURE_PARITY.md#builder-1111-release) · 11.1.1 shipped. Its approval covered that release only. Future work stays on develop.
 - Keep [A02–A04](AUDIT.md) advisory and four missing map sources pending. Physical tablet, printer, assistive technology and map checks remain open. Defer new keyboard navigation.
 
 ## Delivery and evidence
