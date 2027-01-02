@@ -106,7 +106,7 @@ function makePlacedStandee(item, page, preview) {
   button.type = 'button';
   button.title = item.tile.blind ? item.tile.name : tabCaption(item.tile);
   const name=item.tile.name+' #'+(item.tile.ordinal+1);
-  button.setAttribute('aria-label','Move '+name);
+  button.setAttribute('aria-label','Move '+name+(item.printId?' · '+item.printId:''));
   button.setAttribute('aria-describedby','placement-help');
   button.setAttribute('aria-keyshortcuts','Shift+PageUp Shift+PageDown');
   let art = item.tile.proxy ? element('div', 'proxy-art', item.tile.proxy) : element('img');
@@ -306,6 +306,10 @@ function renderSheet() {
     [element('p', 'blank-paper', 'Choose units in Armies to preview a sheet.')];
   preview.replaceChildren(boundary, ...children);
   control('sheet-page').textContent = page ? `Sheet ${state.sheetPage + 1} of ${state.pages.length} · ${page.width > page.height ? 'Landscape' : 'Portrait'}` : 'No sheets';
+  if(page) {
+    const blinds=page.slots.filter(s=>s.tile.blind).length;
+    control('sheet-page').textContent+=' · '+(page.slots.length-blinds)+' units · '+blinds+' blinds';
+  }
   control('browse-units').hidden=!!page;
   control('sheet-prev').hidden=control('sheet-next').hidden=!page;
   control('sheet-prev').disabled = state.sheetPage === 0;

@@ -2,8 +2,9 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.2-dev
+## Active queue · Builder 11.2-rc1
 
+- [67–74 · Game night and candidate review](UI_REVIEW.md#builder-112-rc1). Development only. Next record physical and shared-device findings before a release decision.
 - [63–66 · Prepared games and scenario printing](FEATURE_PARITY.md#prepared-games). Next verify physical cutting and shared-device play.
 - [61–62 · Force sorting and packing](FEATURE_PARITY.md#army-packing).
 - [60 · Game night preparation](FEATURE_PARITY.md#game-night-preparation). Prioritize army selection, collection checks, printing and starting with the printed IDs. Map editing and campaign management are deferred. Work on develop only.

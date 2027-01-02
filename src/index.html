@@ -63,7 +63,7 @@
     <section class="panel home-army">
       <img id="home-art" alt="" hidden>
       <h2>Current army</h2><p id="resume"></p>
-      <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" id="home-print" href="#print">Print sheets</a></div>
+      <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" id="home-print" href="#print">Print sheets</a><a class="button" id="home-ready" href="#ready" hidden>Game night check</a></div>
       <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
         <div class="toggles" id="recent-armies"></div>
       </details>
@@ -400,7 +400,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Keep printed IDs with <a href="#print">Start with this layout</a> in Print.</p>
 <button type="button" class="button" id="clear-preview" hidden>Clear preview</button>
 </div><p id="scenario-error" role="alert"></p><div id="mission-summary"></div></section>
-<section class="panel mission-editor"><details><summary>Custom scenario editor</summary>
+<section class="panel mission-editor"><details id="draft-editor"><summary>Custom scenario editor</summary>
 <p>Start with a scenario or build both forces below. Saving creates a new version on this device.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
 <button class="button" id="link-table" hidden>Use current map name and dimensions</button>
@@ -484,6 +484,8 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <input type="search" id="search" class="search" placeholder="Search units, weapons…" autocomplete="off">
         <button type="button" class="button" id="filter-toggle" aria-expanded="false" aria-controls="catalog-filters">Filters</button>
       </div>
+      <div class="quick-force"><button type="button" class="button" id="switch-force" hidden></button>
+      <button type="button" class="button" id="quick-unit" hidden></button></div>
       <details id="content-picker" class="catalog-checklist">
         <summary>Content · <span id="content-selection">Core</span></summary>
         <label class="export-option"><input type="checkbox" id="show-scenario"> Scenario units</label>
@@ -628,9 +630,9 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <label>Token page<input type="number" min="1" value="1" id="cut-page"></label>
         <button class="button" id="svg">Cut SVG</button></div>
       </details>
-        <details class="print-tools" id="print-checks"><summary>Print checks and label alignment</summary>
+        <details class="print-tools" id="print-checks"><summary>Game night check and label alignment</summary>
       <p>Check the current selection after changing placement or settings. Use plain paper for alignment proofs.</p>
-      <div class="toggles"><button class="button" id="review-job">Check selection</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
+      <div class="toggles"><button class="button" id="review-job">Refresh checks</button><button class="button" id="proof-ids">5160 ID proof</button><button class="button" id="proof-tokens">Token stock proof</button></div>
       <p tabindex="-1" id="print-review" class="weapon-lines" role="status"></p></details>
         <div id="layout-start" hidden>
         <button type="button" class="button" id="play-layout">Start with this layout</button>

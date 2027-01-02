@@ -2,7 +2,7 @@
 
 [Download stable Builder 11.1.1 for offline play](https://github.com/Senesar/Firelock-Companion/releases/download/v11.1.1/Firelock_Builder_v11_1_1_Offline.zip).
 
-Builder 11.2-dev uses Firelock 198X rules 0.9.8. Open the [stable web app](https://senesar.github.io/Firelock-Companion/) and check the builder and rules in Settings. Use the [development preview](https://senesar.github.io/Firelock-Companion/development/) for testing. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
+Builder 11.2-rc1 uses Firelock 198X rules 0.9.8. Open the [stable web app](https://senesar.github.io/Firelock-Companion/) and check the builder and rules in Settings. Use the [development preview](https://senesar.github.io/Firelock-Companion/development/) for testing. Back up private data before testing. Use a separate browser profile for restore tests. For local play, extract the offline ZIP and open its HTML file in a browser. Both builds share the same catalogue, illustrations and print layouts.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -76,7 +76,7 @@ Special markers follow each piece’s printed Mandate rating, even when duplicat
 
 Use one pin per unit and one spent-ammo marker per eligible unit as starting estimates. Check special rules for additional markers. A manual adjustment of a suggested token overrides the suggestion until reset. The printer dialog should use actual size. Label position counts from 1 at top left, across rows. Avery 5160 ID sheets always use Letter. Keep private keys and army-specific pages separate from opposing players.
 
-Choose **Check selection** to count matched blind pairs and spare blinds before printing a full packet. The wide unit sticker includes faction and scenario side. The **Unit key** lists the stand and its blind in separate sheet / cutout columns. Count from the top left across each row. Select **Private blind key** alone for a paired list without stickers. Selecting both produces one key per force. Rosters, unit profiles and field notes share space within each force. A shared scenario briefing and Avery sticker stock start separately.
+Choose **Check sheets** to count matched blind pairs and spare blinds before printing a full packet. The wide unit sticker includes faction and scenario side. The **Unit key** lists the stand and its blind in separate sheet / cutout columns. Count from the top left across each row. Select **Private blind key** alone for a paired list without stickers. Selecting both produces one key per force. Rosters, unit profiles and field notes share space within each force. A shared scenario briefing and Avery sticker stock start separately.
 
 Print the calibration square first. Adjust printer offsets in millimeters, then save the named profile. Select a reprint scope for one sheet or cutout only. SVG contains blade paths for the displayed standee sheet or a numbered plain-paper token sheet. Preserve document size and positioning in cutter software. This is a cut template, not an optical registration file. Registration crosses are manual alignment aids. Offsets can clip edge artwork on preformatted stock.
 
@@ -214,6 +214,14 @@ In Advanced mode, filter private pieces by Ready, Spent, Pinned, Casualties or T
 
 Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit name or sheet / cutout position. New games built from paired sheets use the unit ID printed on the blind. Older saves keep their original entries. In Advanced mode, edit **Blind ID** to match a physical label. Duplicate warnings apply to your own pieces.
 
+### Prepare for game night
+
+In Scenarios, open Custom scenario editor. Search each force by name or faction, add a unit, then use + and − to adjust quantities. Edit list as text accepts pasted armies. Check both totals before saving. Scenario exceptions permit agreed overages.
+
+In Armies, narrow a search to one result for a direct Add button. In a two-sided game, switch the editing side beside search. In Print, use Condensed before manual placement. Repacking may rotate pieces and changes sheet positions.
+
+Home → Game night check opens a private report for the current selection. It compares the armies to the linked scenario, counts packed pieces with recorded stock requirements, shows missing suggested markers and checks the PDF. Refresh after edits. A reprint only checks the chosen replacement. The app cannot confirm physical supplies or printing.
+
 ### Session library
 
 Print → Setup → Save for game night keeps the full selection, IDs, blind positions and orders for Play. Save before repacking. Editable sheet positions are temporary. In Play → Prepared games, start a copy and confirm before replacing a live table. Hide and pass clears the private view before the next seat reveals orders.
@@ -285,10 +293,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_2-dev_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_2-dev_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_2-rc1_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_2-rc1_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_2-dev_Offline.html
+    node test.cjs check/Firelock_Builder_v11_2-rc1_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

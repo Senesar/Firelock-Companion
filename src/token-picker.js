@@ -30,7 +30,7 @@ function refreshExportButtons() {
   control('token-total').textContent = total + ' selected across all groups';
   control('prepared-status').textContent='';
   control('layout-start').hidden=!state.pages.some(page=>page.slots.some(slot=>!slot.tile.blind));
-  updateEstimate();
+  updateEstimate(total);
   control('include-tokens').disabled = !hasTokens;
   control('export-pdf').disabled = exporting || !(state.pages.length || state.includeKill || (state.includeTokens && hasTokens));
   control('export-kill').disabled = exporting;

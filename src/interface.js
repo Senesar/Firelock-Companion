@@ -28,6 +28,7 @@ function renderHome() {
     else control('resume').parentElement.after(card);
   }
   control('home-edit').textContent=state.roster.size?'Edit army':'Build an army';
+  control('home-ready').hidden=!state.pages.length;
   control('home-print').textContent=state.pages.length?'Review sheets':'Print sheets';
   control('home-layout').hidden=Boolean(board)||!state.pages.length;
   control('home-game').textContent=board?
@@ -80,7 +81,7 @@ function showView() {
   if(location.hash==='#maps') history.replaceState(history.state,'','#builder');
   const hash = location.hash.slice(1);
   // Preserve original links, including the direct sheet focus target.
-  const view = ['sheet-panel','tokens'].includes(hash)?'print':
+  const view = ['sheet-panel','tokens','ready'].includes(hash)?'print':
     hash==='armies'?'builder':hash==='play'?'assistant':
     routes.includes(hash)?hash:'builder';
   control('route-picker').value=view;
@@ -114,6 +115,7 @@ function showView() {
   if (view === 'reference' && !control('kill-image').src) {
     control('kill-image').src = artworkSource(resources.killTable);
   }
+  if(hash==='ready') {control('quick-review').click();return;}
   if (hash !== 'sheet-panel') window.scrollTo?.(0, 0);
 }
 
@@ -224,7 +226,7 @@ function initializeInterface() {
     reviewPrintJob();
     const status=control('print-review');
     status.focus({preventScroll:true});
-    status.scrollIntoView({block:'center'});
+    status.scrollIntoView({block:'start'});
   };
   // Update the same mounted workspace synchronously. Back/forward dispatch
   // hashchange, while the local tool switch keeps focus on the button.
@@ -303,7 +305,7 @@ function initializeInterface() {
   window.addEventListener('hashchange',()=>{
     showView();
     if(location.hash==='#sheet-panel') control('sheet-panel').focus();
-    else workspaceRoot(picker.value).focus({preventScroll:true});
+    else if(location.hash!=='#ready') workspaceRoot(picker.value).focus({preventScroll:true});
   });
   showView();
 }

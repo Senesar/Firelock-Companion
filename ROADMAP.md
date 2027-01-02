@@ -5,6 +5,7 @@
 - [60 · Focus the main workspaces](FEATURE_PARITY.md#game-night-preparation) on preparing armies, checking the collection, printing and playing.
 - [61–62 · Force organization and packing](FEATURE_PARITY.md#army-packing).
 - [63–66 · Prepared games, handoffs and scenario printing](FEATURE_PARITY.md#prepared-games).
+- [67–74 · Visual forces, readiness and RC1 review](FEATURE_PARITY.md#game-night-review).
 - Future backlog · Map editing and campaign management. Keep existing private projects recoverable. No campaign features are planned for this cycle.
 
 ## After Builder 11.1

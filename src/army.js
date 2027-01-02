@@ -161,12 +161,12 @@ function renderAnalysis(reports) {
   const totals = [], messages = [], tables=[];
   let checks=0;
   let sum = 0;
-  for (const side of ['', 'blue', 'gray']) {
-    const entries = [];
-    for (const [key,count] of state.roster) {
-      const entry = rosterEntry(key);
-      if (entry.side === side) entries.push([entry.tile,count]);
-    }
+  const sides=new Map([['',[]],['blue',[]],['gray',[]]]);
+  for(const [key,count] of state.roster) {
+    const {side,tile}=rosterEntry(key);
+    sides.get(side).push([tile,count]);
+  }
+  for(const [side,entries] of sides) {
     if (!entries.length && side !== state.catalogSide) continue;
     const cap = state.caps[side || 'main'];
     const report = analyzeForce(entries,cap,state.exceptions);
@@ -174,8 +174,13 @@ function renderAnalysis(reports) {
     sum += report.total;
     const label = sideLabel(side);
     const balance = cap-report.total;
+    if(side===state.catalogSide) {
+      const swap=control('switch-force');
+      swap.hidden=!side;
+      swap.textContent='Edit '+(side==='blue'?'GRAYFOR':'BLUFOR');
+    }
     if(side===state.catalogSide) totals.push(element('strong','compact-budget',
-      (side==='blue'?'BLUFOR':side==='gray'?'GRAYFOR':'Army')+' · '+report.total+'/'+cap+' pts'+(balance<0?' · '+(-balance)+' over':'')));
+      (side==='blue'?'BLUFOR':side==='gray'?'GRAYFOR':'Army')+' · '+report.total+'/'+cap+' pts'+(balance<0?' · '+(-balance)+' over':' · '+balance+' left')));
     totals.push(element('strong','',label + ' · ' + report.total + '/' + cap + ' pts · ' +
       Math.abs(balance) + (balance < 0 ? ' over' : ' remaining')));
 
@@ -421,6 +426,10 @@ function initializeArmy() {
     activeTags.clear();
     for (const box of boxes) box.checked = false;
     refresh();
+  };
+  control('switch-force').onclick=()=>{
+    control('army-side').value=state.catalogSide==='blue'?'gray':'blue';
+    control('army-side').onchange();
   };
   control('army-side').onchange = () => {
     state.catalogSide = control('army-side').value;

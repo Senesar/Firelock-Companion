@@ -135,7 +135,7 @@ function workshopOptions() {
     instructions:checked('instructions') ? state.loadedPreset : '', caps:{...state.caps}, exceptions:state.exceptions };
 }
 
-function updateEstimate() {
+function updateEstimate(selectedCount) {
   control('print-review').textContent='';
   const target = control('sheet-estimate');
   try {
@@ -144,7 +144,7 @@ function updateEstimate() {
       return;
     }
     const pages = state.pages;
-    const n = tokenGroups.reduce((sum,[,items]) => sum + items.reduce((m,t) => m + tokenQuantity(t.id),0),0);
+    const n = typeof selectedCount==='number'?selectedCount:tokenGroups.reduce((sum,[,items]) => sum + items.reduce((m,t) => m + tokenQuantity(t.id),0),0);
     let result = pages.length + ' standee sheets · ' + n + ' selected tokens';
     if (n && state.includeTokens) {
       const settings = readTokenSettings();
@@ -156,7 +156,7 @@ function updateEstimate() {
       const start = workshopOptions().start;
       result += ' · ' + Math.ceil((makeKeyRows(pages).length+3*(start-1))/idPairsPerPage) + ' label sheets';
     }
-    target.textContent = result + ' · Use Check selection for the full PDF page count.';
+    target.textContent = result + ' · Use Check sheets for the full PDF page count.';
   } catch (error) { target.textContent = error.message; }
 }
 

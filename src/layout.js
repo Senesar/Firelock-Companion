@@ -183,7 +183,11 @@ const PaperLayouts = (() => {
     if (compact) {
       // Geometry and faction determine placement and score. A tied repeat
       // always loses to the first order, even with different unit IDs.
-      for (const order of [sorted, [...tiles].sort(byFaction), [...sorted].reverse()]) {
+      const candidates=[sorted,[...tiles].sort(byFaction),[...sorted].reverse()];
+      // Try equal-height bands on mixed bases. Bound extra work for bulk jobs.
+      if(tiles.length<=150 && sorted.some(tile=>tile.h!==sorted[0].h))
+        candidates.push([...sorted].sort((a,b)=>b.h-a.h));
+      for (const order of candidates) {
         if (!orders.some(prior=>prior.every((t,i)=>t.w===order[i].w &&
           t.h===order[i].h && t.faction===order[i].faction))) orders.push(order);
       }
@@ -191,6 +195,8 @@ const PaperLayouts = (() => {
     for (const [w, h] of directions[orientation]) {
       consider(straightRows(sorted, w, h, false));
       consider(straightRows(sorted, w, h, true));
+      if(compact && orders.length>1 && sorted.length<=150)
+        consider(straightRows([...sorted].sort((a,b)=>a.w-b.w),w,h,true));
       for (const order of orders) {
         for (const method of ['top', 'area', 'short']) {
           consider(pack(order, w, h, method, [false, true], best.length));

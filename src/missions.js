@@ -164,7 +164,11 @@ function initializeMissions() {
     if(!Array.isArray(records)) throw Error('Invalid scenario library.');
     for(const fields of records) register(customMission(JSON.parse(scenarioText(fields,true))));
   } catch {readable=false; status.textContent='Stored scenarios could not be read. New drafts will be session only.';}
-  const groups={};
+  const refreshDraft={},groups={};
+  let draftChoices;
+  function unitChoices() {
+    return draftChoices??=catalog.filter(t=>!t.blind).sort((a,b)=>a.name.localeCompare(b.name));
+  }
   for(const [id,title] of Object.entries({setup:'Table and players',mission:'Mission and victory',blue:'BLUFOR',gray:'GRAYFOR'})) {
     const group=groups[id]=element('fieldset','draft-group');
     group.append(element('legend','',title));
@@ -199,6 +203,7 @@ function initializeMissions() {
           const force=draftForce(state.roster,state.caps,key,source.value);
           fields[key+'Cap'].value=force.cap;
           input.value=force.text;
+          refreshDraft[key]();
           editDraft();
           status.textContent=force.label+' copied into '+sideTitles[key]+' with a '+force.cap+' point limit.';
         } catch(error) {status.textContent=error.message;}
@@ -206,16 +211,76 @@ function initializeMissions() {
       tools.append(label,button);
       const picker=element('select'),add=element('button','button','Add unit');
       picker.setAttribute('aria-label','Unit for '+sideTitles[key]);
-      for(const tile of catalog.filter(t=>!t.blind).sort((a,b)=>a.name.localeCompare(b.name)))
-        picker.add(new Option(tile.name+' · '+tile.faction+' · '+tile.id,tile.id));
-      add.onclick=()=>{
-        const tile=byId.get(picker.value);
-        input.value=[input.value.trim(),'1 '+tile.id+' # '+tile.name].filter(Boolean).join('\n');
-        editDraft();
+      const search=element('input'),total=element('strong','draft-total'),list=element('div','draft-list');
+      search.type='search';
+      search.placeholder='Search units or factions';
+      search.setAttribute('aria-label','Find units for '+sideTitles[key]);
+      total.setAttribute('role','status');
+      const raw=element('details');
+      raw.append(element('summary','','Edit list as text'),wrapper);
+      function choices() {
+        const terms=search.value.toLowerCase().trim().split(/\s+/);
+        const tiles=unitChoices().filter(t=>terms.every(word=>t.searchText.includes(word)));
+        picker.replaceChildren(...tiles.map(t=>new Option(t.name+' · '+t.faction+' · '+priceLabel(t),t.id)));
+        add.disabled=!tiles.length;
+        if(!tiles.length) picker.add(new Option('No matches',''));
+      }
+      search.oninput=choices;
+      const editor=control('draft-editor');
+      editor.addEventListener('toggle',()=>{if(editor.open&&!picker.options.length) choices();});
+      if(editor.open) choices();
+      function readList() {
+        const rows=new Map();
+        if(!input.value.trim()) return rows;
+        const army=parseArmy(input.value);
+        const sides=new Set();
+        for(const [id,n] of army.roster) {
+          const entry=rosterEntry(id);
+          sides.add(entry.side);
+          rows.set(entry.tile,n);
+        }
+        if(sides.size>1) throw Error('Use one force per list.');
+        return rows;
+      }
+      function adjust(tile,change) {
+        try {
+          const rows=readList(),n=(rows.get(tile)||0)+change;
+          if(n>0) rows.set(tile,n);
+          else rows.delete(tile);
+          const text=[...rows].map(([unit,count])=>count+' '+unit.id+' # '+unit.name).join('\n');
+          if(text) parseArmy(text);
+          input.value=text;
+          editDraft();
+          refreshDraft[key]();
+        } catch(error) {total.textContent=error.message;}
+      }
+      add.onclick=()=>adjust(byId.get(picker.value),1);
+      refreshDraft[key]=()=>{
+        list.replaceChildren();
+        try {
+          const rows=readList(),cap=Number(fields[key+'Cap'].value||100);
+          for(const [tile,n] of rows) {
+            const row=element('div','draft-unit');
+            const less=element('button','button','−'),more=element('button','button','+');
+            less.setAttribute('aria-label','Remove one '+tile.name);
+            more.setAttribute('aria-label','Add one '+tile.name);
+            less.onclick=()=>adjust(tile,-1);
+            more.onclick=()=>adjust(tile,1);
+            row.append(tile.proxy?element('span'):rosterPortrait(tile,'roster-art'),
+              element('span','',tile.name+' · '+tile.faction),less,element('b','',String(n)),more);
+            list.append(row);
+          }
+          if(!Number.isInteger(cap)||cap<1||cap>99999) throw Error('Enter a limit from 1 to 99,999.');
+          const report=analyzeForce([...rows],cap,true),balance=cap-report.total;
+          total.textContent=rows.size?report.total+' / '+cap+' pts · '+Math.abs(balance)+
+            (balance<0?' over limit':' remaining'):'Add at least one unit.';
+        } catch(error) {total.textContent=error.message;}
       };
+      for(const field of [input,fields[key+'Cap']]) field.addEventListener('input',refreshDraft[key]);
       const line=element('div','draft-tools');
       line.append(picker,add);
-      group.append(tools,line,wrapper);
+      group.append(tools,search,line,total,list,raw);
+      refreshDraft[key]();
       input.placeholder='Quantity and unit ID per line';
       group.append(element('small','','Private notes stay hidden in Play until revealed.'));
     }
@@ -226,6 +291,7 @@ function initializeMissions() {
       'Replace the draft and clear the package box? Unsaved changes will be lost.', 'Replace draft',true)) return;
     edited=importing;
     for(const key of Object.keys(fields)) fields[key].value=String(values[key]??'');
+    for(const refresh of Object.values(refreshDraft)) refresh();
     generated=false;
     transfer.value='';
     control('share-orders').checked=false;
