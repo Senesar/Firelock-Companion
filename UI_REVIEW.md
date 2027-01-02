@@ -1,5 +1,66 @@
 # UI review index
 
+## Builder 11.3 design review
+
+[Plan 83–100](ROADMAP.md#builder-113) · [Visual specification](DESIGN_SYSTEM.md#display-artwork) · [Implementation checks](FEATURE_PARITY.md#interaction-foundations)
+
+### Executive summary
+
+- Preserve the central unit record, field-manual identity and shared selection across Armies and Print.
+- Give each screen one primary task. Reduce competing outlines and make the active side, changes and recovery obvious.
+- Use full-page art to establish place. Keep identity portraits and exact functional artwork where recognition matters.
+- Measure repeated editing, privacy and offline cost alongside visual quality. The RC2 review is a design assessment, not a player study.
+
+### Feeling and control
+
+Reviewed local Chromium on RC2 at 1440 × 900 and 390 × 844. The catalogue stepper targets measured 44 × 44 CSS pixels. In one prepared Hackensack run the first three of twelve alternating edits reached the next animation frame in 400–924 ms. The next nine took 59–94 ms. Loading and host scheduling can affect this proxy for response time. It does not measure hardware touch latency.
+
+| Observation | Principle | Recommended adaptation and inspiration |
+| --- | --- | --- |
+| Repeated edits rebuild dependent views | Direct manipulation and Doherty threshold | Follow Ableton Live parameter feedback. Aim for acknowledgement within 50 ms and routine updates within 100 ms. If work is deferred, flush it before save, print or play. |
+| Good target size, uneven pressed feedback | Fitts’s Law and signifiers | Apply Apple HIG immediate response and Material state layers. Inset the press, underline selection and keep targets stable. |
+| Print presents several competing toolbars | Hick’s Law and progressive disclosure | Follow Lightroom’s dominant canvas. Keep download and common setup prominent, group printer and cutter tools. |
+| Strong central record competes with repeated portraits | Gestalt grouping and recognition | Use Steam’s list and detail distinction. Keep one portrait, align numbers and mark the selected row. |
+| Portrait paper leaves wide gutters | Spatial consistency | Adapt Acrobat thumbnails and Figma alignment guides. Offer fit, width, 100% and collapsible setup. Label zoom separately from print scale. |
+| Histories exist in different places | Nielsen user control and freedom | Adapt Gmail’s contextual Undo. Preserve separate quantity, placement and table histories with explicit scope. |
+| Readiness is a continuous text block | Visibility of system status | Use an aircraft checklist. Link exceptions to fixes and distinguish selected, printed and packed. |
+| Home has competing choices above empty space | Goal continuity | Adapt Apple TV’s contextual hero action. Offer build, continue preparation or resume table according to state. |
+| Starting immediately outranks preparation | Information scent and error prevention | Adapt printed scenario spreads. Lead with preparation, terrain, force size and rounds. Separate starting with fresh IDs from using printed IDs. |
+| Mobile Play spends several rows on utilities | Mode awareness and Fitts’s Law | Follow chess clocks and pass-and-play board games. Keep the active seat, phase and next action together. Group display options and require deliberate private reveal. |
+
+### Artwork inventory
+
+83 · [Public illustration index](data/illustrations-098.json) at RC2. The 630 catalogue entries include variants and printable pieces. The 312 profile assignments resolve to 304 distinct WebPs. Landscape counts below describe proportions only. No dedicated scene collection was identified. The workspace contained generated print proofs but no original source booklets for page-level selection. Publication permission for additional illustrations remains unconfirmed.
+
+| Faction | Assignments | Unique | Wider than tall | Maximum width |
+| --- | ---: | ---: | ---: | ---: |
+| Federal | 47 | 41 | 24 | 960 |
+| Ebon Forest | 43 | 43 | 19 | 960 |
+| Rygolic Host | 42 | 42 | 15 | 960 |
+| Santagria | 47 | 46 | 29 | 960 |
+| Hama Tyrannies | 43 | 43 | 25 | 200 |
+| Sinh Lam Ta | 47 | 46 | 26 | 200 |
+| New Constitution Army | 43 | 43 | 24 | 200 |
+
+| Screen | RC2 artwork | Recommended artwork | Priority |
+| --- | --- | --- | --- |
+| Home, introduction and resume | Tusker-K portrait and shared Duck watermark | Battlefield panorama or command post with a quiet action area | P1 |
+| Army workspace and library | Repeated units and representative commander | Assembly area and faction formations | P1 |
+| Catalogue, record and roster | Duplicate portraits and technical grid | One true portrait per identity, preserve the large record plate | P1 |
+| Collection and packing | Checklist | Quartermaster header above clean rows | P2 |
+| Scenario browser and briefing | Summary and unit lists | Full engagement scene and terrain inset, preserve opposing identities | P1 |
+| Custom editor | Forms and unit portraits | Planning table above interactive forces | P2 |
+| Sheet preview, setup and roster | Exact cutouts and tool panels | Preserve white document, use technical diagrams beside tools | P1 |
+| Readiness and tokens | Report and token originals | Structured status icons, equipment header and exact markers | P1 |
+| Play setup, table and Game Night | Controls over generic background | Command post at setup, subdued terrain behind active play | P1 |
+| Handoff and private view | Dialog and text | Neutral landscape before reveal, correct unit portraits afterward | P1 |
+| Prepared games and results | Text summaries | Private thumbnails and restrained dusk scene | P2 |
+| Reference and Find | Rule lists, profiles and kill chart | Manual chapter plates, small category symbols and unchanged chart | P2 |
+| Settings and recovery | Forms with shared background | Quiet neutral surface and functional icons | P3 |
+| Maps and campaigns | Hidden or unimplemented | No new work | Deferred |
+
+**Sourcing order.** Review approved covers, full-page plates, chapter openers, half-page landscapes, faction introductions, scenario illustrations and diagrams. Record candidates using the [artwork specification](DESIGN_SYSTEM.md#display-artwork). Fill genuine gaps in order with Battlefield, Assembly Area, Briefing, Command Post, Quartermaster, Field Manual, Handoff and After Action. Then assess seven formation scenes. Do not enlarge small portraits into full-page artwork.
+
 ## Builder 11.2-rc2
 
 81–82 · Development candidate on rules 0.9.8. **Hold production.** No save format, print geometry or rules changes. The RC1 stale report now clears when force limits, exceptions, stock, packing, offsets or printer profiles change. Refresh checks rebuilds the selected report. Home → Game night check regenerates it on entry.

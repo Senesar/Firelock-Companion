@@ -4,7 +4,7 @@
 
 **For play** use the [stable web app](https://senesar.github.io/Firelock-Companion/) or the 11.1.1 offline download above. Extract the ZIP and open the HTML file.
 
-**For RC2 testing** open [Builder 11.2-rc2](https://senesar.github.io/Firelock-Companion/development/) and confirm the version in Settings. This guide describes RC2 with Firelock 198X rules 0.9.8. The visual force editor, game night check and prepared games require 11.2. Back up private data first. Use a separate browser profile for testing because both web addresses share an origin.
+**For development testing** open [Builder 11.3-dev](https://senesar.github.io/Firelock-Companion/development/) and confirm the version in Settings. See the [interface and artwork review](UI_REVIEW.md#builder-113-design-review) and [delivery plan](ROADMAP.md#builder-113). This guide describes development with Firelock 198X rules 0.9.8. The visual force editor, game night check and prepared games require 11.2. Back up private data first. Use a separate browser profile for testing because both web addresses share an origin.
 
 [Armies](#building-an-army) · [Printing](#printing-sheets) · [Rules and scenarios](#rules-and-scenarios) · [Play](#play) · [Recovery](#backup-and-recovery) · [Build instructions](#build-and-verify)
 
@@ -31,6 +31,8 @@ For a first game follow the steps below. Returning players can compare collectio
 If you already have the pieces and do not need matching print IDs, choose **Start scenario** directly in Scenarios.
 
 ## Building an army
+
+After a quantity change, check the edited force, unit count and points left or over limit. Undo beside the catalogue feedback reverses the last quantity change and restores the previous sheets. Redo reapplies it. The Army list uses the same history. Repacking clears that history.
 
 Choose **Clear scenario** beside the army list or in **Force settings** to continue with a custom army. This clears the preview and removes the scenario briefing from future prints and games. It keeps units, sides, limits and current sheet positions. Standard faction and TACOM checks resume. Re-enable custom exceptions if needed. Existing games and saved revisions stay unchanged.
 
@@ -295,10 +297,10 @@ The source ZIP ships with artwork expanded and needs only `python build.py --off
 These commands are for an extracted source ZIP with its bundled .pdfjs folder. Use Python 3.10 or later. A fresh Git checkout needs the preparation steps above. The optional regression suite uses Node 18 or later.
 
     python build.py --offline
-    python -m zipfile -e dist/Firelock_Builder_v11_2-rc2_Web.zip check
-    python -m zipfile -e dist/Firelock_Builder_v11_2-rc2_Offline.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_3-dev_Web.zip check
+    python -m zipfile -e dist/Firelock_Builder_v11_3-dev_Offline.zip check
     node test.cjs check/index.html
-    node test.cjs check/Firelock_Builder_v11_2-rc2_Offline.html
+    node test.cjs check/Firelock_Builder_v11_3-dev_Offline.html
 
 The build writes Web, Offline and Source ZIPs. Output names follow the builder version. Edit the sources here and rebuild. Never patch generated HTML. The suite runs packaged scripts with a simulated DOM and parses real PDF output. Before publishing, also check native pointer dragging, keyboard movement, downloaded filenames, browser storage and a 100% scale physical print in target browsers. Check the offline file with networking disabled.
 

@@ -2,6 +2,24 @@
 
 Approved direction · 2026-12-29 · D02–D07, D09–D11. This is the implementation specification for the [migration](ROADMAP.md). Values describe the reviewed standalone study. Record adjustments and measured results in the [decision ledger](DESIGN_DECISIONS.md). Preserve functionality across themes and both distributions.
 
+## Display artwork
+
+11.3 · [Screen assignments and gaps](UI_REVIEW.md#artwork-inventory). Use the discipline of the NASA Graphics Standards Manual for grids and captions, period field manuals for technical plates and understated painted battlefield scenes for atmosphere. Keep controls as live text on legible surfaces.
+
+| Class | Use | Master and composition |
+| --- | --- | --- |
+| A · Environment | Home, briefing and transition displays | 3840 × 2160 landscape, 1440 × 2560 portrait. Subject right, 35–45% quiet space on the left. Protect the central 70% on tablets. Place the subject in the upper or lower third on phones. |
+| B · Panorama | Working headers and section introductions | 3200 × 1200. One horizon, one subject and a clear text zone. Crop explicitly for portrait screens. |
+| C · Formation | Faction and saved army summaries | 2400 × 1600. Ground-level or elevated combined-arms composition. Avoid private clues on shared screens. |
+| D · Identification | Catalogue, roster, record and private piece lookup | Prefer 1600 px masters, 256–384 px thumbnails when available. Contain the complete subject. Never substitute another unit. |
+| E · Functional | Standees, tokens, labels and charts | Preserve original geometry and colors. Use vector diagrams where appropriate. Exclude decoration from exported documents. |
+
+- Paint with overcast or low warm light, distant silhouettes, fine grain and restrained ink hatching. Retain believable equipment proportions and faction markings. Avoid glows, baked-in text and busy detail behind controls.
+- Proposed dark palette uses carbon #11171C, field #182129, slate #24323E, steel #40566A, ivory #E6E5DB and text #EEF0EC. Use amber #F39A54 for action, green #83B795 for confirmation and red #E17869 for warnings paired with words. Olive #747C5D and earth #806A50 belong in scenery. Verify contrast per theme before adoption.
+- Record source, page, owner, permission, subject, dimensions, safe crops, focal point and fallback per asset. Use original or cleared artwork first. Keep local imports private. Choose a neutral surface when no suitable scene exists.
+- Prefer responsive WebP or AVIF with compatible fallbacks. Load the active view first. Share assets between screens, keep offline parity and measure the proposed 4–6 MB compressed budget for eight core scenes. Avoid requests for unused full-size images. Respect reduced art, motion, forced colors and high contrast.
+- Keep physical targets stationary. Aim for 50–80 ms press feedback, 100–150 ms release and 120–180 ms selection changes. Use stable progress labels during long operations and contextual confirmation afterward. Preserve immediate reduced-motion behavior.
+
 ## Information and interaction
 
 - Use MekBay for continuity between catalogue, force and record. Use D&D Beyond for scannable rows and progressive filters, Quartermaster for touch hierarchy, PatternFly for tree selection, Spectrum for searchable choices and the NASA manual for typography, alignment and figures. See [references](DESIGN_DECISIONS.md#reference-review). Use original project assets and local code.

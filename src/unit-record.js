@@ -361,16 +361,18 @@ function recordBody(tile) {
   if(related) body.append(related);
 }
 
-function updateRecordCost() {
+function updateRecordCost(entries,report) {
   if(!inspected) return;
   const {tile,side}=inspected;
-  const entries=[];
-  for(const [key,n] of state.roster) {
-    const entry=rosterEntry(key);
-    if(entry.side===side) entries.push([entry.tile,n]);
-  }
   const cap=state.caps[side||'main'];
-  const report=analyzeForce(entries,cap,state.exceptions);
+  if(!entries) {
+    entries=[];
+    for(const [key,n] of state.roster) {
+      const entry=rosterEntry(key);
+      if(entry.side===side) entries.push([entry.tile,n]);
+    }
+  }
+  report??=analyzeForce(entries,cap,state.exceptions);
   const now=report.total, next=analyzeForce([...entries,[tile,1]],cap,state.exceptions).total;
   const line=report.lineCosts.get(tile.groupId)||0;
   const count=groupQuantity(tile,side);
