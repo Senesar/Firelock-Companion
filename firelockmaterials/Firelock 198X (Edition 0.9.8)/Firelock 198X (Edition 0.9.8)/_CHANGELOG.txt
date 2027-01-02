@@ -1,0 +1,159 @@
+Edition 0.9.8 - 07/21/86
+##FM 1-8X: CORE RULES##
+
+==GENERAL==
+- Expansive core rules rewrite, with the displacement of some content into separate PDFS (1-8X-2 SCENARIO COMPENDIUM and GLOSSARY cut, to be eventually turned into 1-8X-3 GLOSSARY)
+- Many new sections and elaborations, although the overall behavior of the system has not been changed in any meaningful way.
+- Several new art pieces.
+- Two entirely new chapters. Chapter numbers and bookmarks have been adjusted.
+- A proper, real-name credits page has been added to all books. Signatories have been revised. Signatories and Special Liasions are specific to the book to indicate specific, significant contributions, either in writing, playtesting, or art to the content of said book.
+- Altered mentions of "Whitewater Guardsman" to be "Article Forty-niner" and other variants.
+- New scenario standees in the Neutral folder of Utility Standees.
+
+==CHAPTER 1==
+- Now called "A Narrative Round of Firelock 198X".
+
+==CHAPTER 2==
+- Formerly Chapter 1.
+
+==CHAPTER 3==
+- Formerly Chapter 2.
+
+==CHAPTER 4==
+- Formerly Chapter 3.
+
+==CHAPTER 5==
+- Formerly Chapter 4. 
+- Wheeled vehicles pay an extra 1" to both enterand exit terrain, not just exit it.
+- Carriages now can be moved after unhitching and can be hitched even if they already moved.
+- The nature of strafing lines has been slightly changed and much elaborated.
+
+==CHAPTER 6==
+- Formerly Chapter 5.
+- Expanded section on close combat within Structures added.
+
+==CHAPTER 7==
+- Added.
+
+==APPENDIX A==
+- Rewrites and new diagrams.
+- Loiter's cross-round behavior is much clearer.
+- Tow (X) has been reworked to be less ambiguous and more usable with carriages. Can now hitch and unhitch in any part of the move, but cannot hitch units that fired stationary; carriages can be hitched even if they already moved and can move after unhitching if they still have a alid move action.
+
+==APPENDIX B==
+- Rewrites and new diagrams.
+- Counterbattery spotting works a bit differently; it remains on the ground where a vehicle was, requiring the spotted vehicle to move to lose it.
+- Homing is now countered by Smoke. All IR Homing systems now also have Thermal Sights to compensate.
+- Saturating has been rolled into Radius (X"); Radius is retermed Radius (X-Y") to compensate.
+- New rule for plane weapons, Standoff, has been added and applied to several munitions.
+- Smoke now blocks allied LOS for indirect fire.
+- Undetectable now causes traps to trigger at 6+ when infantry move less than 2" inside their Radius.
+
+==APPENDIX E==
+- Updated to comply with new rules.
+
+==APPENDIX F==
+- Updated to comply with new rules.
+
+==APPENDIX H==
+- Rewritten to remove the scenario objectives section, which is now deferred to 1-8X-2. Optional rules section slightly expanded with Low-profile replacing Token Bag Activation. Optional rule order changed.
+
+##FM 100-1-8X: FS-A##
+
+==INFANTRY==
+- MANPADS Team's MANPADS gains Thermal Sights.
+- Recoilless Rifle Team exchanges Defensive CC for No CC (Inf.) on HEAT and Incendiary shells.
+
+==VEHICLES==
+- Tusker-AV gains Thermal Sights on HEAT shell.
+
+==AIRCRAFT==
+- Rufe's AAMs gain Thermal Sights.
+- Hardnose loses AAMs, gains Rotary Bomb Bay with a secondary load of Airbursting HE. Gans Decoy Protection (2). Up to M12" from M10". Up to 25 points from 20.
+- Schroef's HE Bomb upgraded to a bomb-tossed Bunker Buster. AGM gains Standoff.
+
+==EMPLACEMENTS==
+- New splash added.
+
+==SCENARIO==
+- Armed Citizens gain a 2-for-1 special note.
+- Private Security's Tear Gas has its special note clarified.
+- Doublet loses Steel Watchbands.
+
+##FM 100-2-8X: AEF##
+
+==INFANTRY==
+- Recoilless Rifle Team loses all No CC/Defensive CC special rules.
+- Waykeepers gain the Subaltern's Smoke Bomb.
+
+==VEHICLES==
+- Forester Spotting up to S24" from S16".
+- Aurora loses Ignore Cover (1). Up to 35 points from 30.
+
+==AIRCRAFT==
+- Falconet's HE Cluster down to S3 from S4.
+- Grognard's TV-Guided Bomb gains Barrage (2), Homing, and MCLOS. AAM gains Thermal Sights.
+- Mist's AAM gains Thermal Sights.
+
+==SCENARIO==
+- Vehicle Crew gains Infiltrator. Just in case.
+
+==SPECIAL RULES==
+- Berserk changed singificantly
+--- Rather than losing Cover Modifier, they lose the benefit of ambush
+--- Bloodlust chains extend 4" up from 3"
+--- Berserk units immediately lose their gone to ground token
+- Guidance now caps the number of pin that a unit can receive in a single attack at three.
+
+==EMPLACEMENTS==
+- Fougasse down to Radius (2") from Radius (3")
+
+##FM 100-3-8X: NRH##
+
+==INFANTRY==
+- MANPADS Team's MANPADS gains Thermal Sights.
+
+==VEHICLES==
+- Perigee's SAM gains Thermal Sights.
+- Stochast gains Round Extruder
+
+==AIRCRAFT==
+- Tatter's AAM gains Thermal Sights.
+- Blindsight's AGM gains Standoff. AAM gains Thermal Sights.
+- Zenith's Nuclear Bomb gains Standoff.
+- Apogee's AGM gains Standoff. Rotary gains Thermal Sights.
+
+==EMPLACEMENTS==
+- Jammer down to 12" from 24" area of effect.
+
+==SCENARIO==
+- Mortar Team AR accuracy down to A5+/5+ from A4+/4+.
+
+##FM 100-4-8X: ABS##
+
+==TACOMS==
+- Graf's Rally gains Radius (3").
+- Don's Rally gains Radius (3").
+
+==AIRCRAFT==
+- Jonquil's AGM gains Standoff.
+
+==SCENARIO==
+- Tenant Officer GL down to Ammo 3 from Ammo 6.
+
+##FM 1-8X-1: GROUP PLAY DEMO##
+
+==GENERAL==
+- Several appendices repeated from the Core Rules, to make table reference easier and printing for IRL play less irritating.
+- Lamashtu-09's patch graphic has changed.
+- Some gameplay QOL changes.
+- Xinete's Don now has modified SUR-4s like the Bavieca, in order to avoid his AAMs from being worthless in the battle. As a result, his Don has a unique classification and paintjob.
+
+##FM 1-8X-2: SCENARIO COMPENDIUM##
+
+==GENERAL==
+- Added.
+- Some small scenario changes and error corrections.
+- Extra art.
+
+Two new maps, and Ground Zero has been updated to be actually mildly fun or interesting to play. Same long sightlines, though.

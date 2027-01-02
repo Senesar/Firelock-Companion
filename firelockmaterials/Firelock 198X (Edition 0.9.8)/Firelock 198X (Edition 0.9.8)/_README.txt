@@ -1,0 +1,1 @@
+Kindly excuse any missing bundled elements alluded to in FM 1-8X. These will be in place before 1.0; in the meantime, we'd prefer to have the new document editions in your hands sooner rather than later.
