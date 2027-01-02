@@ -75,12 +75,20 @@ function clearQuantityEdit() {
   quantityEdit=null;
   control('quantity-undo').disabled=control('quantity-redo').disabled=true;
   control('quantity-result').textContent='';
+  control('catalog-feedback').textContent='';
+  control('catalog-history').hidden=true;
 }
 function quantitySnapshot() {
   return {roster:new Map(state.roster),pages:state.pages,index:state.sheetPage};
 }
-function reportQuantity(tile,side,prefix='') {
-  const result=[prefix,sideLabel(side),tile.name+' × '+groupQuantity(tile,side),control('roster-count').textContent].filter(Boolean).join(' · ');
+function reportQuantity(tile,side,reports,prefix='') {
+  const remaining=state.caps[side||'main']-(reports.get(side)?.total||0);
+  const balance=Math.abs(remaining)+(remaining<0?' pts over limit':' pts left');
+  const history=control('catalog-history');
+  history.hidden=false;
+  history.textContent=quantityEdit.redo?'Redo':'Undo';
+  history.setAttribute('aria-label',history.textContent+' quantity · '+tile.name+' · '+sideLabel(side));
+  const result=[prefix,sideLabel(side),tile.name+' × '+groupQuantity(tile,side),balance].filter(Boolean).join(' · ');
   control('quantity-result').textContent=result;
   control('catalog-feedback').textContent=result;
   // Only the edited line gets the brief highlight, even for mirrored lists.
@@ -94,6 +102,7 @@ function restoreQuantity(redo) {
   const {saved,tile,side}=quantityEdit;
   const action=control(redo?'quantity-redo':'quantity-undo');
   const returnFocus=document.activeElement===action;
+  const catalogFocus=document.activeElement===control('catalog-history');
   quantityEdit={saved:quantitySnapshot(),tile,side,redo:!redo};
   cancelTapMove();
   state.roster=saved.roster;
@@ -103,13 +112,14 @@ function restoreQuantity(redo) {
   invalidatePrintReview();
   refreshReprints();
   renderSheet();
-  renderRoster();
+  const reports=renderRoster();
   renderCatalog();
   saveState();
-  reportQuantity(tile,side,redo?'Redone':'Undone');
+  reportQuantity(tile,side,reports,redo?'Redone':'Undone');
   const next=control(redo?'quantity-undo':'quantity-redo');
   next.disabled=false;
   action.disabled=true;
+  if(catalogFocus) control('catalog-history').focus({preventScroll:true});
   if(returnFocus) next.focus({preventScroll:true});
 }
 
@@ -137,10 +147,10 @@ function setQuantity(tile, side, input) {
   repackRoster();
   quantityEdit={saved,tile,side,redo:false};
   control('quantity-undo').disabled=false;
-  renderRoster();
+  const reports=renderRoster(true);
   saveState();
   message();
-  reportQuantity(tile,side);
+  reportQuantity(tile,side,reports);
   for (const card of control('catalog').children) {
     const quantityInput = card.querySelector('.quantity-input');
     if (quantityInput?.dataset.group === tile.groupId && quantityInput.dataset.side === side) quantityInput.value = count;
@@ -201,6 +211,7 @@ function quantityControl(tile, side, inRoster = false) {
       const notice='Enter a whole number from 0 to '+maxQuantity+'. Kept '+identity+' × '+input.value+'.';
       control('quantity-result').textContent=notice;
       control('catalog-feedback').textContent=notice;
+      control('catalog-history').hidden=true;
       return;
     }
     update(input.value,'.quantity-input');
@@ -246,7 +257,7 @@ function renderCard(tile) {
   controls.append(quantityControl(tile, state.catalogSide));
   const identity=element('div','unit-identity');
   identity.append(thumb,desc);
-  card.append(rosterPortrait(tile,'army-backdrop'),identity,controls,unitDetails(tile));
+  card.append(identity,controls,unitDetails(tile));
   return card;
 }
 
@@ -392,18 +403,12 @@ function renderCatalog() {
   syncRecord();
 }
 
-// Decorative Army art uses the booklet illustrations, never a folding sheet.
-let riflePortrait;
-function armyBackground(tile) {
-  riflePortrait??=catalog.find(t=>t.faction==='Rygolic Host'&&t.name==='Riflemen'&&t.profile?.illustrationUrl);
-  return tile.profile?.illustrationUrl || riflePortrait?.profile.illustrationUrl;
-}
-function rosterPortrait(tile,style) {
-  const image=element('img',style);
+function rosterPortrait(tile) {
+  const image=element('img','roster-art');
   image.alt='';
   image.loading='lazy';
   image.decoding='async';
-  image.src=assetSource(style==='roster-art'?unitIllustration(tile):armyBackground(tile));
+  image.src=assetSource(unitIllustration(tile));
   return image;
 }
 
@@ -508,7 +513,17 @@ control('force-sort').onchange=()=>renderRoster();
 control('inventory-gaps').addEventListener('change',renderInventory);
 control('inventory-review').addEventListener('toggle',renderInventory);
 
-function renderRoster() {
+function renderRoster(quantityOnly=false) {
+  // Only a quantity edit guarantees the same labels, edition and artwork.
+  // Pricing may change for other units when a command slot changes hands.
+  // Only reuse a row if its calculated subtotal still matches.
+  const reusable=new Map();
+  if(quantityOnly) for(const force of control('roster-items').children) {
+    if(force.dataset.force===undefined) continue;
+    for(const row of force.children) {
+      if(row.dataset.group!==undefined) reusable.set(row.dataset.side+':'+row.dataset.group,row);
+    }
+  }
   renderInventory();
   let count = 0;
   const reports=new Map();
@@ -520,6 +535,7 @@ function renderRoster() {
   control('roster-count').textContent = `${count} ${count === 1 ? 'unit' : 'units'} · ${points} pts`;
   control('selection-summary').textContent = control('roster-count').textContent;
   control('catalog-feedback').textContent='';
+  control('catalog-history').hidden=true;
   const scenarioName = byPreset.get(state.loadedPreset)?.title || 'Custom list';
   control('resume').textContent = state.roster.size
     ? scenarioName + ' · ' + control('roster-count').textContent
@@ -567,18 +583,24 @@ function renderRoster() {
     const count=units.reduce((sum,unit)=>sum+unit.count,0);
     const names=[...new Set(units.map(({tile})=>tile.faction))];
     header.append(element('span','force-identity',names.join(', ')+' · '+count+(count===1?' unit':' units')));
-    const emblem=units.find(({tile})=>tile.category==='Command' && tile.profile?.illustrationUrl)
-      || units.find(({tile})=>tile.profile?.illustrationUrl);
-    header.append(rosterPortrait((emblem||units[0]).tile,'force-art'));
     section.append(header);
     rows.push(section);
     for(const {tile,count:quantity,points:line} of units) {
+      const existing=reusable.get(side+':'+tile.groupId);
+      if(existing && existing.dataset.tile===tile.id && existing.dataset.count===String(quantity) &&
+          existing.dataset.cost===String(line) && existing.querySelector('.quantity-input')?.value===String(quantity)) {
+        existing.classList.remove('quantity-changed');
+        section.append(existing);
+        continue;
+      }
       const row = element('div', 'roster-row');
-      row.append(rosterPortrait(tile,'army-backdrop'));
+      row.dataset.tile=tile.id;
+      row.dataset.count=quantity;
+      row.dataset.cost=line;
       row.dataset.group = tile.groupId;
       row.dataset.side = side;
       const desc = element('div', 'roster-description');
-      if(!tile.proxy) desc.append(rosterPortrait(tile,'roster-art'));
+      if(!tile.proxy) desc.append(rosterPortrait(tile));
       desc.append(recordLink(tile,side,'force'),element('small','',tile.faction+' · '+tile.category));
       const subtotal=element('strong','roster-subtotal',line+' pts');
       if(quantity>1 || tile.profile?.extraPrice || tile.profile?.pairPrice)
@@ -596,6 +618,7 @@ function renderRoster() {
     rows.push(empty);
   }
   control('roster-items').replaceChildren(...rows);
+  return reports;
 }
 
 

@@ -175,9 +175,6 @@ function applyAppearance() {
   const root = document.documentElement;
   root.dataset.theme = control('theme').value;
   root.style.fontSize = control('scale').value + '%';
-  const backdrop=catalog.find(tile=>tile.name.includes('“Duck”') && tile.profile?.illustrationUrl);
-  if(backdrop && !control('reduce-art').checked)
-    root.style.setProperty('--field-art','url("'+assetSource(backdrop.profile.illustrationUrl)+'")');
   root.dataset.reduceArt=String(control('reduce-art').checked);
   root.dataset.reduced = String(control('motion').checked);
   for(const id of ['theme','scale']) {

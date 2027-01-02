@@ -1,5 +1,17 @@
 # Change history
 
+## Builder 11.3-dev
+
+87 · Add contextual quantity undo and redo, reuse unchanged roster controls and avoid duplicate force analysis during edits.
+
+86 · Report the edited side’s balance and align numerical feedback.
+
+85 · Remove repeated unit watermarks and decorative command portraits. Preserve identification and print art.
+
+84 · Add shared pressed and selected feedback with reduced motion support.
+
+83 · [Inventory display artwork and record missing source material](UI_REVIEW.md#artwork-inventory).
+
 ## Builder 11.2-rc2
 
 For players, 11.2 brings visual scenario forces, a packing and print check, matched blind IDs and named setups that can be opened later in Play. Map editing and campaigns are deferred. [RC2 review](UI_REVIEW.md#builder-112-rc2).

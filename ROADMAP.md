@@ -1,5 +1,18 @@
 # TACOM 198X roadmap
 
+## Builder 11.3
+
+[Review and inventory](UI_REVIEW.md#builder-113-design-review) · [Artwork specification](DESIGN_SYSTEM.md#display-artwork) · [Development status](PROGRESS.md)
+
+Use 11.2 RC2 as the functional baseline. Preserve existing saves, printed identities, privacy and offline behavior. This cycle is limited to presentation, interaction and related performance work.
+
+| Batch | Milestones in order | Acceptance |
+| --- | --- | --- |
+| A · Foundations | 83 inventory booklet sources and assets, 84 unify control states, 85 reduce duplicate imagery and borders, 86 improve hierarchy and feedback, 87 streamline quantity adjustment and undo | Confirm source permissions and gaps. Check small screens, reduced settings, both forces, limits, one-step history and timing. |
+| B · Principal screens | 88 responsive artwork manifest, 89 contextual Home, 90 army workspace, 91 scenario briefings and editor | Compare Home, Armies and Scenarios at desktop, tablet and phone widths. Seek visual feedback before extending the treatment. |
+| C · Preparation and play | 92 print zoom, alignment and page navigation, 93 actionable readiness checklist, 94 compact turn controls and private handoff | Preserve PDF measurements, expose unresolved checks and clear private content before every handoff. |
+| D · Finish | 95 fill approved environmental gaps, 96 faction formations, 97 Reference, Settings and empty states, 98 image delivery and package size, 99 visual and interaction audit, 100 prepare 11.3 RC | Check visual consistency, interaction timings, both package variants, recovery and device evidence. Review release separately. |
+
 ## Builder 11.2 · Prepare for game night
 
 - [60 · Focus the main workspaces](FEATURE_PARITY.md#game-night-preparation) on preparing armies, checking the collection, printing and playing.

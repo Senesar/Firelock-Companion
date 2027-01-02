@@ -229,7 +229,7 @@ function renderAnalysis(reports) {
   control('warnings').replaceChildren(...messages);
   control('advice').hidden = !messages.length;
   control('advice-summary').textContent=checks?'Composition ('+checks+')':'Composition';
-  updateRecordCost();
+  updateRecordCost(sides.get(inspected?.side),reports?.get(inspected?.side));
   return sum;
 }
 
@@ -445,6 +445,7 @@ function initializeArmy() {
     const amount = Number(control('cap').value);
     if (Number.isInteger(amount) && amount > 0 && amount <= 99999 && amount!==state.caps[key]) {
       state.caps[key] = amount;
+      control('quantity-result').textContent='';
       invalidatePrintReview();
     }
     control('cap').value = state.caps[key];
@@ -453,6 +454,8 @@ function initializeArmy() {
   };
   control('exceptions').onchange = () => {
     state.exceptions = control('exceptions').checked;
+    control('quantity-result').textContent=control('catalog-feedback').textContent='';
+    control('catalog-history').hidden=true;
     invalidatePrintReview();
     renderAnalysis();
     saveState();

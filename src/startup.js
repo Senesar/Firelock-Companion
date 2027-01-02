@@ -99,6 +99,7 @@ control('unit-browser').addEventListener('scroll',event=>{
 },{passive:true});
 bindPager('sheet','sheetPage',renderSheet);
 initializeTapPlacement();
+control('catalog-history').onclick=()=>restoreQuantity(quantityEdit?.redo);
 control('quantity-undo').onclick=()=>restoreQuantity(false);
 control('quantity-redo').onclick=()=>restoreQuantity(true);
 control('placement-undo').onclick=()=>restorePlacement(false);

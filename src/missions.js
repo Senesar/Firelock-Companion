@@ -266,7 +266,7 @@ function initializeMissions() {
             more.setAttribute('aria-label','Add one '+tile.name);
             less.onclick=()=>adjust(tile,-1);
             more.onclick=()=>adjust(tile,1);
-            row.append(tile.proxy?element('span'):rosterPortrait(tile,'roster-art'),
+            row.append(tile.proxy?element('span'):rosterPortrait(tile),
               element('span','',tile.name+' · '+tile.faction),less,element('b','',String(n)),more);
             list.append(row);
           }

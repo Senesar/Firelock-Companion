@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Interaction foundations
+
+83–87 · D02, D05, D06, D09, D11. [Review and inventory](UI_REVIEW.md#builder-113-design-review). Armies → catalogue and roster, shared control states. Check one identity portrait per row, matching side and budget, contextual undo and redo, stable sheet IDs, reduced settings and focus. Source booklet selection and real-device timing remain open.
+
 ## Readiness correction
 
 81–82 · D05, D06, D09, D11. Armies → Print and Home → Game night check. [RC2 evidence and outstanding checks](UI_REVIEW.md#builder-112-rc2).
@@ -206,7 +210,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | G01 | Shell | Skip navigation, storage indicator, rules version · `skip-workspace` | interface, startup | Switch routing and edition with keyboard, reload and retain old deep links |
 | A01 | Armies | QR dialog · `army-qr-close` | army-qr | Close with keyboard and recover focus |
 | G02 | Global | Public lookup, category refinement and paging · `find-refine` | quick-find | Search and reset from every destination. Private names and inactive expansion content stay absent |
-| [G03](#game-night-preparation) | Shell | Compact picker and route links · `route-picker` | interface | Check hash navigation, back, forward, active label, overflow and sticky focus clearance |
+| [G03](#game-night-preparation) | Shell | Compact picker and route links · `route-picker` | interface | Check hash navigation, back, forward, active label, overflow and sticky focus clearance · [11.3](#interaction-foundations) |
 | G04 | Global | Confirmation dialog · `accept` | interface | Cancel replacement and confirm original selection is intact |
 | [H01](#game-night-preparation) | Home | First game guide, resume, recent armies and table · `home-game-link` | interface | Resume each from a populated store, then repeat with no saves |
 | G05 | Settings | Install, cache, repair and update · `pack-save` | offline, sw, assets | Disconnect after saving, reopen, recover missing artwork and update without deleting saves |
@@ -232,10 +236,10 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | [S01](#history-and-discovery) | Home / Armies / Print / Play | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
 | S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders · [Prepared games](#prepared-games) · [RC1](#game-night-review) |
 | A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views · [Prepared games](#prepared-games) · [RC1](#game-night-review) |
-| A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
+| A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations · [11.3](#interaction-foundations) |
 | [A04](#saved-army-readiness) | Armies | [Map setups](#map-preparation) ·  Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
-| [A06](#saved-army-readiness) | Armies | [Packing](#army-packing) ·  Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection · [RC2](#readiness-correction) |
+| [A06](#saved-army-readiness) | Armies | [Packing](#army-packing) ·  Faction, sheet, side, type, abilities, collection, favorite, owned, scenario and expansion filters · `search` | catalog, assets | Find Tusker, change artwork, test paging and jump. Keep filters and scope after inspection · [RC2](#readiness-correction) · [11.3](#interaction-foundations) |
 | [T01](#workspace-layout) | Print | Preview, estimates, base options, matching blinds, complete packet and play layout · `quick-review` | workshop, download, packet | Generate a complete packet and check physical IDs against Play |
 | T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
 | T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |
@@ -243,7 +247,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs · [Prepared games](#prepared-games) · [RC1](#game-night-review) · [RC2](#readiness-correction) |
 | T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history · [Prepared games](#prepared-games) · [RC1](#game-night-review) · [RC2](#readiness-correction) |
 | T07 | Print | Key, labels, kill table and token inclusion · `include-key` | pdf, packet | Toggle options and verify preview ranges equal exported pages |
-| [A07](#army-packing) | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs · [RC2](#readiness-correction) |
+| [A07](#army-packing) | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs · [RC2](#readiness-correction) · [11.3](#interaction-foundations) |
 | T08 | Print | Separate downloads, marker categories, faction, size, stock and first position · `export-kill` | token-picker, token-print | Verify faction-specific blinds and straight uniform marker strips |
 | T09 | Print | Custom label dimensions, pitch, margins and ready-made sheets · `custom-paper` | token-print, workshop | Prove first and last positions and reject impossible dimensions |
 | P06 | Play | Table setup and handoff · `session` | guided-setup, players, dashboard | Run six rounds of Hackensack, change initiative and pass among three players. Hide orders and retain phase after undo · [Prepared games](#prepared-games) |
@@ -276,7 +280,7 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | G02, R01, P03 | Rule search and reading | [PR 126](https://github.com/Senesar/Firelock-Companion/pull/126) · Page and title search, favorite continuity and citations. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52629056121). | Touch review pending |
 | A04, S01 | Saved armies and scenario selection | [PR 125](https://github.com/Senesar/Firelock-Companion/pull/125) · Empty search, revision selection and force summaries. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52623639397). | Touch review pending |
 | H01, G01–G03 | Home and navigation | [PR 124](https://github.com/Senesar/Firelock-Companion/pull/124) · Action bounds, library count and resume priority. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52619866697). | Physical touch review |
-| A06 | Unit record | [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) · equipment order, aircraft stats and image fit. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958). | Visual review of packaged artwork on devices · [RC1](#game-night-review) · [RC2](#readiness-correction) |
+| A06 | Unit record | [PR 123](https://github.com/Senesar/Firelock-Companion/pull/123) · equipment order, aircraft stats and image fit. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52602208958). | Visual review of packaged artwork on devices · [RC1](#game-night-review) · [RC2](#readiness-correction) · [11.3](#interaction-foundations) |
 | A06, G03 | Catalogue controls | [PR 122](https://github.com/Senesar/Firelock-Companion/pull/122) · filter state, search and navigation spacing. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52598487786) | Visual review on touch devices · [RC2](#readiness-correction) |
 | A03, A06, A07 | Roster layout | [PR 121](https://github.com/Senesar/Firelock-Companion/pull/121) · force grouping, item prices and changed-row feedback. [Verification passed](https://github.com/Senesar/Firelock-Companion/actions/runs/52591292957) | Physical screen review |
 | A03, A06, A07 | Army interface | [PR 120](https://github.com/Senesar/Firelock-Companion/pull/120) · budget, compact rows, equipment and next-addition feedback. [Chrome and Firefox passed on both builds](https://github.com/Senesar/Firelock-Companion/actions/runs/52588163859). | Visual review on phone, tablet and desktop |

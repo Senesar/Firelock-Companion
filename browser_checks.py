@@ -1281,7 +1281,7 @@ PROBE = """
       assert(unitIllustration(duck)===unitIllustration(commandDuck),'command variant uses vehicle');
       const sampleTile=inspected.tile, originalPrint=sampleTile.artUrl;
       const bundled=sampleTile.profile.illustrationUrl;
-      assert(armyBackground(sampleTile)===bundled&&armyBackground({})===catalog.find(t=>t.name==='Riflemen').profile.illustrationUrl,'Army backdrops');
+      assert(!document.querySelector('.army-backdrop,.force-art')&&control('catalog').querySelector('img.thumbnail'),'one portrait per unit');
       const both=new Map([['blue:'+sampleTile.id,2],['gray:'+sampleTile.id,1]]);
       const shared=inventoryReview(both,{[sampleTile.groupId]:2})[0];
       assert(shared.short===1&&shared.count===3&&shared.line.includes('BLUFOR × 2 · GRAYFOR × 1'),'packing split');
@@ -1318,7 +1318,10 @@ PROBE = """
       const plus=control('record-quantity').querySelector('.stepper:last-child');
       const minus=control('record-quantity').querySelector('.stepper');
       plus.click();plus.click();minus.click();
-      control('quantity-undo').click();
+      const historyAction=control('catalog-history');
+      assert(!historyAction.hidden&&historyAction.textContent==='Undo'&&control('catalog-feedback').textContent.includes('pts left'),'local edit feedback');
+      historyAction.click();
+      assert(historyAction.textContent==='Redo','local quantity redo');
       assert(control('record-cost').textContent.includes('100/200 pts · 2 in force (100 pts)') && control('record-quantity').querySelector('input').value==='2','live record undo');
       control('cap').value=100;
       control('cap').dispatchEvent(new Event('change'));
