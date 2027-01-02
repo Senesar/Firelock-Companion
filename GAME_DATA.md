@@ -33,6 +33,19 @@ For repeat reviews, look in `check/booklets/` first. This checkout-local directo
 
 Use one matching lowercase `.pdf` per prefix in the directory root for the full profile audit. Keep other editions in separate subdirectories. A partial set still supports individual page reviews. For [artwork selection](UI_REVIEW.md#artwork-inventory), record edition, PDF page, printed page, subject, resolution, cropping notes and redistribution terms. Distinguish the rights to review a booklet, reuse individual illustrations and redistribute the entire PDF.
 
+### Reviewed scenes · 83
+
+FM 1-8X, edition 0.9.8 (98 PDF pages). Dimensions describe the embedded image before cropping. These are review candidates only. Reuse and redistribution rights remain unconfirmed for both manuals. Keep the originals local.
+
+| PDF page | Printed page | Subject | Pixels | Display recommendation |
+| --- | --- | --- | --- | --- |
+| 5 | iii | Blue armor advancing through smoke | 2116 × 2743 | Home first choice. Keep both tanks in the central horizontal band and place text outside the scene. |
+| 10 | 1-4 | Blue infantry in close combat | 2116 × 2743 | Armies portrait panel. Keep the figures together and avoid a shallow banner. |
+| 30 | 4-8 | Red rocket and opposing troops | 2117 × 2744 | Scenarios portrait panel. Preserve the diagonal from the lower left to the rocket nose. |
+| 70 | 7-12 | Figure framed in a circular sight | 2117 × 2742 | Round guide. Preserve the complete circle in a square inset. |
+
+FM 1-8X-1, Group Demo Packet (cover dated 10/21/85, edition number unconfirmed). Reviewed all 28 pages. PDF pages 2 and 8 show maps or diagrams. Pages 15–28 contain faction and unit references. No full-page scene selected. Use these references for scenario or unit identification only.
+
 ## 0.9.8 source audit after PR 25
 
 Run `python audit_profiles.py check/booklets` with PyMuPDF installed in the development environment. Supply the original PDFs locally. The app and normal build do not depend on this package. Do not commit the books. The audit checks prices across printed variants, normalized statistics and whether recorded weapon and ability lines occur on their cited pages. Each profile’s source applies to its card lines and price unless a variant overrides it. This test cannot detect every omission, column mix-up, qualifier or rules interpretation.
