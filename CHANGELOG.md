@@ -10,7 +10,7 @@
 
 84 · Add shared pressed and selected feedback with reduced motion support.
 
-83 · [Inventory display artwork and record missing source material](UI_REVIEW.md#artwork-inventory).
+83 · [Index display artwork and four Core scenes with crop guidance](UI_REVIEW.md#artwork-inventory).
 
 ## Builder 11.2-rc2
 

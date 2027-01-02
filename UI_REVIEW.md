@@ -30,7 +30,7 @@ Reviewed local Chromium on RC2 at 1440 × 900 and 390 × 844. The catalogue step
 
 ### Artwork inventory
 
-83 · [Public illustration index](data/illustrations-098.json) at RC2. The 630 catalogue entries include variants and printable pieces. The 312 profile assignments resolve to 304 distinct WebPs. Landscape counts below describe proportions only. No dedicated scene collection was identified. The workspace contained generated print proofs but no original source booklets for page-level selection. Publication permission for additional illustrations remains unconfirmed.
+83 · [Public illustration index](data/illustrations-098.json) at RC2. The 630 catalogue entries include variants and printable pieces. The 312 profile assignments resolve to 304 distinct WebPs. Landscape counts below describe proportions only. No dedicated scene collection was identified. The [booklet review](GAME_DATA.md#reviewed-scenes--83) identifies four Core scenes and records the Demo Packet review. Publication permission for additional illustrations remains unconfirmed.
 
 | Faction | Assignments | Unique | Wider than tall | Maximum width |
 | --- | ---: | ---: | ---: | ---: |

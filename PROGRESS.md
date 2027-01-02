@@ -4,7 +4,7 @@ Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Developmen
 
 ## Active queue · Builder 11.3-dev
 
-- [83–87 · Interaction foundations](UI_REVIEW.md#builder-113-design-review) started on the [11.2 RC2 baseline](https://github.com/Senesar/Firelock-Companion/tree/5da3747a0c52f01c199dfe08257362b0966ccdd2). Public asset inventory complete. See the [booklet source and local review path](GAME_DATA.md#booklet-library). PDF review awaits originals. Check repeat-edit timings on target hardware.
+- [83–87 · Interaction foundations](UI_REVIEW.md#builder-113-design-review) started on the [11.2 RC2 baseline](https://github.com/Senesar/Firelock-Companion/tree/5da3747a0c52f01c199dfe08257362b0966ccdd2). Public asset inventory complete. See the [booklet source and local review path](GAME_DATA.md#booklet-library). Core and Group Demo reviewed. Scenario and army booklets remain open. Check repeat-edit timings on target hardware.
 - Next follow [11.3 batches](ROADMAP.md#builder-113). Review Home, Armies and Scenarios visually before wider rollout. Keep print output unchanged.
 - [81–82 · RC2 review](UI_REVIEW.md#builder-112-rc2). Hold promotion pending physical and shared-device evidence or explicit acceptance of limitations. No production approval. [Production 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) remains at 9ca37e19.
 - Record device, measurements and results against [open checks](ROADMAP.md#open-checks). Keep map editing and campaigns deferred.
