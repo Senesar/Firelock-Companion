@@ -12,6 +12,8 @@ Use [TESTING.md](TESTING.md) for verification levels. For targeted source lookup
 
 Use feature/* branches from current develop. For each PR identify the work ID, decisions, affected feature rows, entry points, tests and remaining gaps. Record evidence once and link it from affected parity rows. Update decisions when rationale changes. Keep historical decisions and date superseding changes. Verify the current PR head before merging to develop. Never infer production approval from development checks. Develop for the web first. Keep the standalone HTML functionally equivalent. Only include unit illustrations approved for public distribution. Keep complete manuals, private studies and saves out of the repository.
 
+For source and artwork reviews, consult the [booklet library](GAME_DATA.md#booklet-library) and check `check/booklets/` before requesting files. Confirm the edition and cite the reviewed page.
+
 ## Milestone delivery standard
 
 Apply these defaults automatically on every TACOM development task, including short continuation requests.
