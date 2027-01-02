@@ -897,7 +897,7 @@ PROBE = """
     await visitWorkspace('#builder');
     assert(document.querySelector('.brand').textContent.trim()==='TACOM 198X','shell name');
     assert([...document.querySelectorAll('.destinations a')].map(link=>link.textContent).join('|')===
-      'Home|Armies|Scenarios|Print|Play|Reference','six destinations');
+      'Home|Armies|Print|Scenarios|Play|Reference','six destinations');
     control('pane-units').click();
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
