@@ -2,13 +2,14 @@
 
 Use [AGENTS.md](AGENTS.md) automatically. Integrate on develop only. [Development preview](https://senesar.github.io/Firelock-Companion/development/).
 
-## Active queue · Builder 11.2-rc1
+## Active queue · Builder 11.2-rc2
 
-- [75–80 review](UI_REVIEW.md#rc1-workflow-review) complete against develop 1ce53ff2. [Production 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) stays at 9ca37e19.
-- **81** Fix stale point limits in Print after army edits. Check related inputs and protect sheet IDs. See the [reproduction](UI_REVIEW.md#rc1-workflow-review).
-- **82** Assess the corrected candidate against the [release checks](ROADMAP.md#open-checks). No production approval. Maps and campaigns remain deferred.
+- [81–82 · RC2 review](UI_REVIEW.md#builder-112-rc2). Hold promotion pending physical and shared-device evidence or explicit acceptance of limitations. No production approval. [Production 11.1.1](https://github.com/Senesar/Firelock-Companion/releases/tag/v11.1.1) remains at 9ca37e19.
+- Record device, measurements and results against [open checks](ROADMAP.md#open-checks). Keep map editing and campaigns deferred.
 
 ## Previous work
+
+- [75–80 · Consolidation review](UI_REVIEW.md#rc1-workflow-review) against 1ce53ff2.
 
 - [60–74 · Army preparation through RC1](ROADMAP.md#builder-112--prepare-for-game-night).
 

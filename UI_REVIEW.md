@@ -1,5 +1,13 @@
 # UI review index
 
+## Builder 11.2-rc2
+
+81–82 · Development candidate on rules 0.9.8. **Hold production.** No save format, print geometry or rules changes. The RC1 stale report now clears when force limits, exceptions, stock, packing, offsets or printer profiles change. Refresh checks rebuilds the selected report. Home → Game night check regenerates it on entry.
+
+- Browser regression covers cap changes, refreshed totals, composition, owned inventory, replacement scope, printed IDs and undo after moving a piece. Recheck the [original case](#rc1-workflow-review) on both sides. Include a single force and an empty roster.
+- Use the RC2 pull request's full regression job for hosted and offline parity, Chrome and Firefox, recovery, prepared game handoff, PDF checks and source rebuild. Treat the merged build and development deployment separately. Keep stable 11.1.1 available.
+- [Physical and device checks](ROADMAP.md#open-checks) remain unverified on this build. Record actual-size print and cutting, shared tablet handoff, real offline restart and assistive results or explicit acceptance before promotion. No earlier exceptions carry over.
+
 ## RC1 workflow review
 
 80 · Reviewed develop 1ce53ff2. Reused the [release suite](https://github.com/Senesar/Firelock-Companion/actions/runs/53232678664), [merged verification](https://github.com/Senesar/Firelock-Companion/actions/runs/53232965963) and [Pages deployment](https://github.com/Senesar/Firelock-Companion/actions/runs/53232965973). No runtime changes in this review.

@@ -1,8 +1,12 @@
 # Change history
 
-## Builder 11.2-rc1
+## Builder 11.2-rc2
 
-For players, 11.2 brings visual scenario forces, a packing and print check, matched blind IDs and named setups that can be opened later in Play. Map editing and campaigns are deferred. [Known RC1 issue and workaround](UI_REVIEW.md#rc1-workflow-review).
+For players, 11.2 brings visual scenario forces, a packing and print check, matched blind IDs and named setups that can be opened later in Play. Map editing and campaigns are deferred. [RC2 review](UI_REVIEW.md#builder-112-rc2).
+
+82 · Assess the development candidate separately from production approval.
+
+81 · Clear outdated readiness results after budget, exception, inventory and printer changes while preserving sheet positions and undo history.
 
 80 · Rehearse Hackensack and document stale readiness totals.
 

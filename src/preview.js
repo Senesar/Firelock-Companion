@@ -29,7 +29,7 @@ function restorePlacement(redo) {
   (redo?placementPast:placementFuture).push(placementSnapshot(state.sheetPage));
   state.pages=saved.pages;
   state.sheetPage=saved.index;
-  control('print-review').textContent='';
+  invalidatePrintReview();
   refreshReprints();
   renderSheet();
   placementFeedback((redo?'Move redone':'Move undone')+' · Sheet '+(state.sheetPage+1)+'.');
@@ -139,7 +139,7 @@ function makePlacedStandee(item, page, preview) {
     if (valid && commit) {
       rememberPlacement(page);
       Object.assign(item, next);
-      control('print-review').textContent='';
+      invalidatePrintReview();
     }
     positionOnSheet(button, page, commit ? item.x : x, commit ? item.y : y, item.w, item.h);
     if (commit) placementFeedback(valid ? name+' · '+(item.x/pointsPerMm).toFixed(1)+' mm from left, '+(item.y/pointsPerMm).toFixed(1)+' mm from top.' : 'Keep standees within the margins and clear of other pieces.');

@@ -128,6 +128,12 @@ function gameNightChecklist(rows,options,tokens) {
   return lines;
 }
 
+// The report is a snapshot. Clear it without rebuilding the mounted sheets,
+// changing the download scope or discarding manual placement history.
+function invalidatePrintReview() {
+  control('print-review').textContent='';
+}
+
 function reviewPrintJob() {
   const status=control('print-review');
   try {

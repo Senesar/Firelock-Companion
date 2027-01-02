@@ -620,6 +620,8 @@ PROBE = """
       assert(selectedSheets()[0].slots[0].tile===firstPrint.tile,'wrong printed piece');
       control('review-job').click();
       assert(control('print-review').textContent.includes(single.textContent),'reprint review');
+      control('offset-x').dispatchEvent(new Event('input'));
+      assert(!control('print-review').textContent&&control('reprint').value===single.value,'offset or reprint changed');
       control('reprint').value='0/0';
       assert(selectedSheets()[0].slots.length===1,'single piece reprint');
       control('complete').click();
@@ -631,6 +633,19 @@ PROBE = """
       assert(review.includes('Packing ·')&&review.includes('both forces match')&&review.includes('Markers ·')&&review.includes('print at 100%')&&review.includes('Keep private pages')&&review.includes('19 matched')&&
         keysBefore===JSON.stringify(makeKeyRows(state.pages).map(r=>[r.id,r.position,r.blindPosition])),'print readiness '+review.slice(0,120));
       {
+        const cap=control('cap'),original=cap.value,report=control('print-review');
+        cap.value='80';
+        cap.onchange();
+        assert(!report.textContent,'stale army limit');
+        control('review-job').click();
+        assert(report.textContent.includes('/80 pts'),'missing revised limit');
+        cap.value=original;
+        cap.onchange();
+        control('review-job').click();
+        control('exceptions').click();
+        assert(!report.textContent,'stale composition checks');
+        control('exceptions').click();
+        assert(state.pages===arranged&&keysBefore===JSON.stringify(makeKeyRows(arranged).map(r=>[r.id,r.position,r.blindPosition])),'review changed printed IDs');
         const live=battle,checkpoint=readPreference(checkpointKey),active=readPreference(battleKey);
         control('prepared-name').value='Friday setup';
         control('save-prepared').click();
@@ -1025,8 +1040,10 @@ PROBE = """
       const profile=await firstProfile();
       const owned=profile.querySelector('input[type=number]');
       owned.focus();
+      control('print-review').textContent='old inventory';
       owned.value='3';
       owned.dispatchEvent(new Event('change'));
+      assert(!control('print-review').textContent,'stale inventory');
       assert(profile.open&&document.activeElement===owned&&collection.owned[group]===3,'owned count closed profile');
       filter.closest('details').open=false;
       owned.value='0';
@@ -1478,6 +1495,14 @@ PROBE = """
     assert(state.pages[0].slots.includes(firstSlot)&&state.pages.flatMap(p=>p.slots).length===24,'keyboard return');
     const geometry=()=>JSON.stringify(state.pages.map(p=>p.slots.map(s=>[s.tile.ordinal,s.x,s.y])));
     const returned=geometry();
+    {
+      const cap=control('cap'),original=cap.value;
+      cap.value=original==='80'?'90':'80';
+      cap.onchange();
+      cap.value=original;
+      cap.onchange();
+      assert(geometry()===returned,'cap edit moved pieces');
+    }
     control('placement-undo').click();
     assert(state.sheetPage===1&&geometry()!==returned,'undo page transfer');
     control('placement-redo').focus();

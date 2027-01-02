@@ -11,8 +11,7 @@
 ## Next decisions
 
 - **75–80 complete** · [Inventory](FEATURE_PARITY.md#rc1-inventory), [architecture](ARCHITECTURE.md#rc1-maintenance-review), [efficiency](TESTING.md#rc1-efficiency-review) and [workflow findings](UI_REVIEW.md#rc1-workflow-review).
-- **81 · Correctness first.** Invalidate obsolete readiness feedback after edits. Verify direct Print and Home entry, empty and partial forces, both sides and a single replacement. Keep manual placements unchanged. A runtime correction warrants a new candidate and fresh release evidence.
-- **82 · Release assessment.** Review the exact candidate, unresolved findings, backup recovery, player instructions and distribution packages. Record a go or hold recommendation. Promotion requires separate approval.
+- [81–82 · RC2 correction and assessment](UI_REVIEW.md#builder-112-rc2). Keep the candidate on develop. Resolve or explicitly accept remaining limitations before a separate production decision.
 
 ## Open checks
 
