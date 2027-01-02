@@ -135,7 +135,7 @@ def build(out, *, offline=False, preview=False):
     editions = {key: catalog(key, spec) for key, spec in game['rulesets'].items()}
     if game['version'] not in editions:
         raise ValueError('Default ruleset missing')
-    data = dict(defaultVersion=game['version'], editions=editions)
+    data = dict(defaultVersion=game['version'], editions=editions, scenes=read_data('scenes'))
     paths = sorted(set(asset_paths(data)))
     for path in paths:
         if not re.fullmatch(r'assets/[a-f0-9]{24}\.(?:jpg|webp)', path):

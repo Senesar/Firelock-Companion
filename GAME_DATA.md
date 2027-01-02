@@ -22,7 +22,7 @@ Core FM 1-8X 4-1 defines TACOM slots. extraPrice marks units that may exceed nor
 
 [Firelock 198X public download page](https://drekfortmdc.itch.io/firelock-198x-09-public) · User-supplied source for the official booklets. Check the edition inside each file. The current download contents and permissions have not been verified. The unofficial Antipodes references below may require separate sources.
 
-For repeat reviews, look in `check/booklets/` first. This checkout-local directory is ignored by Git and absent from fresh clones. Keep a separate copy outside the checkout. Restore PDFs from supplied files or the publisher when available. Never treat generated print proofs as original books.
+For repeat reviews, use the tracked `firelockmaterials/` library first. For the flat filename audit, collect matching files in `check/booklets/`. This checkout-local directory is ignored by Git and absent from fresh clones. Keep a separate copy outside the checkout. Restore PDFs from supplied files or the publisher when available. Never treat generated print proofs as original books.
 
 | Review | Source references | Filename prefixes for the existing audit |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Use one matching lowercase `.pdf` per prefix in the directory root for the full 
 
 ### Reviewed scenes · 83
 
-FM 1-8X, edition 0.9.8 (98 PDF pages). Dimensions describe the embedded image before cropping. These are review candidates only. Reuse and redistribution rights remain unconfirmed for both manuals. Keep the originals local.
+FM 1-8X, edition 0.9.8 (98 PDF pages). Dimensions describe the embedded image before cropping. These are review candidates only. The owner confirmed permission for PDF redistribution and for cropped illustrations in both TACOM builds. Keep the manuals separate from the app payload. See [scene assignments](UI_REVIEW.md#illustrated-workspaces).
 
 | PDF page | Printed page | Subject | Pixels | Display recommendation |
 | --- | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ FM 1-8X-1, Group Demo Packet (cover dated 10/21/85, edition number unconfirmed).
 
 ## 0.9.8 source audit after PR 25
 
-Run `python audit_profiles.py check/booklets` with PyMuPDF installed in the development environment. Supply the original PDFs locally. The app and normal build do not depend on this package. Do not commit the books. The audit checks prices across printed variants, normalized statistics and whether recorded weapon and ability lines occur on their cited pages. Each profile’s source applies to its card lines and price unless a variant overrides it. This test cannot detect every omission, column mix-up, qualifier or rules interpretation.
+Run `python audit_profiles.py check/booklets` with PyMuPDF installed in the development environment. Supply the original PDFs locally. The app and normal build do not depend on this package. Avoid duplicate copies. The audit checks prices across printed variants, normalized statistics and whether recorded weapon and ability lines occur on their cited pages. Each profile’s source applies to its card lines and price unless a variant overrides it. This test cannot detect every omission, column mix-up, qualifier or rules interpretation.
 
 | Source | Edition | Profiles |
 |---|---|---:|

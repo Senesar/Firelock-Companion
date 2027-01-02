@@ -1820,3 +1820,31 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   }
   :root:not([data-reduced=true]) :is(.button,.stepper,.routes a):active { transition-duration:50ms; }
 }
+
+/* Field manual plates occupy their own space, separate from live controls. */
+.scene { width:100%; min-width:0; object-fit:cover; display:block; }
+@media print, (forced-colors:active) { .scene { display:none!important; } }
+.printing #formation-art, :root:is([data-reduce-art=true],[data-theme=contrast]) .scene { display:none; }
+#home .desk :is(.home-army,.resume-table) {
+  display:flex; flex-direction:column; align-items:start; justify-content:center;
+  position:relative; overflow:hidden; gap:.45rem;
+}
+#home .desk :is(.home-army,.resume-table) h2 { font-size:clamp(1.55rem,3vw,2.65rem); }
+#home .desk :is(.home-army,.resume-table) p { margin:0 0 .6rem; }
+#home .desk .resume-table #home-game-link { margin:0; align-self:start; }
+#home #home-art { width:100%; height:clamp(8rem,36vw,16rem); order:5; aspect-ratio:auto; object-fit:cover; margin-top:.5rem; }
+#formation-art { height:clamp(8rem,34dvh,26rem); margin:.3rem 0; }
+#formation-art.assembled { height:clamp(4rem,12dvh,9rem); }
+#scenario-art,#draft-art { height:clamp(8rem,30dvh,23rem); margin-top:1rem; }
+#draft-art { height:clamp(6rem,17dvh,12rem); }
+@media(min-width:44rem) {
+  #home .desk section:has(#home-art:not([hidden])) { padding-inline-end:57%; min-height:clamp(17rem,43dvh,31rem); }
+  #home #home-art { position:absolute; inset:0 0 0 auto; width:54%; height:100%; margin:0; border-radius:0; }
+  #home .desk .home-army .home-actions { margin:0; justify-self:start; }
+  #scenarios .mission-setup:has(#scenario-art:not([hidden])) { position:relative; }
+  #scenarios .scenario-desk:has(#mission-summary:empty) .mission-setup:has(#scenario-art:not([hidden])) {
+    padding-inline-end:56%; min-height:clamp(19rem,49dvh,34rem);
+  }
+  .scenario-desk:has(#mission-summary:empty) #scenario-art { position:absolute; inset:0 0 0 auto; width:53%; height:100%; margin:0; }
+}
+@media(max-height:40rem) { #formation-art.assembled { display:none; } }

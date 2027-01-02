@@ -30,7 +30,7 @@ Reviewed local Chromium on RC2 at 1440 × 900 and 390 × 844. The catalogue step
 
 ### Artwork inventory
 
-83 · [Public illustration index](data/illustrations-098.json) at RC2. The 630 catalogue entries include variants and printable pieces. The 312 profile assignments resolve to 304 distinct WebPs. Landscape counts below describe proportions only. No dedicated scene collection was identified. The [booklet review](GAME_DATA.md#reviewed-scenes--83) identifies four Core scenes and records the Demo Packet review. Publication permission for additional illustrations remains unconfirmed.
+83 · [Public illustration index](data/illustrations-098.json) at RC2. The 630 catalogue entries include variants and printable pieces. The 312 profile assignments resolve to 304 distinct WebPs. Landscape counts below describe proportions only. No dedicated scene collection was identified. The [booklet review](GAME_DATA.md#reviewed-scenes--83) identifies four Core scenes and records the Demo Packet review. See the [approved scene assignments](#illustrated-workspaces).
 
 | Faction | Assignments | Unique | Wider than tall | Maximum width |
 | --- | ---: | ---: | ---: | ---: |
@@ -60,6 +60,23 @@ Reviewed local Chromium on RC2 at 1440 × 900 and 390 × 844. The catalogue step
 | Maps and campaigns | Hidden or unimplemented | No new work | Deferred |
 
 **Sourcing order.** Review approved covers, full-page plates, chapter openers, half-page landscapes, faction introductions, scenario illustrations and diagrams. Record candidates using the [artwork specification](DESIGN_SYSTEM.md#display-artwork). Fill genuine gaps in order with Battlefield, Assembly Area, Briefing, Command Post, Quartermaster, Field Manual, Handoff and After Action. Then assess seven formation scenes. Do not enlarge small portraits into full-page artwork.
+
+### Illustrated workspaces
+
+88–91 · [Scene manifest](data/scenes.json) · 9 plates, 18 WebPs, 3.24 MB combined. Each entry gives the PDF page, vertical focus percentage, full image and 480 px alternative. The owner approved publication in web and standalone builds. The app loads the active scene from the same hashed asset set in both packages.
+
+| Destination | Source and PDF page | Composition |
+| --- | --- | --- |
+| Home | Core 5 | Smoke and tanks beside the current action. Stack below controls on phones. Use the same public plate for active games. |
+| Army list | Core 10 | Infantry fills the empty roster. Shorten the plate after an addition to preserve editing space. |
+| Federal, Ebon Forest | FM 100-1 p. 22, FM 100-2 p. 50 | Vehicle formation and winter patrol. Keep the troops in the lower center. |
+| Rygolic Host, Santagria | FM 100-3 p. 35, FM 100-4 p. 50 | Center the gun and the advancing column respectively. |
+| Scenario selection, draft | Core 30, 70 | Rocket scene beside setup, sight detail inside the open editor. |
+| Ambush on the Dowager | Scenario Compendium 27, printed T/C-8 | Use the night scene only for this mission. Edition number unconfirmed. |
+
+The four official army books and Core show 0.9.8. Hama, New Constitution and Overseas Operations show 0.9.7 inside the 0.9.8 folder. Sinh Lam Ta shows 0.9.8. Mixed and unsupported formations use a plain surface. No substitution of unit portraits. Commission expansion formations before adding them. Print geometry stays independent.
+
+Chromium review at 1440 × 900, 820 × 1024 and 375 × 812 covered all three destinations. The compact army view keeps the plate with the Force pane. Verified four faction switches, Dowager, draft opening and reduced artwork. The responsive browser audit found no layout issues. Physical devices and subjective crop approval remain open.
 
 ## Builder 11.2-rc2
 

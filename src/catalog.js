@@ -361,6 +361,7 @@ function appendCatalogBatch(focusFirst=false,reset=false) {
   if(focusFirst) cards.find(card=>card.querySelector('.record-link'))?.querySelector('.record-link').focus();
 }
 function renderCatalog() {
+  if(control('route-picker').value==='builder') refreshScenes('builder');
   control('content-selection').textContent=['Core',state.showScenario?'Scenarios':'',state.expanded?'Antipodes':''].filter(Boolean).join(' + ');
   renderActiveFilters();
   const tokens = state.search.toLowerCase().split(/\s+/).filter(Boolean);
@@ -514,6 +515,7 @@ control('inventory-gaps').addEventListener('change',renderInventory);
 control('inventory-review').addEventListener('toggle',renderInventory);
 
 function renderRoster(quantityOnly=false) {
+  if(control('route-picker').value==='builder') refreshScenes('builder');
   // Only a quantity edit guarantees the same labels, edition and artwork.
   // Pricing may change for other units when a command slot changes hands.
   // Only reuse a row if its calculated subtotal still matches.

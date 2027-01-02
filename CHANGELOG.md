@@ -2,6 +2,14 @@
 
 ## Builder 11.3-dev
 
+91 · Illustrate scenario setup, Ambush on the Dowager and the draft editor.
+
+90 · Match formation plates to the edited army and preserve roster space.
+
+89 · Pair the Home battlefield with the current preparation or table action.
+
+88 · Package nine responsive scenes for hosted and standalone use.
+
 87 · Add contextual quantity undo and redo, reuse unchanged roster controls and avoid duplicate force analysis during edits.
 
 86 · Report the edited side’s balance and align numerical feedback.

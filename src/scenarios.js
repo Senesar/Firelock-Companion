@@ -51,6 +51,7 @@ function detachScenario() {
 }
 
 function updatePresetDetails() {
+  if(control('route-picker').value==='scenarios') refreshScenes('scenarios');
   syncScenarioActions();
   control('scenario-error').textContent='';
   const choice = selectedPreset();

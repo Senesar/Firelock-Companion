@@ -61,7 +61,7 @@
   <h1 class="sr-only">Home</h1>
   <div class="desk">
     <section class="panel home-army">
-      <img id="home-art" alt="" hidden>
+      <img id="home-art" class="scene" alt="" decoding="async" hidden>
       <h2>Current army</h2><p id="resume"></p>
       <div class="home-actions"><a class="button primary" id="home-edit" href="#builder">Edit army</a><a class="button" id="home-print" href="#print">Print sheets</a></div>
       <details id="home-library" hidden><summary>Saved armies (<span id="home-count"></span>)</summary>
@@ -399,8 +399,10 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 </div>
 <p id="scenario-layout-hint" class="sheet-helper" hidden>Keep printed IDs with <a href="#print">Start with this layout</a> in Print.</p>
 <button type="button" class="button" id="clear-preview" hidden>Clear preview</button>
+<img id="scenario-art" class="scene" alt="" decoding="async" hidden>
 </div><p id="scenario-error" role="alert"></p><div id="mission-summary"></div></section>
 <section class="panel mission-editor"><details id="draft-editor"><summary>Custom scenario editor</summary>
+<img id="draft-art" class="scene" alt="" decoding="async" hidden>
 <p>Start with a scenario or build both forces below. Saving creates a new version on this device.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
 <button class="button" id="link-table" hidden>Use current map name and dimensions</button>
@@ -671,6 +673,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
           <small>Private list. Checks stay in this browser. Downloads include both forces.</small>
           <ul id="inventory-lines"></ul>
         </details>
+        <img id="formation-art" class="scene" alt="" decoding="async" hidden>
         <div id="roster-items"></div>
         <details class="roster-management"><summary>Manage army</summary>
           <label>Sort each force
