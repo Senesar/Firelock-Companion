@@ -19,6 +19,8 @@
 
 ## 2027-01-01 · Game night preparation
 
+2027-01-01 · D06 update. Matching blinds carry their unit ID on the folding tab for sorting and replacement. Keep identifying names off blind tabs and keep the key private.
+
 D03 update for 11.2 development. Keep Home, Armies, Scenarios, Print, Play and Reference. Settings and Find remain utilities. The owner deferred map editing and campaign management. Retain map data in private backups and published table references in scenario briefings. Old map bookmarks open Armies. This supersedes the earlier seven-destination layout.
 
 ## Current decisions · 2026-12-30

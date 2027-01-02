@@ -122,8 +122,10 @@ function makePlacedStandee(item, page, preview) {
     art.style.height = `${item.tile.h / item.tile.w * 100}%`;
   }
   button.append(art);
-  if (!item.tile.blind) {
-    const strip = element('span','preview-tab',tabCaption(item.tile));
+  if (!item.tile.blind || item.printId) {
+    const caption=item.tile.blind?item.printId:[item.printId,tabCaption(item.tile)].filter(Boolean).join(' · ');
+    button.title=caption;
+    const strip = element('span','preview-tab',caption);
     strip.style.setProperty('--strip', (4.7/(80+item.tile.base)*100)+'%');
     if (item.rotated) strip.classList.add('horizontal');
     button.append(strip);

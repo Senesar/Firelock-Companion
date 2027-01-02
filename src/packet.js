@@ -37,13 +37,13 @@ function drawFinishing(page, item, height, font, options) {
   const { tile, rotated, x, y, h, w } = item;
   const { pushGraphicsState, popGraphicsState, translate, rotateRadians, grayscale } = PDFLib;
   page.pushOperators(pushGraphicsState(),translate(x+(rotated?w:0),height-y-h),rotateRadians(rotated?Math.PI/2:0));
-  if (!tile.blind) {
+  if (!tile.blind || item.printId) {
     const strip = 4.7*pointsPerMm;
     page.drawRectangle({x:0.4,y:0.4,width:strip,height:tile.h-.8,color:options.ink === "gray" ? grayscale(.75) : PDFLib.rgb(.81,.72,.51)});
-    const lines = [tabCaption(tile),printable(tile.faction + ' · ' + tile.category + ' · ' + (tile.baseWidth||40) + ' × ' + tile.base)];
+    const lines = tile.blind ? [item.printId] : [(item.printId?item.printId+' · ':'')+tabCaption(tile),printable(tile.faction + ' · ' + tile.category + ' · ' + (tile.baseWidth||40) + ' × ' + tile.base)];
     lines.forEach((text,i) => {
-      const size = Math.min(i?4.6:5.6,(tile.h-5)/font.widthOfTextAtSize(text,1));
-      page.drawText(text,{x:i?12:6.6,y:(tile.h-font.widthOfTextAtSize(text,size))/2,font,size,rotate:PDFLib.degrees(90)});
+      const size = Math.min(tile.blind?9:i?4.6:5.6,(tile.h-5)/font.widthOfTextAtSize(text,1));
+      page.drawText(text,{x:tile.blind?10:i?12:6.6,y:(tile.h-font.widthOfTextAtSize(text,size))/2,font,size,rotate:PDFLib.degrees(90)});
     });
   }
   if (options.guides || tile.originalBase) {

@@ -48,20 +48,20 @@ function showMission(node,choice) {
     const section=element('section','briefing-force');
     const units=Object.entries(force.units);
     const heading=element('h3');
-    const art=units.map(([id])=>byId.get(id)).find(tile=>tile&&!tile.proxy&&!tile.blind&&tile.thumbUrl);
-    if(art) {
-      const image=element('img','briefing-art');
-      image.alt='';
-      image.loading='lazy';
-      image.onerror=()=>{image.hidden=true;};
-      image.src=assetSource(unitIllustration(art));
-      heading.append(image);
-    }
     heading.append(element('span','',sideTitles[force.side]+' · '+force.name));
     const roster=element('ul','briefing-roster');
     for(const [id,n] of units) {
       const row=element('li');
-      row.append(element('b','',n+' ×'),element('span','',byId.get(id).name));
+      const tile=byId.get(id),icon=element('span');
+      if(!tile.proxy&&tile.thumbUrl) {
+        const image=element('img','briefing-art');
+        image.alt='';
+        image.loading='lazy';
+        image.onerror=()=>{image.hidden=true;};
+        image.src=assetSource(unitIllustration(tile));
+        icon.append(image);
+      }
+      row.append(icon,element('b','',n+' ×'),element('span','',tile.name));
       roster.append(row);
     }
     section.append(heading,roster);
@@ -164,7 +164,15 @@ function initializeMissions() {
     if(!Array.isArray(records)) throw Error('Invalid scenario library.');
     for(const fields of records) register(customMission(JSON.parse(scenarioText(fields,true))));
   } catch {readable=false; status.textContent='Stored scenarios could not be read. New drafts will be session only.';}
+  const groups={};
+  for(const [id,title] of Object.entries({setup:'Table and players',mission:'Mission and victory',blue:'BLUFOR',gray:'GRAYFOR'})) {
+    const group=groups[id]=element('fieldset','draft-group');
+    group.append(element('legend','',title));
+    control('mission-fields').append(group);
+  }
   for(const [key,label] of Object.entries(scenarioFields)) {
+    const group=key.startsWith('blue')?groups.blue:key.startsWith('gray')?groups.gray:
+      ['title','board','map','players','rounds','deployment'].includes(key)?groups.setup:groups.mission;
     const wrapper=element('label','',label);
     const input=fields[key]=element('textarea');
     input.rows=['blue','gray'].includes(key)?5:2;
@@ -175,7 +183,7 @@ function initializeMissions() {
     }
     if(key.endsWith('Cap')) input.value='100';
     wrapper.append(input);
-    control('mission-fields').append(wrapper);
+    if(key!=='blue'&&key!=='gray') group.append(wrapper);
     if(key==='blue'||key==='gray') {
       const tools=element('div','army-fields');
       const label=element('label','','Source for '+sideTitles[key]);
@@ -196,7 +204,20 @@ function initializeMissions() {
         } catch(error) {status.textContent=error.message;}
       });
       tools.append(label,button);
-      control('mission-fields').append(tools);
+      const picker=element('select'),add=element('button','button','Add unit');
+      picker.setAttribute('aria-label','Unit for '+sideTitles[key]);
+      for(const tile of catalog.filter(t=>!t.blind).sort((a,b)=>a.name.localeCompare(b.name)))
+        picker.add(new Option(tile.name+' · '+tile.faction+' · '+tile.id,tile.id));
+      add.onclick=()=>{
+        const tile=byId.get(picker.value);
+        input.value=[input.value.trim(),'1 '+tile.id+' # '+tile.name].filter(Boolean).join('\n');
+        editDraft();
+      };
+      const line=element('div','draft-tools');
+      line.append(picker,add);
+      group.append(tools,line,wrapper);
+      input.placeholder='Quantity and unit ID per line';
+      group.append(element('small','','Private notes stay hidden in Play until revealed.'));
     }
   }
   async function fill(values,importing=false) {

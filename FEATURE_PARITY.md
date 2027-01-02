@@ -1,5 +1,9 @@
 # TACOM 198X feature parity
 
+## Prepared games
+
+63–66 · D03, D06, D07, D09. Print → Setup saves full printed IDs and blind positions for Play → Prepared games. Scenarios groups draft fields and shows unit artwork. Browser checks cover paired reprint IDs, save isolation, reload, cancellation and private handoff. Physical print and tablet checks pending.
+
 ## Army packing
 
 61–62 · A06, A07 · D03, D05, D09. Army list → Manage army sorts the view. Collection and packing list combines shared stock with exact side requirements. Browser checks exercise compact sorting, check and reset, shared shortages and changed allocations. Test on physical devices remains pending.
@@ -204,8 +208,8 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | [M07](#map-preparation) | Maps | Layers, terrain, boundaries, selection, cloning and groups · `map-layers` | map-editor, map-model | Edit a polygon and group. Preserve locked items and private visibility |
 | M08 | Maps | Output review, revisions, restore, import and exports · `map-format` | map-output, map-import | Compare actual-scale, tiled and digital formats. Import a prior project and restore its checkpoint |
 | [S01](#history-and-discovery) | Home / Armies / Print / Play | Scenario and side choice, briefing and launch · `preset` | scenarios, startup | Load each of nine presets by side and both. Prevent accidental overwrite of active game |
-| S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders |
-| A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views |
+| S02 | Home / Play | Custom scenarios, linked table, private orders and JSON · `edit-mission` | missions | Round-trip a custom mission and verify each player receives only their orders · [Prepared games](#prepared-games) |
+| A02 | Armies / Print | Army, sheet and token switching · `build-army` | interface, roster | Keep one selection and stable IDs among all three views · [Prepared games](#prepared-games) |
 | A03 | Armies | Side, caps, exceptions, point breakdown, command and advice · `army-side` | army, force-rules | Check both sides, split pricing and warnings versus violations |
 | [A04](#saved-army-readiness) | Armies | [Map setups](#map-preparation) ·  Saved lists, folders, revisions and comparison · `army-search` | lists | Save, rename, duplicate, move, compare and remove only the copy |
 | A05 | Armies | Text, files, QR, validation and sharing · `army-text` | lists, army-qr | Round-trip a force, reject malformed input and strip local custom identifiers |
@@ -214,13 +218,13 @@ Modules are under src with a .js suffix. IDs name current controls or dynamic co
 | T02 | Print | Rosters, profiles, private keys and public briefing · `print-roster` | packet, pdf | Keep private sides separate and suppress duplicate key information |
 | T03 | Print | Suggested casualties, wrecks, pins, ammo, special markers and emplacements · `auto-casualties` | workshop, token-picker | Compare recommendations to actual quantities. Reset without clearing armies |
 | T04 | Print | Profiles, ink, offsets, numbering, registration and calibration · `printer` | workshop, cutting | Save and reload settings. Measure physical marks on both stocks |
-| T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs |
-| T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history |
+| T05 | Print | Cutter SVG, selected reprints, review, ID and token proofs · `cut-kind` | cutting, print-review | Match offsets to PDF, keep original sheet and piece IDs · [Prepared games](#prepared-games) |
+| T06 | Print | Orientation, condensed layout, repack, page navigation and placement · `paper` | layout, preview | Drag and tap across sheets, reject overlap and replay history · [Prepared games](#prepared-games) |
 | T07 | Print | Key, labels, kill table and token inclusion · `include-key` | pdf, packet | Toggle options and verify preview ranges equal exported pages |
 | [A07](#army-packing) | Armies | Roster editing, quantities, owned stock and clearing · `edit-army` | roster, catalog, preview | Add two, remove one, undo where supported, cancel clear and check stable artwork IDs |
 | T08 | Print | Separate downloads, marker categories, faction, size, stock and first position · `export-kill` | token-picker, token-print | Verify faction-specific blinds and straight uniform marker strips |
 | T09 | Print | Custom label dimensions, pitch, margins and ready-made sheets · `custom-paper` | token-print, workshop | Prove first and last positions and reject impossible dimensions |
-| P06 | Play | Table setup and handoff · `session` | guided-setup, players, dashboard | Run six rounds of Hackensack, change initiative and pass among three players. Hide orders and retain phase after undo |
+| P06 | Play | Table setup and handoff · `session` | guided-setup, players, dashboard | Run six rounds of Hackensack, change initiative and pass among three players. Hide orders and retain phase after undo · [Prepared games](#prepared-games) |
 | P07 | Play | Command economy · `session` | command, force-rules | Allocate and spend by player. Check living leaders, fallback, reserves and command undo |
 | P08 | Play | Unit state and transport · `session` | logistics, session | Track loss, pins, ammo, blind reveal, embark, desant and tow. Reject cyclic links and cross-seat edits |
 | P09 | Play | Mission events · `session` | objectives, reinforcements, fire-schedule | Resolve reserves, tripwires, scheduled fire, control and objectives. Test mission isolation across history |

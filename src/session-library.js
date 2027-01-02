@@ -14,13 +14,15 @@ function validateSessionHeaders(records) {
     if(typeof item?.name!=='string'||!item.name.trim()||item.name.length>80||names.has(item.name)||
       typeof item.archived!=='boolean'||!Number.isSafeInteger(item.saved)||!Number.isFinite(new Date(item.saved).getTime()))
       throw Error('Invalid session record.');
+    if(item.prepared!==undefined&&typeof item.prepared!=='boolean') throw Error('Invalid prepared game flag.');
     names.add(item.name);
   }
 }
 
 function matchesSession(item,query,progress) {
   const game=item.game;
-  if(progress&&progress!==(game.board.result?'finished':'open')) return false;
+  const stage=item.prepared?'prepared':game.board.result?'finished':'open';
+  if(progress&&progress!==stage) return false;
   const term=query.trim().toLowerCase();
   return !term||[item.name,game.title,...game.names].some(value=>value.toLowerCase().includes(term));
 }
@@ -45,7 +47,7 @@ function initializeSessions() {
     raw=readStored('firelock.'+libraryKey);
     setRecords(validateSessions(JSON.parse(raw??'[]')));
   }
-  function commit(next) {
+  function commit(next,feedback=status) {
     try {
       if(readStored('firelock.'+libraryKey)!==raw) throw Error('Library changed. Reload before editing.');
       // Read and copy validate each private game. Archive and delete only
@@ -53,30 +55,41 @@ function initializeSessions() {
       validateSessionHeaders(next);
       const value=JSON.stringify(next);
       if(!savePreference(libraryKey,value)) throw Error('Save failed. Existing sessions retained.');
-      raw=value;setRecords(next);name.value='';render();status.textContent='Library saved.';
-    } catch(error) {status.textContent=error.message;}
+      raw=value;setRecords(next);
+      if(feedback===status) name.value='';
+      render();
+      feedback.textContent='Library saved.';
+      return true;
+    } catch(error) {feedback.textContent=error.message;}
   }
-  function copy(game) {
-    const title=name.value.trim();
-    if(!title||records.some(item=>item.name===title)) {status.textContent='Enter a new, unique session name.';return;}
+  function copy(game,prepared=false,field=name,feedback=status) {
+    const title=field.value.trim();
+    if(!title||records.some(item=>item.name===title)) {
+      feedback.textContent='Enter a new, unique session name.';
+      return;
+    }
     try {
       const snapshot=parseBattle(JSON.stringify(game));
-      commit([...records,{name:title,saved:Date.now(),archived:false,game:snapshot}]);
-    } catch(error) {status.textContent=error.message;}
+      const entry={name:title,saved:Date.now(),archived:false,game:snapshot};
+      if(prepared) entry.prepared=true;
+      return commit([...records,entry],feedback);
+    } catch(error) {feedback.textContent=error.message;}
   }
   const batchSize=20;
   function render() {
     panel.replaceChildren();
     const active=[], archivedRows=[];
+    let preparedCount=0;
     let finished=0;
     for(const item of timeline) {
       if(!matchesSession(item,search.value,progress.value)) continue;
       (item.archived?archivedRows:active).push(item);
-      if(item.game.board.result) finished++;
+      if(item.prepared) preparedCount++;
+      else if(item.game.board.result) finished++;
     }
     const shown=active.length+archivedRows.length;
     count.hidden=control('session-filters').hidden=!records.length;
-    count.textContent=shown+' of '+records.length+' snapshots · '+finished+' finished · '+(shown-finished)+' in progress · '+archivedRows.length+' archived';
+    count.textContent=shown+' of '+records.length+' snapshots · '+finished+' finished · '+preparedCount+' prepared · '+(shown-finished-preparedCount)+' in progress · '+archivedRows.length+' archived';
     control('clear-session-filters').hidden=!records.length||(!search.value&&!progress.value&&!order.value);
     if(!records.length) {
       search.value=progress.value=order.value='';
@@ -109,7 +122,7 @@ function initializeSessions() {
     const {archived}=item;
     const row=element('div','battle-row');
     row.append(element('strong','',item.name+' · Round '+item.game.board.round+' · '+new Date(item.saved).toLocaleString()));
-    row.append(element('span','',item.game.title+' · '+(item.game.board.result||'In progress')));
+    row.append(element('span','',item.game.title+' · '+(item.prepared?'Prepared · '+item.game.units.length+' units':item.game.board.result||'In progress')));
     if(item.game.board.result) {
       row.append(element('span','',publicScores(item.game.board)));
       const recap=element('details','unit-details');
@@ -127,15 +140,20 @@ function initializeSessions() {
         control('battle-status').textContent='Fresh setup. Check forces and reserves before passing the device.';
       });
     }
-    battleButton(row,'Open copy',async()=>{
-      if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', 'Open copy')) return;
+    const openLabel=item.prepared?'Start prepared game':'Open copy';
+    battleButton(row,openLabel,async()=>{
+      if(battle&&!await confirmAction('Replace the current table with a copy of '+item.name+'? Save current progress first.', openLabel)) return;
       if(!installBattle(parseBattle(JSON.stringify(item.game)),true)) {
         status.textContent='Cannot open. Current game retained.';
         return;
       }
       status.textContent='Opened '+item.name+' with clocks paused.';
+      if(item.prepared) {
+        control('battle-status').textContent='Prepared game loaded. Check the printed keys before handing over the device.';
+        control('assistant').scrollIntoView({block:'start'});
+      }
     });
-    battleButton(row,'Duplicate',()=>copy(item.game));
+    battleButton(row,'Duplicate',()=>copy(item.game,item.prepared));
     battleButton(row,archived?'Unarchive':'Archive',()=>commit(records.map(r=>r===item?{...r,archived:!archived}:r)));
     if(archived) battleButton(row,'Delete',async()=>{
       if(await confirmAction('Permanently remove '+item.name+' from this library?', 'Delete snapshot', true)) commit(records.filter(r=>r!==item));
@@ -153,6 +171,26 @@ function initializeSessions() {
     }
   }
   const library=control('play-library');
+  control('show-prepared').onclick=()=>{
+    search.value=order.value='';
+    progress.value='prepared';
+    library.open=true;
+    filter();
+    library.scrollIntoView({block:'start'});
+    progress.focus({preventScroll:true});
+  };
+  // Build an independent setup from the same full sheets as Start with this
+  // layout. Never install it, settle a clock or touch the active checkpoint.
+  control('save-prepared').onclick=()=>{
+    const field=control('prepared-name'), feedback=control('prepared-status');
+    if(!ensureLibrary()) {feedback.textContent=status.textContent;return;}
+    const setup=battleFromBuilder();
+    if(!setup.units.length) {feedback.textContent='Add units before saving.';return;}
+    if(copy(setup,true,field,feedback)) {
+      field.value='';
+      feedback.textContent='Saved '+setup.units.length+' units. Open Play → Prepared games to start.';
+    }
+  };
   library.addEventListener('toggle',()=>{if(library.open) ensureLibrary();});
   if(library.open) ensureLibrary();
   control('clear-session-filters').onclick=()=>{

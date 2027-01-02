@@ -187,6 +187,10 @@ function passDevice(team) {
     reveal.remove();
     prompt.remove();
     heading.textContent='Private view · '+battle.names[team];
+    // Viewing another seat's orders does not pass the turn or run timers.
+    const order=playerOrder(battle.board);
+    const next=order[(order.indexOf(team)+1)%order.length];
+    battleButton(toolbar,'Hide and pass to seat '+(next+1),()=>passDevice(next));
     const refreshCommand=showCommand(dialog,battle,team);
     showPrivateHandout(dialog,battle,team);
     originalHandout(dialog,battle,team);
@@ -236,7 +240,7 @@ function passDevice(team) {
   },true);
   reveal.classList.add('reveal-orders');
   reveal.setAttribute('aria-label','Show my orders · '+battle.names[team]+' · '+recipient);
-  dialog.showModal();
+  if(!dialog.open) dialog.showModal();
   dialog.scrollTop=0;
   hide.focus({preventScroll:true});
 }
@@ -592,6 +596,10 @@ function updateCheckpointAvailability() {
   control('checkpoint').textContent=available?'Replace checkpoint':'Save checkpoint';
 }
 
+function battleFromBuilder() {
+  return newBattle(byPreset.get(state.loadedPreset),state.pages);
+}
+
 function initializeDashboard() {
   updateCheckpointAvailability();
   control('play-controls').addEventListener('toggle',()=>{
@@ -618,7 +626,7 @@ function initializeDashboard() {
   // again would generate a different layout and potentially different IDs.
   async function startFromBuilder() {
     if(battle&&!await confirmAction('Replace this table with the current builder list?', 'Replace table')) return;
-    installBattle(newBattle(byPreset.get(state.loadedPreset),state.pages));
+    if(!installBattle(battleFromBuilder())) return;
     if(location.hash!=='#assistant') location.hash='#assistant';
   }
   control('new-table').addEventListener('click',()=>{

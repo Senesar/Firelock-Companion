@@ -131,6 +131,7 @@
 </main>
 <main class="shell page" id="assistant" hidden>
 <div class="play-heading"><h1>Play</h1>
+<button type="button" id="show-prepared" class="button" aria-controls="play-library">Prepared games</button>
 <a href="#scenarios" class="button">Scenarios</a>
 <a href="#reference" class="button">Reference</a></div>
 <div id="battle-live" hidden>
@@ -197,7 +198,7 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <div class="battle-row"><label>Session name <input id="session-name" maxlength="80"></label>
 <button class="button" id="save-session">Save snapshot</button></div>
 <div class="battle-row" id="session-filters"><label>Find a session <input id="session-search" type="search" placeholder="Name, scenario or player"></label>
-<label>Progress <select id="session-progress"><option value="">All games</option><option value="finished">Finished</option><option value="open">In progress</option></select></label>
+<label>Progress <select id="session-progress"><option value="">All games</option><option value="prepared">Prepared games</option><option value="finished">Finished</option><option value="open">In progress</option></select></label>
 <label>Saved date <select id="session-order"><option value="">Newest first</option><option value="old">Oldest first</option></select></label></div>
 <p id="session-count" role="status" hidden></p>
 <button class="button" id="clear-session-filters" hidden>Clear filters</button>
@@ -396,19 +397,20 @@ Latest changes are only in memory. Keep this page open and use Export private sa
 <button class="button" id="print-mission">Load for printing<small>Prepare sheets and a briefing before play</small></button>
 <button class="button primary" id="start-mission">Start scenario<small>Play now with new blind IDs</small></button>
 </div>
-<p id="scenario-layout-hint" class="sheet-helper" hidden>Loading forces repacks your current sheets. To keep existing printed IDs, use <a href="#print">Start with this layout in Print → Sheets</a>.</p>
+<p id="scenario-layout-hint" class="sheet-helper" hidden>Keep printed IDs with <a href="#print">Start with this layout</a> in Print.</p>
 <button type="button" class="button" id="clear-preview" hidden>Clear preview</button>
 </div><p id="scenario-error" role="alert"></p><div id="mission-summary"></div></section>
 <section class="panel mission-editor"><details><summary>Custom scenario editor</summary>
-<p>Paste a list for each side using quantity and unit ID per line. Saving creates a new local version. Private notes are stored on this device and hidden during play until revealed.</p>
+<p>Start with a scenario or build both forces below. Saving creates a new version on this device.</p>
 <button id="edit-mission" class="button">Copy selected scenario into draft</button>
 <button class="button" id="link-table" hidden>Use current map name and dimensions</button>
 <div id="mission-fields"></div>
 <button id="save-mission" class="button primary">Save as new scenario</button>
+<details class="draft-transfer"><summary>Import or export a scenario</summary>
 <label class="export-option"><input type="checkbox" id="share-orders">Include private orders in export</label>
 <label>Scenario package<textarea id="mission-json" rows="5"></textarea></label>
 <button id="export-mission" class="button">Export to text</button>
-<button id="import-mission" class="button">Import into draft</button>
+<button id="import-mission" class="button">Import into draft</button></details>
 <p id="mission-status" role="status"></p></details>
 </section></main>
 <main class="shell" id="builder">
@@ -633,6 +635,12 @@ Latest changes are only in memory. Keep this page open and use Export private sa
         <div id="layout-start" hidden>
         <button type="button" class="button" id="play-layout">Start with this layout</button>
         <small>Play uses the full army and its current blind IDs, even for a reprint.</small>
+        <div class="prepared-save">
+          <label>Game name<input id="prepared-name" maxlength="80" autocomplete="off"></label>
+          <button type="button" class="button" id="save-prepared">Save for game night</button>
+        </div>
+        <small>Save a private setup for Play with the current printed IDs and blind positions. Sheet placement stays temporary. Save again under a new name if you change the layout.</small>
+        <p role="status" id="prepared-status"></p>
       </div>
       </section>
       </div>

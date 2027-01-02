@@ -28,6 +28,7 @@ function refreshExportButtons() {
     items.reduce((count,tile) => count + tokenQuantity(tile.id),sum),0);
   const hasTokens = total > 0;
   control('token-total').textContent = total + ' selected across all groups';
+  control('prepared-status').textContent='';
   control('layout-start').hidden=!state.pages.some(page=>page.slots.some(slot=>!slot.tile.blind));
   updateEstimate();
   control('include-tokens').disabled = !hasTokens;

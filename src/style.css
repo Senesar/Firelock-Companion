@@ -249,7 +249,7 @@ main:focus-visible, #sheet-panel:focus-visible { outline-offset:-3px; }
 #catalog-feedback:empty { display:none }
 #sheet-controls, .roster { min-width:0 }
 @media(min-width:65rem) {
-  .printing #sheet-panel { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:1rem; align-items:start }
+  .printing #sheet-panel { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:1rem; align-items:stretch }
 }
 .printing .intro { grid-column:1/-1; padding-bottom:0; }
 .printing .workspace { display:block; }
@@ -1474,7 +1474,7 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
   .printing #sheet-panel { height:100%; }
 }
 @media (min-width:56rem) {
-  .printing #sheet-panel:not([data-print-pane=preview]) { grid-template-columns:minmax(0,1fr) clamp(21rem,33%,33rem); }
+  .printing #sheet-panel:not([data-print-pane=preview]) { grid-template-columns:minmax(0,1fr) clamp(21rem,29%,29rem); }
 }
 @media (max-width:55.999rem) {
   .printing #sheet-panel:not([data-print-pane=preview]) #print-canvas { display:none; }
@@ -1761,3 +1761,29 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 .packing-actions { display:flex; flex-wrap:wrap; gap:.4rem; }
 .packing-actions .button, #force-sort { min-height:44px; max-width:100%; }
 .roster-management label { display:grid; gap:.25rem; margin-block:.5rem; }
+
+/* Army editing and sheet preparation share the selection. Show each switch once. */
+#builder:not(.printing) :is(#build-army,#build-tokens), .printing #build-army { display:none; }
+#layout-start .prepared-save { display:flex; flex:1 1 100%; min-width:0; flex-wrap:wrap; gap:.5rem; align-items:end; }
+.prepared-save label { display:grid; gap:.3rem; flex:1 1 10rem; min-width:0; }
+.prepared-save input { min-height:44px; width:100%; }
+#prepared-status { margin:0; overflow-wrap:anywhere; }
+#prepared-status:empty { display:none; }
+#play-library { scroll-margin-top:calc(var(--nav-height,62px) + .6rem); }
+#mission-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.draft-group { margin:0; min-width:0; padding:1rem; border:1px solid var(--line); background:var(--surface); }
+.draft-group legend { padding:0 .5rem; font-weight:750; color:var(--ink); }
+.draft-group > label,.draft-transfer { display:block; margin-block:.75rem; }
+.draft-group :is(textarea,select) { padding:.45rem; margin-top:.25rem; min-width:0; width:100%; }
+.draft-group :is(.army-fields,.draft-tools) { display:flex; flex-wrap:wrap; gap:.5rem; align-items:end; margin:.6rem 0; }
+.draft-group :is(.army-fields label,.draft-tools select) { flex:1 1 12rem; min-width:0; }
+.briefing-roster li { grid-template-columns:2.6rem auto minmax(0,1fr); align-items:center; }
+.briefing-roster .briefing-art { display:block; width:2.6rem; height:2.6rem; }
+@container (min-width:33rem) {
+  .briefing-force + .briefing-force { position:relative; }
+  .briefing-force + .briefing-force::before { content:""; position:absolute; inset:0 auto 0 -.5rem; border-left:1px solid var(--line); }
+}
+@container (max-width:44rem) {
+  #mission-fields { grid-template-columns:minmax(0,1fr); }
+  .draft-group { padding:.55rem; }
+}
