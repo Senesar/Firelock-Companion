@@ -1090,7 +1090,10 @@ async function runTests() {
         assert(PaperLayouts.canPlace(page,slot,slot));
         if(!previous || previous.y!==y) {
           near(bottom,y);
-          near(x,PaperLayouts.margin);
+          if(!markers && slot===page.slots.at(-1) && x>PaperLayouts.margin) {
+            near(x,previous.x);
+            near(w,previous.w);
+          } else near(x,PaperLayouts.margin);
           bottom=y+h;
         } else {
           near(previous.x+previous.w,x);

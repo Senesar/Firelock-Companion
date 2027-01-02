@@ -172,6 +172,7 @@ async function loadScenario(destination) {
   state.catalogSide = forces[0].side;
   renderForceControl();
   state.sheetPage = 0;
+  if(destination==='#print') control('equal-blinds').checked=true;
   repackRoster(pages);
   renderRoster();
   renderCatalog();

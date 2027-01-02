@@ -162,13 +162,17 @@ function updateEstimate() {
 
 function refreshReprints() {
   const select = control('reprint');
-  // Keep the slot index as the download value. Paired blinds get only their own
-  // coordinates, never a label revealing which unit they conceal.
-  const keys=new Map(makeKeyRows(state.pages).map(row=>[row.position,row.id]));
+  // Stamp full-job IDs before a reprint can isolate a sheet or piece.
+  const keys=new Map();
+  for(const row of makeKeyRows(state.pages)) {
+    keys.set(row.position,row.id);
+    if(row.blindPosition) keys.set(row.blindPosition,row.id);
+  }
   const options=state.pages.flatMap((page,i)=>{
     const indices=new Map(page.slots.map((slot,j)=>[slot,j]));
     return cutoutOrder(page).map((slot,j)=>{
       const id=keys.get((i+1)+' / '+(j+1));
+      slot.printId=id;
       const label='Sheet '+(i+1)+' · '+(i+1)+'/'+(j+1)+' · '+(id?id+' · ':'')+slot.tile.name;
       return new Option(label,i+'/'+indices.get(slot));
     });

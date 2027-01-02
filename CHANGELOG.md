@@ -2,6 +2,14 @@
 
 ## Builder 11.2-dev
 
+66 · Enlarge sheet previews, align short final rows, match scenario blinds by default and group the editor by task and team.
+
+65 · Hide private orders before passing to the next seat.
+
+64 · Save named setups from Print and open a fresh copy from Play.
+
+63 · Keep unit IDs on matching blind tabs, reprints and prepared games.
+
 61 · Sort units within each force without repacking sheets.
 
 62 · Check off packed unit groups, see shared shortages by side and download a private checklist.

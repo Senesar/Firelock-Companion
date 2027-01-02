@@ -581,6 +581,7 @@ PROBE = """
         control('preset-side').value==='both'&&battle===previousTable&&state.roster===previousRoster,'first game preview');
       control('print-mission').click();
       showView();
+      assert(control('equal-blinds').checked,'scenario blinds default');
       control('complete').click();
       const arranged=state.pages;
       {
@@ -614,7 +615,7 @@ PROBE = """
       const options=[...control('reprint').options];
       const findCut=position=>options.find(o=>o.textContent.split(' · ')[1]===position.replaceAll(' ',''));
       const single=findCut(firstPrint.position);
-      assert(single.textContent.includes(firstPrint.id)&&!findCut(firstPrint.blindPosition).textContent.includes(firstPrint.id),'print labels');
+      assert(single.textContent.includes(firstPrint.id)&&findCut(firstPrint.blindPosition).textContent.includes(firstPrint.id),'print labels');
       control('reprint').value=single.value;
       assert(selectedSheets()[0].slots[0].tile===firstPrint.tile,'wrong printed piece');
       control('review-job').click();
@@ -629,6 +630,17 @@ PROBE = """
       const review=control('print-review').textContent;
       assert(review.includes('print at 100%')&&review.includes('Keep private pages')&&review.includes('19 matched')&&
         keysBefore===JSON.stringify(makeKeyRows(state.pages).map(r=>[r.id,r.position,r.blindPosition])),'print readiness '+review.slice(0,120));
+      {
+        const live=battle,checkpoint=readPreference(checkpointKey),active=readPreference(battleKey);
+        control('prepared-name').value='Friday setup';
+        control('save-prepared').click();
+        const raw=readPreference(libraryKey),game=JSON.parse(raw).find(item=>item.name==='Friday setup');
+        assert(game?.prepared&&game.game.units.length===19&&battle===live&&checkpoint===readPreference(checkpointKey)&&
+          active===readPreference(battleKey),'save prepared '+control('prepared-status').textContent);
+        control('prepared-name').value='Friday setup';
+        control('save-prepared').click();
+        assert(readPreference(libraryKey)===raw&&control('prepared-status').textContent.includes('unique'),'duplicate setup');
+      }
       control('play-layout').click();
       await decide('Replace table',true);
       showView();
@@ -641,6 +653,9 @@ PROBE = """
       passDevice(0);
       button(dialog,'Show my orders').click();
       assert(dialog.textContent.includes('PRIVATE-CROSSING'),'missing private order');
+      button(dialog,'Hide and pass to seat 2').click();
+      assert(dialog.open&&dialog.textContent.includes('Seat 2')&&!dialog.textContent.includes('PRIVATE-')&&
+        button(dialog,'Show my orders'),'handoff gate');
       button(dialog,'Hide and return').click();
       for(let round=1;round<=3;round++) playRound(round);
       control('checkpoint').click();
@@ -733,6 +748,14 @@ PROBE = """
         control('session-search').dispatchEvent(new Event('input'));
       }
       assert(visibleRows()===1&&list.textContent.includes('Final review'),'search beyond first batch');
+      control('show-prepared').click();
+      assert(visibleRows()===1&&list.textContent.includes('Friday setup'),'prepared filter');
+      const setup=samples.find(item=>item.name==='Friday setup').game;
+      assert(setup.units.every((u,i)=>u.key===battle.units[i].key&&u.blindPosition===battle.units[i].blindPosition),'prepared IDs');
+      [...list.querySelectorAll('button')].find(b=>b.textContent==='Start prepared game').click();
+      await decide('Start prepared game',false);
+      assert(battle.board.round===3,'cancel prepared game');
+      control('clear-session-filters').click();
       control('play-library').open=false;
       for(let round=4;round<=6;round++) playRound(round);
       assert(panel.textContent.includes('Confirm Blue')&&!battle.board.result,'manual adjudication');

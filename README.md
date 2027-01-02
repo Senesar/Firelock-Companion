@@ -86,7 +86,7 @@ Select **Check sheets** beside Download PDF, or open **Print checks and label al
 
 ### Booklet base sizes
 
-For a replacement, use **Download scope** to find the unit ID or the original sheet/cutout such as 2/3. Check the selected piece before downloading at 100%. Paired blinds show their own position only. Reprints omit keys and markers. Keep the original sheet layout until finished.
+For a replacement, use **Download scope** to find the unit ID or the original sheet/cutout such as 2/3. Check the selected piece before downloading at 100%. Paired blinds carry the unit ID on the folding tab. Keep the mapping private. Reprints omit keys and markers. Keep the original sheet layout until finished.
 
 Use booklet base sizes repacks the sheets for ten Antipodes profiles with explicit base exceptions. Enable Add Equal Blinds for matching sizes. Manually selected blinds retain their original footprints. Resized pieces include fold guides. The 50 × 100 mm pieces have a 5 mm white margin on each side of the artwork. Cut the outer border and print at 100%. Check the marker notices for missing wreck sizes.
 
@@ -215,6 +215,8 @@ In Advanced mode, filter private pieces by Ready, Spent, Pinned, Casualties or T
 Open **Show my orders** and use **Find my unit or blind**. Search by ID, unit name or sheet / cutout position. New games built from paired sheets use the unit ID printed on the blind. Older saves keep their original entries. In Advanced mode, edit **Blind ID** to match a physical label. Duplicate warnings apply to your own pieces.
 
 ### Session library
+
+Print → Setup → Save for game night keeps the full selection, IDs, blind positions and orders for Play. Save before repacking. Editable sheet positions are temporary. In Play → Prepared games, start a copy and confirm before replacing a live table. Hide and pass clears the private view before the next seat reveals orders.
 
 Use Play → Session library to save a named private snapshot. The library opens with up to 20 entries per group. Search covers all snapshots, including older entries. Enter another name before Duplicate. Open copy replaces the working table after confirmation and starts paused. Save further progress under a new name. Archive hides a snapshot from the active list. Unarchive or permanently delete it from the archived list. The working game and checkpoint remain separate.
 

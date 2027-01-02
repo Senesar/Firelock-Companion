@@ -60,6 +60,7 @@ function showBuilderTool(tool) {
   const army=tool==='army', sheets=tool==='sheets';
   // All tools share a workspace. Identify the active one in the browser tab
   // without including private roster or scenario data.
+  control('build-sheets').textContent=army?'Print sheets':'Sheets';
   const destination=army?'builder':'print';
   const name=control('nav-'+destination).textContent;
   control('workspace-heading').textContent=name;

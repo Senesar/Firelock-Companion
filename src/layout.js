@@ -197,6 +197,13 @@ const PaperLayouts = (() => {
         }
       }
     }
+    // Extend the preceding right column without opening gaps in full strips.
+    if(!compact) for(const {slots} of best) {
+      if(slots.length<3) continue;
+      const [left,right,last]=slots.slice(-3);
+      if(left.y===right.y && last.y>right.y && last.x===margin &&
+          Math.abs(right.w-last.w)<tolerance && right.h===last.h) last.x=right.x;
+    }
     return best;
   }
 
