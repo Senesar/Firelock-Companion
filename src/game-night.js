@@ -64,6 +64,7 @@ function showGameNight(panel,table,next,act) {
     tickBattle();
   }
   function refreshTurn() {
+    showTurnScene();
     const seat=table.board.active;
     const side=playerSide(table,seat);
     player.firstElementChild.textContent='Current turn · '+teamTitle(side)+' · Seat '+(seat+1);

@@ -37,7 +37,9 @@ def check_lookup(page):
 def check_rules(page):
     page.locator('#ref-manual').click()
     query = page.locator('#lookup')
+    height = page.locator('#manual').evaluate('el=>el.clientHeight')
     query.fill('zzzz-no-such-rule')
+    assert height == page.locator('#manual').evaluate('el=>el.clientHeight')
     reset = page.locator('#rule-reset')
     reset.click()
     expect(query).to_be_focused()
@@ -266,6 +268,9 @@ def smoke(page, routes):
                     root.dataset.reduceArt = saved;
                   }
                 }""", route), f'Art moved controls on {route} at {width}/{scale}'
+            assert page.evaluate("""() => document.documentElement.scrollHeight <= innerHeight + 1 &&
+                getComputedStyle(document.querySelector('main:not([hidden])')).outlineStyle === 'none'"""), (
+                    route, width, scale, 'document overflow or workspace outline')
             inspect(page, route, width, scale, findings)
             if route == 'builder':
                 check_empty_army(page)

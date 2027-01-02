@@ -2,6 +2,10 @@
 
 Approved direction · 2026-12-29 · D02–D07, D09–D11. This is the implementation specification for the [migration](ROADMAP.md). Values describe the reviewed standalone study. Record adjustments and measured results in the [decision ledger](DESIGN_DECISIONS.md). Preserve functionality across themes and both distributions.
 
+## Workspace sizing
+
+Fill the viewport below navigation. Use spacing inside work areas for legibility. Scroll long lists, forms and readings independently. Keep search results stable when counts change. Use consistent 44 px minimum action heights and equal widths for related choices, allowing text to wrap. Preserve the visible focus on controls without framing the whole workspace.
+
 ## Display artwork
 
 **Immersive backgrounds with functional foregrounds.** Decoration consumes no layout space. Fade a single scene into the page away from text. Quiet it behind active work and on phones. Keep complete unit portraits for identification. Removing scenes must preserve control geometry.

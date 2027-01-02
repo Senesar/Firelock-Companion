@@ -1617,14 +1617,6 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 #reference #manual .army-fields { margin-block:.4rem; }
 #reference .rule-controls > p { margin-block:.4rem; }
 #reference #chart-window:not(.enlarged) .chart-frame { max-width:none; }
-@media(min-width:52rem) {
-  #reference[data-tool="manual"] #manual {
-    display:grid; grid-template-columns:clamp(16rem,24vw,24rem) minmax(0,1fr);
-    gap:1rem; align-items:start;
-  }
-  #reference #manual .army-fields { display:grid; grid-template-columns:minmax(0,1fr); }
-  #reference #manual #results { max-height:max(18rem,calc(100dvh - 15rem)); }
-}
 #settings { padding-block:.55rem; }
 #settings .settings-grid { gap:.65rem; }
 #settings .panel { padding:clamp(.65rem,1.5vw,1rem); min-width:0; }
@@ -1841,10 +1833,122 @@ dialog .section-heading h2 { min-width:0; margin-block:.35rem; line-height:1.3; 
 }
 #home #first-game { width:min(480px,100%); background:none; border:0; padding:0; margin:0; }
 #home .desk .resume-table #home-game-link { margin:0; align-self:start; }
-@media(min-width:30rem) {
-  #home .desk section:not(:first-child,.home-army) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+@media(min-width:33rem) {
+  #home .desk section:not(:first-child,.home-army) { display:grid; grid-template-columns:minmax(0,1fr) min(10.5rem,45%); align-items:center; }
   #home .desk section:not(:first-child,.home-army) a.button { grid-area:1/2/3/3; align-self:center; margin:0; }
 }
 @media(max-width:1000px) {
   #home-art,#scenario-art { width:100%; opacity:.13; mask-image:linear-gradient(transparent,#000 30%,transparent 95%); }
+}
+
+/* A stable viewport with local scrolling. Keep dialogs and exported pages independent. */
+@media screen {
+  body { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+  .workspace-bars,#storage-note { flex:none; }
+  .routes .shell { max-width:none; padding-inline:0; }
+  body > main.shell:is(#home,#scenarios,#assistant,#reference,#builder,#settings) {
+    flex:1 1 0; width:100%; max-width:none; min-height:0; margin:0; padding:0;
+    overflow:auto; overscroll-behavior:contain;
+  }
+  main.shell:focus { outline:none; }
+  #builder #army-panes,#assistant .turn-strip { top:0; }
+  #builder .intro,#assistant .play-heading,#reference .reference-heading,#settings .reference-heading {
+    padding:.25rem .5rem; margin:0;
+  }
+  #home .home-content {
+    width:min(100%,35rem); height:100%; overflow:auto; padding:clamp(.65rem,2vw,2rem);
+    overflow-wrap:anywhere; scrollbar-width:thin;
+  }
+  #home .desk section:first-child { padding-block:clamp(.8rem,4vh,3rem); }
+  #home .desk > section.panel { gap:.65rem; padding-block:clamp(.65rem,1.8vh,1.5rem); }
+  #home .desk :is(a.button,button.button),#assistant .play-heading .button,#assistant .table-tools > .button {
+    display:inline-flex; justify-content:center; align-items:center; text-align:center;
+    flex:0 1 auto; min-height:44px; max-width:100%; padding:.5rem .8rem; line-height:1.25; margin:0;
+  }
+  #home .desk a.button,#home #home-layout { width:min(100%,10.5rem); }
+  #home .home-actions { justify-content:flex-start; align-self:flex-start; justify-self:start; }
+  #home-art,#scenario-art,#turn-art {
+    position:fixed; inset:var(--nav-height,52px) 0 0 auto; width:min(100%,max(70vw,105vh));
+    height:calc(100dvh - var(--nav-height,52px)); object-fit:cover;
+    mask-image:linear-gradient(90deg,transparent,#000 52%),linear-gradient(transparent,#000 12%,#000 72%,transparent);
+    mask-composite:intersect; opacity:.68;
+  }
+  #home-art { mask-image:linear-gradient(90deg,transparent,transparent clamp(0%,calc(27rem - 100vw + min(100vw,max(70vw,105vh))),42%),#000 72%),linear-gradient(transparent,#000 12%,#000 72%,transparent); }
+  #formation-art { opacity:.36; }
+  #formation-art.assembled { opacity:.12; }
+  #scenarios h1 { padding:.65rem .85rem; margin:0; }
+  #scenarios h1::before { display:none; }
+  #scenarios:has(#mission-summary:not(:empty),#draft-editor[open]) #scenario-art { opacity:.48; }
+  #scenarios .scenario-desk,#scenarios .mission-editor { margin:0; border-radius:0; background:color-mix(in srgb,var(--paper) 88%,transparent); }
+  #scenarios:has(#mission-summary:empty):not(:has(#draft-editor[open])) .panel { margin:0; }
+  #scenarios .scenario-actions { grid-auto-rows:1fr; }
+  #scenarios .scenario-actions button { margin:0; padding:.65rem; }
+  #reference { display:flex; flex-direction:column; }
+  #reference .reference-picker,#reference .reference-heading { flex:none; }
+  #reference-dock { flex:1 0 12rem; overflow:auto; }
+  #reference-tools { min-height:100%; }
+  #reference[data-tool=manual] :is(#reference-tools,#manual) { display:flex; flex-direction:column; height:100%; }
+  #reference #manual .rule-controls { flex:none; }
+  #reference #manual .army-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(7rem,14rem); gap:.65rem; }
+  #reference #manual .army-fields :is(input,select) { width:100%; }
+  #reference #manual #results { flex:1 0 9rem; max-height:none; overflow:auto; }
+  #reference #manual .rule-controls p { display:inline-block; margin:0 .75rem .5rem 0; font-size:var(--type-label); }
+  #assistant { isolation:isolate; position:relative; }
+  #turn-art { opacity:.48; object-position:50% var(--focus); }
+  #assistant:fullscreen #turn-art { inset:0 0 0 auto; height:100%; }
+  #assistant #session,#assistant > details.panel { background:color-mix(in srgb,var(--paper) 77%,transparent); margin:0; }
+  #assistant .table-tools { padding:.35rem .5rem; background:var(--paper); }
+  #assistant #elapsed { margin-inline-start:auto; }
+  #assistant:not(.night-mode) #session .phase-actions { max-width:42rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #assistant:not(.night-mode) #session .phase-actions .button { min-height:48px; font-size:1rem; }
+  #assistant:not(.night-mode) #session .night-utility { max-width:42rem; }
+  #assistant #session .battle-sides { gap:.6rem; margin:.65rem 0; }
+  #session .battle-sides section { background:var(--paper); }
+  #session .battle-sides h3 { margin:0 0 .4rem; font-size:1.25rem; }
+  #assistant #session .battle-banner { max-width:72ch; }
+  #assistant #session .turn-strip { top:0; }
+}
+@media screen and (min-width:60rem) and (min-height:38rem) {
+  #scenarios { display:flex; flex-direction:column; }
+  #scenarios .scenario-desk:has(#mission-summary:not(:empty)) { flex:1 1 auto; min-height:12rem; grid-template-rows:minmax(0,1fr); }
+  #scenarios .mission-setup,#scenarios #mission-summary:not(:empty) { overflow:auto; max-height:none; min-height:0; }
+  #scenarios .mission-editor { flex:none; max-height:72dvh; overflow:auto; }
+  #assistant:has(#battle-live:not([hidden])) { display:flex; flex-direction:column; }
+  #assistant > :is(.play-heading,#battle-live,details) { flex:none; }
+  #assistant > details[open] { max-height:55dvh; overflow:auto; }
+  #assistant #session { flex:1 0 14rem; overflow:auto; }
+}
+@media screen and (max-width:62rem) {
+  #home-art,#scenario-art,#turn-art { width:100%; opacity:.19; mask-image:linear-gradient(transparent,#000 32%,transparent); }
+}
+@media screen and (max-width:32rem) {
+  #reference #manual .army-fields,#assistant:not(.night-mode) #session .phase-actions { grid-template-columns:minmax(0,1fr); }
+  #home .desk a.button,#home #home-layout { width:100%; }
+  #assistant #elapsed { margin-inline:0; }
+}
+
+@media screen {
+  #assistant .turn-desk { display:grid; gap:.7rem; align-items:start; padding-block:.6rem; }
+  #assistant .turn-actions { min-width:0; }
+  #assistant #session .turn-actions :is(.phase-actions,.night-utility) { margin:0; max-width:none; }
+  #assistant #session .turn-actions .night-utility { margin-top:.4rem; }
+  #assistant .battle-banner { padding:.6rem .85rem; border-inline-start:2px solid var(--line); background:var(--paper); }
+  #assistant .battle-banner p { margin:.25rem 0; }
+  #assistant #battle-status { margin:0; padding:.35rem .75rem; background:var(--paper); }
+  #assistant .play-options section { background:var(--paper); padding:.75rem; }
+  #assistant .play-options .button { width:min(100%,16rem); }
+  #assistant .table-tools .button,#assistant .play-heading .button { min-width:min(100%,8rem); }
+  #reference .rule-controls .army-fields label { margin:0; }
+  #settings .settings-grid { overflow:auto; flex:1; }
+  #settings.shell { display:flex; flex-direction:column; }
+}
+@media screen and (min-width:68rem) {
+  #assistant .turn-desk { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  #assistant #session .battle-banner { max-width:none; }
+}
+@media screen and (max-width:59.99rem) and (min-height:38rem) {
+  #assistant:has(#battle-live:not([hidden])), #scenarios { display:flex; flex-direction:column; }
+  #assistant #session,.scenario-desk { flex:1 0 14rem; overflow:auto; }
+  #assistant > details.panel, #scenarios .mission-editor { flex:none; max-height:55dvh; overflow:auto; }
+  #assistant > :is(.play-heading,#battle-live) { flex:none; }
 }

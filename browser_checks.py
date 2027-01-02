@@ -897,7 +897,7 @@ PROBE = """
     await visitWorkspace('#builder');
     assert(document.querySelector('.brand').textContent.trim()==='TACOM 198X','shell name');
     assert([...document.querySelectorAll('.destinations a')].map(link=>link.textContent).join('|')===
-      'Home|Armies|Scenarios|Print|Play|Reference','six destinations');
+      'Home|Armies|Print|Scenarios|Play|Reference','six destinations');
     control('pane-units').click();
     const originalPages=state.pages;
     const beforeFilters=JSON.stringify([...state.roster]);
@@ -1824,7 +1824,7 @@ PROBE = """
         await waitFor(()=>columns().length===count,3,'army columns '+w+' '+scale);
         assert(doc.activeElement===searchField && searchField.value==='rotation','rotation focus and query '+w);
       }
-      assert(byId('builder').offsetWidth<=2240,'ultrawide limit');
+      assert(Math.abs(byId('builder').offsetWidth-doc.documentElement.clientWidth)<=1,'ultrawide workspace fills viewport');
       byId('pane-units').click();
       const trigger=byId('catalog').querySelector('.record-link');
       const firstRow=trigger.closest('.unit-card');
@@ -2085,7 +2085,7 @@ PROBE = """
           if(route==='home') {
             const homeArt=byId('home-art');
             await homeArt.decode();
-            assert(homeArt.naturalWidth>=480&&view.getComputedStyle(homeArt).position==='absolute','home artwork');
+            assert(homeArt.naturalWidth>=480&&['fixed','absolute'].includes(view.getComputedStyle(homeArt).position),'home artwork');
             const library=byId('home-library');
             const saved=byId('recent-armies').childElementCount;
             assert(library.hidden===(saved===0)&&Number(byId('home-count').textContent)===saved,'saved army count');
